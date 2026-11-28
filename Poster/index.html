@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Academic Poster Builder</title>
+<script>window.APP_VERSION="0.20";</script>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4B3869"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poster"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Vazirmatn:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap">
+<link rel="preconnect" href="https://niiznyukddmmdqajmpcl.supabase.co" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<script>/* PDF libraries load on demand */
+window.__abLib=function(n){var U={jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",html2canvas:"https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"};var ok=function(){return n=="jspdf"?!!(window.jspdf&&window.jspdf.jsPDF):!!window.html2canvas};
+ if(ok())return Promise.resolve(true);window.__abLP=window.__abLP||{};if(window.__abLP[n])return window.__abLP[n];
+ var once=function(cors){return new Promise(function(res,rej){var s=document.createElement("script");s.src=U[n];s.async=true;if(cors)s.crossOrigin="anonymous";var t=setTimeout(function(){s.onload=s.onerror=null;s.remove();rej(new Error(n+" timeout"))},25000);
+  s.onload=function(){clearTimeout(t);ok()?res(true):rej(new Error(n))};s.onerror=function(){clearTimeout(t);s.remove();rej(new Error(n))};document.head.appendChild(s)})};
+ return window.__abLP[n]=once(true).catch(function(){return once(false)}).catch(function(x){delete window.__abLP[n];throw x})};
+addEventListener("load",function(){setTimeout(function(){window.__abLib("jspdf").catch(function(){})},1500)});</script>
+<script src="/codes.js?v=258"></script>
+<style>
+:root{--bg:#fff;--fg:#2E2144;--card:#fff;--bd:#D9D0E4;--ac:#4B3869;--yl:#d8bb74;--gd:#b8923a;--dc:#4B3869;--mut:#6C6280;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+button,input,textarea,select{font:inherit}
+button{min-height:40px;display:inline-flex;gap:5px;align-items:center;justify-content:center;color:var(--ac);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 13px;cursor:pointer}
+button.pri{background:var(--yl);color:#2E2144;border-color:#b8923a;font-weight:700}
+button.on{background:var(--ac);color:var(--yl);border-color:var(--ac)}
+label{color:var(--ac);font-weight:600;font-size:13px;display:block;margin:10px 0 4px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- top bar ---------- */
+#top{position:sticky;top:0;z-index:5;background:var(--ac);border-bottom:3px solid var(--yl);display:flex;gap:10px;padding:9px calc(12px + env(safe-area-inset-right,0px)) 9px calc(12px + env(safe-area-inset-left,0px));align-items:center;box-shadow:0 2px 10px rgba(46,33,68,.18)}
+#top #lg{margin:0;display:flex;align-items:center;gap:10px;min-width:0;flex:1;font-size:18px;font-weight:800;color:#fff}
+#top .lg-mark{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--yl);color:#2E2144}
+#top .lg-mark .ic.cap{width:28px;height:28px;fill:currentColor;stroke:none}
+#top .lg-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top button{min-height:42px;border-radius:10px;font-weight:700;gap:6px;flex:none}
+#top #bpdf{padding:0 16px}
+@media(max-width:480px){#top{gap:6px}#top #bpdf{padding:0 10px}#top #lg{gap:7px;font-size:15px}}
+
+/* ---------- bottom nav ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:3px solid var(--yl);box-shadow:0 -4px 16px rgba(46,33,68,.08);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));gap:6px;z-index:6}
+#nav .tab{flex:1;flex-direction:row;gap:10px;min-height:48px;border-radius:12px;font-size:16px;font-weight:700;background:#fff;color:var(--ac);border:1.5px solid #D9D0E4;justify-content:center;align-items:center}
+#nav .tab-ic{display:grid;place-items:center}#nav .tab-ic .ic{width:22px;height:22px}
+#nav .tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}#nav .tab.on .tab-ic{color:var(--yl)}
+#nav .tab:not(.on):active{background:#E9E2F1}
+@media(min-width:560px){#nav{justify-content:center;gap:16px}#nav .tab{flex:0 1 240px}}
+
+#app{padding:14px 14px calc(78px + env(safe-area-inset-bottom,0px));max-width:980px;margin:0 auto}
+body[data-tab="edit"] #pv{display:none}body[data-tab="pv"] #ed{display:none}
+@media(min-width:900px){body[data-tab]{}#app{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:20px;align-items:start}#app #ed,#app #pv{display:block!important}#nav{display:none}}
+
+/* ---------- home view ---------- */
+.hv{max-width:960px;margin:0 auto;padding:10px 2px 8px}
+.hv button{text-align:left}
+.hv-hero{padding:6px 0 20px}
+.hv-hero h2{margin:0;font-size:26px;font-weight:800;line-height:1.2;color:var(--ac)}
+.hv-rule{display:block;width:64px;height:4px;border-radius:2px;background:var(--yl);margin-top:12px}
+.langsw{direction:ltr;display:flex;gap:6px;margin:0 0 12px}
+.langsw button{flex:1;min-height:42px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;color:inherit;font-weight:700;font-size:14px;font-family:"Noto Sans Arabic",system-ui,sans-serif}
+.langsw button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.hv-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.hv-card{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;width:100%;min-height:96px;padding:16px 18px;border:0;border-bottom:4px solid var(--yl);border-radius:14px;background:var(--ac);color:#fff;box-shadow:0 6px 16px rgba(46,33,68,.18)}
+.hv-card:active{transform:scale(.985)}
+.hv-ic{width:54px;height:54px;display:grid;place-items:center;border-radius:14px;background:var(--yl);color:#2E2144}.hv-ic .ic{width:27px;height:27px}
+.hv-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hv-tx b{font-size:19px;line-height:1.25;color:#fff}.hv-tx small{font-size:13px;line-height:1.4;color:var(--yl)}
+.hv-arrow{color:var(--yl)}.hv-arrow .ic{width:22px;height:22px}
+.hv-card[data-a="help"]{background:#fff;color:var(--ac);border:1.5px solid var(--bd);border-bottom:1.5px solid var(--bd)}
+.hv-card[data-a="help"] .hv-ic{background:var(--ac);color:var(--yl)}
+.hv-card[data-a="help"] .hv-tx b{color:var(--ac)}
+.hv-card[data-a="help"] small,.hv-card[data-a="help"] .hv-arrow{color:#6C6280}
+.xsw{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0 0}
+.xsw a{display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;border:1.5px solid var(--bd);border-radius:999px;background:#fff;color:var(--ac);font-weight:700;font-size:13px;text-decoration:none}
+.ftr{text-align:center;margin:28px 0 8px;color:var(--mut);font-size:13px}.ftr a{color:var(--ac);text-decoration:underline;font-weight:600}
+@media(min-width:760px){.hv-grid{grid-template-columns:repeat(3,1fr);gap:16px}.hv-hero h2{font-size:32px}
+ .hv-card{grid-template-columns:1fr;align-items:start;gap:18px;min-height:170px;padding:22px}.hv-arrow{position:absolute;right:20px;bottom:18px}
+ .hv-card[data-a="help"]{grid-column:1/-1;grid-template-columns:auto 1fr auto;align-items:center;min-height:0;padding:16px 20px}.hv-card[data-a="help"] .hv-arrow{position:static}}
+html[dir="rtl"] .hv button{text-align:right}
+html[dir="rtl"] :is(.hv-arrow,[data-a="back"]) .ic{transform:scaleX(-1)}
+
+/* ---------- editor shell ---------- */
+.sec{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.sec h3{margin:0 0 4px;color:var(--ac);font-size:18px}
+.inp{width:100%;border:1.5px solid var(--bd);border-radius:10px;padding:11px 12px;background:#fff;color:var(--fg)}
+textarea.inp{min-height:130px;resize:vertical}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.big{width:100%;min-height:48px;font-size:16px;border-radius:12px}
+.backbtn{margin-bottom:10px}
+.ur-modes{display:flex;gap:8px;margin:2px 0 12px}
+.ur-modes button{flex:1;min-height:44px;border:1.5px solid var(--bd);border-radius:12px;background:#fff;font-weight:700;font-size:13.5px;color:var(--ac)}
+.ur-modes button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ur-beta{font-size:9px;font-weight:800;padding:2px 5px;border-radius:999px;background:#e8923a;color:#fff;text-transform:uppercase;margin-inline-start:5px}
+.promptbox{white-space:pre-wrap;background:#241b33;color:#efe9f7;border-radius:12px;padding:12px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:220px;overflow:auto}
+
+/* template picker */
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 2px}
+.tt{flex-direction:column;align-items:stretch;text-align:left;height:auto;padding:10px;border:2px solid var(--bd);border-radius:12px;gap:6px;background:#fff;color:var(--ac)}
+.tt .sw{width:100%;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#eee;border:1px solid var(--bd)}
+.tt b{font-size:13px}.tt small{color:var(--mut);font-size:11px;font-weight:400}
+.tt.on{border-color:var(--yl);box-shadow:inset 0 0 0 2px var(--yl)}
+.dots{display:flex;gap:7px;flex-wrap:wrap}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--bd);cursor:pointer}
+.dot.on{box-shadow:0 0 0 2.5px var(--ac)}
+.fb{display:flex;gap:6px;align-items:center;justify-content:center;border:1.5px solid var(--bd);border-radius:10px;padding:11px;color:var(--ac);cursor:pointer;font-weight:700}
+
+/* ---------- live preview ---------- */
+#pv{padding-top:2px}
+.pre-wrap{background:#6b5f80;border-radius:16px;padding:14px;overflow:auto;display:flex;justify-content:center}
+#stage{transform-origin:top center}
+.pv-empty{text-align:center;color:var(--mut);padding:50px 20px}
+
+/* ---------- help sheet ---------- */
+html.hw-lock,html.hw-lock body{overflow:hidden!important}
+#hw{position:fixed;inset:0;z-index:60;background:rgba(30,18,48,.55);display:flex;align-items:flex-end;justify-content:center;overscroll-behavior:contain}
+.hw-sheet{width:100%;max-width:560px;max-height:90dvh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));color:#2E2144}
+.hw-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.hw-top b{font-size:20px;color:var(--ac)}
+.hw-x{width:38px;height:38px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;color:var(--ac);display:grid;place-items:center}
+.hw-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}.hw-steps li{display:flex;gap:12px;align-items:flex-start}
+.hw-n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.hw-steps b{display:block;font-size:15px;color:var(--ac);margin-bottom:2px}.hw-steps p{margin:0;font-size:14px;line-height:1.6;color:#3D3354}
+.hw-tip{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#fbf6e8;border:1px solid #e8d9a8;font-size:13px;line-height:1.55;color:#5a4a1a}
+
+/* ====================== POSTER TEMPLATES ====================== */
+.poster{position:relative;overflow:hidden;background:#fff;color:#1b1b1b;font-family:var(--pf,Inter),system-ui,Arial,sans-serif;--pdc:#8a1b1b;--pgd:#b8923a}
+.poster *{box-sizing:border-box}
+.poster.rtl{direction:rtl}
+.poster h1,.poster h2,.poster h3{margin:0}
+.p-sec .bd{white-space:pre-wrap}
+.p-logo{max-width:100%;max-height:100%;object-fit:contain}
+.p-photo{width:100%;height:100%;object-fit:cover;display:block}
+.p-photo-ph{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#d8d2c8,#b9b1a4);color:#6b6457;font-weight:700}
+
+/* A : Academic landscape */
+.poster.ta{width:1123px;height:794px;background:#f4efe9}
+.poster.ta .hd{display:flex;align-items:center;gap:22px;padding:26px 34px;background:var(--pdc);color:#fff}
+.poster.ta .hd .lg{width:120px;height:72px;display:grid;place-items:center;background:#fff;border-radius:8px;overflow:hidden;flex:none}
+.poster.ta .hd .ti{flex:1;text-align:center}
+.poster.ta .hd .ti h1{font-size:40px;font-weight:800}
+.poster.ta .hd .ti .au{margin-top:6px;font-size:17px;opacity:.95}
+.poster.ta .hd .uni{font-size:15px;line-height:1.5;text-align:right;opacity:.96;max-width:290px}
+.poster.ta.rtl .hd .uni{text-align:left}
+.poster.ta .wave{height:26px;background:var(--pdc);border-radius:0 0 60% 60%/0 0 26px 26px}
+.poster.ta .body{padding:20px 34px 30px;height:calc(794px - 124px - 26px)}
+.poster.ta .colwrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;height:100%}
+.poster.ta .col{display:flex;flex-direction:column;gap:16px;min-height:0}
+.poster.ta .p-sec{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
+.poster.ta .p-sec h3{background:var(--pdc);color:#fff;font-size:18px;padding:9px 16px;text-align:center}
+.poster.ta .p-sec .bd{font-size:14px;line-height:1.55;padding:12px 16px 14px;text-align:justify}
+.poster.ta .p-photo-card{border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);background:#fff;flex:none;height:230px}
+
+/* B : Modern square 1:1 */
+.poster.tb{width:1080px;height:1080px;padding:54px;background:#fff}
+.poster.tb::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0,var(--pdc),transparent 45%);opacity:.14}
+.poster.tb .hd{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:26px}
+.poster.tb .hd .lg{width:150px;height:84px;display:grid;place-items:center;overflow:hidden;flex:none}
+.poster.tb .hd .uni{font-size:18px;line-height:1.5;text-align:right;color:var(--pdc);font-weight:600}
+.poster.tb.rtl .hd .uni{text-align:left}
+.poster.tb h1{position:relative;font-size:60px;font-weight:800;line-height:1.08;color:#161616;margin-bottom:8px;max-width:900px}
+.poster.tb .au{position:relative;font-size:22px;color:var(--pdc);font-weight:700;margin-bottom:22px}
+.poster.tb .rule{position:relative;height:6px;width:120px;background:var(--pgd);border-radius:3px;margin-bottom:24px}
+.poster.tb .body{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.poster.tb .p-sec{background:#faf7f7;border-radius:18px;padding:20px 22px;border-top:5px solid var(--pdc)}
+.poster.tb .p-sec h3{font-size:23px;color:var(--pdc);margin-bottom:8px;font-weight:800}
+.poster.tb .p-sec .bd{font-size:16px;line-height:1.5;color:#2a2424}
+.poster.tb .p-photo-card{grid-column:1/3;height:280px;border-radius:18px;overflow:hidden}
+
+/* C : Editorial portrait */
+.poster.tc{width:800px;height:1131px;padding:56px 54px;background:#fbfaf8}
+.poster.tc .hd{text-align:center;border-bottom:3px solid var(--pdc);padding-bottom:20px;margin-bottom:8px}
+.poster.tc .hd .lg{height:70px;margin:0 auto 12px;display:grid;place-items:center}
+.poster.tc .hd .lg img{max-height:70px}
+.poster.tc h1{font-family:var(--hf,"Playfair Display"),serif;font-size:46px;font-weight:800;line-height:1.1;color:#1a1414}
+.poster.tc .au{margin-top:10px;font-size:18px;color:var(--pdc);font-weight:600}
+.poster.tc .uni{margin-top:4px;font-size:14px;color:#6b6457}
+.poster.tc .p-photo-card{height:280px;border-radius:12px;overflow:hidden;margin:20px 0}
+.poster.tc .p-sec{margin-top:22px}
+.poster.tc .p-sec h3{font-size:24px;color:var(--pdc);border-left:6px solid var(--pgd);padding-left:12px;margin-bottom:8px;font-weight:800}
+.poster.tc.rtl .p-sec h3{border-left:0;border-right:6px solid var(--pgd);padding-left:0;padding-right:12px}
+.poster.tc .p-sec .bd{font-size:16px;line-height:1.6;text-align:justify}
+
+/* RTL fonts */
+.poster.rtl,.poster.rtl h1,.poster.rtl h2,.poster.rtl h3{font-family:var(--af,Vazirmatn),"Noto Naskh Arabic",Tahoma,Arial,sans-serif}
+[contenteditable]:focus{outline:2px dashed var(--pgd);outline-offset:2px}
+</style>
+</head>
+<body data-tab="edit" data-view="home">
+<div id="top"><b id="lg"></b><button id="bpdf" class="pri"></button></div>
+<nav id="nav"><button class="tab on" data-t="edit"></button><button class="tab" data-t="pv"></button></nav>
+<div id="app"><div id="ed"></div><div id="pv"></div></div>
+
+<script>
+if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");
+const $=id=>document.getElementById(id);
+const e=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const IC={dl:"M12 3v12m-5-5 5 5 5-5M5 21h14",back:"M15 6l-6 6 6 6",next:"M9 6l6 6-6 6",edit:"M4 20h4L19 9l-4-4L4 16zM13 7l4 4",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6",upload:"M12 16V4m-5 5 5-5 5 5M5 20h14",doc:"M6 2h9l5 5v15H6zM14 2v6h6",help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.8M12 17.4h.01",x:"M6 6l12 12M18 6L6 18",copy:"M8 8h12v12H8zM4 16V4h12",image:"M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M8 8h.01",bolt:"M13 2 4 14h6l-1 8 9-12h-6z"};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
+
+/* ===================== strings (en / ckb / ar) ===================== */
+const STR={
+ app:{en:"Poster Builder",ckb:"دروستکەری پۆستەر",ar:"منشئ البوستر"},
+ hero:{en:"Academic Poster Builder",ckb:"دروستکەری پۆستەری ئەکادیمی",ar:"منشئ البوستر الأكاديمي"},
+ download:{en:"Download",ckb:"داگرتن",ar:"تنزيل"},
+ help:{en:"How to use",ckb:"چۆن بەکاری بهێنم؟",ar:"كيفية الاستخدام"},
+ helpSub:{en:"4 quick steps",ckb:"٤ هەنگاوی خێرا",ar:"٤ خطوات سريعة"},
+ create:{en:"Create Poster",ckb:"دروستکردنی پۆستەر",ar:"إنشاء البوستر"},
+ createSub:{en:"Paste and import",ckb:"پەیستکردن و هاوردن",ar:"لصق واستيراد"},
+ editC:{en:"Edit",ckb:"دەستکاری",ar:"تحرير"},
+ editSub:{en:"Design, colors, images",ckb:"دیزاین، ڕەنگ، وێنە",ar:"التصميم، الألوان، الصور"},
+ upload:{en:"Upload",ckb:"بارکردن",ar:"رفع"},
+ uploadSub:{en:"Import a text file (.txt/.md)",ckb:"هاوردنی فایلی دەق (.txt/.md)",ar:"استيراد ملف نصي (.txt/.md)"},
+ allSys:{en:"All systems",ckb:"هەموو سیستەمەکان",ar:"كل الأنظمة"},
+ reportB:{en:"Report Builder",ckb:"دروستکەری ڕاپۆرت",ar:"منشئ التقارير"},
+ tEdit:{en:"Edit",ckb:"دەستکاری",ar:"تحرير"},
+ tLive:{en:"Live",ckb:"ڕاستەوخۆ",ar:"مباشر"},
+ back:{en:"Back",ckb:"گەڕانەوە",ar:"رجوع"},
+ topic:{en:"Poster topic",ckb:"بابەتی پۆستەر",ar:"موضوع البوستر"},
+ topicPh:{en:"e.g. Nali: life and works",ckb:"نموونە: نالی، ژیان و بەرهەمەکان",ar:"مثال: نالي، حياته وأعماله"},
+ mManual:{en:"Manual",ckb:"دەستی",ar:"يدوي"},
+ mAuto:{en:"Automatic",ckb:"ئۆتۆماتیک",ar:"تلقائي"},
+ copyP:{en:"Copy AI prompt",ckb:"کۆپیکردنی پرۆمپت",ar:"نسخ الموجّه"},
+ copied:{en:"Copied ✓",ckb:"کۆپیکرا ✓",ar:"تم النسخ ✓"},
+ step1:{en:"1) Copy this prompt",ckb:"١) ئەم پرۆمپتە کۆپی بکە",ar:"١) انسخ هذا الموجّه"},
+ step2:{en:"2) Paste the AI answer here",ckb:"٢) وەڵامی AI لێرە پەیست بکە",ar:"٢) الصق إجابة الذكاء هنا"},
+ pastePh:{en:"Paste the full answer…",ckb:"وەڵامە تەواوەکە پەیست بکە…",ar:"الصق الإجابة كاملة…"},
+ build:{en:"Build poster",ckb:"دروستکردنی پۆستەر",ar:"إنشاء البوستر"},
+ gen:{en:"Generating with AI…",ckb:"دروستکردن بە AI…",ar:"الإنشاء بالذكاء…"},
+ template:{en:"Design template",ckb:"تێمپلەیتی دیزاین",ar:"قالب التصميم"},
+ color:{en:"Color",ckb:"ڕەنگ",ar:"اللون"},
+ addPhoto:{en:"Add photo",ckb:"زیادکردنی وێنە",ar:"إضافة صورة"},
+ addLogo:{en:"Add logo",ckb:"زیادکردنی لۆگۆ",ar:"إضافة شعار"},
+ tapEdit:{en:"Tap any text on the poster to edit it.",ckb:"کلیک لە هەر نووسینێکی پۆستەرەکە بکە بۆ دەستکاری.",ar:"انقر على أي نص في البوستر لتحريره."},
+ noTopic:{en:"Write the poster topic first.",ckb:"سەرەتا بابەتی پۆستەرەکە بنووسە.",ar:"اكتب موضوع البوستر أولاً."},
+ noPaste:{en:"Paste the AI answer first.",ckb:"سەرەتا وەڵامی AI پەیست بکە.",ar:"الصق إجابة الذكاء أولاً."},
+ badFmt:{en:"Could not read sections. Make sure the AI used the '## Heading' format.",ckb:"نەتوانرا بەشەکان بخوێنرێنەوە. دڵنیابە AI فۆرماتی '## سەردێڕ' بەکاربهێنێت.",ar:"تعذّر قراءة الأقسام. تأكد أن الذكاء استخدم صيغة '## عنوان'."},
+ liveEmpty:{en:"Create a poster to see it here.",ckb:"پۆستەرێک دروست بکە بۆ بینینی لێرە.",ar:"أنشئ بوستراً لرؤيته هنا."},
+ aiFail:{en:"AI failed. Try Manual mode.",ckb:"AI سەرکەوتوو نەبوو. دۆخی دەستی تاقی بکەرەوە.",ar:"فشل الذكاء. جرّب الوضع اليدوي."}
+};
+let UIL="en";
+function T(k){return (STR[k]&&(STR[k][UIL]||STR[k].en))||k;}
+
+/* help content */
+const HELP={
+ en:{h:"How to use",s:[["Prepare","Open Create Poster, type your poster topic, then tap Copy AI prompt."],["Ask the AI","Paste the prompt into ChatGPT or Gemini and copy the full answer."],["Create","Paste the answer in the box and tap Build poster. Title, sections and layout are made for you."],["Finish","Open Edit to choose a template, colors and a photo, check Live, then download the PDF."]],tip:"Tip: tap any text on the poster to edit it directly."},
+ ckb:{h:"چۆن بەکاری بهێنم؟",s:[["ئامادەکردن","«دروستکردنی پۆستەر» بکەرەوە، بابەتی پۆستەرەکە بنووسە، پاشان «کۆپیکردنی پرۆمپت» دابگرە."],["پرسیار لە AI","پرۆمپتەکە لە ChatGPT یان Gemini بلکێنە و وەڵامە تەواوەکە کۆپی بکە."],["دروستکردن","وەڵامەکە لە سندوقەکە پەیست بکە و «دروستکردنی پۆستەر» دابگرە. ناونیشان و بەشەکان و دیزاین خۆکارانە دروست دەبن."],["تەواوکردن","«دەستکاری» بکەرەوە بۆ هەڵبژاردنی تێمپلەیت و ڕەنگ و وێنە، «ڕاستەوخۆ» بپشکنە، پاشان PDF دابگرە."]],tip:"ئامۆژگاری: کلیک لە هەر نووسینێکی پۆستەرەکە بکە بۆ دەستکاریی ڕاستەوخۆ."},
+ ar:{h:"كيفية الاستخدام",s:[["التحضير","افتح إنشاء البوستر، اكتب موضوع البوستر، ثم اضغط نسخ الموجّه."],["اسأل الذكاء","الصق الموجّه في ChatGPT أو Gemini وانسخ الإجابة كاملة."],["الإنشاء","الصق الإجابة في المربع واضغط إنشاء البوستر. يُنشأ العنوان والأقسام والتصميم تلقائياً."],["الإنهاء","افتح تحرير لاختيار القالب والألوان والصورة، راجع مباشر، ثم نزّل PDF."]],tip:"نصيحة: انقر على أي نص في البوستر لتحريره مباشرة."}
+};
+
+/* ===================== state ===================== */
+const KEY="academic-poster-builder-v1";
+function seed(){return{
+ info:{title:"POSTER TITLE",author:"Student Name",uni:"Erbil Polytechnic University",col:"Soran Technical College",dep:"IT Department",year:"2026-2027"},
+ logo:"",photo:"",
+ sections:[{title:"Introduction",text:"Introduce your topic here."},{title:"Objectives",text:"List the main objectives."}],
+ ready:false,stpl:"a",color:"#8a1b1b",line:"#b8923a",dir:"ltr",rlang:"",font:""
+};}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.info)return s}catch(x){}return seed();}
+let st;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}},250);}
+let S=load();
+let view="home";
+
+/* ===================== templates ===================== */
+const TPL=[["a","ta","Academic","Header · 2 columns",[1123,794]],["b","tb","Modern","Square 1:1",[1080,1080]],["c","tc","Editorial","Portrait",[800,1131]]];
+const tplOf=v=>TPL.find(t=>t[0]==v)||TPL[0];
+const COLORS=["#8a1b1b","#143a7b","#2d6a4f","#4b3869","#9a3412","#0f766e","#111827"];
+
+function detectScript(raw){const t=String(raw).replace(/https?:\/\/\S+/g,"");const a=(t.match(/[؀-ۿݐ-ݿ]/g)||[]).length,l=(t.match(/[A-Za-z]/g)||[]).length;if(a<8||a<l*0.5)return null;const ku=(t.match(/[ڕڵۆێەڤپچژگکی]/g)||[]).length;return ku>=3?"ckb":"ar";}
+
+/* ===================== AI prompt ===================== */
+function aiPrompt(topic){
+ const lang=UIL=="en"?"English":UIL=="ar"?"Arabic":"Sorani Kurdish";
+ return "You are creating the text content for a ONE-PAGE ACADEMIC POSTER.\n"
+ +"Topic: "+topic+"\nLanguage: write everything in "+lang+".\n\n"
+ +"Produce 4 to 6 short sections. Each must be short enough for a poster (2–4 sentences, no long paragraphs).\n"
+ +"Use EXACTLY this format, nothing else:\n\n"
+ +"TITLE: <a short poster title>\n\n## <Section heading 1>\n<2–4 sentence body>\n\n## <Section heading 2>\n<2–4 sentence body>\n\n"
+ +"(continue for 4–6 sections, e.g. Introduction, Background, Objectives, Method, Results, Conclusion)\n\n"
+ +"Rules: no markdown bold, no bullet characters, keep each section short, nothing outside the format.";
+}
+function parsePoster(raw){
+ let txt=String(raw).replace(/\r/g,"").replace(/\*\*/g,"").trim();
+ let title="",sections=[];
+ const mt=txt.match(/^\s*(?:title|ناونیشان|العنوان)\s*[:：]\s*(.+)$/im);
+ if(mt){title=mt[1].trim();txt=txt.replace(mt[0],"");}
+ const parts=txt.split(/^\s*#{1,3}\s+/m);
+ for(let i=0;i<parts.length;i++){const p=parts[i].trim();if(!p)continue;const lines=p.split("\n");const h=lines.shift().replace(/[:：]\s*$/,"").trim();const body=lines.join("\n").trim().replace(/^[-•*]\s*/gm,"");if(!h)continue;if(!body&&!sections.length&&!title){title=h;continue;}sections.push({title:h,text:body});}
+ if(!title)title=S.info.title;
+ return{title,sections};
+}
+
+/* ===================== build poster ===================== */
+const uniHTML=()=>{const I=S.info;return [I.uni,I.col,[I.dep,I.year].filter(Boolean).join(" · ")].filter(Boolean).map(e).join("<br>");};
+const logoHTML=()=>S.logo?'<img class="p-logo" src="'+S.logo+'">':'<b style="font-size:13px;color:var(--pdc)">LOGO</b>';
+const photoCard=()=>'<div class="p-photo-card">'+(S.photo?'<img class="p-photo" src="'+S.photo+'">':'<div class="p-photo-ph">'+(UIL=="en"?"Photo":UIL=="ar"?"صورة":"وێنە")+'</div>')+'</div>';
+const secHTML=(s,i)=>'<div class="p-sec"><h3 data-ed="st:'+i+'">'+e(s.title)+'</h3><div class="bd" data-ed="sb:'+i+'">'+e(s.text)+'</div></div>';
+function buildPoster(host,edit){
+ const t=tplOf(S.stpl),cls=t[1],I=S.info,rt=S.dir=="rtl";
+ const el=document.createElement("div");el.className="poster "+cls+(rt?" rtl":"");
+ el.style.width=t[4][0]+"px";el.style.height=t[4][1]+"px";
+ el.style.setProperty("--pdc",S.color||"#8a1b1b");el.style.setProperty("--pgd",S.line||"#b8923a");
+ el.style.setProperty("--af",rt?(S.font?('"'+S.font+'"'):"Vazirmatn"):"Inter");
+ const secs=S.sections||[];let html="";
+ const head='<div class="hd"><div class="lg">'+logoHTML()+'</div><div class="ti"><h1 data-ed="title">'+e(I.title)+'</h1><div class="au" data-ed="author">'+e(I.author)+'</div></div><div class="uni">'+uniHTML()+'</div></div>';
+ if(cls=="ta"){let L="",R="";secs.forEach((s,i)=>{if(i%2)R+=secHTML(s,i);else L+=secHTML(s,i);});html=head+'<div class="wave"></div><div class="body"><div class="colwrap"><div class="col">'+photoCard()+L+'</div><div class="col">'+R+'</div></div></div>';}
+ else if(cls=="tb"){let b="";secs.forEach((s,i)=>b+=secHTML(s,i));html='<div class="hd"><div class="lg">'+logoHTML()+'</div><div class="uni">'+uniHTML()+'</div></div><h1 data-ed="title">'+e(I.title)+'</h1><div class="au" data-ed="author">'+e(I.author)+'</div><div class="rule"></div><div class="body">'+photoCard()+b+'</div>';}
+ else{let b="";secs.forEach((s,i)=>b+=secHTML(s,i));html='<div class="hd"><div class="lg">'+logoHTML()+'</div><h1 data-ed="title">'+e(I.title)+'</h1><div class="au" data-ed="author">'+e(I.author)+'</div><div class="uni">'+uniHTML()+'</div></div>'+photoCard()+b;}
+ el.innerHTML=html;host.appendChild(el);
+ if(edit)el.querySelectorAll("[data-ed]").forEach(x=>{x.setAttribute("contenteditable","true");x.addEventListener("blur",()=>saveEdit(x));});
+ return el;
+}
+function saveEdit(el){const k=el.getAttribute("data-ed"),v=el.innerText.trim();if(k=="title")S.info.title=v;else if(k=="author")S.info.author=v;else if(k.startsWith("st:"))S.sections[+k.slice(3)].title=v;else if(k.startsWith("sb:"))S.sections[+k.slice(3)].text=v;save();}
+
+/* ===================== render ===================== */
+function statics(){
+ $("lg").innerHTML='<span class="lg-mark"><svg class="ic cap" viewBox="0 0 32 32"><path d="M16 5 2 12l14 7 14-7z"/><path d="M8 16.2v5.1c0 1.7 3.6 3.4 8 3.4s8-1.7 8-3.4v-5.1l-8 4z"/><path d="M28 13v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="22.6" r="1.8"/></svg></span><span class="lg-t">'+T("app")+'</span>';
+ $("bpdf").innerHTML=ic("dl")+"<span>"+T("download")+"</span>";
+ document.querySelector('[data-t="edit"]').innerHTML='<span class="tab-ic">'+ic("edit")+'</span><span class="tab-t">'+T("tEdit")+'</span>';
+ document.querySelector('[data-t="pv"]').innerHTML='<span class="tab-ic">'+ic("eye")+'</span><span class="tab-t">'+T("tLive")+'</span>';
+}
+function render(){
+ document.body.dataset.view=view;
+ statics();
+ $("ed").innerHTML=view=="home"?homeUI():view=="create"?createUI():view=="edit"?editUI():"";
+ renderLive();
+ wire();
+}
+function homeUI(){
+ const C=[["help","help","help","helpSub"],["create","upload","create","createSub"],["edit","doc","editC","editSub"],["upload","upload","upload","uploadSub"]];
+ return '<div class="hv"><section class="hv-hero"><h2>'+T("hero")+'</h2><span class="hv-rule"></span></section>'
+ +'<div class="langsw">'+[["en","English"],["ckb","کوردی"],["ar","العربية"]].map(([v,n])=>'<button data-a="ui" data-v="'+v+'" class="'+(UIL==v?"on":"")+'">'+n+'</button>').join("")+'</div>'
+ +(window.ACodes?ACodes.homeBadge():"")
+ +'<div class="hv-grid">'+C.map(([a,i,t,d])=>'<button class="hv-card" data-a="'+a+'"><span class="hv-ic">'+ic(i)+'</span><span class="hv-tx"><b>'+T(t)+'</b><small>'+T(d)+'</small></span><span class="hv-arrow">'+ic("next")+'</span></button>').join("")+'</div>'
+ +'<div class="xsw"><a href="/"><span>'+T("allSys")+'</span></a><a href="/AcademicReportBuilder/"><span>'+T("reportB")+'</span></a></div>'
+ +'<div class="ftr">Developed by <a href="https://DevMuhamad.com" target="_blank" rel="noopener">DevMuhamad.com</a> V'+window.APP_VERSION+'</div></div>';
+}
+function backBtn(){return '<button class="backbtn" data-a="back">'+ic("back")+T("back")+'</button>';}
+function createUI(){
+ return backBtn()
+ +'<div class="sec"><label>'+T("topic")+'</label><input class="inp" id="topic" placeholder="'+T("topicPh")+'" value="'+e(window.__topic||"")+'">'
+ +'<label>'+(UIL=="en"?"Mode":UIL=="ar"?"الوضع":"دۆخ")+'</label><div class="ur-modes"><button data-a="mode" data-v="paste" class="'+(AIMODE=="paste"?"on":"")+'">'+T("mManual")+'<span class="ur-beta">free</span></button><button data-a="mode" data-v="ai" class="'+(AIMODE=="ai"?"on":"")+'">'+ic("bolt")+T("mAuto")+'</button></div>'
+ +'<button class="pri big" data-a="make">'+T("create")+'</button></div>'
+ +'<div class="sec" id="genbox" style="display:none"></div>';
+}
+function editUI(){
+ return backBtn()
+ +'<div class="sec"><label>'+T("template")+'</label><div class="tg">'+TPL.map(t=>'<button class="tt'+(S.stpl==t[0]?" on":"")+'" data-a="tpl" data-v="'+t[0]+'"><span class="sw">'+miniSwatch(t[1])+'</span><b>'+t[2]+'</b><small>'+t[3]+'</small></button>').join("")+'</div></div>'
+ +'<div class="sec"><label>'+T("color")+'</label><div class="dots">'+COLORS.map(v=>'<button class="dot'+(v==S.color?" on":"")+'" data-a="col" data-v="'+v+'" style="background:'+v+'"></button>').join("")+'</div>'
+ +'<div class="row" style="margin-top:12px"><label class="fb" style="margin:0"><span>'+ic("image")+T("addPhoto")+'</span><input type="file" accept="image/*" id="photoin" hidden></label><label class="fb" style="margin:0">'+ic("image")+T("addLogo")+'<input type="file" accept="image/*" id="logoin" hidden></label></div>'
+ +'<p class="hint">'+T("tapEdit")+'</p></div>';
+}
+function miniSwatch(cls){const c=S.color||"#8a1b1b";
+ if(cls=="ta")return '<svg viewBox="0 0 80 60" width="100%"><rect width="80" height="60" fill="#f4efe9"/><rect width="80" height="16" fill="'+c+'"/><rect x="5" y="22" width="33" height="15" rx="2" fill="#fff" stroke="#ddd"/><rect x="42" y="22" width="33" height="15" rx="2" fill="#fff" stroke="#ddd"/><rect x="5" y="40" width="33" height="15" rx="2" fill="#fff" stroke="#ddd"/><rect x="42" y="40" width="33" height="15" rx="2" fill="#fff" stroke="#ddd"/></svg>';
+ if(cls=="tb")return '<svg viewBox="0 0 80 60" width="100%"><rect width="80" height="60" fill="#fff"/><circle cx="80" cy="0" r="30" fill="'+c+'" opacity=".16"/><rect x="8" y="9" width="40" height="9" rx="2" fill="#222"/><rect x="8" y="22" width="18" height="4" fill="'+c+'"/><rect x="8" y="32" width="30" height="22" rx="3" fill="#f3eded" stroke="'+c+'"/><rect x="42" y="32" width="30" height="22" rx="3" fill="#f3eded" stroke="'+c+'"/></svg>';
+ return '<svg viewBox="0 0 80 60" width="100%"><rect width="80" height="60" fill="#fbfaf8"/><rect x="26" y="8" width="28" height="6" rx="2" fill="#222"/><line x1="10" y1="18" x2="70" y2="18" stroke="'+c+'" stroke-width="2"/><rect x="16" y="24" width="48" height="13" rx="2" fill="#eee"/><rect x="12" y="43" width="4" height="7" fill="'+c+'"/><rect x="20" y="44" width="42" height="3" fill="#ccc"/></svg>';
+}
+function renderLive(){
+ const pv=$("pv");pv.innerHTML="";
+ if(!S.ready){pv.innerHTML='<div class="pv-empty">'+ic("image")+'<p>'+T("liveEmpty")+'</p></div>';return;}
+ const wrap=document.createElement("div");wrap.className="pre-wrap";const stage=document.createElement("div");stage.id="stage";wrap.appendChild(stage);pv.appendChild(wrap);
+ const el=buildPoster(stage,true);scalePreview(el,wrap,stage);
+}
+function scalePreview(el,wrap,stage){const avail=wrap.clientWidth-28;const w=parseInt(el.style.width);const sc=Math.min(1,avail/w);stage.style.transform="scale("+sc+")";stage.style.height=(parseInt(el.style.height)*sc)+"px";}
+addEventListener("resize",()=>{const w=$("pv").querySelector(".pre-wrap"),s=$("stage"),el=s&&s.querySelector(".poster");if(el)scalePreview(el,w,s);});
+
+/* ===================== wire ===================== */
+let AIMODE="paste";
+function wire(){
+ $("ed").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v,b));
+ const ph=$("photoin");if(ph)ph.onchange=()=>pickImg(ph,d=>{S.photo=d;save();renderLive();});
+ const lg=$("logoin");if(lg)lg.onchange=()=>pickImg(lg,d=>{S.logo=d;save();renderLive();});
+}
+function act(a,v,btn){
+ if(a=="ui"){setUI(v);return;}
+ if(a=="help"){openHelp();return;}
+ if(a=="back"){view="home";render();return;}
+ if(a=="create"){view="create";render();return;}
+ if(a=="edit"){view="edit";render();return;}
+ if(a=="upload"){doUploadFile();return;}
+ if(a=="mode"){AIMODE=v;render();return;}
+ if(a=="make"){makePoster();return;}
+ if(a=="copyp"){const t=aiPrompt(window.__topic||"");navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{if(btn){btn.innerHTML=T("copied");}});return;}
+ if(a=="gen"){doGenerate();return;}
+ if(a=="tpl"){S.stpl=v;save();render();return;}
+ if(a=="col"){S.color=v;save();render();return;}
+}
+function pickImg(input,cb){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.85));};im.src=r.result;};r.readAsDataURL(f);}
+
+/* ===================== create flow ===================== */
+function makePoster(){
+ window.__topic=($("topic")&&$("topic").value||"").trim();
+ if(!window.__topic){alert(T("noTopic"));return;}
+ const pr=aiPrompt(window.__topic),box=$("genbox");box.style.display="";
+ if(AIMODE=="ai"){box.innerHTML='<p class="hint">'+T("gen")+'</p>';doGenerate(pr);}
+ else{box.innerHTML='<label>'+T("step1")+'</label><div class="promptbox">'+e(pr)+'</div><button class="pri" data-a="copyp" style="margin:8px 0">'+ic("copy")+T("copyP")+'</button><label>'+T("step2")+'</label><textarea class="inp" id="paste" placeholder="'+T("pastePh")+'"></textarea><button class="pri big" data-a="gen" style="margin-top:10px">'+T("build")+'</button>';wire();}
+}
+async function doGenerate(pr){
+ let raw;
+ if(AIMODE=="ai"){try{raw=await ACodes.aiGen(pr||aiPrompt(window.__topic||""));}catch(x){$("genbox").innerHTML='<p class="hint">'+T("aiFail")+'</p>';return;}}
+ else{raw=($("paste")&&$("paste").value||"").trim();if(!raw){alert(T("noPaste"));return;}}
+ const SCR=detectScript(raw);if(SCR){S.dir="rtl";S.rlang=SCR;S.font="Vazirmatn";}else{S.dir="ltr";S.rlang="";S.font="";}
+ const r=parsePoster(raw);if(!r.sections.length){alert(T("badFmt"));return;}
+ S.info.title=r.title||S.info.title;S.sections=r.sections;S.ready=true;save();
+ view="edit";document.body.dataset.tab="pv";render();
+}
+function doUploadFile(){const i=document.createElement("input");i.type="file";i.accept=".txt,.md,text/plain";i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{AIMODE="paste";const raw=String(r.result).trim();const SCR=detectScript(raw);if(SCR){S.dir="rtl";S.rlang=SCR;S.font="Vazirmatn";}else{S.dir="ltr";S.rlang="";S.font="";}const rr=parsePoster(raw);if(!rr.sections.length){alert(T("badFmt"));return;}S.info.title=rr.title||S.info.title;S.sections=rr.sections;S.ready=true;save();view="edit";document.body.dataset.tab="pv";render();};r.readAsText(f);};i.click();}
+
+/* ===================== language ===================== */
+const UIKEY="pb-ui-lang";try{const v=localStorage.getItem(UIKEY);if(v=="ckb"||v=="ar")UIL=v;}catch(x){}
+function applyUI(){const h=document.documentElement;h.lang=UIL;h.dir=UIL=="en"?"ltr":"rtl";}
+function setUI(l){UIL=l;try{localStorage.setItem(UIKEY,l)}catch(x){}applyUI();render();}
+
+/* ===================== help ===================== */
+function openHelp(){if($("hw"))return;document.documentElement.classList.add("hw-lock");const H=HELP[UIL]||HELP.en;const o=document.createElement("div");o.id="hw";o.dir=UIL=="en"?"ltr":"rtl";
+ o.innerHTML='<div class="hw-sheet"><div class="hw-top"><b>'+H.h+'</b><button class="hw-x" data-x>'+ic("x")+'</button></div><ol class="hw-steps">'+H.s.map((s,i)=>'<li><span class="hw-n">'+(i+1)+'</span><div><b>'+e(s[0])+'</b><p>'+e(s[1])+'</p></div></li>').join("")+'</ol><div class="hw-tip">'+e(H.tip)+'</div></div>';
+ o.addEventListener("click",ev=>{if(ev.target===o||ev.target.closest("[data-x]"))closeHelp();});document.body.appendChild(o);
+}
+function closeHelp(){const o=$("hw");if(o)o.remove();document.documentElement.classList.remove("hw-lock");}
+
+/* ===================== nav + download ===================== */
+$("nav").addEventListener("click",ev=>{const b=ev.target.closest(".tab");if(!b)return;document.body.dataset.tab=b.dataset.t;$("nav").querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t===b));if(b.dataset.t=="pv")renderLive();});
+
+/* ===================== PDF export ===================== */
+async function exportPDF(){
+ if(!S.ready){alert(T("liveEmpty"));return;}
+ await window.__abLib("html2canvas");await window.__abLib("jspdf");
+ const t=tplOf(S.stpl),W=t[4][0],H=t[4][1];
+ const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-10000px;top:0";document.body.appendChild(holder);
+ const el=buildPoster(holder,false);
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ const IOS=document.documentElement.classList.contains("ios");
+ const canvas=await html2canvas(el,{scale:IOS?2:2.5,backgroundColor:"#ffffff",useCORS:true,logging:false,width:W,height:H,windowWidth:W,windowHeight:H,onclone:d=>pdfResolveColors(d)});
+ holder.remove();
+ const jsPDF=window.jspdf.jsPDF;const pdf=new jsPDF({orientation:W>=H?"landscape":"portrait",unit:"px",format:[W,H]});
+ pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",0,0,W,H);
+ pdf.save((S.info.title||"poster").replace(/[^\w؀-ۿ -]+/g,"").slice(0,40).trim()+".pdf");
+}
+function pdfResolveColors(d){try{
+ const cv=d.createElement("canvas");cv.width=cv.height=2;const cx=cv.getContext("2d",{willReadFrequently:true});
+ const MOD=/\b(?:color|color-mix|lab|lch|oklab|oklch|hwb)\(/;
+ const toRGB=expr=>{cx.fillStyle="#010203";cx.fillStyle=expr;if(cx.fillStyle==="#010203"&&!/^#010203$/i.test(expr.trim()))return expr;cx.clearRect(0,0,2,2);cx.fillRect(0,0,2,2);const p=cx.getImageData(0,0,1,1).data;return "rgba("+p[0]+","+p[1]+","+p[2]+","+(p[3]/255).toFixed(3)+")";};
+ const fix=val=>{let out="",i=0;while(i<val.length){const m=val.slice(i).match(MOD);if(!m){out+=val.slice(i);break}const j=i+m.index;out+=val.slice(i,j);let k=j+m[0].length,depth=1;while(k<val.length&&depth>0){const ch=val[k];if(ch==="(")depth++;else if(ch===")")depth--;k++}out+=toRGB(val.slice(j,k));i=k}return out;};
+ const PROPS={backgroundImage:"background-image",backgroundColor:"background-color",borderTopColor:"border-top-color",borderRightColor:"border-right-color",borderBottomColor:"border-bottom-color",borderLeftColor:"border-left-color",boxShadow:"box-shadow",color:"color",outlineColor:"outline-color"};
+ const extra=[];let uid=0;
+ d.querySelectorAll(".poster, .poster *").forEach(el=>{const cs=getComputedStyle(el);for(const p in PROPS){const v=cs[p];if(v&&MOD.test(v))try{el.style.setProperty(PROPS[p],fix(v))}catch(_){}}
+  ["::before","::after"].forEach(pe=>{let pcs;try{pcs=getComputedStyle(el,pe)}catch(_){return}if(!pcs||!pcs.content||pcs.content==="none")return;const decls=[];for(const p in PROPS){const v=pcs[p];if(v&&MOD.test(v)){try{decls.push(PROPS[p]+":"+fix(v)+" !important")}catch(_){}}}if(decls.length){const cls="pdfpe"+(uid++);el.classList.add(cls);extra.push("."+cls+pe+"{"+decls.join(";")+"}")}});
+ });
+ if(extra.length){const st=d.createElement("style");st.textContent=extra.join("");(d.head||d.documentElement).appendChild(st);}
+ if(d.querySelector(".poster.rtl")){const fs=d.createElement("style");fs.textContent='.poster.rtl *{letter-spacing:normal !important;word-spacing:normal !important}.poster.rtl h1,.poster.rtl h2,.poster.rtl h3{font-family:var(--af,Vazirmatn),"Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif !important;direction:rtl !important}';(d.head||d.documentElement).appendChild(fs);}
+}catch(x){console.warn("pdfResolveColors",x);}}
+
+$("bpdf").onclick=()=>{if(!window.ACodes){exportPDF().catch(x=>{console.error(x);alert("Export failed.");});return;}ACodes.gate(async()=>{try{await exportPDF();}catch(x){console.error(x);alert("Export failed.");}});};
+
+/* ===================== init ===================== */
+applyUI();render();
+if(window.ACodes)ACodes.init({app:"poster",ver:"P"+window.APP_VERSION,lang:()=>UIL,onChange:()=>{if(view=="home")render();}});
+</script>
+</body>
+</html>
