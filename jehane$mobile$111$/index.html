@@ -784,6 +784,8 @@ select.filter-input { cursor: pointer; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
 .lock-overlay {
+  touch-action: none;
+  overscroll-behavior: none;
   position: fixed;
   inset: 0;
   background: var(--bg);
@@ -1400,6 +1402,225 @@ kbd {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
 }
+
+/* قوفڵکردنی پاشبنەما کاتێک شاشەی پاسۆرد دیارە */
+html.app-locked, html.app-locked body { overflow: hidden !important; overscroll-behavior: none; }
+html.app-locked body { position: fixed; top: 0; left: 0; right: 0; width: 100%; }
+
+/* ── INVOICE BUILDER (دروستکردنی وەصڵ) ── */
+.inv-section {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.inv-section-title {
+  font-size: 13px; font-weight: 700; color: var(--text);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.inv-section-title i { color: var(--primary); font-size: 16px; }
+.inv-section-title .inv-title-actions { margin-right: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.inv-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.inv-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.inv-search-wrap { position: relative; margin-bottom: 12px; }
+.inv-search-wrap > i {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--text3); font-size: 16px; pointer-events: none;
+}
+.inv-search-wrap .form-control { padding-right: 38px; }
+.inv-results {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  max-height: 300px; overflow-y: auto;
+  z-index: 60; display: none;
+}
+.inv-pick {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; cursor: pointer; font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.inv-pick:last-child { border-bottom: none; }
+.inv-pick:hover { background: var(--card-hover); }
+.inv-pick img, .inv-pick .inv-ph {
+  width: 34px; height: 34px; border-radius: 6px; object-fit: cover; flex-shrink: 0;
+  background: var(--bg); display: flex; align-items: center; justify-content: center; color: var(--text3);
+}
+.inv-pick-info { flex: 1; min-width: 0; }
+.inv-pick-name { font-weight: 600; }
+.inv-pick-sub { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+.inv-item {
+  background: var(--bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.inv-item.gift { border-color: rgba(0,217,166,0.4); }
+.inv-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.inv-item-idx {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: var(--primary-light); color: var(--primary);
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.inv-item-img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+.inv-item-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 2fr 0.7fr 1fr auto auto;
+  gap: 8px; align-items: end;
+}
+.inv-item-grid label { font-size: 11px; color: var(--text3); display: block; margin-bottom: 3px; }
+.inv-item .form-control { padding: 8px 10px; font-size: 13px; }
+.inv-gift-check {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; cursor: pointer; white-space: nowrap; padding: 9px 0;
+}
+.inv-gift-check input { width: 16px; height: 16px; cursor: pointer; }
+.inv-line-total {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px;
+  padding: 9px 0; white-space: nowrap; color: var(--primary); min-width: 80px; text-align: left;
+}
+.inv-sum-box {
+  background: var(--primary-light);
+  border: 1px solid rgba(108,99,255,0.25);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.inv-sum-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 6px 0; font-size: 13px;
+  border-bottom: 1px dashed var(--border);
+}
+.inv-sum-row:last-child { border-bottom: none; }
+.inv-sum-total { font-size: 20px; font-weight: 800; color: var(--primary); font-family: 'Space Grotesk', sans-serif; }
+.inv-words { font-size: 12px; color: var(--text2); margin-top: 2px; line-height: 1.6; }
+.inv-hint {
+  font-size: 12px; padding: 8px 12px; border-radius: 8px;
+  background: var(--info-light); color: var(--info);
+  margin-top: 10px; display: none; line-height: 1.6;
+}
+.inv-local-banner {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 12.5px; line-height: 1.7;
+  background: var(--warning-light); color: var(--text);
+  border: 1px solid rgba(247,183,49,0.3);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px; margin-bottom: 16px;
+}
+.inv-local-banner i { color: var(--warning); font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+.inv-empty-items {
+  text-align: center; padding: 22px 10px; font-size: 13px; color: var(--text3);
+  border: 1px dashed var(--card-border); border-radius: 10px;
+}
+.inv-terms-details summary {
+  cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text);
+  list-style: none; display: flex; align-items: center; gap: 6px;
+}
+.inv-terms-details summary::-webkit-details-marker { display: none; }
+.inv-terms-details summary i { color: var(--primary); font-size: 16px; }
+.inv-preview-wrap { position: relative; width: 100%; overflow: hidden; background: #fff; border-radius: 10px; min-height: 200px; }
+.inv-preview-frame { position: absolute; top: 0; left: 0; width: 820px; height: 1160px; border: none; background: #fff; display: block; transform-origin: 0 0; }
+.inv-logo-preview {
+  width: 120px; height: 60px; border-radius: 8px;
+  background: #fff; border: 1px solid var(--card-border);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+}
+.inv-logo-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.inv-title-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+/* مۆداڵەکانی وەصڵ: سەر و خوارەوە جێگیرن، تەنها ناوەڕاست سکرۆڵ دەبێت */
+.modal.inv-modal {
+  display: flex; flex-direction: column;
+  max-height: 92vh;
+  max-height: calc(100dvh - 40px);
+  overflow: hidden;
+}
+.inv-modal .modal-header, .inv-modal .modal-footer { flex-shrink: 0; }
+.inv-modal .modal-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+html.inv-modal-open, html.inv-modal-open body { overflow: hidden !important; overscroll-behavior: none; }
+.inv-item-thumb {
+  width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; cursor: pointer;
+  border: 1px dashed var(--card-border); background: var(--card);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  color: var(--text3); font-size: 20px; padding: 0; position: relative;
+}
+.inv-item-thumb.has-img { border-style: solid; background: #fff; }
+.inv-item-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.inv-item-thumb:hover { border-color: var(--primary); color: var(--primary); }
+.inv-gal-title { font-size: 13px; font-weight: 700; margin: 14px 0 10px; display: flex; align-items: center; gap: 6px; }
+.inv-gal-title i { color: var(--primary); font-size: 16px; }
+.inv-gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.inv-gal-tile {
+  position: relative; cursor: pointer; border-radius: 10px; padding: 6px;
+  background: var(--card); border: 1px solid var(--card-border); transition: all var(--transition);
+}
+.inv-gal-tile:hover { border-color: var(--primary); transform: translateY(-2px); }
+.inv-gal-img { aspect-ratio: 1/1; border-radius: 7px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.inv-gal-img img { width: 100%; height: 100%; object-fit: contain; }
+.inv-gal-name { font-size: 11px; color: var(--text2); margin-top: 5px; text-align: center; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.inv-gal-del {
+  position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
+  border: none; background: var(--danger); color: #fff; font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.inv-gal-empty { font-size: 12.5px; color: var(--text3); padding: 14px; text-align: center; border: 1px dashed var(--card-border); border-radius: 10px; line-height: 1.7; }
+.inv-gal-status { display: none; align-items: center; gap: 8px; font-size: 12.5px; color: var(--primary); margin-bottom: 10px; }
+.inv-gal-status .loading-spinner { width: 18px; height: 18px; border-width: 2px; }
+/* مۆبایل (iPhone/Android): مۆداڵی وەصڵ وەک پەڕەیەکی ئاسایی دەکرێتەوە و خودی پەڕەکە سکرۆڵ دەبێت،
+   هەموو بەشەکانی تری سیستەم لە پشتەوە دەشاردرێنەوە (بلۆک دەبن) */
+html.inv-sheet-mode .main,
+html.inv-sheet-mode #fabBtn,
+html.inv-sheet-mode #fabMenu,
+html.inv-sheet-mode #saleStickyBar,
+html.inv-sheet-mode .offline-banner { display: none !important; }
+html.inv-sheet-mode .modal-overlay.open:not(.inv-sheet-active) { display: none !important; }
+html.inv-sheet-mode .modal-overlay.inv-sheet-active {
+  position: relative !important; inset: auto !important;
+  display: block !important; min-height: 100vh;
+  padding: 0 !important; overflow: visible !important;
+  background: var(--bg2) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  opacity: 1 !important; pointer-events: all !important; transition: none !important;
+}
+html.inv-sheet-mode .modal-overlay.inv-sheet-active > .modal {
+  display: block !important; width: 100% !important; max-width: none !important;
+  min-height: 100vh; max-height: none !important; height: auto !important;
+  overflow: visible !important; transform: none !important;
+  margin: 0 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important;
+}
+html.inv-sheet-mode .inv-sheet-active .modal-body { overflow: visible !important; max-height: none !important; }
+html.inv-sheet-mode .inv-sheet-active .modal-header { position: sticky; top: 0; z-index: 30; background: var(--bg2); }
+html.inv-sheet-mode .inv-sheet-active .modal-footer { position: sticky; bottom: 0; z-index: 30; background: var(--bg2); }
+@media (max-width: 768px) {
+  .inv-title-btns { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .page-title .inv-title-btns .btn { width: 100%; justify-content: center; padding: 12px 8px; font-size: 13px; }
+  .inv-modal .modal-header {
+    padding: 12px 14px; position: sticky; top: 0; z-index: 20;
+    background: var(--bg2); padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  .inv-modal .modal-body { padding: 12px; overflow: visible; }
+  .inv-modal .modal-footer {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px;
+    position: sticky; bottom: 0; z-index: 20; background: var(--bg2);
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .inv-modal .modal-footer .btn { width: 100%; justify-content: center; padding: 11px 6px; font-size: 12.5px; }
+  .inv-grid-3, .inv-grid-4 { grid-template-columns: 1fr 1fr; }
+  .inv-item-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .inv-grid-3, .inv-grid-4 { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -1605,6 +1826,10 @@ kbd {
  <div class="app-launch-card" id="appCard-barcode" style="--app-color:#FB923C" onclick="navigate(null,'barcode')">
   <div class="app-launch-icon"><i class="ti ti-barcode"></i></div>
   <div class="app-launch-name">بارکۆد</div>
+</div>
+<div class="app-launch-card" id="appCard-invoices" style="--app-color:#E8891C" onclick="navigate(null,'invoices')">
+  <div class="app-launch-icon"><i class="ti ti-file-invoice"></i></div>
+  <div class="app-launch-name">دروستکردنی وەصڵ <span class="app-launch-badge" id="appBadge-invoices">0</span></div>
 </div>
 <div class="app-launch-card" id="appCard-settings" style="--app-color:#8B95A5" onclick="navigate(null,'settings')">
   <div class="app-launch-icon"><i class="ti ti-settings"></i></div>
@@ -2450,6 +2675,45 @@ kbd {
               <th>بڕ</th><th>تێبینی</th><th>بەروار</th><th>کردار</th>
             </tr></thead>
             <tbody id="expenseBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ═══════════════════════ INVOICES (دروستکردنی وەصڵ) ═══════════════════════ -->
+    <div class="page" id="page-invoices">
+      <div class="page-title">
+        <div><h2>دروستکردنی وەصڵ</h2><p>دروستکردن، دەستکاری و چاپکردنی وەصڵی گەورەی A4</p></div>
+        <div class="inv-title-btns">
+          <button class="btn btn-primary" onclick="invOpenEditor()"><i class="ti ti-plus"></i> وەصڵی نوێ</button>
+          <button class="btn btn-ghost" onclick="invOpenSettings()"><i class="ti ti-adjustments"></i> ڕێکخستنی وەصڵ</button>
+        </div>
+      </div>
+      <div id="invLocalBanner"></div>
+      <div class="stats-grid" id="invStatsGrid"></div>
+      <div class="filters-bar">
+        <input class="filter-input" style="min-width:240px" type="text" placeholder="گەڕان: ناو، ژمارە، تەلەفۆن، کاڵا، IMEI..." id="invSearch" oninput="renderInvoices()">
+        <select class="filter-input" id="invPeriodFilter" onchange="renderInvoices()">
+          <option value="">هەموو کاتەکان</option>
+          <option value="today">ئەمڕۆ</option>
+          <option value="week">ئەم هەفتەیە</option>
+          <option value="month">ئەم مانگە</option>
+          <option value="year">ئەم ساڵە</option>
+        </select>
+        <select class="filter-input" id="invStatusFilter" onchange="renderInvoices()">
+          <option value="">هەموو وەصڵەکان</option>
+          <option value="debt">ئەوانەی قەرزیان ماوە</option>
+          <option value="paid">تەواو دراوە</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>ژمارە</th><th>جۆر</th><th>کڕیار</th><th>تەلەفۆن</th><th>کاڵاکان</th><th>کۆی گشتی</th><th>ماوە</th><th>بەروار</th><th>کردار</th>
+            </tr></thead>
+            <tbody id="invBody"></tbody>
           </table>
         </div>
       </div>
@@ -3391,6 +3655,260 @@ kbd {
   </div>
 </div>
 
+
+<!-- INVOICE EDITOR MODAL (دروستکردنی وەصڵ) -->
+<div class="modal-overlay" id="invEditorModal">
+  <div class="modal inv-modal" style="max-width:940px">
+    <div class="modal-header">
+      <h3 id="invEditorTitle"><i class="ti ti-file-invoice" style="color:var(--primary)"></i> وەصڵی نوێ</h3>
+      <button class="modal-close" onclick="invCloseEditor()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+
+      <!-- زانیاری وەصڵ -->
+      <div class="inv-section">
+        <div class="inv-section-title"><i class="ti ti-file-description"></i> زانیاری وەصڵ</div>
+        <div class="inv-grid-3">
+          <div class="form-group">
+            <label>جۆری وەصڵ</label>
+            <select class="form-control" id="invDocType" onchange="invFormChanged()">
+              <option>فرۆشتن</option>
+              <option>پێشنیاری نرخ</option>
+              <option>گەڕاندنەوە</option>
+              <option>کڕین</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ژمارەی وەصڵ <span class="td-muted" style="font-weight:500">(خۆکار)</span></label>
+            <input class="form-control" id="invNumber" type="number" min="1" oninput="invFormChanged()">
+          </div>
+          <div class="form-group">
+            <label>بەروار و کات</label>
+            <input class="form-control" id="invDate" type="datetime-local" onchange="invFormChanged()">
+          </div>
+        </div>
+        <div class="inv-grid-3" style="margin-top:12px">
+          <div class="form-group">
+            <label>دراوی وەصڵ</label>
+            <select class="form-control" id="invCurrency" onchange="invCurrencyChanged()">
+              <option value="usd">دۆلار ($)</option>
+              <option value="iqd">دینار (د.ع)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>نرخی $1 بە دینار</label>
+            <input class="form-control" id="invRate" type="number" min="0" placeholder="نموونە: 1500" oninput="invFormChanged()">
+          </div>
+          <div class="form-group">
+            <label>ئامادەکراو لەلایەن (فرۆشیار)</label>
+            <input class="form-control" id="invSellerName" placeholder="ناوی فرۆشیار" oninput="invFormChanged()">
+          </div>
+        </div>
+        <div class="inv-grid-3" style="margin-top:12px">
+          <div class="form-group">
+            <label>تەلەفۆنی فرۆشیار</label>
+            <input class="form-control" id="invSellerPhone" placeholder="07xx xxx xxxx" oninput="invFormChanged()">
+          </div>
+        </div>
+      </div>
+
+      <!-- کڕیار -->
+      <div class="inv-section">
+        <div class="inv-section-title"><i class="ti ti-user"></i> زانیاری کڕیار</div>
+        <div class="inv-grid-4">
+          <div class="form-group">
+            <label>ناوی کڕیار / دوکان</label>
+            <input class="form-control" id="invCustName" list="invCustList" placeholder="ناوی کڕیار" oninput="invFormChanged()" onchange="invCustomerChanged()">
+            <datalist id="invCustList"></datalist>
+          </div>
+          <div class="form-group">
+            <label>کۆدی کڕیار <span class="td-muted" style="font-weight:500">(خۆکار)</span></label>
+            <input class="form-control" id="invCustCode" placeholder="دوای نووسینی ناو دروست دەبێت" oninput="this.dataset.auto='0';invFormChanged()">
+          </div>
+          <div class="form-group">
+            <label>ژمارەی تەلەفۆن</label>
+            <input class="form-control" id="invCustPhone" placeholder="07xx xxx xxxx" oninput="invFormChanged()">
+          </div>
+          <div class="form-group">
+            <label>ناونیشان</label>
+            <input class="form-control" id="invCustAddress" placeholder="شار / گەڕەک" oninput="invFormChanged()">
+          </div>
+        </div>
+        <div class="inv-hint" id="invCustHint"></div>
+      </div>
+
+      <!-- کاڵاکان -->
+      <div class="inv-section">
+        <div class="inv-section-title">
+          <i class="ti ti-package"></i> کاڵاکان
+          <div class="inv-title-actions">
+            <button class="btn btn-ghost btn-sm" type="button" onclick="invAddCustomItem()"><i class="ti ti-plus"></i> ڕیزی دەستی</button>
+          </div>
+        </div>
+        <div class="inv-search-wrap">
+          <i class="ti ti-search"></i>
+          <input class="form-control" id="invItemSearch" autocomplete="off"
+            placeholder="ناوی کاڵا، مۆدێل یان بارکۆد بنووسە/سکان بکە و Enter دابگرە..."
+            oninput="invSearchProducts()" onkeydown="invItemSearchKey(event)" onfocus="invSearchProducts()"
+            onblur="setTimeout(()=>{document.getElementById('invItemResults').style.display='none'},180)">
+          <div class="inv-results" id="invItemResults"></div>
+        </div>
+        <div id="invItemsList"></div>
+      </div>
+
+      <!-- پارەدان و کۆی گشتی -->
+      <div class="inv-section">
+        <div class="inv-section-title"><i class="ti ti-calculator"></i> پارەدان و کۆی گشتی</div>
+        <div class="form-row">
+          <div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label>داشکاندن (<span class="inv-cur-label">$</span>)</label>
+              <input class="form-control" id="invDiscount" type="number" min="0" placeholder="0" oninput="invFormChanged()">
+            </div>
+            <div class="form-group">
+              <label>بڕی دراو (<span class="inv-cur-label">$</span>)</label>
+              <input class="form-control" id="invPaid" type="number" min="0" placeholder="0" oninput="invFormChanged()">
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" type="button" onclick="invSetPaid('full')"><i class="ti ti-circle-check"></i> تەواو دراوە</button>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="invSetPaid('none')"><i class="ti ti-credit-card"></i> هەمووی قەرزە</button>
+            </div>
+          </div>
+          <div class="inv-sum-box" id="invSummary"></div>
+        </div>
+      </div>
+
+      <!-- تێبینی و مەرجەکان -->
+      <div class="inv-section">
+        <div class="form-group" style="margin-bottom:12px">
+          <label>تێبینی سەر وەصڵ (ئارەزوومەندانە)</label>
+          <textarea class="form-control" id="invNotes" placeholder="تێبینی تایبەت بەم وەصڵە..." oninput="invFormChanged()" style="min-height:60px"></textarea>
+        </div>
+        <details class="inv-terms-details">
+          <summary><i class="ti ti-shield-check"></i> مەرجەکانی گەرەنتی (کوردی / عربي / English) <span class="td-muted" style="font-weight:400;font-size:11.5px">— کلیک بکە بۆ دەستکاری</span></summary>
+          <div class="form-grid" style="margin-top:12px">
+            <div class="form-group"><label>کوردی</label><textarea class="form-control" id="invTermsKu" oninput="invFormChanged()"></textarea></div>
+            <div class="form-group"><label>عربي</label><textarea class="form-control" id="invTermsAr" oninput="invFormChanged()"></textarea></div>
+            <div class="form-group"><label>English</label><textarea class="form-control" id="invTermsEn" dir="ltr" oninput="invFormChanged()"></textarea></div>
+            <div class="form-group"><label>تێبینی کۆتایی</label><textarea class="form-control" id="invExtraNote" oninput="invFormChanged()"></textarea></div>
+            <div><button class="btn btn-ghost btn-sm" type="button" onclick="invResetTerms()"><i class="ti ti-refresh"></i> گەڕاندنەوە بۆ مەرجە بنەڕەتییەکان</button></div>
+          </div>
+        </details>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="invCloseEditor()">هەڵوەشاندنەوە</button>
+      <button class="btn btn-ghost" onclick="invPreviewDraft()"><i class="ti ti-eye"></i> پێشبینین</button>
+      <button class="btn btn-success" id="invSaveBtn" onclick="invSave(false)"><i class="ti ti-device-floppy"></i> پاشەکەوتکردن</button>
+      <button class="btn btn-primary" id="invSavePrintBtn" onclick="invSave(true)"><i class="ti ti-printer"></i> پاشەکەوت و چاپکردن</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE IMAGE GALLERY MODAL -->
+<div class="modal-overlay" id="invGalleryModal">
+  <div class="modal inv-modal" style="max-width:760px">
+    <div class="modal-header">
+      <h3><i class="ti ti-photo" style="color:var(--primary)"></i> وێنەی کاڵا <span class="td-muted" style="font-size:12px;font-weight:500" id="invGalleryItemName"></span></h3>
+      <button class="modal-close" onclick="closeModal('invGalleryModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="file" id="invGalleryFile" accept="image/*" style="display:none" onchange="invGalleryUpload(event)">
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:12px">
+        <button class="btn btn-primary" type="button" style="justify-content:center" onclick="document.getElementById('invGalleryFile').click()"><i class="ti ti-upload"></i> ئەپلۆدکردنی وێنە (کامێرا / گەلەری)</button>
+        <button class="btn btn-ghost" type="button" style="justify-content:center" onclick="invGalleryPick('')"><i class="ti ti-photo-off"></i> بێ وێنە</button>
+      </div>
+      <div class="inv-gal-status" id="invGalleryStatus"><div class="loading-spinner"></div> وێنەکە ئامادە و ئەپلۆد دەکرێت...</div>
+      <input class="form-control" id="invGallerySearch" placeholder="گەڕان لە وێنەکان..." oninput="invRenderGallery()">
+      <div id="invGalleryBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE PREVIEW MODAL -->
+<div class="modal-overlay" id="invPreviewModal">
+  <div class="modal inv-modal" style="max-width:900px">
+    <div class="modal-header">
+      <h3><i class="ti ti-eye" style="color:var(--primary)"></i> پێشبینینی وەصڵ</h3>
+      <button class="modal-close" onclick="closeModal('invPreviewModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" style="padding:12px">
+      <div class="inv-preview-wrap" id="invPreviewWrap"><iframe class="inv-preview-frame" id="invPreviewFrame" scrolling="no"></iframe></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('invPreviewModal')">داخستن</button>
+      <button class="btn btn-primary" onclick="invPrintFromPreview()"><i class="ti ti-printer"></i> چاپکردن</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE SETTINGS MODAL -->
+<div class="modal-overlay" id="invSettingsModal">
+  <div class="modal inv-modal" style="max-width:640px">
+    <div class="modal-header">
+      <h3><i class="ti ti-adjustments" style="color:var(--primary)"></i> ڕێکخستنی وەصڵ</h3>
+      <button class="modal-close" onclick="closeModal('invSettingsModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>لۆگۆ (وێنە)</label>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="inv-logo-preview" id="invSetLogoPreview"></div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <input type="file" id="invSetLogoFile" accept="image/*" style="display:none" onchange="invLogoSelected(event)">
+              <button class="btn btn-ghost btn-sm" type="button" onclick="document.getElementById('invSetLogoFile').click()"><i class="ti ti-upload"></i> هەڵبژاردنی لۆگۆ</button>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="invRemoveLogo()"><i class="ti ti-x"></i> لابردنی لۆگۆ</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>دەقی لۆگۆ (ئەگەر وێنە نەبێت)</label>
+            <input class="form-control" id="invSetLogoText" placeholder="نموونە: ONE STORE">
+          </div>
+          <div class="form-group">
+            <label>ڕەنگی وەصڵ</label>
+            <input class="form-control" id="invSetAccent" type="color" style="height:44px;padding:4px;cursor:pointer">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>سەردێڕی خشتە</label>
+            <input class="form-control" id="invSetBarTitle" placeholder="پێداچوونەوەی پسووڵە">
+          </div>
+          <div class="form-group">
+            <label>تەلەفۆنی بنەڕەتی فرۆشیار</label>
+            <input class="form-control" id="invSetSellerPhone" placeholder="07xx xxx xxxx">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>دراوی بنەڕەتی</label>
+            <select class="form-control" id="invSetCurrency">
+              <option value="usd">دۆلار ($)</option>
+              <option value="iqd">دینار (د.ع)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>نرخی بنەڕەتی $1 بە دینار</label>
+            <input class="form-control" id="invSetRate" type="number" min="0">
+          </div>
+        </div>
+        <div class="form-group"><label>مەرجی گەرەنتی — کوردی</label><textarea class="form-control" id="invSetTermsKu"></textarea></div>
+        <div class="form-group"><label>مەرجی گەرەنتی — عربي</label><textarea class="form-control" id="invSetTermsAr"></textarea></div>
+        <div class="form-group"><label>Warranty Terms — English</label><textarea class="form-control" id="invSetTermsEn" dir="ltr"></textarea></div>
+        <div class="form-group"><label>تێبینی کۆتایی</label><textarea class="form-control" id="invSetExtraNote"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('invSettingsModal')">هەڵوەشاندنەوە</button>
+      <button class="btn btn-primary" id="invSetSaveBtn" onclick="invSaveSettings()"><i class="ti ti-check"></i> پاشەکەوتکردن</button>
+    </div>
+  </div>
+</div>
+
 <!-- IMAGE FULLSCREEN MODAL -->
 <div class="modal-overlay" id="imageFullscreenModal" onclick="closeModal('imageFullscreenModal')" style="background:rgba(0,0,0,0.9)">
   <img id="fullscreenImg" src="" style="max-width:95%;max-height:95vh;border-radius:8px;object-fit:contain">
@@ -3829,7 +4347,7 @@ const DB = {
 const pageNames = { 
   apps:'سەرەکی', dashboard:'داشبۆرد', inventory:'کاڵا', sales:'فرۆشتن', 
   repairs:'چاکسازی', debts:'قەرزەکان', reports:'ڕاپۆرتەکان', 
-  plans:'پلانەکان', expenses:'خەرجییەکان', barcode:'بارکۆد', settings:'ڕێکخستن'
+  plans:'پلانەکان', expenses:'خەرجییەکان', barcode:'بارکۆد', invoices:'دروستکردنی وەصڵ', settings:'ڕێکخستن'
 };
 function navigate(el, page) {
   page = page || el.dataset.page;
@@ -3863,6 +4381,7 @@ function renderPage(p) {
   else if(p==='settings') renderSettings();
   else if(p==='expenses') renderExpenses();
   else if(p==='barcode') renderBarcodePage();
+  else if(p==='invoices') renderInvoicesPage();
 
 }
 // ══════════════════════════════════════════
@@ -4778,7 +5297,7 @@ function suggestProductInfo(name) {
 
 function editProduct(id) { openProductModal(id); }
 async function saveProduct() {
-  if(!can('inventory','delete')) { toast('دەسەڵاتت نیە بۆ سڕینەوە','error'); return; }
+  if(!can('inventory', editProductId ? 'edit' : 'add')) { toast(editProductId ? 'دەسەڵاتت نیە بۆ دەستکاریکردنی کاڵا' : 'دەسەڵاتت نیە بۆ زیادکردنی کاڵا','error'); return; }
   const name=document.getElementById('pName').value.trim();
   const brand=document.getElementById('pBrand').value.trim();
   const cat=document.getElementById('pCategory').value;
@@ -4839,6 +5358,7 @@ async function saveProduct() {
 
 
 async function deleteProduct(id) {
+  if(!can('inventory','delete')) { toast('دەسەڵاتت نیە بۆ سڕینەوەی کاڵا','error'); return; }
   if(!confirm('دڵنیایت لە سڕینەوەی ئەم کاڵایە؟')) return;
   const backup = CACHE.products.find(p=>p.id===id);
   CACHE.products = CACHE.products.filter(p=>p.id!==id);
@@ -5851,26 +6371,33 @@ async function saveDebt() {
 
 
 
-document.addEventListener('fullscreenchange', function() {
-  if(!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch(()=>{});
-  }
-});
+// ئەگەر بەکارهێنەر لە فوڵ سکرین دەرچوو، سیستەم بە خۆکاری دووبارە نایکاتەوە
+// (تەنها بە Ctrl + Enter دەکرێتەوە)
+let fullscreenUserExited = false;
 
+function setFullscreenIcon(cls) {
+  const ic = document.getElementById('fullscreenIcon');
+  if(ic) ic.className = cls;
+}
 
 function toggleFullscreen() {
   if(!document.fullscreenElement) {
-    document.documentElement.requestFullscreen();
-    document.getElementById('fullscreenIcon').className = 'ti ti-minimize';
+    fullscreenUserExited = false;
+    document.documentElement.requestFullscreen().catch(()=>{});
+    setFullscreenIcon('ti ti-minimize');
   } else {
-    document.exitFullscreen();
-    document.getElementById('fullscreenIcon').className = 'ti ti-maximize';
+    fullscreenUserExited = true;
+    document.exitFullscreen().catch(()=>{});
+    setFullscreenIcon('ti ti-maximize');
   }
 }
 
 document.addEventListener('fullscreenchange', function() {
   if(!document.fullscreenElement) {
-    document.getElementById('fullscreenIcon').className = 'ti ti-maximize';
+    fullscreenUserExited = true;
+    setFullscreenIcon('ti ti-maximize');
+  } else {
+    setFullscreenIcon('ti ti-minimize');
   }
 });
 
@@ -5928,14 +6455,15 @@ if(e.ctrlKey && e.key === 'Enter') {
 }
 
 if(e.key === 'Escape') {
-  const anyOpen = ['productModal','repairModal','debtModal','payDebtModal','repairDetailModal','resetAllModal']
-    .some(id => document.getElementById(id).classList.contains('open'));
-  
-  if(anyOpen) {
-    ['productModal','repairModal','debtModal','payDebtModal','repairDetailModal','resetAllModal']
-      .forEach(id => closeModal(id));
+  const openModals = Array.from(document.querySelectorAll('.modal-overlay.open'));
+  if(openModals.length) {
+    // تەنها سەرەوەترین مۆداڵ دادەخرێت (بۆ نموونە گەلەری سەر وەصڵ)
+    const top = openModals[openModals.length - 1];
+    if(top.id === 'barcodeScanModal') closeBarcodeScanner();
+    else if(top.id === 'stocktakeModal') closeStocktakeModal();
+    else closeModal(top.id);
   } else {
-    if(document.fullscreenElement) document.exitFullscreen();
+    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   }
 }
 
@@ -6178,8 +6706,8 @@ async function init() {
   }
 }
 
-const PERM_SECTIONS = ['dashboard','inventory','sales','repairs','debts','plans','expenses','reports','barcode'];
-const PERM_LABELS = {dashboard:'داشبۆرد',inventory:'کاڵا',sales:'فرۆشتن',repairs:'چاکسازی',debts:'قەرزەکان',plans:'پلانەکان',expenses:'خەرجییەکان',reports:'ڕاپۆرتەکان',barcode:'بارکۆد'};
+const PERM_SECTIONS = ['dashboard','inventory','sales','repairs','debts','plans','expenses','reports','barcode','invoices'];
+const PERM_LABELS = {dashboard:'داشبۆرد',inventory:'کاڵا',sales:'فرۆشتن',repairs:'چاکسازی',debts:'قەرزەکان',plans:'پلانەکان',expenses:'خەرجییەکان',reports:'ڕاپۆرتەکان',barcode:'بارکۆد',invoices:'دروستکردنی وەصڵ'};
 
 function can(section, action) {
   if(!currentUser) return false;
@@ -6228,6 +6756,21 @@ let USERS = [];
 let currentUser = null;
 
 // ئەگەر پێشتر چوونەژوورەوە کراوە لەم session-دا، دیسان پینکۆد نەخوازێت
+// قوفڵکردنی سکرۆڵی پاشبنەما تا پاسۆرد دەنووسرێت
+(function lockScrollWhilePin(){
+  const lock = document.getElementById('lockOverlay');
+  if(!lock) return;
+  const sync = () => {
+    const visible = lock.style.display !== 'none' && getComputedStyle(lock).display !== 'none';
+    document.documentElement.classList.toggle('app-locked', visible);
+    if(visible) window.scrollTo(0, 0);
+  };
+  lock.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  lock.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+  new MutationObserver(sync).observe(lock, { attributes: true, attributeFilter: ['style', 'class'] });
+  sync();
+})();
+
 (function restoreSession(){
   const saved = sessionStorage.getItem('ms_current_user');
   if(saved) {
@@ -7420,8 +7963,9 @@ function showFullscreenImage(url) {
 document.addEventListener('click', function(e) {
   // ئەگەر هێشتا قوفڵەکە کراوەیە (پینکۆد داخل نەکراوە)، هیچ مەکە
   if(document.getElementById('lockOverlay').style.display !== 'none') return;
+  if(fullscreenUserExited) return;
   
-  if(!document.fullscreenElement) {
+  if(!document.fullscreenElement && document.documentElement.requestFullscreen) {
     document.documentElement.requestFullscreen().catch(()=>{});
   }
 }, true);
@@ -7891,6 +8435,1324 @@ async function finishStocktake() {
   }
 }
 init();
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  INVOICE BUILDER — دروستکردنی وەصڵ (A4)
+//  داتا لە خشتەی Supabase بە ناوی "invoices" پاشەکەوت دەبێت (id text, data jsonb).
+//  ئەگەر خشتەکە نەبوو یان ئینتەرنێت نەبوو، لەسەر ئەم ئامێرە پاشەکەوت دەبێت
+//  و کاتێک خشتە/ئینتەرنێت بەردەست بوو خۆکارانە sync دەکرێت.
+// ══════════════════════════════════════════════════════════════
+const INV_LS_KEY = 'ms_invoices_v1';
+const INV_LS_SETTINGS = 'ms_invoice_settings_v1';
+const INV_LS_PENDING = 'ms_invoices_pending_v1';
+const INV_SETTINGS_ID = '__settings__';
+
+const INV_DEFAULT_SETTINGS = {
+  logoText: '',
+  logoImage: '',
+  accent: '#E8891C',
+  barTitle: 'پێداچوونەوەی پسووڵە',
+  currency: 'usd',
+  rate: 1500,
+  sellerPhone: '',
+  termsKu: 'مەرجی گەرەنتی: بەپێی ڕێنماییەکانی کۆمپانیای بەرهەمهێنەر، هەموو بەرهەمەکان گەرەنتی ١٢ مانگیان هەیە. لە کاتی هەبوونی هەر کێشەیەک، ئامێرەکە دەنێردرێتەوە بۆ بەشی سێرڤیسی فەرمی و پێویستە چاوەڕێ بکەیت تا کێشەکە چارەسەر دەکرێت. ئەو ئامێرانەی شکاون یان ئاویان تێچووە گەرەنتی نایانگرێتەوە.',
+  termsAr: 'شروط الضمان: وفقاً لتعليمات الشركة المصنّعة، جميع المنتجات مشمولة بضمان لمدة ١٢ شهراً. في حال وجود أي مشكلة يتم إرسال الجهاز إلى مركز الخدمة الرسمي، ويجب الانتظار حتى يتم حل المشكلة. لا يشمل الضمان الأجهزة المكسورة أو التي تعرضت للماء.',
+  termsEn: 'Warranty Terms: According to the manufacturer\'s instructions, all products come with a 12-month warranty. If there is any problem, the device will be sent to the official service center and you will have to wait until the problem is resolved. Broken or water-damaged devices are not covered.',
+  extraNote: 'لە کاتی ڕادەستکردنی کاڵا بە لایەنی دووەم (شۆفێر یان نێردراو)، ئێمە بەرپرسیار نین لە هەر ڕووداوێکی نەخوازراو.'
+};
+
+let INVOICES = [];
+let INV_SETTINGS = { ...INV_DEFAULT_SETTINGS };
+let invRemoteOk = false;
+let invEditing = null;
+let invEditId = null;
+let invLastLoad = 0;
+let invLoading = null;
+let invPreviewInv = null;
+let invSettingsLogoDraft = '';
+
+// ── localStorage helpers ──
+function invLsGet(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+function invLsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) { console.error('invoice storage error', e); } }
+function invPendingGet() { const p = invLsGet(INV_LS_PENDING, null); return (p && Array.isArray(p.upsert) && Array.isArray(p.del)) ? p : { upsert: [], del: [] }; }
+function invMarkPending(type, id) {
+  const p = invPendingGet();
+  p.upsert = p.upsert.filter(x => x !== id);
+  p.del = p.del.filter(x => x !== id);
+  (type === 'del' ? p.del : p.upsert).push(id);
+  invLsSet(INV_LS_PENDING, p);
+}
+
+function invEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function invEscBr(s) { return invEsc(s).replace(/\n/g, '<br>'); }
+
+// ── بارکردن و sync ──
+async function invFlushPending() {
+  const p = invPendingGet();
+  if(!p.upsert.length && !p.del.length) return;
+  const all = invLsGet(INV_LS_KEY, []);
+  const rows = p.upsert.map(id => {
+    if(id === INV_SETTINGS_ID) return { id, data: invLsGet(INV_LS_SETTINGS, {}) };
+    const inv = all.find(x => x.id === id);
+    return inv ? { id, data: inv } : null;
+  }).filter(Boolean);
+  if(rows.length) {
+    const { error } = await sb.from('invoices').upsert(rows);
+    if(error) throw error;
+  }
+  if(p.del.length) {
+    const { error } = await sb.from('invoices').delete().in('id', p.del);
+    if(error) throw error;
+  }
+  invLsSet(INV_LS_PENDING, { upsert: [], del: [] });
+}
+
+async function invLoad() {
+  INVOICES = invLsGet(INV_LS_KEY, []);
+  INV_SETTINGS = { ...INV_DEFAULT_SETTINGS, ...invLsGet(INV_LS_SETTINGS, {}) };
+  if(!navigator.onLine) { invRemoteOk = false; return; }
+  try {
+    await invFlushPending();
+    const { data, error } = await sb.from('invoices').select('id,data');
+    if(error) throw error;
+    invRemoteOk = true;
+    const s = (data || []).find(r => r.id === INV_SETTINGS_ID);
+    if(s && s.data) INV_SETTINGS = { ...INV_DEFAULT_SETTINGS, ...s.data };
+    INVOICES = (data || []).filter(r => r.id !== INV_SETTINGS_ID && r.data).map(r => ({ ...r.data, id: r.id }));
+    invLsSet(INV_LS_KEY, INVOICES);
+    invLsSet(INV_LS_SETTINGS, INV_SETTINGS);
+  } catch(e) {
+    console.warn('invoices: Supabase table unavailable — using local storage', e);
+    invRemoteOk = false;
+  }
+  invLastLoad = Date.now();
+}
+
+function invRefresh(force) {
+  if(invLoading) return invLoading;
+  if(!force && Date.now() - invLastLoad < 8000) return Promise.resolve();
+  invLoading = invLoad().then(() => {
+    invUpdateBadge();
+    if(document.getElementById('page-invoices')?.classList.contains('active')) renderInvoices();
+  }).finally(() => { invLoading = null; });
+  return invLoading;
+}
+
+async function invPersist(inv) {
+  const idx = INVOICES.findIndex(x => x.id === inv.id);
+  if(idx > -1) INVOICES[idx] = inv; else INVOICES.unshift(inv);
+  invLsSet(INV_LS_KEY, INVOICES);
+  if(invRemoteOk && navigator.onLine) {
+    try {
+      const { error } = await sb.from('invoices').upsert({ id: inv.id, data: inv });
+      if(error) throw error;
+      return true;
+    } catch(e) { console.error('invoice save error', e); }
+  }
+  invMarkPending('up', inv.id);
+  return false;
+}
+
+async function invRemove(id) {
+  INVOICES = INVOICES.filter(x => x.id !== id);
+  invLsSet(INV_LS_KEY, INVOICES);
+  if(invRemoteOk && navigator.onLine) {
+    try {
+      const { error } = await sb.from('invoices').delete().eq('id', id);
+      if(error) throw error;
+      return true;
+    } catch(e) { console.error('invoice delete error', e); }
+  }
+  invMarkPending('del', id);
+  return false;
+}
+
+async function invPersistSettings() {
+  invLsSet(INV_LS_SETTINGS, INV_SETTINGS);
+  if(invRemoteOk && navigator.onLine) {
+    try {
+      const { error } = await sb.from('invoices').upsert({ id: INV_SETTINGS_ID, data: INV_SETTINGS });
+      if(error) throw error;
+      return true;
+    } catch(e) { console.error('invoice settings save error', e); }
+  }
+  invMarkPending('up', INV_SETTINGS_ID);
+  return false;
+}
+
+// ── یارمەتیدەرەکان ──
+function invNextNumber() {
+  const nums = INVOICES.map(i => parseInt(i.number) || 0);
+  return (nums.length ? Math.max(...nums) : 1000) + 1;
+}
+function invMoney(n, cur) {
+  const v = Number(n || 0);
+  if(cur === 'iqd') return Math.round(v).toLocaleString('en') + ' د.ع';
+  return '$' + v.toLocaleString('en', { maximumFractionDigits: 2 });
+}
+function invMoneyPrint(n, cur) {
+  const v = Number(n || 0);
+  if(cur === 'iqd') return Math.round(v).toLocaleString('en') + ' د.ع';
+  return '$ ' + v.toLocaleString('en', { maximumFractionDigits: 2 });
+}
+function invTotals(inv) {
+  let sub = 0, pieces = 0, gifts = 0;
+  (inv.items || []).forEach(it => {
+    const q = Number(it.qty) || 0;
+    if(it.gift) gifts += q;
+    else { pieces += q; sub += q * (Number(it.price) || 0); }
+  });
+  const discount = Number(inv.discount) || 0;
+  const total = Math.max(0, Math.round((sub - discount) * 100) / 100);
+  const paid = Number(inv.paid) || 0;
+  const remaining = Math.max(0, Math.round((total - paid) * 100) / 100);
+  return { sub, pieces, gifts, qty: pieces + gifts, discount, total, paid, remaining };
+}
+function invAlt(total, inv) {
+  const r = Number(inv.rate) || 0;
+  if(!r) return '';
+  return inv.currency === 'usd'
+    ? Math.round(total * r).toLocaleString('en') + ' د.ع'
+    : '$' + (total / r).toLocaleString('en', { maximumFractionDigits: 2 });
+}
+function invFmtDate(iso) {
+  const d = new Date(iso);
+  if(isNaN(d)) return '';
+  const p = n => String(n).padStart(2, '0');
+  let h = d.getHours();
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(h)}:${p(d.getMinutes())} ${ap}`;
+}
+function invToLocalInput(iso) {
+  const d = new Date(iso || Date.now());
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// ── ژمارە بۆ وشە (کوردی) ──
+const KU_ONES = ['سفر','یەک','دوو','سێ','چوار','پێنج','شەش','حەوت','هەشت','نۆ','دە','یازدە','دوازدە','سیازدە','چواردە','پازدە','شازدە','حەڤدە','هەژدە','نۆزدە'];
+const KU_TENS = ['','','بیست','سی','چل','پەنجا','شەست','حەفتا','هەشتا','نەوەد'];
+const KU_HUND = ['','سەد','دووسەد','سێسەد','چوارسەد','پێنسەد','شەشسەد','حەوتسەد','هەشتسەد','نۆسەد'];
+function kuBelow1000(n) {
+  const parts = [];
+  const h = Math.floor(n / 100), r = n % 100;
+  if(h) parts.push(KU_HUND[h]);
+  if(r) {
+    if(r < 20) parts.push(KU_ONES[r]);
+    else {
+      const t = Math.floor(r / 10), o = r % 10;
+      parts.push(o ? KU_TENS[t] + ' و ' + KU_ONES[o] : KU_TENS[t]);
+    }
+  }
+  return parts.join(' و ');
+}
+function kuNumberWords(n) {
+  n = Math.floor(Math.abs(Number(n) || 0));
+  if(n === 0) return 'سفر';
+  const scales = [[1e9,'ملیار'],[1e6,'ملیۆن'],[1e3,'هەزار']];
+  const parts = [];
+  for(const [v, name] of scales) {
+    if(n >= v) {
+      const c = Math.floor(n / v);
+      n = n % v;
+      parts.push(c === 1 ? name : kuNumberWords(c) + ' ' + name);
+    }
+  }
+  if(n) parts.push(kuBelow1000(n));
+  return parts.join(' و ');
+}
+function invAmountWords(total, cur) {
+  if(cur === 'iqd') return kuNumberWords(Math.round(total)) + ' دینار';
+  const whole = Math.floor(total + 1e-9);
+  const cents = Math.round((total - whole) * 100);
+  return kuNumberWords(whole) + ' پۆینت ' + (cents ? (cents < 10 ? 'سفر ' : '') + kuNumberWords(cents) : 'سفر') + ' دۆلار';
+}
+
+// ══════════════════════════════════════════
+//  لیستی وەصڵەکان
+// ══════════════════════════════════════════
+function invUpdateBadge() {
+  const el = document.getElementById('appBadge-invoices');
+  if(el) el.textContent = fmtN(INVOICES.filter(i => isInPeriod(i.date, 'month')).length);
+}
+
+function renderInvoicesPage() {
+  renderInvoices();
+  invRefresh(false);
+}
+
+function renderInvoices() {
+  const body = document.getElementById('invBody');
+  if(!body) return;
+
+  // ئاگادارکردنەوەی پاشەکەوتکردنی ناوخۆیی
+  const banner = document.getElementById('invLocalBanner');
+  const isAdmin = currentUser && currentUser.role === 'admin';
+  if(!invRemoteOk && isAdmin && navigator.onLine) {
+    banner.innerHTML = `<div class="inv-local-banner"><i class="ti ti-info-circle"></i><div>
+      وەصڵەکان ئێستا تەنها لەسەر ئەم ئامێرە پاشەکەوت دەکرێن. بۆ ئەوەی لە هەموو ئامێرەکاندا دەربکەون، خشتەی <b dir="ltr">invoices</b> لە Supabase دروست بکە
+      (<span dir="ltr">id text primary key, data jsonb, created_at timestamptz default now()</span>) — دواتر وەصڵەکانی ئێستا خۆکارانە دەنێردرێن.
+    </div></div>`;
+  } else banner.innerHTML = '';
+
+  // ئامار — ئەم مانگە
+  const month = INVOICES.filter(i => isInPeriod(i.date, 'month'));
+  let mUsd = 0, mIqd = 0, dUsd = 0, dIqd = 0;
+  month.forEach(i => { const t = invTotals(i); if(i.currency === 'iqd') mIqd += t.total; else mUsd += t.total; });
+  INVOICES.forEach(i => { const t = invTotals(i); if(i.currency === 'iqd') dIqd += t.remaining; else dUsd += t.remaining; });
+  document.getElementById('invStatsGrid').innerHTML = `
+    <div class="stat-card purple"><div class="stat-icon"><i class="ti ti-file-invoice"></i></div><div class="stat-value text-mono">${fmtN(month.length)}</div><div class="stat-label">وەصڵی ئەم مانگە</div><div class="stat-sub">کۆی گشتی: ${fmtN(INVOICES.length)} وەصڵ</div></div>
+    <div class="stat-card green"><div class="stat-icon"><i class="ti ti-currency-dollar"></i></div><div class="stat-value text-mono" style="font-size:20px">${invMoney(mUsd,'usd')}</div><div class="stat-label">کۆی دۆلاری ئەم مانگە</div></div>
+    <div class="stat-card blue"><div class="stat-icon"><i class="ti ti-cash"></i></div><div class="stat-value text-mono" style="font-size:18px">${fmtN(Math.round(mIqd))}</div><div class="stat-label">کۆی دیناری ئەم مانگە</div></div>
+    <div class="stat-card red"><div class="stat-icon"><i class="ti ti-credit-card"></i></div><div class="stat-value text-mono" style="font-size:18px">${invMoney(dUsd,'usd')}</div><div class="stat-label">قەرزی ماوە لە وەصڵەکان</div><div class="stat-sub">${dIqd ? '+ ' + invMoney(dIqd,'iqd') : '&nbsp;'}</div></div>`;
+
+  // فلتەر
+  const q = (document.getElementById('invSearch').value || '').trim().toLowerCase();
+  const period = document.getElementById('invPeriodFilter').value;
+  const status = document.getElementById('invStatusFilter').value;
+  const filtered = INVOICES.filter(inv => {
+    if(period && !isInPeriod(inv.date, period)) return false;
+    const t = invTotals(inv);
+    if(status === 'debt' && t.remaining <= 0) return false;
+    if(status === 'paid' && t.remaining > 0) return false;
+    if(!q) return true;
+    const hay = [inv.number, inv.docType, inv.customer?.name, inv.customer?.phone, inv.customer?.code, inv.customer?.address, inv.seller?.name,
+      ...(inv.items || []).map(i => `${i.name||''} ${i.details||''} ${i.code||''}`)].join(' ').toLowerCase();
+    return hay.includes(q);
+  }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  if(!filtered.length) {
+    body.innerHTML = `<tr><td colspan="9" style="white-space:normal;display:block"><div class="empty-state" style="width:100%"><i class="ti ti-file-invoice"></i><p>${INVOICES.length ? 'هیچ وەصڵێک نەدۆزرایەوە' : 'هێشتا هیچ وەصڵێک دروست نەکراوە — کلیک لە «وەصڵی نوێ» بکە'}</p></div></td></tr>`;
+    return;
+  }
+
+  body.innerHTML = filtered.map(inv => {
+    const t = invTotals(inv);
+    const first = (inv.items || [])[0];
+    const itemsLabel = first ? invEsc(first.name) + ((inv.items.length > 1) ? ` <span class="td-muted">+${inv.items.length - 1}</span>` : '') : '—';
+    return `<tr style="cursor:pointer" onclick="invPreview('${inv.id}')">
+      <td data-label="ژمارە" class="text-mono fw-700">#${invEsc(inv.number)}</td>
+      <td data-label="جۆر"><span class="badge badge-purple">${invEsc(inv.docType || 'فرۆشتن')}</span></td>
+      <td data-label="کڕیار"><b>${invEsc(inv.customer?.name || '—')}</b>${inv.customer?.code ? ` <span class="td-muted">#${invEsc(inv.customer.code)}</span>` : ''}</td>
+      <td data-label="تەلەفۆن" class="td-muted">${invEsc(inv.customer?.phone || '—')}</td>
+      <td data-label="کاڵاکان" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${itemsLabel}</td>
+      <td data-label="کۆی گشتی" class="text-mono fw-700 color-primary">${invMoney(t.total, inv.currency)}</td>
+      <td data-label="ماوە">${t.remaining > 0 ? `<span class="badge badge-red">${invMoney(t.remaining, inv.currency)}</span>` : '<span class="badge badge-green">دراوە</span>'}</td>
+      <td data-label="بەروار" class="td-muted">${invFmtDate(inv.date)}</td>
+      <td data-label="کردار">
+        <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="invPrint('${inv.id}')" title="چاپکردن"><i class="ti ti-printer"></i></button>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="invOpenEditor('${inv.id}')" title="دەستکاری"><i class="ti ti-edit"></i></button>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="invDuplicate('${inv.id}')" title="کۆپیکردن"><i class="ti ti-copy"></i></button>
+          ${inv.customer?.phone ? `<button class="btn btn-ghost btn-sm btn-icon" onclick="invWhatsapp('${inv.id}')" title="WhatsApp"><i class="ti ti-brand-whatsapp" style="color:#25D366"></i></button>` : ''}
+          <button class="btn btn-danger btn-sm btn-icon" onclick="invDelete('${inv.id}')" title="سڕینەوە"><i class="ti ti-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  دروستکردن / دەستکاری
+// ══════════════════════════════════════════
+function invNewDraft() {
+  return {
+    id: crypto.randomUUID(),
+    number: invNextNumber(),
+    docType: 'فرۆشتن',
+    date: new Date().toISOString(),
+    currency: INV_SETTINGS.currency || 'usd',
+    rate: Number(INV_SETTINGS.rate) || 0,
+    customer: { name: '', code: '', phone: '', address: '' },
+    seller: { name: currentUser?.name || '', phone: INV_SETTINGS.sellerPhone || SETTINGS.store_phone || '' },
+    items: [],
+    discount: 0, paid: 0, notes: '',
+    termsKu: INV_SETTINGS.termsKu, termsAr: INV_SETTINGS.termsAr, termsEn: INV_SETTINGS.termsEn, extraNote: INV_SETTINGS.extraNote,
+    createdBy: currentUser?.name || null,
+    createdAt: new Date().toISOString()
+  };
+}
+
+function invOpenEditor(id) {
+  if(!can('invoices', id ? 'edit' : 'add')) { toast('دەسەڵاتت نیە بۆ ئەم کردارە','error'); return; }
+  invEditId = id || null;
+  if(id) {
+    const src = INVOICES.find(x => x.id === id);
+    if(!src) { toast('وەصڵەکە نەدۆزرایەوە','error'); return; }
+    invEditing = JSON.parse(JSON.stringify(src));
+    invEditing.items = invEditing.items || [];
+    invEditing.customer = invEditing.customer || { name:'', code:'', phone:'', address:'' };
+    invEditing.seller = invEditing.seller || { name:'', phone:'' };
+  } else {
+    invEditing = invNewDraft();
+  }
+  invFillForm();
+  document.getElementById('invEditorTitle').innerHTML = `<i class="ti ti-file-invoice" style="color:var(--primary)"></i> ${id ? 'دەستکاریکردنی وەصڵ #' + invEsc(invEditing.number) : 'وەصڵی نوێ'}`;
+  openModal('invEditorModal');
+  if(!window.matchMedia('(max-width: 768px)').matches) setTimeout(() => document.getElementById(id ? 'invItemSearch' : 'invCustName').focus(), 150);
+}
+
+function invDuplicate(id) {
+  if(!can('invoices','add')) { toast('دەسەڵاتت نیە بۆ ئەم کردارە','error'); return; }
+  const src = INVOICES.find(x => x.id === id);
+  if(!src) return;
+  invEditId = null;
+  invEditing = JSON.parse(JSON.stringify(src));
+  invEditing.id = crypto.randomUUID();
+  invEditing.number = invNextNumber();
+  invEditing.date = new Date().toISOString();
+  invEditing.createdAt = new Date().toISOString();
+  invEditing.createdBy = currentUser?.name || null;
+  invEditing.paid = 0;
+  delete invEditing.updatedAt;
+  invFillForm();
+  document.getElementById('invEditorTitle').innerHTML = `<i class="ti ti-copy" style="color:var(--primary)"></i> وەصڵی نوێ (کۆپی #${invEsc(src.number)})`;
+  openModal('invEditorModal');
+}
+
+function invFillForm() {
+  const e = invEditing;
+  const set = (id, v) => { document.getElementById(id).value = v == null ? '' : v; };
+  set('invDocType', e.docType || 'فرۆشتن');
+  set('invNumber', e.number);
+  set('invDate', invToLocalInput(e.date));
+  set('invCurrency', e.currency || 'usd');
+  set('invRate', e.rate || '');
+  set('invSellerName', e.seller?.name);
+  set('invSellerPhone', e.seller?.phone);
+  set('invCustName', e.customer?.name);
+  set('invCustCode', e.customer?.code);
+  document.getElementById('invCustCode').dataset.auto = e.customer?.code ? '0' : '1';
+  document.getElementById('invCustCode').dataset.forName = (e.customer?.name || '').trim().toLowerCase();
+  set('invCustPhone', e.customer?.phone);
+  set('invCustAddress', e.customer?.address);
+  set('invDiscount', e.discount || '');
+  set('invPaid', e.paid || '');
+  set('invNotes', e.notes);
+  set('invTermsKu', e.termsKu);
+  set('invTermsAr', e.termsAr);
+  set('invTermsEn', e.termsEn);
+  set('invExtraNote', e.extraNote);
+  set('invItemSearch', '');
+  document.getElementById('invItemResults').style.display = 'none';
+  document.getElementById('invCustHint').style.display = 'none';
+
+  // لیستی کڕیارانی پێشوو بۆ پێشنیارکردن
+  const names = new Set();
+  INVOICES.forEach(i => { if(i.customer?.name) names.add(i.customer.name.trim()); });
+  (CACHE.sales || []).forEach(s => { if(s.customerName) names.add(s.customerName.trim()); });
+  document.getElementById('invCustList').innerHTML = [...names].filter(Boolean).slice(0, 300).map(n => `<option value="${invEsc(n)}">`).join('');
+
+  invRenderItems();
+  invUpdateSummary();
+}
+
+function invReadForm() {
+  const e = invEditing;
+  if(!e) return;
+  const v = id => document.getElementById(id).value;
+  e.docType = v('invDocType');
+  e.number = parseInt(v('invNumber')) || e.number;
+  const d = new Date(v('invDate'));
+  if(!isNaN(d)) e.date = d.toISOString();
+  e.currency = v('invCurrency');
+  e.rate = parseFloat(v('invRate')) || 0;
+  e.seller = { name: v('invSellerName').trim(), phone: v('invSellerPhone').trim() };
+  e.customer = { name: v('invCustName').trim(), code: v('invCustCode').trim(), phone: v('invCustPhone').trim(), address: v('invCustAddress').trim() };
+  e.discount = parseFloat(v('invDiscount')) || 0;
+  e.paid = parseFloat(v('invPaid')) || 0;
+  e.notes = v('invNotes').trim();
+  e.termsKu = v('invTermsKu');
+  e.termsAr = v('invTermsAr');
+  e.termsEn = v('invTermsEn');
+  e.extraNote = v('invExtraNote');
+}
+
+function invFormChanged() {
+  invReadForm();
+  invUpdateSummary();
+}
+
+function invCurrencyChanged() {
+  const oldCur = invEditing.currency;
+  invReadForm();
+  const newCur = invEditing.currency;
+  const rate = Number(invEditing.rate) || 0;
+  const hasMoney = invEditing.items.some(i => Number(i.price)) || invEditing.discount || invEditing.paid;
+  if(newCur !== oldCur && hasMoney) {
+    if(rate > 0 && confirm('نرخەکان بگۆڕدرێن بۆ دراوی نوێ بەپێی نرخی دۆلار (' + rate.toLocaleString('en') + ')؟')) {
+      const conv = x => newCur === 'iqd' ? Math.round((Number(x)||0) * rate) : Math.round((Number(x)||0) / rate * 100) / 100;
+      invEditing.items.forEach(it => { it.price = conv(it.price); });
+      invEditing.discount = conv(invEditing.discount);
+      invEditing.paid = conv(invEditing.paid);
+      document.getElementById('invDiscount').value = invEditing.discount || '';
+      document.getElementById('invPaid').value = invEditing.paid || '';
+      invRenderItems();
+      toast('نرخەکان گۆڕدران بۆ ' + (newCur === 'iqd' ? 'دینار' : 'دۆلار'), 'success');
+    } else if(rate <= 0) {
+      toast('تێبینی: نرخی دۆلار دیاری نەکراوە، بۆیە نرخەکان نەگۆڕدران', 'info');
+    }
+  }
+  invUpdateSummary();
+}
+
+// کۆدی کڕیار: ئەگەر کڕیار پێشتر هەبووە هەمان کۆدی خۆی، ئەگینا کۆدێکی نوێی ٦ ژمارەیی کە دووبارە نەبێتەوە
+function invNewCustomerCode() {
+  const used = new Set(INVOICES.map(i => String(i.customer?.code || '')).filter(Boolean));
+  let code, tries = 0;
+  do { code = String(100000 + Math.floor(Math.random() * 900000)); tries++; } while(used.has(code) && tries < 50);
+  return code;
+}
+function invCodeForCustomer(name, excludeId) {
+  const n = (name || '').trim().toLowerCase();
+  if(!n) return '';
+  const prev = INVOICES.filter(i => i.id !== excludeId && (i.customer?.name || '').trim().toLowerCase() === n && i.customer?.code)
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  return prev.length ? String(prev[0].customer.code) : invNewCustomerCode();
+}
+
+function invCustomerChanged() {
+  invReadForm();
+  const name = invEditing.customer.name.toLowerCase();
+  const hint = document.getElementById('invCustHint');
+  const codeEl = document.getElementById('invCustCode');
+  const codeIsAuto = !codeEl.value.trim() || codeEl.dataset.auto === '1';
+  if(!name) {
+    hint.style.display = 'none';
+    if(codeEl.dataset.auto === '1') { codeEl.value = ''; invReadForm(); }
+    return;
+  }
+  if(codeIsAuto && !(codeEl.value.trim() && codeEl.dataset.forName === name)) {
+    codeEl.value = invCodeForCustomer(name, invEditing.id);
+    codeEl.dataset.auto = '1';
+    codeEl.dataset.forName = name;
+    invReadForm();
+  }
+  const prev = INVOICES.filter(i => i.id !== invEditing.id && (i.customer?.name || '').trim().toLowerCase() === name)
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  if(!prev.length) { hint.style.display = 'none'; return; }
+  const last = prev[0];
+  const fill = (id, val) => { const el = document.getElementById(id); if(!el.value.trim() && val) el.value = val; };
+  fill('invCustPhone', last.customer?.phone);
+  fill('invCustAddress', last.customer?.address);
+  invReadForm();
+  let dUsd = 0, dIqd = 0;
+  prev.forEach(i => { const t = invTotals(i); if(i.currency === 'iqd') dIqd += t.remaining; else dUsd += t.remaining; });
+  const debts = [dUsd ? invMoney(dUsd,'usd') : '', dIqd ? invMoney(dIqd,'iqd') : ''].filter(Boolean).join(' + ');
+  hint.innerHTML = `<i class="ti ti-info-circle"></i> ئەم کڕیارە ${prev.length} وەصڵی پێشووی هەیە (دوایینیان #${invEsc(last.number)} — ${invFmtDate(last.date)})${debts ? ` — <b style="color:var(--danger)">قەرزی ماوە: ${debts}</b>` : ''}`;
+  hint.style.display = 'block';
+  invUpdateSummary();
+}
+
+// ── کاڵاکان ──
+function invRenderItems() {
+  const el = document.getElementById('invItemsList');
+  const items = invEditing.items;
+  const curLabel = invEditing.currency === 'iqd' ? 'د.ع' : '$';
+  document.querySelectorAll('.inv-cur-label').forEach(x => x.textContent = curLabel);
+  if(!items.length) {
+    el.innerHTML = '<div class="inv-empty-items"><i class="ti ti-package" style="font-size:26px;display:block;margin-bottom:6px;opacity:0.5"></i>هێشتا هیچ کاڵایەک زیاد نەکراوە — لە خانەی گەڕانی سەرەوە کاڵا هەڵبژێرە یان «ڕیزی دەستی» زیاد بکە</div>';
+    return;
+  }
+  el.innerHTML = items.map((it, i) => `
+    <div class="inv-item ${it.gift ? 'gift' : ''}" id="invItem-${i}">
+      <div class="inv-item-head">
+        <span class="inv-item-idx">${i+1}</span>
+        <button type="button" class="inv-item-thumb ${it.image ? 'has-img' : ''}" onclick="invOpenGallery(${i})" title="وێنە: ئەپلۆد یان هەڵبژاردن">${it.image ? `<img src="${invEsc(it.image)}">` : '<i class="ti ti-camera-plus"></i>'}</button>
+        <input class="form-control" style="flex:1" placeholder="ناوی کاڵا *" value="${invEsc(it.name)}" oninput="invItemChange(${i},'name',this.value)" onchange="invAutoImage(${i})">
+        <button class="btn btn-ghost btn-sm btn-icon" type="button" onclick="invMoveItem(${i},-1)" title="بۆ سەرەوە" ${i===0?'disabled':''}><i class="ti ti-arrow-up"></i></button>
+        <button class="btn btn-danger btn-sm btn-icon" type="button" onclick="invRemoveItem(${i})" title="لابردن"><i class="ti ti-trash"></i></button>
+      </div>
+      <div class="inv-item-grid">
+        <div><label>کۆد</label><input class="form-control" value="${invEsc(it.code)}" placeholder="کۆد" oninput="invItemChange(${i},'code',this.value)"></div>
+        <div><label>وردەکاری (IMEI / سیریاڵ / ڕەنگ)</label><input class="form-control" dir="auto" value="${invEsc(it.details)}" placeholder="نموونە: 358524549615950" oninput="invItemChange(${i},'details',this.value)"></div>
+        <div><label>بڕ</label><input class="form-control" type="number" min="1" value="${invEsc(it.qty)}" oninput="invItemChange(${i},'qty',this.value)"></div>
+        <div><label>نرخی یەکە (${curLabel})</label><input class="form-control" type="number" min="0" value="${it.gift ? '' : invEsc(it.price)}" ${it.gift ? 'disabled placeholder="دیاری"' : 'placeholder="0"'} oninput="invItemChange(${i},'price',this.value)"></div>
+        <label class="inv-gift-check"><input type="checkbox" ${it.gift ? 'checked' : ''} onchange="invItemChange(${i},'gift',this.checked)"> دیاری</label>
+        <div class="inv-line-total" id="invLine-${i}">${it.gift ? 'دیاری' : invMoney((Number(it.qty)||0)*(Number(it.price)||0), invEditing.currency)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function invItemChange(idx, field, val) {
+  const it = invEditing.items[idx];
+  if(!it) return;
+  if(field === 'qty') it.qty = Math.max(0, parseFloat(val) || 0);
+  else if(field === 'price') it.price = parseFloat(val) || 0;
+  else if(field === 'gift') { it.gift = !!val; invRenderItems(); invUpdateSummary(); return; }
+  else it[field] = val;
+  const lt = document.getElementById('invLine-' + idx);
+  if(lt) lt.textContent = it.gift ? 'دیاری' : invMoney((Number(it.qty)||0)*(Number(it.price)||0), invEditing.currency);
+  invUpdateSummary();
+}
+
+function invRemoveItem(idx) {
+  invEditing.items.splice(idx, 1);
+  invRenderItems();
+  invUpdateSummary();
+}
+
+function invMoveItem(idx, dir) {
+  const j = idx + dir;
+  if(j < 0 || j >= invEditing.items.length) return;
+  const arr = invEditing.items;
+  [arr[idx], arr[j]] = [arr[j], arr[idx]];
+  invRenderItems();
+}
+
+function invProductCurrency() { return SETTINGS.currency === 'usd' ? 'usd' : 'iqd'; }
+
+function invConvertProductPrice(price) {
+  const pc = invProductCurrency();
+  const ic = invEditing.currency;
+  const rate = Number(invEditing.rate) || 0;
+  if(pc === ic || !rate) return Number(price) || 0;
+  return ic === 'usd' ? Math.round((Number(price)||0) / rate * 100) / 100 : Math.round((Number(price)||0) * rate);
+}
+
+function invSearchProducts() {
+  const input = document.getElementById('invItemSearch');
+  const box = document.getElementById('invItemResults');
+  const q = input.value.trim().toLowerCase();
+  if(!q) { box.style.display = 'none'; return; }
+  const res = (CACHE.products || []).filter(p =>
+    [p.name, p.brand, p.model, p.barcode, p.category].join(' ').toLowerCase().includes(q)
+  ).slice(0, 8);
+  box.innerHTML = res.map(p => `
+    <div class="inv-pick" onmousedown="event.preventDefault();invAddProduct('${p.id}')">
+      ${p.imageUrl ? `<img src="${invEsc(p.imageUrl)}">` : '<div class="inv-ph"><i class="ti ti-photo"></i></div>'}
+      <div class="inv-pick-info">
+        <div class="inv-pick-name">${invEsc(p.name)}${p.model ? ' <span class="td-muted">• ' + invEsc(p.model) + '</span>' : ''}</div>
+        <div class="inv-pick-sub">${invEsc(p.brand || '')} — ${fmt(p.sellPrice)} — ${p.qty} بەردەست${p.barcode ? ' — ' + invEsc(p.barcode) : ''}</div>
+      </div>
+      <i class="ti ti-plus" style="color:var(--primary)"></i>
+    </div>`).join('') +
+    `<div class="inv-pick" onmousedown="event.preventDefault();invAddCustomItem(true)">
+      <div class="inv-ph"><i class="ti ti-pencil-plus"></i></div>
+      <div class="inv-pick-info"><div class="inv-pick-name">زیادکردنی «${invEsc(input.value.trim())}» وەک کاڵای دەستی</div><div class="inv-pick-sub">کاڵایەک کە لە کۆگادا نییە</div></div>
+    </div>`;
+  box.style.display = 'block';
+}
+
+function invItemSearchKey(e) {
+  if(e.key === 'Escape') {
+    const box = document.getElementById('invItemResults');
+    if(box.style.display === 'block') { e.stopPropagation(); box.style.display = 'none'; }
+    return;
+  }
+  if(e.key !== 'Enter') return;
+  e.preventDefault();
+  e.stopPropagation();
+  const raw = e.target.value.trim();
+  if(!raw) return;
+  const exact = (CACHE.products || []).find(p => p.barcode && p.barcode === raw);
+  if(exact) { invAddProduct(exact.id); return; }
+  const q = raw.toLowerCase();
+  const first = (CACHE.products || []).find(p => [p.name, p.brand, p.model, p.barcode, p.category].join(' ').toLowerCase().includes(q));
+  if(first) invAddProduct(first.id);
+  else invAddCustomItem(true);
+}
+
+function invAddProduct(id) {
+  const p = (CACHE.products || []).find(x => x.id === id);
+  if(!p) return;
+  invReadForm();
+  const fullName = p.name + (p.model ? ' - ' + p.model : '');
+  const existing = invEditing.items.find(i => i.productId === p.id && !i.details && !i.gift);
+  if(existing) {
+    existing.qty = (Number(existing.qty) || 0) + 1;
+    toast('بڕی «' + p.name + '» زیادکرا (' + existing.qty + ')', 'success');
+  } else {
+    invEditing.items.push({
+      productId: p.id, code: p.barcode || '', name: fullName, details: '',
+      qty: 1, price: invConvertProductPrice(p.sellPrice), gift: false, image: p.imageUrl || ''
+    });
+    if(invProductCurrency() !== invEditing.currency) {
+      if(invEditing.rate) toast('نرخ گۆڕدرا بۆ ' + (invEditing.currency === 'usd' ? 'دۆلار' : 'دینار') + ' بەپێی نرخی ' + Number(invEditing.rate).toLocaleString('en'), 'info');
+      else toast('تێبینی: نرخی دۆلار دیاری نەکراوە — نرخی کاڵاکە بپشکنە', 'info');
+    }
+  }
+  const input = document.getElementById('invItemSearch');
+  input.value = '';
+  document.getElementById('invItemResults').style.display = 'none';
+  invRenderItems();
+  invUpdateSummary();
+  input.focus();
+}
+
+function invAddCustomItem(fromSearch) {
+  invReadForm();
+  const input = document.getElementById('invItemSearch');
+  const name = fromSearch ? input.value.trim() : '';
+  invEditing.items.push({ productId: null, code: '', name, details: '', qty: 1, price: 0, gift: false, image: '' });
+  input.value = '';
+  document.getElementById('invItemResults').style.display = 'none';
+  invRenderItems();
+  invUpdateSummary();
+  const idx = invEditing.items.length - 1;
+  setTimeout(() => {
+    const card = document.getElementById('invItem-' + idx);
+    if(!card) return;
+    const target = name ? card.querySelector('.inv-item-grid input[type=number]:not([min="1"])') : card.querySelector('.inv-item-head input');
+    if(target) target.focus();
+  }, 50);
+}
+
+function invSetPaid(type) {
+  invReadForm();
+  const t = invTotals(invEditing);
+  invEditing.paid = type === 'full' ? t.total : 0;
+  document.getElementById('invPaid').value = invEditing.paid || '';
+  invUpdateSummary();
+}
+
+function invResetTerms() {
+  document.getElementById('invTermsKu').value = INV_SETTINGS.termsKu || '';
+  document.getElementById('invTermsAr').value = INV_SETTINGS.termsAr || '';
+  document.getElementById('invTermsEn').value = INV_SETTINGS.termsEn || '';
+  document.getElementById('invExtraNote').value = INV_SETTINGS.extraNote || '';
+  invFormChanged();
+}
+
+function invUpdateSummary() {
+  const e = invEditing;
+  if(!e) return;
+  const t = invTotals(e);
+  const alt = invAlt(t.total, e);
+  const over = t.paid > t.total && t.total > 0;
+  document.getElementById('invSummary').innerHTML = `
+    <div class="inv-sum-row"><span class="td-muted">دانە</span><b>${t.pieces}</b></div>
+    <div class="inv-sum-row"><span class="td-muted">بە دیاری</span><b>${t.gifts}</b></div>
+    <div class="inv-sum-row"><span class="td-muted">کۆی پێش داشکاندن</span><b class="text-mono">${invMoney(t.sub, e.currency)}</b></div>
+    ${t.discount ? `<div class="inv-sum-row"><span class="td-muted">داشکاندن</span><b class="text-mono color-red">− ${invMoney(t.discount, e.currency)}</b></div>` : ''}
+    <div class="inv-sum-row" style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:700">کۆی گشتی</span>
+        <span><span class="inv-sum-total">${invMoney(t.total, e.currency)}</span>${alt ? ` <span class="td-muted text-mono">(${alt})</span>` : ''}</span>
+      </div>
+      <div class="inv-words">${invAmountWords(t.total, e.currency)}</div>
+    </div>
+    <div class="inv-sum-row"><span class="td-muted">دراو</span><b class="text-mono color-green">${invMoney(t.paid, e.currency)}</b></div>
+    <div class="inv-sum-row"><span style="font-weight:700">کۆی قەرز (ماوە)</span><b class="text-mono ${t.remaining ? 'color-red' : 'color-green'}">${invMoney(t.remaining, e.currency)}</b></div>
+    ${over ? `<div style="font-size:11.5px;color:var(--warning);margin-top:6px"><i class="ti ti-alert-triangle"></i> بڕی دراو لە کۆی گشتی زیاترە</div>` : ''}`;
+}
+
+function invCloseEditor() {
+  closeModal('invEditorModal');
+}
+
+async function invSave(andPrint) {
+  if(!can('invoices', invEditId ? 'edit' : 'add')) { toast('دەسەڵاتت نیە بۆ ئەم کردارە','error'); return; }
+  invReadForm();
+  const e = invEditing;
+  e.items = e.items.filter(i => (i.name || '').trim() || Number(i.price));
+  if(!e.items.length) { toast('تکایە بەلایەنی کەم یەک کاڵا زیاد بکە','error'); invRenderItems(); return; }
+  if(e.items.some(i => !(i.name || '').trim())) { toast('تکایە ناوی هەموو کاڵاکان بنووسە','error'); invRenderItems(); return; }
+  if(e.items.some(i => !(Number(i.qty) > 0))) { toast('بڕی هەموو کاڵاکان دەبێت لە ٠ زیاتر بێت','error'); return; }
+  if(e.customer.name && !e.customer.code) e.customer.code = invCodeForCustomer(e.customer.name, e.id);
+  if(!(parseInt(e.number) > 0)) e.number = invNextNumber();
+  const dupNum = INVOICES.find(x => x.id !== e.id && String(x.number) === String(e.number));
+  if(dupNum) {
+    if(!invEditId) e.number = invNextNumber();   // وەصڵی نوێ: خۆکارانە ژمارەی دواتر وەردەگرێت
+    else if(!confirm('ژمارەی وەصڵ #' + e.number + ' پێشتر بەکارهاتووە. هەر پاشەکەوت بکرێت؟')) return;
+  }
+
+  const btn1 = document.getElementById('invSaveBtn');
+  const btn2 = document.getElementById('invSavePrintBtn');
+  btn1.disabled = btn2.disabled = true;
+  try {
+    e.updatedAt = new Date().toISOString();
+    e.updatedBy = currentUser?.name || null;
+    const synced = await invPersist(JSON.parse(JSON.stringify(e)));
+
+    // بیرهێنانەوەی دوایین نرخی دۆلار و دراو بۆ وەصڵی داهاتوو
+    if((e.rate && Number(e.rate) !== Number(INV_SETTINGS.rate)) || e.currency !== INV_SETTINGS.currency) {
+      if(e.rate) INV_SETTINGS.rate = e.rate;
+      INV_SETTINGS.currency = e.currency;
+      invPersistSettings();
+    }
+
+    toast(synced ? (invEditId ? 'وەصڵەکە نوێ کرایەوە' : 'وەصڵەکە پاشەکەوتکرا') : 'وەصڵەکە لەسەر ئەم ئامێرە پاشەکەوتکرا', 'success');
+    closeModal('invEditorModal');
+    invUpdateBadge();
+    renderInvoices();
+    if(andPrint) invPrint(e.id);
+  } catch(err) {
+    console.error(err);
+    toast('کێشە ڕوویدا: ' + (err.message || err), 'error');
+  } finally {
+    btn1.disabled = btn2.disabled = false;
+  }
+}
+
+async function invDelete(id) {
+  if(!can('invoices','delete')) { toast('دەسەڵاتت نیە بۆ سڕینەوە','error'); return; }
+  const inv = INVOICES.find(x => x.id === id);
+  if(!inv) return;
+  if(!confirm(`دڵنیایت لە سڕینەوەی وەصڵی #${inv.number}${inv.customer?.name ? ' — ' + inv.customer.name : ''}؟`)) return;
+  await invRemove(id);
+  toast('وەصڵەکە سڕایەوە', 'info');
+  invUpdateBadge();
+  renderInvoices();
+}
+
+function invWhatsapp(id) {
+  const inv = INVOICES.find(x => x.id === id);
+  if(!inv || !inv.customer?.phone) return;
+  const t = invTotals(inv);
+  const store = INV_SETTINGS.logoText || SETTINGS.store_name || 'Mobile Store';
+  const lines = (inv.items || []).map((it, i) => `${i+1}. ${it.name}${it.details ? ' (' + it.details + ')' : ''} × ${it.qty}${it.gift ? ' — دیاری' : ' — ' + invMoney((Number(it.qty)||0)*(Number(it.price)||0), inv.currency)}`).join('\n');
+  const msg =
+`سڵاو ${inv.customer.name || ''}
+وەصڵی ${inv.docType || 'فرۆشتن'} #${inv.number} — ${invFmtDate(inv.date)}
+
+${lines}
+
+کۆی گشتی: ${invMoney(t.total, inv.currency)}${t.remaining ? `\nکۆی قەرز: ${invMoney(t.remaining, inv.currency)}` : ''}
+
+${store}`;
+  const cleaned = inv.customer.phone.replace(/\D/g,'').replace(/^964/,'').replace(/^0/,'');
+  window.open(`https://wa.me/964${cleaned}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ══════════════════════════════════════════
+//  دیزاینی A4 (وەک وێنەکە)
+// ══════════════════════════════════════════
+function invBuildHTML(inv, autoPrint) {
+  const S = INV_SETTINGS;
+  const accent = S.accent || '#E8891C';
+  const cur = inv.currency || 'usd';
+  const t = invTotals(inv);
+  const alt = invAlt(t.total, inv);
+
+  // لۆگۆ
+  let logoHTML;
+  if(S.logoImage) {
+    logoHTML = `<img src="${S.logoImage}" alt="logo">`;
+  } else {
+    const txt = (S.logoText || SETTINGS.store_name || 'Mobile Store').trim();
+    const sp = txt.indexOf(' ');
+    logoHTML = sp > 0
+      ? `<span class="t"><span style="color:${accent}">${invEsc(txt.slice(0, sp))}</span> ${invEsc(txt.slice(sp + 1))}</span>`
+      : `<span class="t" style="color:${accent}">${invEsc(txt)}</span>`;
+  }
+
+  const rateLine = inv.rate ? ` - $1 = ${Number(inv.rate).toLocaleString('en')} د.ع` : '';
+  const sellerLine = [inv.seller?.name, inv.seller?.phone].filter(Boolean).join(' - ');
+
+  const rows = (inv.items || []).map((it, i) => {
+    const q = Number(it.qty) || 0, pr = Number(it.price) || 0;
+    return `<tr>
+      <td class="c-idx">${i+1}</td>
+      <td class="c-img">${it.image ? `<img src="${invEsc(it.image)}">` : ''}</td>
+      <td class="c-code" dir="ltr">${invEsc(it.code || '')}</td>
+      <td class="c-name"><div dir="auto">${invEsc(it.name)}</div>${it.details ? `<div dir="auto" class="det">${invEsc(it.details)}</div>` : ''}</td>
+      <td class="c-qty">${q} عدد</td>
+      <td class="c-money" dir="ltr">${it.gift ? '<span class="gift">دیاری</span>' : invMoneyPrint(pr, cur)}</td>
+      <td class="c-money" dir="ltr">${it.gift ? '—' : invMoneyPrint(q * pr, cur)}</td>
+    </tr>`;
+  }).join('');
+
+  const terms = [
+    inv.termsKu ? `<p>${invEscBr(inv.termsKu)}</p>` : '',
+    inv.termsAr ? `<p dir="rtl">${invEscBr(inv.termsAr)}</p>` : '',
+    inv.termsEn ? `<p class="en" dir="ltr">${invEscBr(inv.termsEn)}</p>` : '',
+    inv.extraNote ? `<p>${invEscBr(inv.extraNote)}</p>` : ''
+  ].join('');
+
+  return `<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=820">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<title>${invEsc(inv.docType || 'فرۆشتن')} #${invEsc(inv.number)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background:#fff; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body { font-family:'Inter','Noto Sans Arabic',Tahoma,sans-serif; color:#151515; padding:26px 30px; width:820px; max-width:820px; margin:0 auto; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .terms, .terms p, .sum, td, th { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  a { color:inherit !important; text-decoration:none !important; }
+  .logo { text-align:center; margin:6px 0 56px; }
+  .logo .t { font-size:56px; font-weight:900; letter-spacing:0.5px; line-height:1; color:#111; }
+  .logo img { max-height:96px; max-width:60%; object-fit:contain; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-bottom:20px; }
+  .cust { text-align:right; }
+  .cust .nm { font-size:20px; font-weight:600; }
+  .cust .code { color:${accent}; font-size:15px; font-weight:600; margin-right:6px; }
+  .cust .ln, .meta .ln { font-size:14px; margin-top:5px; }
+  .meta { text-align:left; }
+  .meta .no { font-size:20px; font-weight:600; }
+  .box { border:1px solid #d6d6d6; border-radius:10px; overflow:hidden; margin-bottom:64px; }
+  .bar { background:${accent}; color:#fff; font-weight:700; font-size:16px; padding:14px 18px; }
+  .tbl-wrap { padding:10px 16px 12px; }
+  table { width:100%; border-collapse:collapse; }
+  th { color:${accent}; font-weight:600; font-size:14px; padding:8px 10px; text-align:center; border-bottom:2px solid #2a2a2a; border-left:1px solid #9a9a9a; }
+  td { font-size:15px; padding:10px; text-align:center; vertical-align:middle; border-bottom:2px solid #2a2a2a; border-left:1px solid #9a9a9a; }
+  th:last-child, td:last-child { border-left:none; }
+  .c-idx { width:34px; }
+  .c-img { width:48px; }
+  .c-img img { width:34px; height:34px; object-fit:cover; border-radius:4px; display:block; margin:0 auto; }
+  .c-code { width:90px; }
+  .c-name { line-height:1.5; }
+  .c-name .det { margin-top:2px; }
+  .c-qty { width:80px; white-space:nowrap; }
+  .c-money { width:96px; white-space:nowrap; font-weight:600; }
+  .gift { color:${accent}; font-weight:700; }
+  .sum { width:54%; margin-right:auto; margin-left:0; }
+  .srow { display:flex; direction:ltr; align-items:center; gap:22px; padding:11px 0; border-bottom:1.5px solid #2a2a2a; }
+  .srow .lb { width:92px; flex-shrink:0; font-size:14px; font-weight:600; text-align:left; direction:rtl; }
+  .srow .vl { flex:1; direction:rtl; text-align:left; font-size:14px; }
+  .srow .vl .gap { display:inline-block; width:14px; }
+  .big { font-size:32px; font-weight:800; color:${accent}; line-height:1.1; }
+  .alt { font-size:15px; color:${accent}; margin-left:4px; }
+  .words { font-size:14px; margin-top:6px; }
+  .debt { color:#d32f2f; font-weight:600; font-size:15px; }
+  .paid { color:#2e7d32; font-weight:600; font-size:15px; }
+  .notes { margin-top:26px; font-size:13px; line-height:1.8; border:1px dashed #bbb; border-radius:8px; padding:10px 14px; }
+  .terms { margin-top:36px; font-size:11.5px; line-height:1.8; }
+  .terms .lang { font-size:11px; margin-bottom:12px; }
+  .terms p { margin-bottom:16px; text-align:right; }
+  .terms p.en { text-align:left; }
+  .sign { display:flex; justify-content:space-around; gap:30px; margin-top:70px; font-size:17px; font-weight:500; color:#333; }
+  .sign div { min-width:200px; text-align:center; }
+  @media print {
+    body { padding:0; width:auto; max-width:none; }
+    @page { size:A4; margin:12mm; }
+    .box, .sum, .terms p, tr { page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="logo">${logoHTML}</div>
+
+  <div class="top">
+    <div class="cust">
+      <div class="nm"><span dir="auto">${invEsc(inv.customer?.name || '—')}</span>${inv.customer?.code ? `<span class="code" dir="ltr">#${invEsc(inv.customer.code)}</span>` : ''}</div>
+      ${inv.customer?.phone ? `<div class="ln" dir="ltr" style="text-align:right">${invEsc(inv.customer.phone)}</div>` : ''}
+      ${inv.customer?.address ? `<div class="ln" dir="auto">${invEsc(inv.customer.address)}</div>` : ''}
+    </div>
+    <div class="meta">
+      <div class="no">${invEsc(inv.docType || 'فرۆشتن')} <span dir="ltr">#${invEsc(inv.number)}</span></div>
+      <div class="ln" dir="ltr">${invFmtDate(inv.date)}${rateLine}</div>
+      ${sellerLine ? `<div class="ln">لە لایەن: <span dir="ltr">${invEsc(sellerLine)}</span></div>` : ''}
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="bar">${invEsc(S.barTitle || 'پێداچوونەوەی پسووڵە')}</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th></th><th>وێنە</th><th>کۆد</th><th>کەرەستە</th><th>عدد</th><th>نرخ</th><th>گشتی</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sum">
+    <div class="srow">
+      <div class="lb">گشتی عدد</div>
+      <div class="vl">بە دیاری کردن: ${t.gifts}<span class="gap"></span>دانە: ${t.pieces}</div>
+    </div>
+    ${t.discount ? `<div class="srow"><div class="lb">داشکاندن</div><div class="vl"><span dir="ltr">${invMoney(t.discount, cur)}</span></div></div>` : ''}
+    <div class="srow">
+      <div class="lb">گشتی</div>
+      <div class="vl">
+        <div dir="ltr" style="white-space:nowrap"><span class="big">${invMoney(t.total, cur)}</span>${alt ? `<span class="alt">(${alt})</span>` : ''}</div>
+        <div class="words">${invAmountWords(t.total, cur)}</div>
+      </div>
+    </div>
+    ${t.paid ? `<div class="srow"><div class="lb">دراو</div><div class="vl"><span class="paid" dir="ltr">${invMoney(t.paid, cur)}</span></div></div>` : ''}
+    ${t.remaining ? `<div class="srow"><div class="lb">کۆی قەرز</div><div class="vl"><span class="debt" dir="ltr">${invMoney(t.remaining, cur)}</span></div></div>` : ''}
+  </div>
+
+  ${inv.notes ? `<div class="notes"><b>تێبینی:</b> ${invEscBr(inv.notes)}</div>` : ''}
+
+  ${terms ? `<div class="terms"><div class="lang">English / کوردی / عربي</div>${terms}</div>` : ''}
+
+  <div class="sign">
+    <div dir="auto">${invEsc(inv.seller?.name || '')}</div>
+    <div dir="auto">${invEsc(inv.customer?.name || '')}</div>
+  </div>
+
+  ${autoPrint ? `<script>
+    window.onload = function() {
+      var go = function(){ setTimeout(function(){ window.print(); }, 250); };
+      if(document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+    };
+  <\/script>` : ''}
+</body>
+</html>`;
+}
+
+function invOpenPrintWindow(inv) {
+  const html = invBuildHTML(inv, true);
+  const w = window.open('', '_blank');
+  if(!w) { toast('تکایە popup بلۆکەکە غەیری چالاک بکە', 'error'); return; }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+}
+
+function invPrint(id) {
+  const inv = INVOICES.find(x => x.id === id);
+  if(!inv) return;
+  invOpenPrintWindow(inv);
+}
+
+// پێشبینین: پەڕەی A4 بە قەبارەی ڕاستەقینەی خۆی (820px) دروست دەکرێت و پاشان بە تەواوی بچووک دەکرێتەوە
+// بۆ ئەوەی لە پانی شاشەکە جێگەی بێتەوە — هیچ نووسینێک تێکناچێت و هیچ شتێک نابڕدرێت
+function invFitPreview() {
+  const wrap = document.getElementById('invPreviewWrap');
+  const frame = document.getElementById('invPreviewFrame');
+  if(!wrap || !frame) return;
+  let h = 1160;
+  try {
+    const d = frame.contentDocument;
+    if(d && d.body) {
+      frame.style.height = '50px';
+      h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight, 400);
+    }
+  } catch(e) {}
+  const scale = Math.min(1, (wrap.clientWidth || 820) / 820);
+  frame.style.height = h + 'px';
+  frame.style.transform = `scale(${scale})`;
+  wrap.style.height = Math.ceil(h * scale) + 'px';
+}
+
+function invShowPreview(inv) {
+  invPreviewInv = inv;
+  const frame = document.getElementById('invPreviewFrame');
+  frame.onload = () => {
+    invFitPreview();
+    try {
+      const d = frame.contentDocument;
+      if(d.fonts && d.fonts.ready) d.fonts.ready.then(invFitPreview);
+      d.querySelectorAll('img').forEach(img => { if(!img.complete) img.addEventListener('load', invFitPreview); });
+    } catch(e) {}
+    setTimeout(invFitPreview, 500);
+    setTimeout(invFitPreview, 1500);
+  };
+  openModal('invPreviewModal');
+  frame.srcdoc = invBuildHTML(inv, false);
+  requestAnimationFrame(invFitPreview);
+}
+window.addEventListener('resize', () => {
+  if(document.getElementById('invPreviewModal')?.classList.contains('open')) invFitPreview();
+});
+
+function invPreview(id) {
+  const inv = INVOICES.find(x => x.id === id);
+  if(inv) invShowPreview(inv);
+}
+
+function invPreviewDraft() {
+  invReadForm();
+  invShowPreview(JSON.parse(JSON.stringify(invEditing)));
+}
+
+function invPrintFromPreview() {
+  if(invPreviewInv) invOpenPrintWindow(invPreviewInv);
+}
+
+// ══════════════════════════════════════════
+//  ڕێکخستنی وەصڵ
+// ══════════════════════════════════════════
+function invOpenSettings() {
+  if(!can('invoices','edit')) { toast('دەسەڵاتت نیە بۆ ئەم کردارە','error'); return; }
+  const S = INV_SETTINGS;
+  const set = (id, v) => { document.getElementById(id).value = v == null ? '' : v; };
+  set('invSetLogoText', S.logoText || SETTINGS.store_name || '');
+  set('invSetAccent', S.accent || '#E8891C');
+  set('invSetBarTitle', S.barTitle);
+  set('invSetSellerPhone', S.sellerPhone);
+  set('invSetCurrency', S.currency || 'usd');
+  set('invSetRate', S.rate || '');
+  set('invSetTermsKu', S.termsKu);
+  set('invSetTermsAr', S.termsAr);
+  set('invSetTermsEn', S.termsEn);
+  set('invSetExtraNote', S.extraNote);
+  invSettingsLogoDraft = S.logoImage || '';
+  invRenderLogoPreview();
+  openModal('invSettingsModal');
+}
+
+function invRenderLogoPreview() {
+  document.getElementById('invSetLogoPreview').innerHTML = invSettingsLogoDraft
+    ? `<img src="${invSettingsLogoDraft}">`
+    : '<i class="ti ti-photo" style="font-size:22px;color:#aaa"></i>';
+}
+
+function invLogoSelected(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if(!file) return;
+  if(!file.type.startsWith('image/')) { toast('تکایە وێنەیەک هەڵبژێرە','error'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 700;
+      let w = img.width, h = img.height;
+      if(w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      invSettingsLogoDraft = c.toDataURL('image/png');
+      invRenderLogoPreview();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function invRemoveLogo() {
+  invSettingsLogoDraft = '';
+  invRenderLogoPreview();
+}
+
+async function invSaveSettings() {
+  const v = id => document.getElementById(id).value;
+  INV_SETTINGS = {
+    ...INV_SETTINGS,
+    logoText: v('invSetLogoText').trim(),
+    logoImage: invSettingsLogoDraft,
+    accent: v('invSetAccent') || '#E8891C',
+    barTitle: v('invSetBarTitle').trim() || 'پێداچوونەوەی پسووڵە',
+    sellerPhone: v('invSetSellerPhone').trim(),
+    currency: v('invSetCurrency'),
+    rate: parseFloat(v('invSetRate')) || 0,
+    termsKu: v('invSetTermsKu'),
+    termsAr: v('invSetTermsAr'),
+    termsEn: v('invSetTermsEn'),
+    extraNote: v('invSetExtraNote')
+  };
+  const btn = document.getElementById('invSetSaveBtn');
+  btn.disabled = true;
+  try {
+    const synced = await invPersistSettings();
+    toast(synced ? 'ڕێکخستنی وەصڵ پاشەکەوتکرا' : 'ڕێکخستنی وەصڵ لەسەر ئەم ئامێرە پاشەکەوتکرا', 'success');
+    closeModal('invSettingsModal');
+  } finally { btn.disabled = false; }
+}
+
+// ── پاراستنی وەصڵی نیوەچڵ: کلیک لە دەرەوەی مۆداڵ دایناخات ──
+(function(){
+  const m = document.getElementById('invEditorModal');
+  if(m) m.addEventListener('click', e => { if(e.target === m) e.stopImmediatePropagation(); }, true);
+})();
+
+// ══════════════════════════════════════════
+//  وێنەی کاڵا لە وەصڵ — ئەپلۆد و گەلەری
+// ══════════════════════════════════════════
+let invGalleryItemIdx = null;
+let invGalleryTiles = [];
+
+function invOpenGallery(idx) {
+  invGalleryItemIdx = idx;
+  const it = invEditing?.items?.[idx];
+  document.getElementById('invGallerySearch').value = '';
+  document.getElementById('invGalleryItemName').textContent = it && it.name ? '«' + it.name + '»' : '';
+  invRenderGallery();
+  openModal('invGalleryModal');
+}
+
+function invRenderGallery() {
+  const q = (document.getElementById('invGallerySearch').value || '').trim().toLowerCase();
+  const match = n => !q || (n || '').toLowerCase().includes(q);
+  const mine = (INV_SETTINGS.gallery || []).filter(g => match(g.name)).map(g => ({ ...g, kind: 'mine' }));
+  const seen = new Set();
+  const prods = (CACHE.products || []).filter(p => p.imageUrl && match(p.name + ' ' + (p.model || '')) && !seen.has(p.imageUrl) && seen.add(p.imageUrl))
+    .slice(0, 60).map(p => ({ name: p.name + (p.model ? ' ' + p.model : ''), url: p.imageUrl, kind: 'product' }));
+  invGalleryTiles = [...mine, ...prods];
+  let i = 0;
+  const tile = t => {
+    const k = i++;
+    return `<div class="inv-gal-tile" onclick="invGalleryPickIdx(${k})">
+      <div class="inv-gal-img"><img src="${invEsc(t.url)}" loading="lazy"></div>
+      <div class="inv-gal-name">${invEsc(t.name)}</div>
+      ${t.kind === 'mine' ? `<button class="inv-gal-del" title="سڕینەوە لە گەلەری" onclick="event.stopPropagation();invGalleryDelete('${t.id}')"><i class="ti ti-x"></i></button>` : ''}
+    </div>`;
+  };
+  const section = (title, icon, arr, empty) => `
+    <div class="inv-gal-title"><i class="ti ${icon}"></i> ${title} <span class="td-muted">(${arr.length})</span></div>
+    ${arr.length ? `<div class="inv-gal-grid">${arr.map(tile).join('')}</div>` : `<div class="inv-gal-empty">${empty}</div>`}`;
+  document.getElementById('invGalleryBody').innerHTML =
+    section('وێنەکانی من', 'ti-photo-heart', mine, q ? 'هیچ ئەنجامێک نییە' : 'هێشتا هیچ وێنەیەکت ئەپلۆد نەکردووە — هەر وێنەیەک ئەپلۆد بکەیت لێرە دەمێنێتەوە بۆ جارانی داهاتوو') +
+    section('وێنەی کاڵاکانی کۆگا', 'ti-package', prods, 'هیچ کاڵایەکی وێنەدار نییە');
+}
+
+function invGalleryPickIdx(k) {
+  const t = invGalleryTiles[k];
+  if(t) invGalleryPick(t.url);
+}
+
+function invGalleryPick(url) {
+  const it = invEditing?.items?.[invGalleryItemIdx];
+  if(it) it.image = url || '';
+  closeModal('invGalleryModal');
+  invRenderItems();
+}
+
+async function invGalleryDelete(id) {
+  if(!confirm('ئەم وێنەیە لە گەلەری بسڕدرێتەوە؟ (لەو وەصڵانەی پێشتر بەکارهاتووە نامێنێتەوە)')) return;
+  INV_SETTINGS.gallery = (INV_SETTINGS.gallery || []).filter(g => g.id !== id);
+  invRenderGallery();
+  await invPersistSettings();
+}
+
+function invResizeImage(file, maxSize, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        const scale = Math.min(1, maxSize / Math.max(w, h));
+        w = Math.round(w * scale); h = Math.round(h * scale);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        c.toBlob(b => resolve({ blob: b, dataUrl: c.toDataURL('image/jpeg', quality) }), 'image/jpeg', quality);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function invGalleryUpload(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if(!file) return;
+  if(!file.type.startsWith('image/')) { toast('تکایە وێنەیەک هەڵبژێرە', 'error'); return; }
+  const status = document.getElementById('invGalleryStatus');
+  status.style.display = 'flex';
+  try {
+    let url = '';
+    const big = await invResizeImage(file, 600, 0.82);
+    if(navigator.onLine) {
+      try {
+        const fileName = `invoices/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
+        const { error } = await sb.storage.from('images').upload(fileName, big.blob, { contentType: 'image/jpeg', upsert: false });
+        if(error) throw error;
+        const { data } = sb.storage.from('images').getPublicUrl(fileName);
+        url = data?.publicUrl || '';
+      } catch(e) { console.warn('invoice image upload failed, keeping it locally', e); }
+    }
+    if(!url) url = (await invResizeImage(file, 320, 0.75)).dataUrl;
+
+    const it = invEditing?.items?.[invGalleryItemIdx];
+    const name = (it && it.name ? it.name : file.name.replace(/\.[^.]+$/, '')).slice(0, 80);
+    INV_SETTINGS.gallery = [{ id: crypto.randomUUID(), name, url, createdAt: new Date().toISOString() }, ...(INV_SETTINGS.gallery || [])].slice(0, 120);
+    invPersistSettings();
+    toast('وێنەکە ئەپلۆد کرا و لە گەلەری پاشەکەوتکرا', 'success');
+    invGalleryPick(url);
+  } catch(err) {
+    console.error(err);
+    toast('کێشە لە ئەپلۆدکردنی وێنە: ' + (err.message || err), 'error');
+  } finally {
+    status.style.display = 'none';
+  }
+}
+
+// ئەگەر ناوی کاڵا لەگەڵ وێنەیەکی گەلەری یان کۆگا یەکبگرێتەوە، خۆکارانە وێنەکەی دابنێ
+function invAutoImage(idx) {
+  const it = invEditing?.items?.[idx];
+  if(!it || it.image) return;
+  const name = (it.name || '').trim().toLowerCase();
+  if(name.length < 3) return;
+  const hit = (INV_SETTINGS.gallery || []).find(g => {
+    const gn = (g.name || '').trim().toLowerCase();
+    return gn.length >= 3 && (name.includes(gn) || gn.includes(name));
+  }) || (CACHE.products || []).filter(p => p.imageUrl).map(p => ({ name: p.name, url: p.imageUrl })).find(p => {
+    const pn = (p.name || '').trim().toLowerCase();
+    return pn.length >= 3 && (name.includes(pn) || pn.includes(name));
+  });
+  if(hit) {
+    it.image = hit.url;
+    invRenderItems();
+    toast('وێنەی گونجاو بە خۆکاری دانرا', 'info');
+  }
+}
+
+// قوفڵکردنی پاشبنەما کاتێک مۆداڵی وەصڵ کراوەیە
+//  • کۆمپیوتەر: مۆداڵ لە ناوەڕاست، ناوەکەی سکرۆڵ دەبێت، پاشبنەما قوفڵ دەبێت
+//  • مۆبایل: مۆداڵ وەک پەڕەیەکی تەواو دەکرێتەوە و پەڕەکە خۆی سکرۆڵ دەبێت (لە iPhone بە دڵنیاییەوە کار دەکات)،
+//    هەموو بەشەکانی تری سیستەم دەشاردرێنەوە تا مۆداڵ دادەخرێت
+(function(){
+  const ids = ['invEditorModal','invSettingsModal','invPreviewModal','invGalleryModal']; // ڕیزبەندی: دواینیان لە سەرەوەیە
+  const html = document.documentElement;
+  const mq = window.matchMedia('(max-width: 768px)');
+  let locked = false, savedY = 0;
+  let sheetMode = false, sheetActive = null, pageY = 0;
+  const sheetScroll = {};
+  const jump = y => window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+
+  const sync = () => {
+    const open = ids.filter(id => document.getElementById(id)?.classList.contains('open'));
+    const anyOpen = open.length > 0;
+
+    // ── مۆبایل ──
+    if(sheetMode || (anyOpen && mq.matches && !locked)) {
+      if(anyOpen) {
+        const top = open[open.length - 1];
+        if(!sheetMode) { pageY = window.scrollY || 0; sheetMode = true; html.classList.add('inv-sheet-mode'); }
+        if(sheetActive !== top) {
+          if(sheetActive) sheetScroll[sheetActive] = window.scrollY || 0;
+          Object.keys(sheetScroll).forEach(id => { if(!open.includes(id)) delete sheetScroll[id]; });
+          ids.forEach(id => document.getElementById(id)?.classList.toggle('inv-sheet-active', id === top));
+          sheetActive = top;
+          jump(sheetScroll[top] || 0);
+        }
+      } else {
+        html.classList.remove('inv-sheet-mode');
+        ids.forEach(id => document.getElementById(id)?.classList.remove('inv-sheet-active'));
+        Object.keys(sheetScroll).forEach(k => delete sheetScroll[k]);
+        sheetMode = false; sheetActive = null;
+        jump(pageY);
+      }
+      return;
+    }
+
+    // ── کۆمپیوتەر ──
+    const b = document.body;
+    if(anyOpen && !locked) {
+      savedY = window.scrollY || 0;
+      html.classList.add('inv-modal-open');
+      Object.assign(b.style, { position: 'fixed', top: (-savedY) + 'px', left: '0', right: '0', width: '100%' });
+      locked = true;
+    } else if(!anyOpen && locked) {
+      html.classList.remove('inv-modal-open');
+      ['position','top','left','right','width'].forEach(k => b.style[k] = '');
+      jump(savedY);
+      locked = false;
+    }
+  };
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+})();
+
+window.addEventListener('online', () => setTimeout(() => invRefresh(true), 1500));
+
+invRefresh(true);
 </script>
 </body>
 </html>
