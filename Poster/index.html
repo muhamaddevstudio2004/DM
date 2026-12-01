@@ -929,12 +929,70 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .dl-save,.dl-share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;font-size:16px;font-weight:800;margin-top:6px}
 .dl-share{background:#fff;color:var(--ac);border:1.5px solid var(--ac);border-radius:10px}
 .dl-save .ic,.dl-share .ic{width:20px;height:20px}
+.dl-one{margin:6px 2px 0;font-size:12.5px;color:#8a4b00;font-weight:600;line-height:1.5}
+#dls.made .dl-g,#dls.made .dl-row{opacity:.45;pointer-events:none}
 .dl-tip{margin:8px 2px 0;font-size:12.5px;color:var(--mut);line-height:1.5}
 .dl-close{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:transparent;color:var(--mut);font-size:14px;font-weight:600}
 .dl-cf{position:sticky;bottom:0;margin-top:10px;padding:14px;border-radius:14px;background:#fff;border:2px solid #e5484d;box-shadow:0 -10px 30px rgba(0,0,0,.12)}
 .dl-cf b{display:block;color:#b00020;font-size:15px}.dl-cf p{margin:4px 0 10px;font-size:13px;color:var(--mut);line-height:1.5}
 .dl-cf div{display:flex;gap:8px}.dl-cf button{flex:1;min-height:44px;font-weight:700}
 .dl-cf .dng{background:#e5484d;color:#fff;border-color:#e5484d}
+
+/* on-screen watermark (never in downloads) */
+.poster .pwm{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;-webkit-user-select:none;user-select:none}
+.poster .pwm svg{display:block;width:100%;height:100%}
+.poster.editing .p-del{z-index:41}
+
+/* v12: students list + institution block; empty fields leave no gap */
+.poster .au .nsep,.poster .pm .nsep{font-style:normal;opacity:.55}
+.poster .pm{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:calc(4px*var(--kh,1))}
+.poster .pm .pm-a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.poster .pm .pm-l{font-size:calc(10px*var(--kh,1));font-weight:800;letter-spacing:1.6px;text-transform:uppercase;opacity:.6}
+.poster.rtl .pm .pm-l{letter-spacing:0;text-transform:none;font-size:calc(11.5px*var(--kh,1))}
+.poster .pm .pm-n{font-size:calc(14.5px*var(--kh,1));font-weight:800;line-height:1.35}
+.poster .pm .pm-i{font-size:calc(12px*var(--kh,1));line-height:1.5;opacity:.8}
+.poster.tc .by.pm,.poster.tn .by.pm,.poster.tm .meta.pm{flex-direction:column;align-items:flex-start;flex-wrap:nowrap}
+.poster.tc .pm .pm-n{color:#111}.poster.tc .pm .pm-i{color:#555;opacity:1}
+.poster.tc:not(.rtl) .pm .pm-n{text-transform:uppercase;letter-spacing:1px;font-size:calc(13.5px*var(--kh,1))}
+.poster.tm .pm .pm-n{color:var(--pdc)}.poster.tm .pm .pm-i{color:#555;opacity:1}
+.poster.tn .pm .pm-n{color:#fff}.poster.tn .pm .pm-l{color:var(--pgd);opacity:1}
+.poster.ta .au.many{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:none;padding:0}
+.poster.ta .au.many .nm{background:var(--pgd);color:#1b1b1b;border-radius:999px;padding:3px 12px}
+.poster.ta .au.many .nsep{display:none}
+.poster.tb .au.many,.poster.td .au.many,.poster.tf .au.many,.poster.tl .au.many,.poster.tq .au.many,.poster.te .au.many{line-height:1.45}
+.poster.tf .au .nsep{opacity:.8}
+.poster.te .ab .au.many{font-size:calc(14px*var(--kh,1))}
+.poster.td .ft .uni:first-child{text-align:center}
+.poster.te .hd.noab{grid-template-columns:minmax(0,1fr)}
+/* INFO: students list */
+.stu-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.stu-row input{flex:1;min-width:0}
+.stu-row button{flex:none;width:44px;min-width:44px;padding:0;color:#b00020}
+.stu-add{width:100%;margin:2px 0 12px}
+
+.poster.ta .hd.solo,.poster.tf .hd.solo{grid-template-columns:minmax(0,1fr)}
+.poster.ta .hd.solo>.lg-sp,.poster.ta .hd.solo>.uni,.poster.tf .hd.solo>.lg-sp,.poster.tf .hd.solo>.yr{display:none}
+
+/* v13: one arrangement in every template — "Prepared by: names" then "university · college · department · year" */
+.poster .pm.pmc{align-items:center;text-align:center;margin-top:calc(10px*var(--kh,1))}
+.poster .pm.pmc .pm-a,.poster .pm.pmc .pm-i{justify-content:center}
+.poster .pm.pms{margin-top:calc(4px*var(--kh,1))}
+.poster .pm .pm-i{display:flex;flex-wrap:wrap;gap:0 2px}
+.poster.ta .ti .pm .pm-n{color:var(--pgd)}.poster.ta .ti .pm .pm-i{opacity:.9}
+.poster.ta .hd{grid-template-columns:150px minmax(0,1fr) 150px}.poster.ta .hd .lg{width:150px}
+.poster.ta .hd.solo{grid-template-columns:minmax(0,1fr)}.poster.ta .hd.solo>.lg-sp{display:none}
+.poster.tb .side .pm .pm-n{font-size:calc(17px*var(--kh,1));display:block}.poster.tb .side .pm .pm-i{font-size:calc(13px*var(--kh,1));opacity:.85}
+.poster.tb .side .pm .pm-l{color:var(--pgd);opacity:1}
+.poster.td .hd .pm .pm-n{color:#1d2433}.poster.td .hd .pm .pm-i{color:#475467;opacity:1}
+.poster.td .ft{justify-content:center}
+.poster.te .ab .pm{margin:0}.poster.te .ab .pm .pm-l{display:inline-block;background:var(--pt1);color:var(--pdc);opacity:1;padding:3px 8px;border-radius:6px;font-size:calc(9.5px*var(--kh,1))}
+.poster.te .ab .pm .pm-n{color:#0b0f19;font-size:calc(15.5px*var(--kh,1))}.poster.te .ab .pm .pm-i{color:#475467;opacity:1;font-size:calc(12px*var(--kh,1))}
+.poster.te .ab .pm .pm-a{flex-direction:column;align-items:flex-start;gap:5px}
+.poster.tf .ti .pm .pm-n{border-bottom:2px solid var(--pgd);padding-bottom:1px}.poster.tf .ti .pm .pm-i{opacity:.92}
+.poster.tl .hd .pm .pm-n{color:var(--pdc)}.poster.tl .hd .pm .pm-i{color:#475467;opacity:1}
+.poster.tl .ft.bare{padding:0;height:8px}
+.poster.tq .hd .pm .pm-n{color:var(--pdc)}.poster.tq .hd .pm .pm-i{color:#5c4f33;opacity:1}.poster.tq .hd .pm .pm-l{color:var(--pgd);opacity:1}
+/* Safari: a card in a grid must never shrink below its own text (cards used to collapse in the Clean template on iPhone) */
+.poster .p-sec,.poster .p-photo-card,.poster .xb,.poster .qrc{min-height:min-content}
 </style>
 </head>
 <body data-tab="edit" data-view="home">
@@ -1069,7 +1127,7 @@ const STR={
  info:{en:"Poster details",ckb:"زانیاریی پۆستەر",ar:"بيانات البوستر"},
  fTitle:{en:"Title",ckb:"ناونیشان",ar:"العنوان"},
  fSub:{en:"Subtitle (optional)",ckb:"ژێرناونیشان (ئارەزوومەندانە)",ar:"عنوان فرعي (اختياري)"},
- fAuthor:{en:"Author",ckb:"ناوی خوێندکار",ar:"اسم الطالب"},
+ fAuthor:{en:"Author",ckb:"ناوی خوێندکار",ar:"اسم الطالب"},fStudents:{en:"Students",ckb:"خوێندکاران",ar:"الطلاب"},stuPh:{en:"Student name",ckb:"ناوی خوێندکار",ar:"اسم الطالب"},addStu:{en:"Add student",ckb:"زیادکردنی خوێندکار",ar:"إضافة طالب"},emptyHint:{en:"Leave a field empty to remove it from the poster; the layout closes the gap by itself.",ckb:"هەر خانەیەک بەتاڵ بهێڵیتەوە لە پۆستەرەکە لادەچێت، و ڕێکخستنەکە خۆی بۆشاییەکە دادەخات.",ar:"اترك أي حقل فارغاً ليُحذف من الملصق، ويُعاد الترتيب تلقائياً دون فراغ."},
  fUni:{en:"University",ckb:"زانکۆ",ar:"الجامعة"},
  fCol:{en:"College",ckb:"کۆلێژ",ar:"الكلية"},
  fDep:{en:"Department",ckb:"بەش",ar:"القسم"},
@@ -1107,7 +1165,8 @@ const STR={
  dlPrep:{en:"Prepare file",ckb:"ئامادەکردنی فایل",ar:"تجهيز الملف"},
  dlSave:{en:"Download file",ckb:"داگرتنی فایل",ar:"تنزيل الملف"},
  dlShare:{en:"Save to Files / Share",ckb:"پاشەکەوت لە Files / ناردن",ar:"حفظ في الملفات / مشاركة"},
- dlTip:{en:"You can prepare another size or type before closing.",ckb:"پێش داخستن دەتوانیت قەبارە یان جۆرێکی تریش ئامادە بکەیت.",ar:"يمكنك تجهيز حجم أو نوع آخر قبل الإغلاق."},
+ dlTip:{en:"If the download did not start, tap the button again.",ckb:"ئەگەر داگرتن دەستی پێنەکرد، دووبارە دوگمەکە دابگرە.",ar:"إذا لم يبدأ التنزيل، اضغط الزر مرة أخرى."},
+ dlOne:{en:"One code gives one file. For another size or type, close this window and enter a new code.",ckb:"هەر کۆدێک یەک فایل دەدات. بۆ قەبارە یان جۆرێکی تر، ئەم پەنجەرەیە دابخە و کۆدێکی نوێ بنووسە.",ar:"كل رمز يعطي ملفاً واحداً. لحجم أو نوع آخر، أغلق هذه النافذة وأدخل رمزاً جديداً."},
  dlTipI:{en:"On iPhone, if the file opens in a preview, tap Share and choose “Save to Files”.",ckb:"لە ئایفۆن ئەگەر فایلەکە بۆ بینین کرایەوە، Share دابگرە و «Save to Files» هەڵبژێرە.",ar:"على iPhone إذا فُتح الملف للمعاينة، اضغط مشاركة واختر «حفظ في الملفات»."},
  dlCl:{en:"Close",ckb:"داخستن",ar:"إغلاق"},
  dlCfT:{en:"Close the download window?",ckb:"پەنجەرەی داگرتن دابخرێت؟",ar:"إغلاق نافذة التنزيل؟"},
@@ -1276,7 +1335,7 @@ if(DEMO.ckb)DEMO.ckb.facts=[{v:"24/7",l:"پاڵپشتیی فێربوون"},{v:"1
 if(DEMO.ar)DEMO.ar.facts=[{v:"24/7",l:"دعم التعلّم"},{v:"1 : 1",l:"تدريس فردي"},{v:"3",l:"استخدامات رئيسية"}];
 function applyLang(l){const rtl=l=="ckb"||l=="ar";S.plang=l;S.dir=rtl?"rtl":"ltr";S.rlang=rtl?l:"";S.font=rtl?"Vazirmatn":"";}
 function setPosterLang(l){applyLang(l);
- if(S.demo&&DEMO[l]){const D=JSON.parse(JSON.stringify(DEMO[l]));Object.assign(S.info,D.info);S.sections=D.sections;if(D.facts)S.facts=D.facts;}
+ if(S.demo&&DEMO[l]){const D=JSON.parse(JSON.stringify(DEMO[l]));Object.assign(S.info,D.info);S.info.students=[D.info.author];normInfo(S.info);S.sections=D.sections;if(D.facts)S.facts=D.facts;}
  save();render();}
 function seed(){return{
  info:{title:"Artificial Intelligence in Education",sub:"How smart tools are reshaping teaching and learning",author:"Student Name",uni:"Erbil Polytechnic University",col:"Soran Technical College",dep:"IT Department",year:"2026-2027"},
@@ -1287,6 +1346,10 @@ function seed(){return{
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.info&&s.ready)return s}catch(x){}return seed();}
 let st;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}},250);}
 let S=load();
+/* students: a list like the Report Builder (old saves had one "author" text) */
+function normInfo(I){if(!I)return;if(!Array.isArray(I.students))I.students=String(I.author||"").trim()?[String(I.author).trim()]:[];
+ I.students=I.students.map(x=>String(x==null?"":x).slice(0,80)).slice(0,12);I.author=I.students.filter(x=>x.trim()).join(", ");}
+normInfo(S.info);
 if(S.logo&&!S.logoV2){const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);S.logo=trimLogo(c);S.logoV2=1;save();if(typeof renderLive=="function")renderLive();}catch(x){}};im.src=S.logo;}
 let view="home";
 
@@ -1313,7 +1376,9 @@ const LANGS={en:{name:"English"},ckb:{name:"Central Kurdish (Sorani), written in
 function curPLang(){return S.plang||(S.dir=="rtl"?(S.rlang=="ar"?"ar":"ckb"):"en");}
 function aiPrompt(topic,pl,auto){
  const L=LANGS[pl||curPLang()]||LANGS.en;
- return "ROLE\nYou are an expert researcher and writer of informative academic posters.\n\n"
+ const FENCE="`".repeat(3);
+ return (auto?"":"MOST IMPORTANT RULE (read first)\nYour whole answer must be ONE copyable code block: the very first line of your answer is exactly "+FENCE+"markdown and the very last line is exactly "+FENCE+" . This is required in every language, also when the text is Kurdish or Arabic (right-to-left).\n\n")
+ +"ROLE\nYou are an expert researcher and writer of informative academic posters.\n\n"
  +"HOW YOUR ANSWER WILL BE USED\n"
  +(auto?"Your answer is read directly by my Poster Builder app, which turns it into a one-page A4 academic poster.\n\n"
   :"I am sending this prompt to you (an AI assistant such as ChatGPT or Gemini). I will copy your whole answer with one click and paste it into my Poster Builder app. The app reads the text automatically and turns it into a one-page A4 academic poster: it places the title, subtitle and sections, and downloads the picture you choose and puts it in the photo box. So the answer must follow the exact format below and contain nothing else.\n\n")
@@ -1377,12 +1442,16 @@ function aiPrompt(topic,pl,auto){
  +"- Start every heading line with \"## \" and put the ICON: line directly under it.\n- Use **double asterisks** only for the bold key words inside section bodies; no italics, no bullet points, no numbering, no tables, no reference list, and no links except the optional picture link on the IMAGE line and the one source link on the SOURCE line.\n"
  +"- Do not show your reasoning, the type you chose or your research notes.\n"
  +(auto?"- Write nothing before TITLE: and nothing after the last section."
-  :"\nCOPY REQUIREMENTS\n- Write the ENTIRE answer inside ONE single Markdown code block (open it with three backticks followed by the word markdown, and close it with three backticks) so I can copy everything with one click using the chat's own Copy button.\n"
+  :"\nCOPY REQUIREMENTS (very important)\n- Write the ENTIRE answer inside ONE single Markdown code block so I can copy everything with one click using the chat's own Copy button. The chat must show it as a code box with a Copy button, not as normal text.\n"
+  +"- The FIRST line of your answer must be exactly "+FENCE+"markdown on its own line, with nothing before it: no greeting, no title, no space and no invisible character. The LAST line must be exactly "+FENCE+" on its own line, with nothing after it.\n"
+  +"- This applies to every language. Kurdish and Arabic text is right-to-left, but it still goes inside the same code block.\n"
+  +"- The shape of your whole answer is:\n"+FENCE+"markdown\nTITLE: ...\nSUBTITLE: ...\nIMAGE: ...\nSOURCE: ...\nFACT: ... | ...\n...\n## ...\nICON: ...\n...\n"+FENCE+"\n"
   +"- The code block must contain everything: the TITLE line, the SUBTITLE line, the IMAGE line, the SOURCE line, the FACT, DATE and QUOTE lines and all sections. Do not leave anything outside it.\n"
-  +"- No text before or after the code block, no other code blocks inside it, no emojis, and no buttons, HTML or confirmation messages.");
+  +"- No text before or after the code block, no other code blocks inside it, no emojis, and no buttons, HTML or confirmation messages.\n"
+  +"- Before sending, check: does my answer start with "+FENCE+"markdown and end with "+FENCE+" ? If not, fix it.");
 }
 function parsePoster(raw){
- let txt=String(raw).replace(/\r/g,"").replace(/^\s*(?:```|~~~)[\w-]*\s*$/gm,"").replace(/__([^_\n]+)__/g,"**$1**").trim();
+ let txt=String(raw).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,"").replace(/\r/g,"").replace(/^\s*(?:```|~~~)[\w-]*\s*$/gm,"").replace(/__([^_\n]+)__/g,"**$1**").trim();
  const nob=x=>String(x||"").replace(/\*\*/g,"").replace(/^\*+|\*+$/g,"").trim();
  let title="",sub="",sections=[];
  /* keyword lines are found even when the AI writes them as headings or in bold ("## TITLE:", "**Title:**"); every copy is removed, the first one is used */
@@ -1410,6 +1479,16 @@ function parsePoster(raw){
 
 /* ===================== build poster ===================== */
 const ed=(k,v,tag)=>'<'+(tag||"div")+' data-ed="'+k+'">'+e(v)+'</'+(tag||"div")+'>';
+/* students and institution: nothing is written when a field is empty, so the layout closes the gap itself */
+const stuList=()=>(S.info.students||[]).map((n,i)=>[String(n||"").trim(),i]).filter(x=>x[0]);
+const NAMES=()=>stuList().map(([n,i])=>'<span class="nm" data-ed="stu:'+i+'">'+e(n)+'</span>').join('<i class="nsep"> · </i>');
+const AUH=()=>{const n=NAMES();return n?'<div class="au'+(stuList().length>1?" many":"")+'">'+n+'</div>':'';};
+const PREP={en:"Prepared by",ckb:"ئامادەکردنی",ar:"إعداد"};
+const instItems=yr=>{const I=S.info;return [I.uni&&ed("i:uni",I.uni,"span"),I.col&&ed("i:col",I.col,"span"),I.dep&&ed("i:dep",I.dep,"span"),yr&&I.year&&ed("i:year",I.year,"span")].filter(Boolean);};
+/* one tidy block: "Prepared by: names" on the first line, the institution on the second */
+const metaHTML=(cls,yr)=>{const n=NAMES(),it=instItems(yr);if(!n&&!it.length)return "";
+ return '<div class="'+cls+' pm">'+(n?'<div class="pm-a"><span class="pm-l">'+PREP[PL()]+'</span><span class="pm-n">'+n+'</span></div>':'')+(it.length?'<div class="pm-i">'+it.join('<i class="nsep"> · </i>')+'</div>':'')+'</div>';};
+const UNI=(f,cl)=>{const h=(f||uniHTML)();return h?'<div class="'+(cl||"uni")+'">'+h+'</div>':'';};
 const uniHTML=()=>{const I=S.info,L=[];if(I.uni)L.push(ed("i:uni",I.uni));if(I.col)L.push(ed("i:col",I.col));
  const d=[I.dep&&ed("i:dep",I.dep,"span"),I.year&&ed("i:year",I.year,"span")].filter(Boolean);if(d.length)L.push("<div>"+d.join(" · ")+"</div>");return L.join("");};
 const logoBox=()=>S.hideLogo?'':'<div class="lg" data-del="logo">'+(S.logo?'<img class="p-logo" src="'+S.logo+'">':'<b class="lg-ph">LOGO</b>')+'</div>';
@@ -1445,6 +1524,11 @@ const secHTML=(s,i,o)=>{o=o||{};const h='<h3 data-ed="st:'+i+'">'+e(s.title)+'</
  return '<div class="p-sec'+(o.r?" r":"")+(o.full?" full":"")+'" data-del="sec:'+i+'">'+(o.wm?'<span class="wm">'+nn+'</span>':'')+(o.wrap?'<div class="sh">'+(o.num?'<span class="num">'+nn+'</span>':'')+ico+head+'</div>':h)+'<div class="bd" data-ed="sb:'+i+'">'+fmtText(s.text)+'</div></div>';};
 const subHTML=()=>S.info.sub?'<div class="sub" data-ed="i:sub">'+e(S.info.sub)+'</div>':'';
 const uniNoYear=()=>{const I=S.info;return [I.uni&&ed("i:uni",I.uni),I.col&&ed("i:col",I.col),I.dep&&ed("i:dep",I.dep)].filter(Boolean).join("");};
+/* Watermark like the Report Builder: only on the screen (Live and Edit). Downloads are built from a separate copy without it. */
+function wmHTML(cls,W,H){const dark=cls=="tn",fill=dark?"#ffffff":"#143a7b",op=dark?".12":".095",cx=W/2;
+ const g=y=>'<g transform="rotate(-30 '+cx+' '+y+')" text-anchor="middle" fill="'+fill+'" fill-opacity="'+op+'"><text x="'+cx+'" y="'+(y-4)+'" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="44" letter-spacing="1">CopyRight DevMuhamad.com</text><text x="'+cx+'" y="'+(y+40)+'" font-family="\'Noto Naskh Arabic\',\'Noto Sans Arabic\',Tahoma,Arial,sans-serif" font-weight="700" font-size="28" direction="rtl" unicode-bidi="embed">ئەم watermark ــە لە دابەزاندن لادەدرێت</text></g>';
+ const ys=H>W*1.2?[H*0.27,H*0.73]:W>H*1.2?[H*0.30,H*0.75]:[H*0.28,H*0.74];
+ return '<div class="pwm" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+ys.map(y=>g(Math.round(y))).join("")+'</svg></div>';}
 function buildPoster(host,edit){
  const t=tplOf(S.stpl),cls=t[1],I=S.info,rt=S.dir=="rtl";
  const el=document.createElement("div");el.className="poster "+cls+(rt?" rtl":"");
@@ -1460,41 +1544,43 @@ function buildPoster(host,edit){
  const cols=(n,opt,photoCol,photoCls,photoW)=>{const W=secs.map(s=>String(s.text||"").length+90),pw=(photoCol!=null&&!S.hidePhoto)?(photoW||260):0,target=(W.reduce((a,b)=>a+b,0)+pw)/n;
   const C=Array.from({length:n},()=>({h:"",w:0}));if(pw){C[photoCol].h=photoCard(photoCls||"");C[photoCol].w=pw;}
   let c=0;secs.forEach((s,i)=>{while(c<n-1&&C[c].w>0&&C[c].w+W[i]/2>target)c++;C[c].h+=secHTML(s,i,opt);C[c].w+=W[i];});return C.map(x=>'<div class="col">'+x.h+'</div>').join("");};
- const TI='<h1 data-ed="title">'+e(I.title)+'</h1>',AU='<div class="au" data-ed="author">'+e(I.author)+'</div>',YR=I.year?'<b data-ed="i:year">'+e(I.year)+'</b>':'';
- if(cls=="ta"){html='<div class="hd"><i class="dz" style="background-image:url('+dotURL("#ffffff")+')"></i><i class="o1"></i>'+logoBox()+'<div class="ti">'+TI+subHTML()+AU+'</div><div class="uni">'+uniHTML()+'</div></div><div class="body"><div class="colwrap">'+cols(3,{wrap:1,icon:C,kick:1,pad:1,wm:1},1,"",220)+'</div></div><div class="ft"></div>';}
- else if(cls=="tb"){html='<div class="side col"><i class="r1"></i><i class="r2"></i>'+logoBox()+TI+subHTML()+'<div class="rule"></div>'+AU+'<div class="uni">'+uniHTML()+'</div>'+photoCard()+'</div><div class="main col">'+secs.map((s,i)=>secHTML(s,i,{wrap:1,num:1,pad:1,icon:C})).join("")+'</div>';}
- else if(cls=="tc"){html='<div class="mast">'+logoBox()+'<span class="yr">'+YR+'</span></div>'+TI+subHTML()+'<div class="by">'+AU+'<div class="uni">'+uniNoYear()+'</div></div>'+photoCard()+'<div class="colwrap">'+cols(2,{wrap:1,kick:1,pad:1,wm:1})+'</div><div class="ft"></div>';}
+ const TI='<h1 data-ed="title">'+e(I.title)+'</h1>',AU=AUH(),YR=I.year?'<b data-ed="i:year">'+e(I.year)+'</b>':'';
+ if(cls=="ta"){html='<div class="hd'+(!logoBox()?" solo":"")+'"><i class="dz" style="background-image:url('+dotURL("#ffffff")+')"></i><i class="o1"></i>'+(logoBox()||'<div class="lg-sp"></div>')+'<div class="ti">'+TI+subHTML()+metaHTML("pmc",1)+'</div><div class="lg-sp"></div></div><div class="body"><div class="colwrap">'+cols(3,{wrap:1,icon:C,kick:1,pad:1,wm:1},1,"",220)+'</div></div><div class="ft"></div>';}
+ else if(cls=="tb"){html='<div class="side col"><i class="r1"></i><i class="r2"></i>'+logoBox()+TI+subHTML()+'<div class="rule"></div>'+metaHTML("pms",1)+photoCard()+'</div><div class="main col">'+secs.map((s,i)=>secHTML(s,i,{wrap:1,num:1,pad:1,icon:C})).join("")+'</div>';}
+ else if(cls=="tc"){html=((logoBox()||YR)?'<div class="mast">'+logoBox()+'<span class="yr">'+YR+'</span></div>':'')+TI+subHTML()+metaHTML("by")+photoCard()+'<div class="colwrap">'+cols(2,{wrap:1,kick:1,pad:1,wm:1})+'</div><div class="ft"></div>';}
  else if(cls=="td"){
   const n=secs.length,idx=secs.map((_,i)=>i),top=n>=4?idx.slice(0,2):idx,band=n>=4?idx.slice(2,4):[],bot=n>=4?idx.slice(4):[];
   const grp=a=>a.length?'<div class="grp">'+a.map((i,j)=>secHTML(secs[i],i,{wrap:1,num:1,icon:tint(C,.55),wm:1,pad:1,r:j%2==1,full:j==a.length-1&&a.length%2==1})).join("")+'</div>':'';
   const mid=(band.length||!S.hidePhoto)?'<div class="band'+(band.length?"":" solo")+'">'+(band.length?secHTML(secs[band[0]],band[0],{wrap:1,num:1,icon:tint(C,.55),wm:1,pad:1}):"")+photoCard("circ")+(band[1]!=null?secHTML(secs[band[1]],band[1],{wrap:1,num:1,icon:tint(C,.55),wm:1,pad:1,r:1}):(band.length?"<div></div>":""))+'</div>':'';
-  html='<div class="hd">'+TI+subHTML()+AU+'</div><div class="body fit">'+grp(top)+mid+grp(bot)+'</div><div class="ft">'+logoBox()+'<div class="uni">'+uniHTML()+'</div></div>';}
+  html='<div class="hd">'+TI+subHTML()+metaHTML("pmc",1)+'</div><div class="body fit">'+grp(top)+mid+grp(bot)+'</div><div class="ft">'+logoBox()+'</div>';}
  else if(cls=="te"){
   const n=secs.length,at=n>4?4:n,idx=secs.map((_,i)=>i);
   const card=a=>a.map((i,j)=>secHTML(secs[i],i,{wrap:1,icon:C,wm:1,pad:1,full:j==a.length-1&&a.length%2==1})).join("");
   html='<div class="deco"><i class="o1"></i><i class="dt" style="background-image:url('+dotURL(C)+')"></i><i class="db" style="background-image:url('+dotURL(C)+')"></i></div>'
-   +'<div class="hd"><div class="ti">'+logoBox()+TI+'</div><div class="ab"><div class="lab">'+(PL()=="en"?"AUTHOR & INSTITUTION":PL()=="ar"?"المؤلف والمؤسسة":"نووسەر و دامەزراوە")+'</div>'+AU+'<div class="uni">'+uniHTML()+'</div></div></div>'
+   +'<div class="hd'+(metaHTML("pms",1)?"":" noab")+'"><div class="ti">'+logoBox()+TI+'</div>'+(metaHTML("pms",1)?'<div class="ab">'+metaHTML("pms",1)+'</div>':'')+'</div>'
    +(I.sub?'<div class="bar">'+subHTML()+'</div>':'')+'<div class="body fit">'+card(idx.slice(0,at))+photoCard("wide")+card(idx.slice(at))+'</div>';}
- else if(cls=="tf"){html='<div class="hd">'+logoBox()+'<div class="ti">'+TI+subHTML()+'<div class="au"><span data-ed="author">'+e(I.author)+'</span></div><div class="uni">'+uniNoYear()+'</div></div><div class="yr">'+YR+'</div></div><div class="body"><div class="colwrap">'+cols(2,{wrap:1,icon:C},1,"",260)+'</div></div><div class="ft"></div>';}
- else if(cls=="tm"){html='<div class="top">'+logoBox()+'<span class="yr">'+YR+'</span></div>'+TI+subHTML()+'<div class="meta">'+AU+'<div class="uni">'+uniNoYear()+'</div></div>'
+ else if(cls=="tf"){html='<div class="hd'+((!logoBox()&&!YR)?" solo":"")+'">'+(logoBox()||'<div class="lg-sp"></div>')+'<div class="ti">'+TI+subHTML()+metaHTML("pmc")+'</div><div class="yr">'+YR+'</div></div><div class="body"><div class="colwrap">'+cols(2,{wrap:1,icon:C},1,"",260)+'</div></div><div class="ft"></div>';}
+ else if(cls=="tm"){html=((logoBox()||YR)?'<div class="top">'+logoBox()+'<span class="yr">'+YR+'</span></div>':'')+TI+subHTML()+metaHTML("meta")
    +'<div class="body"><div class="col">'+secs.map((s,i)=>secHTML(s,i,{wrap:1,num:1,pad:1,kick:1})).join("")+'</div><div class="side col">'+photoCard()+'<div class="blk"></div><div class="blk2"></div></div></div><div class="ft"></div>';}
- else if(cls=="tn"){html='<div class="deco"><i class="g1"></i><i class="g2"></i></div><div class="hd">'+logoBox()+(YR?'<span class="tag">'+YR+'</span>':'')+'</div>'+TI+subHTML()+'<div class="by">'+AU+'<div class="uni">'+uniNoYear()+'</div></div><div class="body">'+cols(2,{wrap:1,icon:S.line||"#b8923a",kick:1,pad:1,wm:1},0,"",240)+'</div><div class="ft"></div>';}
- else if(cls=="tl"){html='<div class="hd"><div>'+logoBox()+TI+subHTML()+AU+'</div>'+photoCard()+'</div><div class="body fit"><div class="tlw"><i class="tline"></i>'+secs.map((s,i)=>secHTML(s,i,{wrap:1,num:1,icon:C,kick:1,pad:1})).join("")+'</div></div><div class="ft"><div class="ftx">'+uniHTML()+'</div></div>';}
+ else if(cls=="tn"){html='<div class="deco"><i class="g1"></i><i class="g2"></i></div>'+((logoBox()||YR)?'<div class="hd">'+logoBox()+(YR?'<span class="tag">'+YR+'</span>':'')+'</div>':'')+TI+subHTML()+metaHTML("by")+'<div class="body">'+cols(2,{wrap:1,icon:S.line||"#b8923a",kick:1,pad:1,wm:1},0,"",240)+'</div><div class="ft"></div>';}
+ else if(cls=="tl"){html='<div class="hd"><div>'+logoBox()+TI+subHTML()+metaHTML("pms",1)+'</div>'+photoCard()+'</div><div class="body fit"><div class="tlw"><i class="tline"></i>'+secs.map((s,i)=>secHTML(s,i,{wrap:1,num:1,icon:C,kick:1,pad:1})).join("")+'</div></div><div class="ft"></div>';}
  else if(cls=="tq"){
   el.style.backgroundImage="url("+islamicTile(S.line||"#b8923a")+")";el.style.setProperty("--pgdl",tint(S.line||"#b8923a",.55));
   if(rt)el.style.setProperty("--af",'"Amiri","Noto Naskh Arabic"');
   const star=starURL(S.line||"#b8923a");
-  html='<div class="frame"><img class="cs c1" src="'+star+'" alt=""><img class="cs c2" src="'+star+'" alt=""><img class="cs c3" src="'+star+'" alt=""><img class="cs c4" src="'+star+'" alt=""><div class="in"><div class="hd"><div class="crest">'+logoBox()+'</div>'+TI+'<div class="orn"><i></i><img src="'+star+'" alt=""><i></i></div>'+subHTML()+AU+'</div>'
-   +'<div class="body">'+cols(2,{wrap:1,num:1,wm:1,pad:1},0,"",280)+'</div><div class="ft"><div class="uni">'+uniHTML()+'</div></div></div></div>';
+  html='<div class="frame"><img class="cs c1" src="'+star+'" alt=""><img class="cs c2" src="'+star+'" alt=""><img class="cs c3" src="'+star+'" alt=""><img class="cs c4" src="'+star+'" alt=""><div class="in"><div class="hd">'+(logoBox()?'<div class="crest">'+logoBox()+'</div>':'')+TI+'<div class="orn"><i></i><img src="'+star+'" alt=""><i></i></div>'+subHTML()+metaHTML("pmc",1)+'</div>'
+   +'<div class="body">'+cols(2,{wrap:1,num:1,wm:1,pad:1},0,"",280)+'</div><div class="ft"></div></div></div>';
   el.innerHTML=html;el.querySelectorAll(".num").forEach(n=>n.style.backgroundImage="url("+starURL(C)+")");html=null;}
  if(html!=null)el.innerHTML=html;
  /* rich background art behind the cards */
  {const W=t[4][0],H=t[4][1],L=S.line||"#b8923a",tgt=cls=="tq"?el.querySelector(".in"):el;
   if(tgt){const w=cls=="tq"?W-60:W,h=cls=="tq"?H-60:H;tgt.style.backgroundImage="url("+bgArt(cls,w,h,C,C2,L)+")";tgt.style.backgroundSize="100% 100%";tgt.style.backgroundRepeat="no-repeat";}}
- host.appendChild(el);placeExtras(el,cls);placeQR(el,cls);layoutLogo(el);fitPoster(el);
+ host.appendChild(el);placeExtras(el,cls);placeQR(el,cls);
+ if(/^(td|tq)$/.test(cls)){const f=el.querySelector(".ft");if(f&&!f.children.length)f.remove();}
+ if(cls=="tl"){const f=el.querySelector(".ft");if(f&&!f.children.length)f.classList.add("bare");}layoutLogo(el);fitPoster(el);
  /* far too much text even at the smallest size: drop the optional quote, then the timeline, so nothing ever overlaps (the data is kept) */
  el.__xdrop=0;while(el.__over){const x=el.querySelector(".xq")||el.querySelector(".xt")||el.querySelector(".xf");if(!x)break;x.remove();el.__xdrop++;fitPoster(el);}layoutPhoto(el);layoutLogo(el);
- if(edit){el.classList.add("editing");
+ if(edit){el.classList.add("editing");el.insertAdjacentHTML("beforeend",wmHTML(cls,el.offsetWidth,el.offsetHeight));
   el.querySelectorAll("[data-ed]").forEach(x=>{x.setAttribute("contenteditable","true");x.setAttribute("spellcheck","false");x.addEventListener("blur",()=>saveEdit(x));});
   el.querySelectorAll("[data-del]").forEach(x=>{const b=document.createElement("button");b.className="p-del";b.type="button";b.setAttribute("contenteditable","false");b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+IC.trash+'"/></svg>';
    b.addEventListener("pointerdown",ev=>ev.preventDefault());b.addEventListener("click",ev=>{ev.stopPropagation();delPart(x.getAttribute("data-del"));});x.appendChild(b);});
@@ -1513,7 +1599,7 @@ function fitPoster(el){
  const over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||boxes.some(c=>c.scrollHeight>c.clientHeight+1)||cards.some(cardOver);
  const KMAX={ta:1.4,tb:1.45,tc:1.4,td:1.55,te:1.45,tf:1.55,tm:1.5,tn:1.5,tl:1.55,tq:1.45}[[...el.classList].find(c=>/^t[a-z]$/.test(c))]||1.3;
  let k=KMAX;const set=()=>{el.style.setProperty("--k",k.toFixed(2));el.style.setProperty("--kh",Math.min(k,1.22).toFixed(2));};
- cards.forEach(c=>{const b=c.querySelector(".bd");if(b)b.style.removeProperty("--k");});
+ cards.forEach(c=>{const b=c.querySelector(".bd"),h=c.querySelector("h3");if(b)b.style.removeProperty("--k");if(h)h.style.removeProperty("--kh");c.style.removeProperty("flex-grow");});el.querySelectorAll(".qrc").forEach(q=>q.style.removeProperty("margin-top"));
  el.classList.remove("dense","airy");set();if(!el.clientHeight)return;
  const run=()=>{k=KMAX;set();while(k>0.5&&over()){k-=0.02;set();}};
  run();
@@ -1523,17 +1609,28 @@ function fitPoster(el){
  if(k<KMAX||el.classList.contains("airy")){k=Math.max(0.48,k-0.02);set();} /* small safety margin so PDF and Live wrap the same */
  /* per card: a card with empty space gets bigger text (up to 1.5x), long cards keep the common size.
     Every step is checked with over(), so a card can never push anything out of place. */
- if(!over()){const sc=(el.getBoundingClientRect().width/el.offsetWidth)||1,CAP=Math.max(1,Math.min(1.5,1.75/k));
+ /* empty space left at the bottom of a column goes into its cards, so every template can fill its cards */
+ if(!over())new Set(cards.map(c=>c.parentElement)).forEach(p=>{if(!p)return;const s=getComputedStyle(p);if(!/flex/.test(s.display)||!/column/.test(s.flexDirection))return;
+  if(![...p.children].some(c=>c.classList.contains("p-sec")))return;
+  const q=p.querySelector(":scope>.qrc");if(q)q.style.marginTop="0px";   /* the QR box keeps its place at the bottom once the cards grow */
+  const kids=[...p.children].filter(x=>getComputedStyle(x).position!=="absolute"&&x.offsetParent!==null);if(!kids.length)return;
+  const sc0=(el.getBoundingClientRect().width/el.offsetWidth)||1,free=(p.getBoundingClientRect().bottom-Math.max(...kids.map(x=>x.getBoundingClientRect().bottom)))/sc0-(parseFloat(s.paddingBottom)||0);
+  if(free>6)[...p.children].forEach(c=>{if(c.classList.contains("p-sec"))c.style.flexGrow="1";});else if(q)q.style.removeProperty("margin-top");});
+ if(!over()){const sc=(el.getBoundingClientRect().width/el.offsetWidth)||1,CAP=3;
   const G=cards.map(c=>{const b=c.querySelector(".bd"),h=c.querySelector("h3");if(!b||!b.textContent.trim())return null;
    const bf=parseFloat(getComputedStyle(b).fontSize)||12,hf=h?parseFloat(getComputedStyle(h).fontSize)||bf*1.35:bf*1.35;
-   return{c,b,m:1,on:true,cap:Math.max(1,Math.min(CAP,1.4,hf*0.92/bf))};}).filter(Boolean);
-  const room=o=>{const r=o.c.getBoundingClientRect(),q=o.b.getBoundingClientRect(),pb=parseFloat(getComputedStyle(o.c).paddingBottom)||0,fs=parseFloat(getComputedStyle(o.b).fontSize)||12;return (r.bottom-q.bottom)/sc-pb-fs*0.9;};
-  const put=o=>o.b.style.setProperty("--k",(k*o.m).toFixed(3));
-  if(CAP>1)for(let it=0;it<14;it++){let any=false;
-   G.forEach(o=>{if(!o.on)return;if(o.m>=o.cap||room(o)<=0){o.on=false;return;}const old=o.m;o.m=Math.min(o.cap,o.m+0.05);put(o);if(over()){o.m=old;put(o);o.on=false;return;}any=true;});
+   return{c,b,m:1,on:true,h,kh0:parseFloat(getComputedStyle(el).getPropertyValue("--kh"))||1,cap:Math.max(1,Math.min(CAP,24/bf))};}).filter(Boolean);
+  /* measured on the TEXT itself (some templates stretch the text box to the card bottom) */
+  const RG=document.createRange(),tb=o=>{RG.selectNodeContents(o.b);const r=RG.getBoundingClientRect();return r.height?r.bottom:o.b.getBoundingClientRect().bottom;};
+  const lim=o=>o.c.getBoundingClientRect().bottom-(parseFloat(getComputedStyle(o.c).paddingBottom)||0)*sc;
+  const fits=o=>tb(o)<=lim(o)+1&&o.b.scrollHeight<=o.b.clientHeight+1;
+  const room=o=>{const fs=parseFloat(getComputedStyle(o.b).fontSize)||12;return (lim(o)-tb(o))/sc-fs*0.9;};
+  const put=o=>{o.b.style.setProperty("--k",(k*o.m).toFixed(3));if(o.h)o.h.style.setProperty("--kh",(o.kh0*(1+(o.m-1)*0.55)).toFixed(3));};
+  if(CAP>1)for(let it=0;it<44;it++){let any=false;
+   G.forEach(o=>{if(!o.on)return;if(o.m>=o.cap||room(o)<=0){o.on=false;return;}const old=o.m;o.m=Math.min(o.cap,o.m+0.06);put(o);if(over()||!fits(o)){o.m=old;put(o);o.on=false;return;}any=true;});
    if(!any)break;}
   G.forEach(o=>{if(o.m>1){o.m=Math.max(1,o.m-0.03);put(o);}});
-  if(over())G.forEach(o=>{o.m=1;o.b.style.removeProperty("--k");});}
+  if(over())G.forEach(o=>{o.m=1;o.b.style.removeProperty("--k");if(o.h)o.h.style.removeProperty("--kh");});}
  el.__over=over();
 }
 /* colour helpers (opaque tints = identical in Live and PDF) */
@@ -1683,56 +1780,76 @@ function canvasOK(c){try{if(!c||!c.width||!c.height)return false;const p=c.getCo
 function edgeStrip(c,side,b){const o=document.createElement("canvas"),W=c.width,H=c.height;const hz=side=="t"||side=="b";o.width=hz?W:b;o.height=hz?b:H;const x=o.getContext("2d");x.imageSmoothingEnabled=false;
  if(side=="t")x.drawImage(c,0,0,W,1,0,0,W,b);else if(side=="b")x.drawImage(c,0,H-1,W,1,0,0,W,b);else if(side=="l")x.drawImage(c,0,0,1,H,0,0,b,H);else x.drawImage(c,W-1,0,1,H,0,0,b,H);return o.toDataURL("image/jpeg",.9);}
 function cornerRGB(c,x,y){try{const p=c.getContext("2d").getImageData(x,y,1,1).data;return[p[0],p[1],p[2]];}catch(z){return[255,255,255];}}
-/* ===== Kurdish / Arabic text in exports =====
-   html2canvas splits Arabic-script words into separate letters on some browsers (iPhone Safari), which breaks the joined letters.
-   So in the export copy those text pieces are hidden, and after the capture they are painted again line by line with the
-   browser's own text engine (canvas fillText), at exactly the positions measured in the real layout. */
-const ARS=/[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
-function hideArabicText(d){try{const root=d.querySelector(".poster");if(!root)return;const w=d.createTreeWalker(root,4),L=[];let n;
- while(n=w.nextNode()){const p=n.parentElement;if(!p||/pseudo/i.test(p.tagName)||p.closest("svg"))continue;if(ARS.test(n.nodeValue||""))L.push(n);}
- L.forEach(n=>{const s=d.createElement("span");s.style.setProperty("visibility","hidden","important");n.parentNode.replaceChild(s,n);s.appendChild(n);});}catch(x){console.warn("hideArabicText",x)}}
-function paintArabicText(root,canvas,sc){
- const ctx=canvas.getContext("2d"),P=root.getBoundingClientRect(),rg=document.createRange(),w=document.createTreeWalker(root,4),nodes=[];let n;
- while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest("svg"))continue;if(ARS.test(n.nodeValue||""))nodes.push(n);}
- const tf=(s,m)=>m=="uppercase"?s.toUpperCase():m=="lowercase"?s.toLowerCase():s;
- ctx.save();ctx.setTransform(sc,0,0,sc,0,0);
- nodes.forEach(n=>{try{
-  const el=n.parentElement,cs=getComputedStyle(el);if(cs.visibility=="hidden"||cs.display=="none")return;
-  let a=1,clip=null;for(let q=el;q&&q!==root.parentElement;q=q.parentElement){const s=getComputedStyle(q);const o=parseFloat(s.opacity);if(!isNaN(o))a*=o;
-   if(q!==el&&(s.overflowX!="visible"||s.overflowY!="visible")){const r=q.getBoundingClientRect();clip=clip?{l:Math.max(clip.l,r.left),t:Math.max(clip.t,r.top),r:Math.min(clip.r,r.right),b:Math.min(clip.b,r.bottom)}:{l:r.left,t:r.top,r:r.right,b:r.bottom};}}
-  if(a<0.01)return;
-  const t=n.nodeValue,lines=[];let cur=null;
-  for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);if(c>=0xDC00&&c<=0xDFFF)continue;const ch=t[i];if(/\s/.test(ch))continue;
-   const e2=(c>=0xD800&&c<=0xDBFF)?i+2:i+1;rg.setStart(n,i);rg.setEnd(n,e2);const rs=rg.getClientRects();if(!rs.length)continue;const r=rs[0];if(!r.height)continue;
-   if(!cur||Math.abs(r.top-cur.top)>r.height*0.5){cur={s:i,e:e2,top:r.top};lines.push(cur);}else cur.e=e2;}
-  if(!lines.length)return;
-  ctx.font=cs.fontStyle+" "+cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;ctx.fillStyle=cs.color;ctx.globalAlpha=a;
-  try{ctx.direction=cs.direction=="rtl"?"rtl":"ltr";}catch(x){}
-  lines.forEach(L=>{rg.setStart(n,L.s);rg.setEnd(n,L.e);const rs=[...rg.getClientRects()].filter(r=>r.width>0&&r.height>0);if(!rs.length)return;
-   const u={l:Math.min(...rs.map(r=>r.left)),r:Math.max(...rs.map(r=>r.right)),t:Math.min(...rs.map(r=>r.top)),b:Math.max(...rs.map(r=>r.bottom))};
-   const str=tf(t.slice(L.s,L.e),cs.textTransform),m=ctx.measureText(str),W=u.r-u.l,H=u.b-u.t;
-   const asc=m.fontBoundingBoxAscent,desc=m.fontBoundingBoxDescent;let y;
-   if(isFinite(asc)&&isFinite(desc)&&asc>0){ctx.textBaseline="alphabetic";y=u.t-P.top+(H-(asc+desc))/2+asc;}else{ctx.textBaseline="middle";y=u.t-P.top+H/2;}
-   const rtl=cs.direction=="rtl",x=(rtl?u.r:u.l)-P.left;
-   ctx.save();
-   if(clip){ctx.beginPath();ctx.rect(clip.l-P.left,clip.t-P.top,clip.r-clip.l,clip.b-clip.t);ctx.clip();}
-   ctx.textAlign=rtl?"right":"left";
-   if(W>0&&m.width>W*1.04){const k=W/m.width;ctx.translate(x,0);ctx.scale(k,1);ctx.fillText(str,0,y);}else ctx.fillText(str,x,y);
-   ctx.restore();});
- }catch(x){console.warn("paintArabicText",x)}});
- ctx.restore();}
+/* ===== exporting the poster to an image, the same way as the Report Builder =====
+   1) the native renderer from codes.js (ARender) when it is available: it uses the phone's own engine, so Kurdish/Arabic is perfect
+   2) otherwise html2canvas, but only after every poster font (with Kurdish/Arabic letters) is really loaded inside the export copy,
+      so the text is measured and painted with the same font (this is what kept the letters from overlapping in the Report Builder) */
+const XFONTS=["Vazirmatn","Inter","Amiri","Noto Naskh Arabic","Noto Sans Arabic","Cairo","Playfair Display"],XSAMP="ابپتجچخدرڕزژسشعغفڤقکگلڵمنوۆهەیێ Aa 0123456789";
+async function loadFonts(doc){try{if(!doc.fonts)return;const fam=new Set(XFONTS);if(S.font)fam.add(S.font);const L=[];
+ fam.forEach(f=>[400,500,600,700,800].forEach(w=>{L.push(doc.fonts.load(w+' 16px "'+f+'"',XSAMP).catch(()=>{}));L.push(doc.fonts.load('italic '+w+' 16px "'+f+'"',XSAMP).catch(()=>{}));}));
+ await Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,6000))]);await Promise.race([doc.fonts.ready,new Promise(r=>setTimeout(r,4000))]);}catch(x){}}
+async function posterClonePrep(d){try{pdfResolveColors(d);}catch(x){}
+ await loadFonts(d);
+ try{await Promise.all([...d.images].map(m=>m.decode?m.decode().catch(()=>{}):0));}catch(x){}
+ await new Promise(r=>setTimeout(r,60));}
+/* ===== Live = Download: the browser itself draws the poster (SVG foreignObject -> canvas), with the same CSS and the same
+   fonts as Live, on every browser including iPhone Safari. If a browser refuses (blank or blocked canvas), html2canvas is used. ===== */
+const FO={css:null,files:new Map(),off:()=>{try{return localStorage.getItem("pb-fo")==="0"}catch(x){return false}},bad:()=>{try{localStorage.setItem("pb-fo","0")}catch(x){}}};
+const b2d=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)});
+async function foFonts(el){try{
+ const used=new Set();el.querySelectorAll("*").forEach(n=>{const s=getComputedStyle(n),f=(s.fontFamily||"").split(",")[0].trim().replace(/^["']|["']$/g,"");if(f)used.add(f+"|"+s.fontWeight);});
+ const link=[...document.querySelectorAll('link[rel="stylesheet"]')].find(l=>/fonts\.googleapis\.com/.test(l.href));if(!link)return "";
+ if(!FO.css)FO.css=fetch(link.href).then(r=>{if(!r.ok)throw new Error("font css");return r.text()}).catch(x=>{FO.css=null;throw x});
+ const css=await FO.css,out=[],re=/(?:\/\*\s*([\w-]+)\s*\*\/\s*)?(@font-face\s*\{[^}]*\})/g;let m;
+ while((m=re.exec(css))){const sub=m[1]||"",blk=m[2],fam=((blk.match(/font-family:\s*['"]?([^;'"]+)['"]?\s*;/)||[])[1]||"").trim(),w=((blk.match(/font-weight:\s*(\d+)/)||[])[1]||"400");
+  if(!fam||sub&&!/^(arabic|latin|latin-ext)$/.test(sub))continue;
+  if(![...used].some(u=>{const[f,uw]=u.split("|");return f===fam&&Math.abs((+uw||400)-(+w))<=100}))continue;
+  const um=blk.match(/url\(([^)]+)\)/);if(!um)continue;const url=um[1].replace(/['"]/g,"");
+  if(!FO.files.has(url))FO.files.set(url,fetch(url).then(r=>{if(!r.ok)throw new Error("font");return r.blob()}).then(b2d).catch(x=>{FO.files.delete(url);throw x}));
+  try{out.push(blk.replace(um[0],"url("+await FO.files.get(url)+")"))}catch(x){}}
+ return out.join("\n");}catch(x){console.warn("font embed",x);return "";}}
+const isWebKit=()=>{const u=navigator.userAgent||"";return /iPhone|iPad|iPod/.test(u)||(navigator.maxTouchPoints>1&&/Macintosh/.test(u))||(/Safari\//.test(u)&&!/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(u))};
+async function foRender(el,W,H,sc){
+ const fonts=await foFonts(el);
+ const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n").replace(/:root/g,".fo-root")+"\n"+fonts+"\n.fo-root{margin:0;padding:0;width:"+W+"px;height:"+H+"px;overflow:hidden;background:#fff}";
+ const n=el.cloneNode(true);
+ await Promise.all([...n.querySelectorAll("img")].map(async i=>{const s=i.getAttribute("src")||"";if(!s||/^data:/i.test(s))return;try{const r=await fetch(s,{mode:"cors"});if(r.ok)i.setAttribute("src",await b2d(await r.blob()));}catch(x){}}));
+ const root=document.createElement("div");root.className="fo-root";root.setAttribute("style",document.documentElement.style.cssText);
+ const st=document.createElement("style");st.textContent=css;root.appendChild(st);root.appendChild(n);
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+new XMLSerializer().serializeToString(root)+"</foreignObject></svg>";
+ const img=new Image();img.decoding="sync";
+ await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("svg image"));img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);});
+ try{await img.decode();}catch(x){}
+ const c=document.createElement("canvas");c.width=Math.round(W*sc);c.height=Math.round(H*sc);const x=c.getContext("2d");
+ const draw=()=>{x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);};
+ draw();if(isWebKit()){for(const ms of [180,320]){await new Promise(r=>setTimeout(r,ms));draw();}}   /* Safari paints embedded images and fonts on a later draw */
+ /* blocked (tainted) canvas throws here; an empty picture means the browser could not draw it */
+ const t=document.createElement("canvas");t.width=t.height=24;const tx=t.getContext("2d");tx.drawImage(c,0,0,24,24);const d=tx.getImageData(0,0,24,24).data;let k=0;for(let i=0;i<d.length;i+=4)if(d[i]<235||d[i+1]<235||d[i+2]<235)k++;
+ if(k<2)throw new Error("blank");
+ return c;}
+async function renderPoster(el,W,H,sc){
+ if(!FO.off()){try{const c=await foRender(el,W,H,sc);if(canvasOK(c))return c;}catch(x){console.warn("native draw failed, using html2canvas",x);if(x&&x.name==="SecurityError")FO.bad();}}
+ if(window.ARender&&typeof ARender.render=="function"&&(!ARender.enabled||ARender.enabled())){
+  try{const shots=await ARender.render([el],{w:W,h:H,scale:sc,quality:.92});const x=shots&&shots[0];
+   if(x&&(x.u8||x.blob)){const blob=x.blob||new Blob([x.u8],{type:"image/jpeg"});let img;
+    if(window.createImageBitmap)img=await createImageBitmap(blob);else{img=new Image();const u=URL.createObjectURL(blob);img.src=u;await img.decode();URL.revokeObjectURL(u);}
+    const c=document.createElement("canvas");c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);if(canvasOK(c))return c;}}
+  catch(x){console.warn("native render failed, using html2canvas",x);}}
+ await window.__abLib("html2canvas");
+ return await html2canvas(el,{scale:sc,backgroundColor:"#ffffff",useCORS:true,logging:false,scrollX:0,scrollY:0,x:0,y:0,width:W,height:H,windowWidth:W,windowHeight:H,onclone:async d=>{await posterClonePrep(d);}});}
 async function exportFile(o,onStep){
  if(!S.ready){alert(T("liveEmpty"));return;}
- await window.__abLib("html2canvas");if(o.fmt=="pdf")await window.__abLib("jspdf");
+ if(o.fmt=="pdf")await window.__abLib("jspdf");
  const t=tplOf(S.stpl),W=t[4][0],H=t[4][1],mm=pageMM(o.size);
- if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(x){}}
- const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-10000px;top:0";document.body.appendChild(holder);
+ await loadFonts(document);
+ /* on-screen copy at the top-left corner (under the download window), like the Report Builder; far off-screen copies are not always painted by iPhone Safari */
+ const holder=document.createElement("div");holder.style.cssText="position:fixed;left:0;top:0;z-index:1;pointer-events:none;width:"+W+"px;height:"+H+"px;overflow:hidden";document.body.appendChild(holder);
  let canvas=null,err=null;
  try{const el=buildPoster(holder,false);
   await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):0));layoutPhoto(el);layoutLogo(el);
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   let sc=expScale(o.size).sc;
-  for(let a=0;a<4&&!canvas;a++){try{const c=await html2canvas(el,{scale:sc,backgroundColor:"#ffffff",useCORS:true,logging:false,width:W,height:H,windowWidth:W,windowHeight:H,onclone:d=>{pdfResolveColors(d);hideArabicText(d);}});if(!canvasOK(c))throw new Error("canvas limit");paintArabicText(el,c,c.width/W);canvas=c;}catch(x){err=x;sc*=0.72;if(onStep)onStep();}}
+  for(let a=0;a<4&&!canvas;a++){try{const c=await renderPoster(el,W,H,sc);if(!canvasOK(c))throw new Error("canvas limit");canvas=c;}catch(x){err=x;sc*=0.72;if(onStep)onStep();}}
  }finally{holder.remove();}
  if(!canvas)throw err||new Error("render");
  const dpi=canvas.width/(mm[0]/25.4),name=fileBase()+"_"+o.size;
@@ -1788,18 +1905,19 @@ function openDL(){if($("dls"))return;
   let h='<div><b>'+p.size+' · '+mm[0]+' × '+mm[1]+' mm</b>'+(t[0]==t[1]?' <small>('+e(T("dlSq"))+')</small>':'')+'</div><div>'+e(T("dlQ").replace("{d}",q.dpi))+(p.fmt=="png"?' · '+Math.round(t[0]*q.sc)+' × '+Math.round(t[1]*q.sc)+' px':'')+'</div>';
   if(pt<7.5){const need=Object.keys(PAPER).find(k=>minTextPt(k)>=7.5);h+='<div class="dl-warn">'+e(T("dlSmall").replace("{p}",pt.toFixed(1)))+(need&&need!=p.size?' '+e(T("dlTry").replace("{s}",need)):'')+'</div>';}
   $("dli").innerHTML=h;};
- const setP=(k,v)=>{if(busy)return;S.pr=Object.assign({},prOpts(),{[k]:v});save();upd();clearRes();st.textContent="";st.className="uf-st";};
+ const setP=(k,v)=>{if(busy||made)return;S.pr=Object.assign({},prOpts(),{[k]:v});save();upd();clearRes();st.textContent="";st.className="uf-st";};
  o.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>setP("size",b.dataset.sz));
  o.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>setP("fmt",b.dataset.fm));
  $("dlsw").onclick=()=>{if(prOpts().fmt=="pdf")setP("marks",!prOpts().marks);};
  upd();
- go.onclick=async()=>{if(busy)return;busy=true;clearRes();go.disabled=true;o.classList.add("busy");st.className="uf-st";st.textContent=T("dlBusy");
-  try{const f=await exportFile(prOpts(),()=>{st.textContent=T("dlRetry");});if(!o.isConnected)return;window.__dlFile=f;st.textContent="";
+ let made=false;/* one code = one file (like the Report Builder: one code, one download). The ready file can be saved again, but a new file needs a new code. */
+ go.onclick=async()=>{if(busy||made)return;busy=true;clearRes();go.disabled=true;o.classList.add("busy");st.className="uf-st";st.textContent=T("dlBusy");
+  try{const f=await exportFile(prOpts(),()=>{st.textContent=T("dlRetry");});if(!o.isConnected)return;window.__dlFile=f;st.textContent="";made=true;o.classList.add("made");go.style.display="none";
    const sh=canShareFile(f.blob,f.name);
    res.innerHTML='<div class="dl-file"><span class="dl-fi">'+(/\.pdf$/i.test(f.name)?"PDF":"PNG")+'</span><div><b dir="auto">'+e(f.name)+'</b><small>'+fmtMB(f.blob.size)+'</small></div></div>'
     +'<button type="button" class="pri dl-save" id="dlsv">'+ic("dl")+'<span>'+e(T("dlSave"))+'</span></button>'
     +(sh?'<button type="button" class="dl-share" id="dlsh">'+ic("upload")+'<span>'+e(T("dlShare"))+'</span></button>':'')
-    +'<p class="dl-tip">'+e(T(sh?"dlTipI":"dlTip"))+'</p>';
+    +'<p class="dl-tip">'+e(T(sh?"dlTipI":"dlTip"))+'</p><p class="dl-one">'+e(T("dlOne"))+'</p>';
    res.hidden=false;
    $("dlsv").onclick=async()=>{const F=window.__dlFile;if(!F)return;try{await saveOne(F.blob,F.name);}catch(x){if(!(x&&x.code=="declined"))alert(T("dlFail"));}};
    const sb=$("dlsh");if(sb)sb.onclick=async()=>{const F=window.__dlFile;if(!F)return;try{await shareOne(F.blob,F.name);}catch(x){if(x&&x.name!="AbortError")alert(T("dlFail"));}};
@@ -1840,7 +1958,7 @@ function openQRE(){if($("qre"))return;
 function dotPatch(h){const k="p"+h;if(PATS[k])return PATS[k];const c=document.createElement("canvas");c.width=120;c.height=72;const x=c.getContext("2d");x.fillStyle=tint(h,.33);for(let j=0;j<4;j++)for(let i=0;i<7;i++){x.beginPath();x.arc(10+i*16.6,10+j*17,2.6,0,6.2832);x.fill();}return PATS[k]=c.toDataURL("image/png");}
 const DOTS={};function dotURL(h){if(DOTS[h])return DOTS[h];const c=document.createElement("canvas");c.width=c.height=36;const x=c.getContext("2d");x.fillStyle=tint(h,.55);x.beginPath();x.arc(18,18,3.2,0,Math.PI*2);x.fill();return DOTS[h]=c.toDataURL("image/png");}
 function saveEdit(el){const k=el.getAttribute("data-ed"),v=el.innerText.trim();S.demo=false;
- if(k=="title")S.info.title=v;else if(k=="author")S.info.author=v;else if(k.startsWith("i:"))S.info[k.slice(2)]=v;
+ if(k=="title")S.info.title=v;else if(k.startsWith("stu:")){const i=+k.slice(4);if(S.info.students&&i<S.info.students.length){S.info.students[i]=v;normInfo(S.info);}}else if(k=="author")S.info.author=v;else if(k.startsWith("i:"))S.info[k.slice(2)]=v;
  else if(k.startsWith("fx:")){const q=k.split(":"),o=(S.facts||[])[+q[2]];if(o)o[q[1]]=v;}
  else if(k.startsWith("tx:")){const q=k.split(":"),o=(S.tline||[])[+q[2]];if(o)o[q[1]]=v;}
  else if(k=="qx:t"||k=="qx:by"){if(S.quote)S.quote[k.slice(3)]=v;}
@@ -1887,7 +2005,7 @@ function tapUpload(kind){const i=document.createElement("input");i.type="file";i
 function delPart(k){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  if(k=="photo")S.hidePhoto=true;else if(k=="logo")S.hideLogo=true;else if(k=="qr")S.qr=false;else if(k=="facts")S.hideFacts=true;else if(k=="tline")S.hideTline=true;else if(k=="quote")S.hideQuote=true;else if(k.startsWith("sec:"))S.sections.splice(+k.slice(4),1);
  save();if(view=="edit")render();else renderLive();}
-function syncPanel(){[["title","title"],["sub","sub"],["author","author"],["uni","uni"],["col","col"],["dep","dep"],["year","year"]].forEach(([id,k])=>{const x=$("f_"+id);if(x&&document.activeElement!==x)x.value=S.info[k]||"";});
+function syncPanel(){document.querySelectorAll("#stulist [data-stu]").forEach(x=>{if(document.activeElement!==x)x.value=(S.info.students||[])[+x.dataset.stu]||"";});[["title","title"],["sub","sub"],["uni","uni"],["col","col"],["dep","dep"],["year","year"]].forEach(([id,k])=>{const x=$("f_"+id);if(x&&document.activeElement!==x)x.value=S.info[k]||"";});
  xSync();
  const l=$("seclist");if(l&&view=="edit"){l.innerHTML=secRows();l.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v,b));}
  const g=S.sections[CUR];if(g){const t=$("sf_title"),x=$("sf_text");if(t&&document.activeElement!==t)t.value=g.title;if(x&&document.activeElement!==x)x.value=g.text;}}
@@ -1926,8 +2044,12 @@ function editUI(){
  return backBtn()+tabs+(CTAB=="info"?infoUI():CTAB=="design"?designUI():secListUI());
 }
 function infoUI(){const I=S.info,cur=curPLang();
- const F=[["title","fTitle"],["sub","fSub"],["author","fAuthor"],["uni","fUni"],["col","fCol"],["dep","fDep"],["year","fYear"]];
- return '<div class="card">'+F.map(([k,l])=>'<label>'+T(l)+'</label><input type="text" dir="auto" id="f_'+k+'" data-f="'+k+'" value="'+e(I[k]||"")+'">').join("")+'</div>'
+ const F=[["title","fTitle"],["sub","fSub"]],G=[["uni","fUni"],["col","fCol"],["dep","fDep"],["year","fYear"]],inp=([k,l])=>'<label>'+T(l)+'</label><input type="text" dir="auto" id="f_'+k+'" data-f="'+k+'" value="'+e(I[k]||"")+'">';
+ const SL=(I.students&&I.students.length?I.students:[""]);
+ return '<div class="card">'+F.map(inp).join("")
+  +'<label>'+T("fStudents")+'</label><div id="stulist">'+SL.map((n,i)=>'<div class="stu-row"><input type="text" dir="auto" data-stu="'+i+'" value="'+e(n)+'" placeholder="'+e(T("stuPh"))+'"><button type="button" data-a="delstu" data-i="'+i+'" aria-label="'+e(T("remove"))+'">'+ic("trash")+'</button></div>').join("")+'</div>'
+  +'<button type="button" class="stu-add" data-a="addstu">'+ic("plus")+T("addStu")+'</button>'
+  +G.map(inp).join("")+'<p class="hint">'+T("emptyHint")+'</p></div>'
  +'<div class="card"><label>'+T("logoL")+'</label>'+(S.logo?'<img class="thumb" src="'+S.logo+'" alt="">':'')
   +'<label class="fb">'+ic("image")+T(S.logo?"chgLogo":"upLogo")+'<input type="file" accept="image/*" id="logoin" hidden></label>'
   +(S.logo?'<button data-a="nologo">'+ic("trash")+T("remove")+'</button>':'')+(S.hideLogo?'<button data-a="showl">'+ic("eye")+T("showLogo")+'</button>':'')+'</div>'
@@ -2002,6 +2124,7 @@ function wire(){
  const pa=$("paste");if(pa)pa.oninput=()=>{window.__paste=pa.value;};
  let ft;const live=()=>{clearTimeout(ft);ft=setTimeout(renderLive,180);};
  $("ed").querySelectorAll("[data-f]").forEach(x=>x.oninput=()=>{S.info[x.dataset.f]=x.value;S.demo=false;save();live();});
+ document.querySelectorAll("#stulist [data-stu]").forEach(x=>x.oninput=()=>{const i=+x.dataset.stu;if(!Array.isArray(S.info.students))S.info.students=[];S.info.students[i]=x.value;normInfo(S.info);S.demo=false;save();live();});
  const xf=$("xf_f");if(xf)xf.oninput=()=>{S.facts=xLines(xf.value,4,"v","l");S.demo=false;save();live();};
  const xt=$("xf_t");if(xt)xt.oninput=()=>{S.tline=xLines(xt.value,6,"d","t");S.demo=false;save();live();};
  const xq=$("xf_q"),xqb=$("xf_qb"),qf=()=>{S.quote={t:xQuoteClean(xq.value),by:xqb.value.trim()};S.demo=false;save();live();};if(xq)xq.oninput=qf;if(xqb)xqb.oninput=qf;
@@ -2031,6 +2154,8 @@ function act(a,v,btn){
  if(a=="pal"){applyPalette(PALS[+v]);save();render();return;}
  if(a=="icolor"){S.iconColor=S.iconColor===false;save();render();return;}
  if(a=="qrtg"){S.qr=S.qr===false;save();render();return;}
+ if(a=="addstu"){if(!Array.isArray(S.info.students))S.info.students=[];if(S.info.students.length<12){S.info.students.push("");normInfo(S.info);S.demo=false;save();render();setTimeout(()=>{const l=document.querySelectorAll("#stulist input");if(l.length)l[l.length-1].focus();},60);}return;}
+ if(a=="delstu"){const i=+(btn&&btn.dataset.i);if(Array.isArray(S.info.students)){S.info.students.splice(i,1);normInfo(S.info);S.demo=false;save();render();}return;}
  if(a=="xfacts"){S.hideFacts=!S.hideFacts;save();render();return;}
  if(a=="xtline"){S.hideTline=!S.hideTline;save();render();return;}
  if(a=="xquote"){S.hideQuote=!S.hideQuote;save();render();return;}
@@ -2229,7 +2354,9 @@ function pbClean(d){
  if(!d||typeof d!=="object"||!d.info||typeof d.info!=="object"||!Array.isArray(d.sections)||d.sections.length>60)return null;
  const okImg=v=>typeof v=="string"&&(v===""||/^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+$/i.test(v));
  if(!okImg(d.logo))d.logo="";if(!okImg(d.photo))d.photo="";
+ const stu=Array.isArray(d.info.students)?d.info.students.map(x=>String(x==null?"":x)):null;delete d.info.students;
  Object.keys(d.info).forEach(k=>{if(typeof d.info[k]!=="string")d.info[k]=String(d.info[k]==null?"":d.info[k])});
+ if(stu)d.info.students=stu;normInfo(d.info);
  d.sections=d.sections.filter(x=>x&&typeof x==="object").map(x=>{const o={title:String(x.title||""),text:String(x.text||"")};if(typeof x.icon=="string"&&PIC[x.icon])o.icon=x.icon;return o;});
  if(!/^#[0-9a-f]{6}$/i.test(d.color||""))d.color="#8a1b1b";if(d.color2!=null&&!/^#[0-9a-f]{6}$/i.test(d.color2))d.color2="";if(d.iconColor!=null)d.iconColor=d.iconColor!==false;if(d.qr!=null)d.qr=d.qr!==false;d.src=typeof d.src=="string"&&d.src.length<2048?srcNorm(d.src):"";
  const pr=(a,x,y,n)=>Array.isArray(a)?a.filter(o=>o&&typeof o=="object").slice(0,n).map(o=>{const sv=v=>typeof v=="string"||typeof v=="number"?String(v):"";return{[x]:sv(o[x]).slice(0,60),[y]:sv(o[y]).slice(0,120)};}).filter(o=>o[x]):[];
