@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Poster Builder</title>
-<script>window.APP_VERSION="0.21";</script>
+<script>window.APP_VERSION="0.22";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#386D76"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poster"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Vazirmatn:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap">
@@ -887,6 +887,35 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .poster.tc .xfv,.poster.tc .xd{font-family:"Playfair Display",Georgia,serif}.poster.tc.rtl .xfv,.poster.tc.rtl .xd{font-family:inherit}
 .poster.tm .xfc,.poster.tm .xt,.poster.tm .xq{border-radius:4px;box-shadow:none;border:1px solid rgba(0,0,0,.1)}
 .poster.tq .xfc,.poster.tq .xt,.poster.tq .xq{background:rgba(255,253,247,.96);border:1px solid var(--pgdl,var(--pgd));box-shadow:none}
+/* mixed-language runs are isolated */
+.poster span[dir]{unicode-bidi:isolate}
+/* data chart band */
+.poster .xc{padding:calc(11px*var(--k,1)) 18px calc(12px*var(--k,1));border-radius:16px;background:linear-gradient(160deg,var(--gl1,rgba(0,0,0,.03)),rgba(255,255,255,0) 50%),rgba(255,255,255,.96);border:1px solid rgba(16,24,40,.07);box-shadow:0 14px 28px -20px var(--shc,rgba(16,24,40,.35))}
+.poster .xch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:calc(6px*var(--k,1))}
+.poster .xch .xk{margin-bottom:0}
+.poster .xcu{font-size:calc(10.5px*var(--k,1));font-weight:700;color:#667085;line-height:1.3}
+.poster.rtl .xcu{font-size:calc(11.5px*var(--k,1))}
+.poster .xcg{display:grid;grid-template-columns:repeat(var(--c,1),minmax(0,1fr));gap:calc(6px*var(--k,1)) 24px}
+.poster .xc.n2,.poster .xc.n4{--c:2}.poster .xc.n3,.poster .xc.n5,.poster .xc.n6{--c:3}
+.poster .xcr{min-width:0}
+.poster .xcl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:calc(11.5px*var(--k,1));line-height:1.3;color:#344054}
+.poster.rtl .xcl{font-size:calc(12.5px*var(--k,1))}
+.poster .xcn{min-width:0;font-weight:600;overflow-wrap:anywhere}
+.poster .xcv{flex:none;font-weight:800;color:var(--pdc);white-space:nowrap;unicode-bidi:isolate}
+.poster .xcr.alt .xcv{color:var(--pc2)}
+.poster .xcb{position:relative;height:calc(9px*var(--k,1));min-height:5px;border-radius:99px;background:var(--pt1,rgba(0,0,0,.07));margin-top:calc(3px*var(--k,1));overflow:hidden}
+.poster .xcb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pdc),var(--pgd))}
+.poster.rtl .xcb i{margin-left:auto;background:linear-gradient(270deg,var(--pdc),var(--pgd))}
+.poster .xcr.alt .xcb i{background:linear-gradient(90deg,var(--pc2),var(--pgd))}.poster.rtl .xcr.alt .xcb i{background:linear-gradient(270deg,var(--pc2),var(--pgd))}
+.poster.dense .xc{padding:calc(8px*var(--k,1)) 14px}
+.poster.tn .xc{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);box-shadow:none}
+.poster.tn .xcl{color:rgba(255,255,255,.85)}.poster.tn .xcu{color:rgba(255,255,255,.7)}.poster.tn .xcv,.poster.tn .xcr.alt .xcv{color:var(--pgd)}.poster.tn .xcb{background:rgba(255,255,255,.14)}
+.poster.tc .xc{background:transparent;border:0;border-top:2px solid #111;border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+.poster.tm .xc{border-radius:4px;box-shadow:none;border:1px solid rgba(0,0,0,.1)}
+.poster.tq .xc{background:rgba(255,253,247,.96);border:1px solid var(--pgdl,var(--pgd));box-shadow:none}
+.pr .pn small.wlong{color:#b54708;font-weight:700}
+.xc-st{display:block;margin-top:6px;color:#b54708;font-weight:600}
+.xc-st:empty{display:none}
 .poster.tq .xfc::before{background:var(--pgd)}.poster.tq .xk{background:none;color:var(--pdc);border:1px solid var(--pgd)}
 /* editor */
 .poster .p-sec .bd{text-wrap:pretty;word-spacing:normal}
@@ -1136,7 +1165,7 @@ const STR={
  fCol:{en:"College",ckb:"کۆلێژ",ar:"الكلية"},
  fDep:{en:"Department",ckb:"بەش",ar:"القسم"},
  fYear:{en:"Year",ckb:"ساڵ",ar:"السنة"},
- xDrop:{en:"The text is too long, so some highlights (quote, timeline or key facts) are hidden to keep everything readable. Shorten some sections to show it again.",ckb:"نووسینەکە زۆر درێژە، بۆیە هەندێک لە بەشە دیارەکان (وتە، هێڵی کات یان ژمارەکان) شاردرانەوە تا هەموو شت بخوێنرێتەوە. هەندێک بەش کورت بکەرەوە بۆ ئەوەی دەربکەوێتەوە.",ar:"النص طويل جداً، لذلك أُخفيت بعض العناصر البارزة (الاقتباس أو الخط الزمني أو الأرقام) ليبقى كل شيء مقروءاً. اختصر بعض الأقسام لإظهاره مجدداً."},
+ xDrop:{en:"The text is too long, so some highlights (quote, timeline, chart or key facts) are hidden to keep everything readable. Shorten some sections to show it again.",ckb:"نووسینەکە زۆر درێژە، بۆیە هەندێک لە بەشە دیارەکان (وتە، هێڵی کات، چارت یان ژمارەکان) شاردرانەوە تا هەموو شت بخوێنرێتەوە. هەندێک بەش کورت بکەرەوە بۆ ئەوەی دەربکەوێتەوە.",ar:"النص طويل جداً، لذلك أُخفيت بعض العناصر البارزة (الاقتباس أو الخط الزمني أو المخطط أو الأرقام) ليبقى كل شيء مقروءاً. اختصر بعض الأقسام لإظهاره مجدداً."},
  xH:{en:"Highlights",ckb:"بەشە دیارەکان",ar:"العناصر البارزة"},
  xfL:{en:"Key facts",ckb:"ژمارە و ڕاستییە گرنگەکان",ar:"أرقام وحقائق رئيسية"},
  xfS:{en:"2 to 4 lines, shown as big numbers. Write: value | label",ckb:"٢ بۆ ٤ دێڕ، بە ژمارەی گەورە دەردەکەون. بنووسە: ژمارە | ڕوونکردنەوە",ar:"من 2 إلى 4 أسطر، تظهر كأرقام كبيرة. اكتب: القيمة | الوصف"},
@@ -1144,6 +1173,18 @@ const STR={
  xtL:{en:"Timeline",ckb:"هێڵی کات",ar:"الخط الزمني"},
  xtS:{en:"2 to 6 key dates in order. Write: date | event",ckb:"٢ بۆ ٦ بەرواری گرنگ بە ڕیز. بنووسە: بەروار | ڕووداو",ar:"من 2 إلى 6 تواريخ مهمة بالترتيب. اكتب: التاريخ | الحدث"},
  xtP:{en:"1920 | Born in Sulaymaniyah\n1987 | Leaves for exile",ckb:"1940 | لەدایکبوون لە سلێمانی\n1987 | ڕۆیشتن بۆ تاراوگە",ar:"1940 | الولادة في السليمانية\n1987 | الرحيل إلى المنفى"},
+ xcL:{en:"Data chart",ckb:"چارتی داتا",ar:"مخطط بيانات"},
+ xcS:{en:"2 to 6 lines, shown as bars. Write: label | number. Use only real numbers that measure the same thing.",ckb:"٢ بۆ ٦ دێڕ، وەک چارتی ستوونی دەردەکەون. بنووسە: ناو | ژمارە. تەنها ژمارەی ڕاستەقینە کە هەمان شت دەپێون.",ar:"من 2 إلى 6 أسطر، تظهر كأعمدة. اكتب: الاسم | الرقم. استخدم أرقاماً حقيقية تقيس الشيء نفسه فقط."},
+ xcT:{en:"Chart title",ckb:"ناونیشانی چارت",ar:"عنوان المخطط"},
+ xcU:{en:"Unit (optional, e.g. %, million, km²)",ckb:"یەکە (ئارەزوومەندانە، وەک %، ملیۆن، km²)",ar:"الوحدة (اختياري، مثل %، مليون، كم²)"},
+ xcD:{en:"Values",ckb:"ژمارەکان",ar:"القيم"},
+ xcP:{en:"First label | 45\nSecond label | 30\nThird label | 12",ckb:"ناوی یەکەم | 45\nناوی دووەم | 30\nناوی سێیەم | 12",ar:"الاسم الأول | 45\nالاسم الثاني | 30\nالاسم الثالث | 12"},
+ xcBad:{en:"At least 2 lines with a number are needed to show the chart.",ckb:"بۆ دەرکەوتنی چارت لانیکەم ٢ دێڕی ژمارەدار پێویستە.",ar:"يلزم سطران على الأقل فيهما رقم لإظهار المخطط."},
+ xcSkip:{en:"{n} line(s) without a valid number are not shown.",ckb:"{n} دێڕ ژمارەی دروستی تێدا نییە و نیشان نادرێت.",ar:"{n} سطر بلا رقم صحيح لن يظهر."},
+ wLong:{en:"long for print",ckb:"بۆ چاپ درێژە",ar:"طويل للطباعة"},
+ dlRec:{en:"At least {m} pt is recommended for {s}.",ckb:"بۆ {s} لانیکەم {m} pt پێشنیار دەکرێت.",ar:"يُنصح بـ {m} نقطة على الأقل لمقاس {s}."},
+ dlFar:{en:"{s} posters are read from 1 to 2 metres away, so at least {m} pt is recommended.",ckb:"پۆستەری {s} لە دووری ١ بۆ ٢ مەترەوە دەخوێندرێتەوە، بۆیە لانیکەم {m} pt پێشنیار دەکرێت.",ar:"تُقرأ ملصقات {s} من مسافة 1 إلى 2 متر، لذا يُنصح بـ {m} نقطة على الأقل."},
+ dlLong:{en:"Shorten the longest cards (25 to 40 words each): {l}",ckb:"درێژترین کارتەکان کورت بکەرەوە (هەر کارتێک ٢٥ بۆ ٤٠ وشە): {l}",ar:"اختصر أطول البطاقات (25 إلى 40 كلمة لكل منها): {l}"},
  xqL:{en:"Quote",ckb:"وتە",ar:"اقتباس"},
  xqS:{en:"Only exact, real words, with the name of the person who said them.",ckb:"تەنها وتەی ڕاستەقینە و تەواو، لەگەڵ ناوی ئەو کەسەی وتوویەتی.",ar:"كلمات حقيقية ودقيقة فقط، مع اسم قائلها."},
  xqP:{en:"The exact words...",ckb:"دەقی وتەکە...",ar:"نص الاقتباس..."},
@@ -1370,7 +1411,7 @@ const ICOLS=["#2563eb","#059669","#d97706","#db2777","#7c3aed","#0891b2","#dc262
 
 /* language of pasted poster text, like the Report Builder: English -> LTR, Kurdish/Arabic -> RTL.
    Keyword lines (TITLE:, ICON:, IMAGE:, SOURCE: ...), links and **bold** marks are ignored so only the real text counts. */
-function detectLang(raw){const t=String(raw||"").replace(/https?:\/\/\S+/g," ").replace(/^[ \t#*•-]*(?:icon|image|picture|photo|source|sources|reference|link|url)[ \t*]*[:：].*$/gim," ").replace(/\b(?:TITLE|SUBTITLE|FACT|DATE|QUOTE|ICON|IMAGE|SOURCE)\b/g," ").replace(/```[\w-]*/g," ");
+function detectLang(raw){const t=String(raw||"").replace(/https?:\/\/\S+/g," ").replace(/^[ \t#*•-]*(?:icon|image|picture|photo|source|sources|reference|link|url)[ \t*]*[:：].*$/gim," ").replace(/\b(?:TITLE|SUBTITLE|FACT|DATE|QUOTE|ICON|IMAGE|SOURCE|CHART|BAR)\b/g," ").replace(/```[\w-]*/g," ");
  const W=t.split(/\s+/),a=W.filter(w=>/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(w)).length,l=W.filter(w=>/[A-Za-z]{2,}/.test(w)).length;
  if(a+l<3)return null;if(a>l){const ku=(t.match(/[ڕڵۆێەڤ]/g)||[]).length,arOnly=(t.match(/[ةكيىأإآؤئ]/g)||[]).length;return ku>=3||ku>arOnly?"ckb":"ar";}return "en";}
 function detectScript(raw){const t=String(raw).replace(/https?:\/\/\S+/g,"");const a=(t.match(/[؀-ۿݐ-ݿ]/g)||[]).length,l=(t.match(/[A-Za-z]/g)||[]).length;if(a<8||a<l*0.5)return null;const ku=(t.match(/[ڕڵۆێەڤپچژگکی]/g)||[]).length;return ku>=3?"ckb":"ar";}
@@ -1418,6 +1459,9 @@ function aiPrompt(topic,pl,auto){
  +"STEP 7 - TIMELINE AND QUOTE (only when they fit)\n"
  +"TIMELINE: if the subject has a clear chronology (a person, an event, a war, a place or institution with a history, a discovery), give 4 to 6 key dates in chronological order, each line: DATE: <year or date> | <what happened, 2 to 7 words>. Only dates you are sure of. For a subject without a real chronology, write no DATE lines.\n"
  +"QUOTE: only if you know, word for word and with certainty, a famous sentence said by the subject (for a person) or about the subject by a known person, give ONE line: QUOTE: <exact words> | <name of the person who said it>. At most 30 words. Never invent, rephrase or translate loosely a quote and present it as exact. If you are not completely sure, write no QUOTE line.\n\n"
+ +"STEP 7B - DATA CHART (only with real numbers)\n"
+ +"If the subject has real, comparable numbers that you are certain of (for example population by city, percentages, production by year, results of a study, numbers by place or group), give a small bar chart: one line CHART: <chart title, 2 to 7 words> | <unit, e.g. %, million, km², people>, then 3 to 6 lines BAR: <label, 1 to 4 words> | <number>. "
+ +"All bars must measure the same thing in the same unit. The number is written with digits only (0-9, optional decimal point): no words, no ranges, no unit after it. Never invent, estimate or guess a number. If you do not have such certain numbers, write no CHART and no BAR lines.\n\n"
  +"STEP 8 - GIVE THE MAIN SOURCE LINK\n"
  +"Write ONE link: the web page from which you took MOST of the information on this poster (the main source). It will be printed on the poster as a QR code, so readers will scan it to check the facts. "
  +"It must be a real, public, working page that you actually used (for example the Wikipedia article about the subject in the output language or in English, Encyclopaedia Britannica, UNESCO, or an official or reputable institution). "
@@ -1428,7 +1472,8 @@ function aiPrompt(topic,pl,auto){
  +"1. Formal academic register: objective, precise, third person, no slang, no rhetorical questions, no emojis.\n"
  +"2. Accuracy first: include only facts you are confident are correct. Never invent dates, numbers, quotations, titles of works, awards or sources. If you are not sure of an exact date or number, leave it out or describe it in general words.\n"
  +"3. Be specific: real names, years, places and titles that you are sure of make the poster strong; vague filler sentences make it weak.\n"
- +"4. Each section body: 30 to 50 words, 2 to 3 complete sentences of plain prose. No repetition between sections.\n"
+ +"4. Each section body: 25 to 40 words (never more than 45), 2 short complete sentences of plain prose. A poster is read from 1 to 2 metres away, so every sentence carries one clear idea and no word is wasted. No repetition between sections.\n"
+ +"9. One language per sentence: never mix a sentence in another language into the text (except names and common abbreviations).\n"
  +"8. Make it engaging and memorable: open every section with its strongest specific fact or idea, use vivid but precise academic language, and vary sentence openings so the poster is a pleasure to read.\n"
  +"7. BOLD: in every section body, put the 1 to 3 most important words, names, dates or numbers, or ONE short key phrase (at most 6 words), between double asterisks, like **this**. Do this in every language (English, Kurdish or Arabic). Bold only what a reader must remember; never bold a whole sentence, never bold the headings, and never more than 3 bold parts in one section.\n"
  +"5. Headings, body, fact labels, timeline events and the quote must be in the output language (a quote may stay in its original language only if it is famous in that form); only the IMAGE and SOURCE lines stay in English. Write numbers and years with Western digits (0-9).\n"
@@ -1440,9 +1485,10 @@ function aiPrompt(topic,pl,auto){
  +"SOURCE: <https:// link of the main source>\n"
  +"FACT: <value> | <label>\n(3 or 4 FACT lines)\n"
  +"DATE: <date> | <event>\n(4 to 6 DATE lines, only when the subject has a chronology)\n"
- +"QUOTE: <exact words> | <who said it>\n(only when certain; otherwise leave it out)\n\n"
+ +"QUOTE: <exact words> | <who said it>\n(only when certain; otherwise leave it out)\n"
+ +"CHART: <chart title> | <unit>\nBAR: <label> | <number>\n(3 to 6 BAR lines, only with certain numbers; otherwise leave CHART and BAR out)\n\n"
  +"## <your own heading>\nICON: <icon name>\n<body with **bold** key words>\n\n## <your own heading>\nICON: <a different icon name>\n<body with **bold** key words>\n\n(... 4 to 6 sections in total ...)\n\n"
- +"STRICT RULES\n- Keep the words TITLE:, SUBTITLE:, IMAGE:, SOURCE:, FACT:, DATE:, QUOTE: and ICON: (and the icon names) in English exactly as shown, even when writing in another language.\n"
+ +"STRICT RULES\n- Keep the words TITLE:, SUBTITLE:, IMAGE:, SOURCE:, FACT:, DATE:, QUOTE:, CHART:, BAR: and ICON: (and the icon names) in English exactly as shown, even when writing in another language.\n"
  +"- Start every heading line with \"## \" and put the ICON: line directly under it.\n- Use **double asterisks** only for the bold key words inside section bodies; no italics, no bullet points, no numbering, no tables, no reference list, and no links except the optional picture link on the IMAGE line and the one source link on the SOURCE line.\n"
  +"- Do not show your reasoning, the type you chose or your research notes.\n"
  +(auto?"- Write nothing before TITLE: and nothing after the last section."
@@ -1450,7 +1496,7 @@ function aiPrompt(topic,pl,auto){
   +"- The FIRST line of your answer must be exactly "+FENCE+"markdown on its own line, with nothing before it: no greeting, no title, no space and no invisible character. The LAST line must be exactly "+FENCE+" on its own line, with nothing after it.\n"
   +"- This applies to every language. Kurdish and Arabic text is right-to-left, but it still goes inside the same code block.\n"
   +"- The shape of your whole answer is:\n"+FENCE+"markdown\nTITLE: ...\nSUBTITLE: ...\nIMAGE: ...\nSOURCE: ...\nFACT: ... | ...\n...\n## ...\nICON: ...\n...\n"+FENCE+"\n"
-  +"- The code block must contain everything: the TITLE line, the SUBTITLE line, the IMAGE line, the SOURCE line, the FACT, DATE and QUOTE lines and all sections. Do not leave anything outside it.\n"
+  +"- The code block must contain everything: the TITLE line, the SUBTITLE line, the IMAGE line, the SOURCE line, the FACT, DATE, QUOTE, CHART and BAR lines and all sections. Do not leave anything outside it.\n"
   +"- No text before or after the code block, no other code blocks inside it, no emojis, and no buttons, HTML or confirmation messages.\n"
   +"- Before sending, check: does my answer start with "+FENCE+"markdown and end with "+FENCE+" ? If not, fix it.");
 }
@@ -1466,6 +1512,11 @@ function parsePoster(raw){
  txt=txt.replace(KL("fact|key fact|stat|ڕاستی|حقيقة"),(m,x)=>{XF.push(x);return "";});
  txt=txt.replace(KL("date|timeline|بەروار|تاريخ"),(m,x)=>{XT.push(x);return "";});
  txt=txt.replace(KL("quote|quotation|وتە|اقتباس"),(m,x)=>{if(!XQ)XQ=x;return "";});
+ let XCT=null;const XC=[];
+ txt=txt.replace(KL("chart|graph|bar chart|چارت|مخطط"),(m,x)=>{if(XCT==null)XCT=x;return "";});
+ txt=txt.replace(KL("bar|بار|عمود"),(m,x)=>{XC.push(x);return "";});
+ let chart=null;{const items=XC.map(xPair).map(([a,b])=>cPair(a,b)).map(([l,v])=>({l:l.replace(/[.;:]+$/,"").slice(0,40),v:v.replace(/[.;]+$/,"").trim().slice(0,24)})).filter(o=>o.l&&isFinite(toNum(o.v))&&toNum(o.v)>=0).slice(0,6);
+  if(items.length>=2){const[t,u]=xPair(XCT||"");chart={t:t.replace(/\*\*/g,"").slice(0,60),u:u.replace(/^[(\[]+|[)\]]+$/g,"").slice(0,30),items};}}
  const facts=XF.map(xPair).map(([v,l])=>({v:v.replace(/[.;,]+$/,"").slice(0,40),l:l.slice(0,90)})).filter(f=>f.v&&(f.v.length<=24||f.l)).slice(0,4);
  const tline=XT.map(xPair).map(([d,t])=>({d:d.slice(0,40),t:t.replace(/[.;]+$/,"").slice(0,90)})).filter(x=>x.d).slice(0,6);
  let quote=null;if(XQ){const i=XQ.lastIndexOf("|");let qt=i>=0?XQ.slice(0,i):XQ,by=i>=0?XQ.slice(i+1):"";if(i<0){const m=XQ.match(/^(.*["”»])\s*[—–-]\s*(.+)$/);if(m){qt=m[1];by=m[2];}}qt=xQuoteClean(qt).slice(0,320);by=xQuoteClean(by).replace(/^[—–-]\s*/,"").slice(0,80);if(qt.length>3)quote={t:qt,by};}
@@ -1478,14 +1529,14 @@ function parsePoster(raw){
  for(let i=0;i<parts.length;i++){const p=parts[i].trim();if(!p)continue;const lines=p.split("\n");const h=nob(lines.shift().replace(/[:：]\s*$/,""));let icon="";const bl=[];lines.forEach(l=>{const m=l.match(/^\s*\**\s*icon\s*\**\s*[:：]\s*\**\s*([a-z-]+)/i);if(m&&!icon)icon=m[1].toLowerCase();else bl.push(l);});
   const body=bl.join("\n").trim().replace(/^[-•]\s+/gm,"").replace(/^\*\s+/gm,"");if(!h)continue;if(!body&&!sections.length&&!title){title=h;continue;}if(!body)continue;sections.push(icon&&PIC[icon]?{title:h,text:body,icon}:{title:h,text:body});}
  if(!title)title=S.info.title;
- return{title,sub,image,imgUrl,src,sections,facts,tline,quote};
+ return{title,sub,image,imgUrl,src,sections,facts,tline,quote,chart};
 }
 
 /* ===================== build poster ===================== */
-const ed=(k,v,tag)=>'<'+(tag||"div")+' data-ed="'+k+'">'+e(v)+'</'+(tag||"div")+'>';
+const ed=(k,v,tag)=>'<'+(tag||"div")+' data-ed="'+k+'">'+bidiHTML(v)+'</'+(tag||"div")+'>';
 /* students and institution: nothing is written when a field is empty, so the layout closes the gap itself */
 const stuList=()=>(S.info.students||[]).map((n,i)=>[String(n||"").trim(),i]).filter(x=>x[0]);
-const NAMES=()=>stuList().map(([n,i])=>'<span class="nm" data-ed="stu:'+i+'">'+e(n)+'</span>').join('<i class="nsep"> · </i>');
+const NAMES=()=>stuList().map(([n,i])=>'<span class="nm" data-ed="stu:'+i+'">'+bidiHTML(n)+'</span>').join('<i class="nsep"> · </i>');
 const AUH=()=>{const n=NAMES();return n?'<div class="au'+(stuList().length>1?" many":"")+'">'+n+'</div>':'';};
 const PREP={en:"Prepared by",ckb:"ئامادەکردنی",ar:"إعداد"};
 const instItems=yr=>{const I=S.info;return [I.uni&&ed("i:uni",I.uni,"span"),I.col&&ed("i:col",I.col,"span"),I.dep&&ed("i:dep",I.dep,"span"),yr&&I.year&&ed("i:year",I.year,"span")].filter(Boolean);};
@@ -1515,18 +1566,29 @@ function assignIcons(secs){const used=new Set(),out=new Array(secs.length).fill(
 function secIcon(t,i){return CURI[i]||"star";}
 /* **bold** -> <b> (safe: text is escaped first) */
 function fmtText(t){return e(t).replace(/\*\*([^*\n][^\n]*?)\*\*/g,"<b>$1</b>");}
+/* mixed languages: an English sentence inside a Kurdish/Arabic poster (or the reverse) is isolated in its own direction,
+   so its full stop and brackets stay at its own end. Sentences are split only outside **bold**, never across a line break,
+   and consecutive sentences of the same direction stay together (so a whole English paragraph reads correctly line by line). */
+const RX_R=/[֐-ࣿיִ-﷿ﹰ-ﻼ]/g,RX_L=/[A-Za-zÀ-ɏͰ-ϿЀ-ӿ]/g;
+function sDir(t){const r=(String(t).match(RX_R)||[]).length,l=(String(t).match(RX_L)||[]).length;return r>l?"rtl":l>r?"ltr":"";}
+function bidiRuns(t){const out=[];String(t==null?"":t).split("\n").forEach((line,li)=>{if(li)out.push({t:"\n",d:"nl"});
+ const segs=[];let cur="",inB=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch=="*"&&line[i+1]=="*"){inB=!inB;cur+="**";i++;continue;}cur+=ch;
+  if(!inB&&/[.!?؟。]/.test(ch)&&(i+1>=line.length||/\s/.test(line[i+1]))){segs.push(cur);cur="";}}
+ if(cur)segs.push(cur);let g=null;segs.forEach(x=>{const d=sDir(x)||(g?g.d:"");if(g&&(d===g.d||!d)){g.t+=x;}else{g={t:x,d};out.push(g);}});});return out;}
+function bidiHTML(t,fmt){const f=fmt||e,base=S.dir=="rtl"?"rtl":"ltr";try{return bidiRuns(t).map(g=>{if(g.d=="nl")return "\n";if(!g.d||g.d==base)return f(g.t);
+ const m=g.t.match(/^(\s*)([\s\S]*?)(\s*)$/);return e(m[1])+'<span dir="'+g.d+'">'+f(m[2])+'</span>'+e(m[3]);}).join("");}catch(x){return f(t);}}
 /* edited poster text back to **bold** markers */
 function mdFromEl(el){let o="";const walk=n=>{n.childNodes.forEach(c=>{if(c.nodeType==3)o+=c.nodeValue;else if(c.nodeType==1){const tg=c.tagName;if(c.classList&&c.classList.contains("p-del"))return;if(tg=="BR"){o+="\n";return;}
   if(tg=="B"||tg=="STRONG"){const t=c.textContent;if(t.trim())o+="**"+t+"**";return;}
   if((tg=="DIV"||tg=="P")&&o&&!o.endsWith("\n"))o+="\n";walk(c);}});};walk(el);return o.replace(/\u00a0/g," ").replace(/\*\*\s*\*\*/g,"").trim();}
 function svgI(n,col,sw){return '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="'+col+'" stroke-width="'+(sw||2)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+(PIC[n]||PIC.star)+'"/></svg>';}
 const KICK={en:"SECTION",ckb:"بەشی",ar:"القسم"};
-const secHTML=(s,i,o)=>{o=o||{};const h='<h3 data-ed="st:'+i+'">'+e(s.title)+'</h3>',nn=o.pad?String(i+1).padStart(2,"0"):String(i+1);
+const secHTML=(s,i,o)=>{o=o||{};const h='<h3 data-ed="st:'+i+'">'+bidiHTML(s.title)+'</h3>',nn=o.pad?String(i+1).padStart(2,"0"):String(i+1);
  const ic=S.iconColor!==false?ICOLS[i%ICOLS.length]:null;
  const ico=o.icon?'<span class="ico"'+(ic?' style="--icb:'+tint(ic,.14)+';--icl:'+tint(ic,.4)+'"':'')+'>'+svgI(secIcon(s.title,i),ic||o.icon,o.sw)+'</span>':'';
  const head=o.kick?'<div class="ht"><span class="kick">'+KICK[PL()]+' '+nn+'</span>'+h+'</div>':h;
- return '<div class="p-sec'+(o.r?" r":"")+(o.full?" full":"")+'" data-del="sec:'+i+'">'+(o.wm?'<span class="wm">'+nn+'</span>':'')+(o.wrap?'<div class="sh">'+(o.num?'<span class="num">'+nn+'</span>':'')+ico+head+'</div>':h)+'<div class="bd" data-ed="sb:'+i+'">'+fmtText(s.text)+'</div></div>';};
-const subHTML=()=>S.info.sub?'<div class="sub" data-ed="i:sub">'+e(S.info.sub)+'</div>':'';
+ return '<div class="p-sec'+(o.r?" r":"")+(o.full?" full":"")+'" data-del="sec:'+i+'">'+(o.wm?'<span class="wm">'+nn+'</span>':'')+(o.wrap?'<div class="sh">'+(o.num?'<span class="num">'+nn+'</span>':'')+ico+head+'</div>':h)+'<div class="bd" data-ed="sb:'+i+'">'+bidiHTML(s.text,fmtText)+'</div></div>';};
+const subHTML=()=>S.info.sub?'<div class="sub" data-ed="i:sub">'+bidiHTML(S.info.sub)+'</div>':'';
 const uniNoYear=()=>{const I=S.info;return [I.uni&&ed("i:uni",I.uni),I.col&&ed("i:col",I.col),I.dep&&ed("i:dep",I.dep)].filter(Boolean).join("");};
 /* Watermark like the Report Builder: only on the screen (Live and Edit). Downloads are built from a separate copy without it. */
 function wmHTML(cls,W,H){const dark=cls=="tn",ink=dark?"#ffffff":"#143a7b",halo=dark?"#000000":"#ffffff",M=Math.min(W,H),cx=W/2,cy=H/2;
@@ -1565,7 +1627,7 @@ function buildPoster(host,edit){
  const cols=(n,opt,photoCol,photoCls,photoW)=>{const W=secs.map(s=>String(s.text||"").length+90),pw=(photoCol!=null&&!S.hidePhoto)?(photoW||260):0,target=(W.reduce((a,b)=>a+b,0)+pw)/n;
   const C=Array.from({length:n},()=>({h:"",w:0}));if(pw){C[photoCol].h=photoCard(photoCls||"");C[photoCol].w=pw;}
   let c=0;secs.forEach((s,i)=>{while(c<n-1&&C[c].w>0&&C[c].w+W[i]/2>target)c++;C[c].h+=secHTML(s,i,opt);C[c].w+=W[i];});return C.map(x=>'<div class="col">'+x.h+'</div>').join("");};
- const TI='<h1 data-ed="title">'+e(I.title)+'</h1>',AU=AUH(),YR=I.year?'<b data-ed="i:year">'+e(I.year)+'</b>':'';
+ const TI='<h1 data-ed="title">'+bidiHTML(I.title)+'</h1>',AU=AUH(),YR=I.year?'<b data-ed="i:year">'+e(I.year)+'</b>':'';
  if(cls=="ta"){html='<div class="hd'+(!logoBox()?" solo":"")+'"><i class="dz" style="background-image:url('+dotURL("#ffffff")+')"></i><i class="o1"></i>'+(logoBox()||'<div class="lg-sp"></div>')+'<div class="ti">'+TI+subHTML()+metaHTML("pmc",1)+'</div><div class="lg-sp"></div></div><div class="body"><div class="colwrap">'+cols(3,{wrap:1,icon:C,kick:1,pad:1,wm:1},1,"",220)+'</div></div><div class="ft"></div>';}
  else if(cls=="tb"){html='<div class="side col"><i class="r1"></i><i class="r2"></i>'+logoBox()+TI+subHTML()+'<div class="rule"></div>'+metaHTML("pms",1)+photoCard()+'</div><div class="main col">'+secs.map((s,i)=>secHTML(s,i,{wrap:1,num:1,pad:1,icon:C})).join("")+'</div>';}
  else if(cls=="tc"){html=((logoBox()||YR)?'<div class="mast">'+logoBox()+'<span class="yr">'+YR+'</span></div>':'')+TI+subHTML()+metaHTML("by")+photoCard()+'<div class="colwrap">'+cols(2,{wrap:1,kick:1,pad:1,wm:1})+'</div><div class="ft"></div>';}
@@ -1600,7 +1662,10 @@ function buildPoster(host,edit){
  if(/^(td|tq)$/.test(cls)){const f=el.querySelector(".ft");if(f&&!f.children.length)f.remove();}
  if(cls=="tl"){const f=el.querySelector(".ft");if(f&&!f.children.length)f.classList.add("bare");}layoutLogo(el);fitPoster(el);
  /* far too much text even at the smallest size: drop the optional quote, then the timeline, so nothing ever overlaps (the data is kept) */
- el.__xdrop=0;while(el.__over){const x=el.querySelector(".xq")||el.querySelector(".xt")||el.querySelector(".xf");if(!x)break;x.remove();el.__xdrop++;fitPoster(el);}layoutPhoto(el);layoutLogo(el);
+ el.__xdrop=0;while(el.__over){const x=el.querySelector(".xq")||el.querySelector(".xt")||el.querySelector(".xc")||el.querySelector(".xf");if(!x)break;x.remove();el.__xdrop++;fitPoster(el);}
+ /* readability first: when 3 or more bands push the text too small, the quote and then the timeline make room (data stays) */
+ {const kk=()=>parseFloat(el.style.getPropertyValue("--k"))||1;let g=0;while(g++<3&&el.clientHeight&&!el.__over&&kk()<0.64&&el.querySelectorAll(".xb").length>=3){const x=el.querySelector(".xq")||el.querySelector(".xt");if(!x)break;x.remove();el.__xdrop++;fitPoster(el);}}
+ layoutPhoto(el);layoutLogo(el);
  if(edit){el.classList.add("editing");el.insertAdjacentHTML("beforeend",wmHTML(cls,el.offsetWidth,el.offsetHeight));
   el.querySelectorAll("[data-ed]").forEach(x=>{x.setAttribute("contenteditable","true");x.setAttribute("spellcheck","false");x.addEventListener("blur",()=>saveEdit(x));});
   el.querySelectorAll("[data-del]").forEach(x=>{const b=document.createElement("button");b.className="p-del";b.type="button";b.setAttribute("contenteditable","false");b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+IC.trash+'"/></svg>';
@@ -1749,16 +1814,24 @@ function qrURL(str){if(QRC[str]!==undefined)return QRC[str];const M=qrMatrix(str
  x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000000";for(let y=0;y<n;y++)for(let i=0;i<n;i++)if(M[y][i])x.fillRect((i+q)*s,(y+q)*s,s,s);
  return QRC[str]=c.toDataURL("image/png");}
 /* ===================== highlights: key facts, timeline, quote ===================== */
-const XL={tl:{en:"TIMELINE",ckb:"هێڵی کات",ar:"الخط الزمني"}};
-const xOn=k=>k=="facts"?!S.hideFacts&&Array.isArray(S.facts)&&S.facts.filter(f=>f&&f.v).length>=2:k=="tline"?!S.hideTline&&Array.isArray(S.tline)&&S.tline.filter(d=>d&&d.d).length>=2:!S.hideQuote&&!!(S.quote&&String(S.quote.t||"").trim());
+const XL={tl:{en:"TIMELINE",ckb:"هێڵی کات",ar:"الخط الزمني"},ch:{en:"DATA",ckb:"داتا",ar:"بيانات"}};
+/* numbers written in any digits / with thousands separators -> Number (NaN when there is no number) */
+function toNum(v){const s=String(v==null?"":v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/[٬,\s\u00a0\u202f'’](?=\d{3}(?!\d))/g,"");const m=s.match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):NaN;}
+/* "label | number": accept the two parts in either order */
+function cPair(a,b){a=String(a||"").trim();b=String(b||"").trim();if(isFinite(toNum(a))&&!isFinite(toNum(b))&&b)return[b,a];return[a,b];}
+const chartItems=()=>{const C=S.chart;if(!C||!Array.isArray(C.items))return[];return C.items.map((o,i)=>({l:String(o&&o.l||"").trim(),v:String(o&&o.v||"").trim(),n:toNum(o&&o.v),i})).filter(o=>o.l&&isFinite(o.n)&&o.n>=0).slice(0,6);};
+const xOn=k=>k=="chart"?!S.hideChart&&chartItems().length>=2&&Math.max(...chartItems().map(o=>o.n))>0:k=="facts"?!S.hideFacts&&Array.isArray(S.facts)&&S.facts.filter(f=>f&&f.v).length>=2:k=="tline"?!S.hideTline&&Array.isArray(S.tline)&&S.tline.filter(d=>d&&d.d).length>=2:!S.hideQuote&&!!(S.quote&&String(S.quote.t||"").trim());
 function factsHTML(){if(!xOn("facts"))return "";const F=S.facts.filter(f=>f&&f.v).slice(0,4);
- return '<div class="xb xf n'+F.length+'" data-del="facts">'+F.map((f,i)=>{const L=String(f.v).length;return '<div class="xfc'+(i%2?" alt":"")+'"><b class="xfv'+(L>12?" xv":L>7?" lv":"")+'" data-ed="fx:v:'+i+'">'+e(f.v)+'</b>'+(f.l?'<span class="xfl" data-ed="fx:l:'+i+'">'+e(f.l)+'</span>':'')+'</div>';}).join("")+'</div>';}
+ return '<div class="xb xf n'+F.length+'" data-del="facts">'+F.map((f,i)=>{const L=String(f.v).length;return '<div class="xfc'+(i%2?" alt":"")+'"><b class="xfv'+(L>12?" xv":L>7?" lv":"")+'" data-ed="fx:v:'+i+'">'+e(f.v)+'</b>'+(f.l?'<span class="xfl" data-ed="fx:l:'+i+'">'+bidiHTML(f.l)+'</span>':'')+'</div>';}).join("")+'</div>';}
 function tlineHTML(){if(!xOn("tline"))return "";const D=S.tline.filter(d=>d&&d.d).slice(0,6);
- return '<div class="xb xt" data-del="tline"><span class="xk">'+XL.tl[PL()]+'</span><div class="xtw n'+D.length+'">'+D.map((d,i)=>'<div class="xi"><b class="xd" data-ed="tx:d:'+i+'">'+e(d.d)+'</b><span class="xdw"><i class="xdot"></i></span><span class="xtt" data-ed="tx:t:'+i+'">'+e(d.t||"")+'</span></div>').join("")+'</div></div>';}
+ return '<div class="xb xt" data-del="tline"><span class="xk">'+XL.tl[PL()]+'</span><div class="xtw n'+D.length+'">'+D.map((d,i)=>'<div class="xi"><b class="xd" data-ed="tx:d:'+i+'">'+e(d.d)+'</b><span class="xdw"><i class="xdot"></i></span><span class="xtt" data-ed="tx:t:'+i+'">'+bidiHTML(d.t||"")+'</span></div>').join("")+'</div></div>';}
 function quoteHTML(){if(!xOn("quote"))return "";const q=S.quote,tn=tplOf(S.stpl)[1]=="tn";
  return '<div class="xb xq" data-del="quote"><span class="xqm">'+svgI("quote",tn?"#1a1a1a":"#ffffff",2.4)+'</span><div class="xqx"><div class="xqt" dir="auto" data-ed="qx:t">'+e(q.t)+'</div>'+(q.by?'<div class="xqb"><span data-ed="qx:by">'+e(q.by)+'</span></div>':'')+'</div></div>';}
-/* bands sit in the normal flow (facts above the cards, timeline and quote under them), so fitPoster accounts for them */
-function placeExtras(el,cls){const f=factsHTML(),t=tlineHTML(),q=quoteHTML();if(!f&&!t&&!q)return;
+function chartHTML(){if(!xOn("chart"))return "";const C=S.chart,I=chartItems(),mx=Math.max(...I.map(o=>o.n));
+ return '<div class="xb xc n'+I.length+'" data-del="chart"><div class="xch"><span class="xk" data-ed="cx:t">'+bidiHTML(String(C.t||"").trim()||XL.ch[PL()])+'</span>'+(String(C.u||"").trim()?'<span class="xcu" data-ed="cx:u">'+bidiHTML(C.u)+'</span>':'')+'</div>'
+ +'<div class="xcg">'+I.map((o,j)=>{const w=Math.max(1.5,Math.min(100,Math.round(o.n/mx*1000)/10));return '<div class="xcr'+(j%2?" alt":"")+'"><div class="xcl"><span class="xcn" data-ed="cx:l:'+o.i+'">'+bidiHTML(o.l)+'</span><b class="xcv" dir="ltr" data-ed="cx:v:'+o.i+'">'+e(o.v)+'</b></div><div class="xcb"><i style="width:'+w+'%"></i></div></div>';}).join("")+'</div></div>';}
+/* bands sit in the normal flow (facts above the cards, timeline, chart and quote under them), so fitPoster accounts for them */
+function placeExtras(el,cls){const f=factsHTML(),t=tlineHTML()+chartHTML(),q=quoteHTML();if(!f&&!t&&!q)return;
  if(cls=="tb"){const m=el.querySelector(".main");if(m){if(f)m.insertAdjacentHTML("afterbegin",f);if(t||q)m.insertAdjacentHTML("beforeend",t+q);}return;}
  const root=cls=="tq"?el.querySelector(".in"):el;if(!root)return;
  const a=root.querySelector(":scope>.body")||root.querySelector(":scope>.colwrap");if(!a)return;
@@ -1771,19 +1844,25 @@ function placeExtras(el,cls){const f=factsHTML(),t=tlineHTML(),q=quoteHTML();if(
 function xPair(x){x=String(x||"").replace(/\*\*/g,"").trim();let i=x.indexOf("|");if(i<0){const m=x.match(/\s[—–-]\s/);i=m?m.index:-1;if(i>=0)return[x.slice(0,i).trim(),x.slice(i+m[0].length).trim()];return[x,""];}return[x.slice(0,i).trim(),x.slice(i+1).trim()];}
 function xLines(txt,max,a,b){return String(txt||"").split("\n").map(l=>l.trim()).filter(Boolean).slice(0,max).map(l=>{const[p,q]=xPair(l);return{[a]:p.slice(0,40),[b]:q.slice(0,90)};}).filter(o=>o[a]);}
 const xQuoteClean=t=>String(t||"").replace(/\*\*/g,"").trim().replace(/^["“”«»„'‘’]+|["“”«»„'‘’]+$/g,"").trim();
-function applyExtras(r){S.facts=r.facts||[];S.tline=r.tline||[];S.quote=r.quote||null;S.hideFacts=false;S.hideTline=false;S.hideQuote=false;}
+function applyExtras(r){S.facts=r.facts||[];S.tline=r.tline||[];S.quote=r.quote||null;S.chart=r.chart||null;S.hideFacts=false;S.hideTline=false;S.hideQuote=false;S.hideChart=false;}
 function xUI(){const tg=(a,on)=>'<button type="button" class="ds-tg'+(on?" on":"")+'" data-a="'+a+'" role="switch" aria-checked="'+on+'"><i></i></button>';
  const fl=(S.facts||[]).map(f=>f.v+(f.l?" | "+f.l:"")).join("\n"),tl=(S.tline||[]).map(d=>d.d+(d.t?" | "+d.t:"")).join("\n"),q=S.quote||{t:"",by:""};
  return '<h3 class="xh">'+T("xH")+'</h3>'
  +'<div class="card ds qrcard"><div class="ds-row"><div><h4>'+T("xfL")+'</h4><small>'+T("xfS")+'</small></div>'+tg("xfacts",!S.hideFacts)+'</div><textarea id="xf_f" dir="auto" rows="4" spellcheck="false" placeholder="'+e(T("xfP"))+'">'+e(fl)+'</textarea></div>'
  +'<div class="card ds qrcard"><div class="ds-row"><div><h4>'+T("xtL")+'</h4><small>'+T("xtS")+'</small></div>'+tg("xtline",!S.hideTline)+'</div><textarea id="xf_t" dir="auto" rows="5" spellcheck="false" placeholder="'+e(T("xtP"))+'">'+e(tl)+'</textarea></div>'
+ +'<div class="card ds qrcard"><div class="ds-row"><div><h4>'+T("xcL")+'</h4><small>'+T("xcS")+'</small></div>'+tg("xchart",!S.hideChart)+'</div><label>'+T("xcT")+'</label><input type="text" id="xf_ct" dir="auto" maxlength="60" value="'+e(S.chart&&S.chart.t||"")+'"><label>'+T("xcU")+'</label><input type="text" id="xf_cu" dir="auto" maxlength="30" value="'+e(S.chart&&S.chart.u||"")+'"><label>'+T("xcD")+'</label><textarea id="xf_c" dir="auto" rows="5" spellcheck="false" placeholder="'+e(T("xcP"))+'">'+e(cLines())+'</textarea><small class="xc-st" id="xf_cs">'+e(cState())+'</small></div>'
  +'<div class="card ds qrcard"><div class="ds-row"><div><h4>'+T("xqL")+'</h4><small>'+T("xqS")+'</small></div>'+tg("xquote",!S.hideQuote)+'</div><textarea id="xf_q" dir="auto" rows="3" placeholder="'+e(T("xqP"))+'">'+e(q.t||"")+'</textarea><label>'+T("xqBy")+'</label><input type="text" id="xf_qb" dir="auto" value="'+e(q.by||"")+'"></div>';}
-function xSync(){const a=$("xf_f"),b=$("xf_t"),c=$("xf_q"),d=$("xf_qb"),A=document.activeElement;
+const cLines=()=>(S.chart&&Array.isArray(S.chart.items)?S.chart.items:[]).map(o=>o.l+(o.v?" | "+o.v:"")).join("\n");
+const cState=()=>{const n=(S.chart&&Array.isArray(S.chart.items)?S.chart.items.filter(o=>o&&(o.l||o.v)).length:0),ok=chartItems().length;return !n?"":ok<2?T("xcBad"):ok<n?T("xcSkip").replace("{n}",n-ok):"";};
+function xSync(){const cc=$("xf_c"),ct=$("xf_ct"),cu=$("xf_cu"),cs=$("xf_cs"),A0=document.activeElement;if(cc&&A0!==cc)cc.value=cLines();if(ct&&A0!==ct)ct.value=S.chart&&S.chart.t||"";if(cu&&A0!==cu)cu.value=S.chart&&S.chart.u||"";if(cs)cs.textContent=cState();
+ const a=$("xf_f"),b=$("xf_t"),c=$("xf_q"),d=$("xf_qb"),A=document.activeElement;
  if(a&&A!==a)a.value=(S.facts||[]).map(f=>f.v+(f.l?" | "+f.l:"")).join("\n");if(b&&A!==b)b.value=(S.tline||[]).map(x=>x.d+(x.t?" | "+x.t:"")).join("\n");
  if(c&&A!==c)c.value=S.quote&&S.quote.t||"";if(d&&A!==d)d.value=S.quote&&S.quote.by||"";}
 
 /* ===================== print export: paper sizes, DPI, bleed, crop marks, PNG ===================== */
 const PAPER={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841]},PXCAP=15.5e6;
+/* smallest comfortable body text per paper size (A2/A1 are read from 1-2 m away) */
+const MINPT={A4:7.5,A3:10,A2:14,A1:19};
 function prOpts(){const p=S.pr||{};return{size:PAPER[p.size]?p.size:"A4",fmt:p.fmt=="png"?"png":"pdf",marks:!!p.marks};}
 function pageMM(size){const t=tplOf(S.stpl),W=t[4][0],H=t[4][1],P=PAPER[size]||PAPER.A4;if(W==H)return[P[0],P[0]];return W>H?[P[1],P[0]]:[P[0],P[1]];}
 function expScale(size){const t=tplOf(S.stpl),W=t[4][0],H=t[4][1],mm=pageMM(size),inch=mm[0]/25.4,sc=Math.min(300*inch/W,Math.sqrt(PXCAP/(W*H)));return{sc,dpi:Math.round(sc*W/inch)};}
@@ -1924,7 +2003,9 @@ function openDL(){if($("dls"))return;
   o.querySelectorAll("[data-sz]").forEach(b=>b.classList.toggle("on",b.dataset.sz==p.size));o.querySelectorAll("[data-fm]").forEach(b=>b.classList.toggle("on",b.dataset.fm==p.fmt));
   $("dlmk").classList.toggle("off",p.fmt!="pdf");$("dlsw").classList.toggle("on",p.marks&&p.fmt=="pdf");$("dlsw").setAttribute("aria-checked",String(p.marks&&p.fmt=="pdf"));
   let h='<div><b>'+p.size+' · '+mm[0]+' × '+mm[1]+' mm</b>'+(t[0]==t[1]?' <small>('+e(T("dlSq"))+')</small>':'')+'</div><div>'+e(T("dlQ").replace("{d}",q.dpi))+(p.fmt=="png"?' · '+Math.round(t[0]*q.sc)+' × '+Math.round(t[1]*q.sc)+' px':'')+'</div>';
-  if(pt<7.5){const need=Object.keys(PAPER).find(k=>minTextPt(k)>=7.5);h+='<div class="dl-warn">'+e(T("dlSmall").replace("{p}",pt.toFixed(1)))+(need&&need!=p.size?' '+e(T("dlTry").replace("{s}",need)):'')+'</div>';}
+  const mn=MINPT[p.size]||7.5;if(pt<mn){const far=p.size=="A2"||p.size=="A1";
+   const lg=(S.sections||[]).map(g=>[String(g.title||"").trim(),(String(g.text||"").trim().match(/\S+/g)||[]).length]).filter(x=>x[1]>40).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>"«"+(x[0]||"…")+"» ("+T("words").replace("{w}",x[1]).replace(/ · .*$/,"")+")").join(UIL=="en"?", ":"، ");
+   h+='<div class="dl-warn">'+e(T("dlSmall").replace("{p}",pt.toFixed(1)))+' '+e(T(far?"dlFar":"dlRec").replace("{s}",p.size).replace("{m}",mn))+(lg?'<br>'+e(T("dlLong").replace("{l}",lg)):'')+'</div>';}
   $("dli").innerHTML=h;};
  const setP=(k,v)=>{if(busy||made)return;S.pr=Object.assign({},prOpts(),{[k]:v});save();upd();clearRes();st.textContent="";st.className="uf-st";};
  o.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>setP("size",b.dataset.sz));
@@ -1983,6 +2064,8 @@ function saveEdit(el){const k=el.getAttribute("data-ed"),v=el.innerText.trim();S
  else if(k.startsWith("fx:")){const q=k.split(":"),o=(S.facts||[])[+q[2]];if(o)o[q[1]]=v;}
  else if(k.startsWith("tx:")){const q=k.split(":"),o=(S.tline||[])[+q[2]];if(o)o[q[1]]=v;}
  else if(k=="qx:t"||k=="qx:by"){if(S.quote)S.quote[k.slice(3)]=v;}
+ else if(k=="cx:t"||k=="cx:u"){if(S.chart)S.chart[k.slice(3)]=v.slice(0,k=="cx:t"?60:30);}
+ else if(k.startsWith("cx:")){const q=k.split(":"),o=S.chart&&S.chart.items&&S.chart.items[+q[2]];if(o){const old=o[q[1]];o[q[1]]=v.slice(0,q[1]=="v"?24:40);if(q[1]=="v"&&old!==o.v){save();syncPanel();setTimeout(()=>{if(view=="edit")render();else renderLive();},0);return;}}}
  else if(k.startsWith("st:")){if(S.sections[+k.slice(3)])S.sections[+k.slice(3)].title=v;}else if(k.startsWith("sb:")){if(S.sections[+k.slice(3)])S.sections[+k.slice(3)].text=mdFromEl(el);}
  save();syncPanel();}
 /* ---- photo position / zoom ---- */
@@ -2024,7 +2107,7 @@ function photoDrag(card,el){let st=null;
 function tapUpload(kind){const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.cssText="position:fixed;left:-9999px;opacity:0";document.body.appendChild(i);
  i.onchange=()=>{pickImg(i,d=>{if(kind=="photo"){autoPhoto.last=0;S.photo=d;S.hidePhoto=false;S.pz=1;S.px=50;S.py=50;}else{S.logo=d;S.logoV2=1;S.hideLogo=false;}save();render();if(kind=="photo")openAdj();},kind=="logo");setTimeout(()=>i.remove(),1000);};i.click();}
 function delPart(k){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
- if(k=="photo")S.hidePhoto=true;else if(k=="logo")S.hideLogo=true;else if(k=="qr")S.qr=false;else if(k=="facts")S.hideFacts=true;else if(k=="tline")S.hideTline=true;else if(k=="quote")S.hideQuote=true;else if(k.startsWith("sec:"))S.sections.splice(+k.slice(4),1);
+ if(k=="photo")S.hidePhoto=true;else if(k=="logo")S.hideLogo=true;else if(k=="qr")S.qr=false;else if(k=="facts")S.hideFacts=true;else if(k=="tline")S.hideTline=true;else if(k=="chart")S.hideChart=true;else if(k=="quote")S.hideQuote=true;else if(k.startsWith("sec:"))S.sections.splice(+k.slice(4),1);
  save();if(view=="edit")render();else renderLive();}
 function syncPanel(){document.querySelectorAll("#stulist [data-stu]").forEach(x=>{if(document.activeElement!==x)x.value=(S.info.students||[])[+x.dataset.stu]||"";});[["title","title"],["sub","sub"],["uni","uni"],["col","col"],["dep","dep"],["year","year"]].forEach(([id,k])=>{const x=$("f_"+id);if(x&&document.activeElement!==x)x.value=S.info[k]||"";});
  xSync();
@@ -2081,8 +2164,9 @@ function infoUI(){const I=S.info,cur=curPLang();
   +(S.qr!==false?'<label for="f_src">'+T("qrLink")+'</label><input type="url" dir="ltr" inputmode="url" id="f_src" autocomplete="off" spellcheck="false" placeholder="https://" value="'+e(S.src||"")+'"><p class="hint" id="srch">'+T(srcNorm(S.src)?"qrHint":"qrNone")+'</p>':'')+'</div>'
  +'<div class="card"><label>'+T("langDir")+'</label><div class="row">'+[["en","English · LTR"],["ckb","کوردی · RTL"],["ar","العربية · RTL"]].map(([v,n])=>'<button class="'+(cur==v?"on":"")+'" data-a="plang" data-v="'+v+'" style="flex:1">'+n+'</button>').join("")+'</div><p class="hint">'+T("langHint")+'</p></div>';
 }
+const WMAX=45;
 function secRows(){return (S.sections||[]).map((g,i)=>{const w=(String(g.text||"").trim().match(/\S+/g)||[]).length;
- return '<div class="pr"><button class="pn" data-a="opensec" data-v="'+i+'"><b>'+(i+1)+'</b><span>'+(e(g.title)||T("untitled"))+'<small>'+T("words").replace("{w}",w).replace(/ · .*$/,"")+'</small></span></button><button data-a="mv" data-v="'+i+':-1">'+ic("up")+'</button><button data-a="mv" data-v="'+i+':1">'+ic("down")+'</button><button class="dng" data-a="rmsec" data-v="'+i+'">'+ic("trash")+'</button></div>';}).join("");}
+ return '<div class="pr"><button class="pn" data-a="opensec" data-v="'+i+'"><b>'+(i+1)+'</b><span>'+(e(g.title)||T("untitled"))+'<small'+(w>WMAX?' class="wlong"':'')+'>'+T("words").replace("{w}",w).replace(/ · .*$/,"")+(w>WMAX?' · ⚠ '+T("wLong"):'')+'</small></span></button><button data-a="mv" data-v="'+i+':-1">'+ic("up")+'</button><button data-a="mv" data-v="'+i+':1">'+ic("down")+'</button><button class="dng" data-a="rmsec" data-v="'+i+'">'+ic("trash")+'</button></div>';}).join("");}
 function secListUI(){return '<div id="seclist">'+secRows()+'</div><button class="pri" data-a="addsec" style="width:100%">'+ic("plus")+T("addSec")+'</button><button data-a="create" style="width:100%;margin-top:8px">'+ic("upload")+T("urT")+'</button><p class="hint">'+T("secHint")+'</p>'+xUI();}
 function secEditUI(){const g=S.sections[CUR],n=S.sections.length;CURI=assignIcons(S.sections);
  return '<div class="pc"><div class="row" style="margin-bottom:8px"><button data-a="secback">'+ic("back")+T("secs")+'</button><input type="text" dir="auto" id="sf_title" data-sf="title" value="'+e(g.title)+'" placeholder="'+T("secTitle")+'"></div>'
@@ -2148,6 +2232,7 @@ function wire(){
  document.querySelectorAll("#stulist [data-stu]").forEach(x=>x.oninput=()=>{const i=+x.dataset.stu;if(!Array.isArray(S.info.students))S.info.students=[];S.info.students[i]=x.value;normInfo(S.info);S.demo=false;save();live();});
  const xf=$("xf_f");if(xf)xf.oninput=()=>{S.facts=xLines(xf.value,4,"v","l");S.demo=false;save();live();};
  const xt=$("xf_t");if(xt)xt.oninput=()=>{S.tline=xLines(xt.value,6,"d","t");S.demo=false;save();live();};
+ const xc=$("xf_c"),xct=$("xf_ct"),xcu=$("xf_cu"),cf=()=>{S.chart={t:(xct?xct.value:"").trim().slice(0,60),u:(xcu?xcu.value:"").trim().slice(0,30),items:String(xc?xc.value:"").split("\n").map(l=>l.trim()).filter(Boolean).slice(0,6).map(l=>{const[a,b]=cPair(...xPair(l));return{l:a.slice(0,40),v:b.slice(0,24)};})};S.demo=false;save();const cs=$("xf_cs");if(cs)cs.textContent=cState();live();};if(xc)xc.oninput=cf;if(xct)xct.oninput=cf;if(xcu)xcu.oninput=cf;
  const xq=$("xf_q"),xqb=$("xf_qb"),qf=()=>{S.quote={t:xQuoteClean(xq.value),by:xqb.value.trim()};S.demo=false;save();live();};if(xq)xq.oninput=qf;if(xqb)xqb.oninput=qf;
  const sr=$("f_src");if(sr)sr.oninput=()=>{S.src=sr.value.trim();const u=srcNorm(S.src),h=$("srch");if(h){h.textContent=S.src&&!u?T("qrBad"):T(u?"qrHint":"qrNone");h.style.color=S.src&&!u?"#b00020":"";}save();live();};
  $("ed").querySelectorAll("[data-sf]").forEach(x=>x.oninput=()=>{const g=S.sections[CUR];if(!g)return;g[x.dataset.sf]=x.value;S.demo=false;save();live();});
@@ -2179,6 +2264,7 @@ function act(a,v,btn){
  if(a=="delstu"){const i=+(btn&&btn.dataset.i);if(Array.isArray(S.info.students)){S.info.students.splice(i,1);normInfo(S.info);S.demo=false;save();render();}return;}
  if(a=="xfacts"){S.hideFacts=!S.hideFacts;save();render();return;}
  if(a=="xtline"){S.hideTline=!S.hideTline;save();render();return;}
+ if(a=="xchart"){S.hideChart=!S.hideChart;save();render();return;}
  if(a=="xquote"){S.hideQuote=!S.hideQuote;save();render();return;}
  if(a=="col"){S.color=v;S.color2="";save();render();return;}
  if(a=="plang"){setPosterLang(v);return;}
@@ -2382,7 +2468,8 @@ function pbClean(d){
  if(!/^#[0-9a-f]{6}$/i.test(d.color||""))d.color="#8a1b1b";if(d.color2!=null&&!/^#[0-9a-f]{6}$/i.test(d.color2))d.color2="";if(d.iconColor!=null)d.iconColor=d.iconColor!==false;if(d.qr!=null)d.qr=d.qr!==false;d.src=typeof d.src=="string"&&d.src.length<2048?srcNorm(d.src):"";
  const pr=(a,x,y,n)=>Array.isArray(a)?a.filter(o=>o&&typeof o=="object").slice(0,n).map(o=>{const sv=v=>typeof v=="string"||typeof v=="number"?String(v):"";return{[x]:sv(o[x]).slice(0,60),[y]:sv(o[y]).slice(0,120)};}).filter(o=>o[x]):[];
  d.facts=pr(d.facts,"v","l",4);d.tline=pr(d.tline,"d","t",6);d.quote=d.quote&&typeof d.quote=="object"&&d.quote.t?{t:String(d.quote.t).slice(0,400),by:String(d.quote.by||"").slice(0,100)}:null;
- ["hideFacts","hideTline","hideQuote"].forEach(k=>d[k]=d[k]===true);
+ d.chart=d.chart&&typeof d.chart=="object"?{t:String(d.chart.t==null?"":d.chart.t).slice(0,60),u:String(d.chart.u==null?"":d.chart.u).slice(0,30),items:pr(d.chart.items,"l","v",6)}:null;
+ ["hideFacts","hideTline","hideQuote","hideChart"].forEach(k=>d[k]=d[k]===true);
  if(d.pr!=null){const q=d.pr;d.pr=q&&typeof q=="object"?{size:PAPER[q.size]?q.size:"A4",fmt:q.fmt=="png"?"png":"pdf",marks:q.marks===true}:undefined;}if(!/^#[0-9a-f]{6}$/i.test(d.line||""))d.line="#b8923a";
  if(!TPL.some(t=>t[0]==d.stpl))d.stpl="a";if(d.dir!=="rtl")d.dir="ltr";if(d.rlang!=="ar"&&d.rlang!=="ckb")d.rlang=d.dir=="rtl"?"ckb":"";
  if(d.plang!=null&&!["en","ckb","ar"].includes(d.plang))delete d.plang;if(d.font!=null&&!/^[\w \-]{0,60}$/.test(String(d.font)))d.font="";
