@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Poster Builder</title>
-<script>window.APP_VERSION="0.23";</script>
+<script>window.APP_VERSION="0.24";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#386D76"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poster"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Vazirmatn:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap">
@@ -26,14 +26,14 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 img{-webkit-user-drag:none}
 button,a,label,.tab{touch-action:manipulation}
 html.ov-lock,html.ov-lock body{overflow:hidden!important}
-#ur,#upf,#qre,#dls,#hw,#adj{overscroll-behavior:contain}
+#ur,#upf,#qre,#dls,#hw,#adj,#ted{overscroll-behavior:contain}
 /* Create Poster screen as an app screen: fits the visible area (also above the iPhone keyboard), header/footer never drag the page */
 #ur{touch-action:none;top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100dvh)!important}
 #ur .ur-main{touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
 #ur textarea,#ur input{touch-action:pan-x pan-y pinch-zoom}
-#upf,#qre,#dls{touch-action:none}#upf .uf-sheet,#qre .uf-sheet,#dls .uf-sheet{touch-action:pan-y pinch-zoom}
-#upf,#qre,#dls{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
-#upf .uf-sheet,#qre .uf-sheet,#dls .uf-sheet{max-height:calc(var(--vvh,100vh) - 12px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#upf,#qre,#dls,#ted{touch-action:none}#upf .uf-sheet,#qre .uf-sheet,#dls .uf-sheet,#ted .uf-sheet{touch-action:pan-y pinch-zoom}
+#upf,#qre,#dls,#ted{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
+#upf .uf-sheet,#qre .uf-sheet,#dls .uf-sheet,#ted .uf-sheet{max-height:calc(var(--vvh,100vh) - 12px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 input,textarea,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button,input,textarea,select{font:inherit}
@@ -834,6 +834,22 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .qre-pv img{display:block;width:120px;height:120px;image-rendering:pixelated}
 .qre-pv a{font-weight:700;color:var(--ac)}
 .qre-b{display:flex;gap:8px;flex-wrap:wrap}.qre-b button{flex:1;min-height:46px}
+#ted{position:fixed;inset:0;z-index:9990;background:rgba(31,65,70,.55);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:600px){#ted{align-items:center}}
+#ted .uf-sheet{background:var(--card,#fff);color:var(--fg);width:100%;max-width:520px;overflow:auto;box-sizing:border-box;border-radius:18px 18px 0 0;border-top:5px solid var(--yl);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:600px){#ted .uf-sheet{border-radius:18px}}
+#ted .uf-ic svg{width:24px;height:24px}
+#ted input,#ted textarea{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:10px;font:inherit;font-size:16px;line-height:1.6;background:#fff;color:#1F4146;resize:vertical}
+#ted input:focus,#ted textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px #386D7626}
+.ted-tools{display:flex;align-items:center;gap:10px;margin:2px 0 8px;font-size:13px;color:var(--mut)}
+.ted-b{min-width:48px;min-height:40px;font-weight:900;font-size:17px;border:1.5px solid var(--bd);border-radius:9px;background:#fff;color:var(--ac)}
+.ted-rm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:10px;border:1.5px solid #e7b4b4;border-radius:10px;background:#fff7f7;color:#9b1c1c;font-weight:700}
+.ted-rm svg{width:18px;height:18px}
+.poster.editing .ted-t{cursor:pointer;border-radius:4px;transition:background .15s}
+.poster.editing .ted-t:active{background:rgba(216,187,116,.28)}
+@media(max-width:899px){.pre-wrap{position:relative}}
+.pv-undo{position:absolute;z-index:60;top:8px;inset-inline-start:8px;display:flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px;border:1.5px solid var(--bd);border-radius:999px;background:#fff;color:var(--ac);font-weight:700;font-size:14px;box-shadow:0 6px 16px rgba(31,65,70,.18)}
+.pv-undo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .qrcard{display:block;max-width:none}.qrcard .ds-row{min-height:0;margin-bottom:6px}.qrcard input{direction:ltr}
 /* ===== v6 highlights: key facts / timeline / quote (theme-aware, Live = PDF) ===== */
 .poster .xb{flex:none;position:relative;z-index:1;min-width:0}
@@ -963,7 +979,7 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .dl-share{background:#fff;color:var(--ac);border:1.5px solid var(--ac);border-radius:10px}
 .dl-save .ic,.dl-share .ic{width:20px;height:20px}
 .dl-one{margin:6px 2px 0;font-size:12.5px;color:#8a4b00;font-weight:600;line-height:1.5}
-#dls.made .dl-g,#dls.made .dl-row{opacity:.45;pointer-events:none}
+#dls .dl-res .dl-item+.dl-item{margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd)}
 .dl-tip{margin:8px 2px 0;font-size:12.5px;color:var(--mut);line-height:1.5}
 .dl-close{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:transparent;color:var(--mut);font-size:14px;font-weight:600}
 .dl-cf{position:sticky;bottom:0;margin-top:10px;padding:14px;border-radius:14px;background:#fff;border:2px solid #e5484d;box-shadow:0 -10px 30px rgba(0,0,0,.12)}
@@ -1211,7 +1227,28 @@ const STR={
  dlSave:{en:"Download file",ckb:"داگرتنی فایل",ar:"تنزيل الملف"},
  dlShare:{en:"Save to Files / Share",ckb:"پاشەکەوت لە Files / ناردن",ar:"حفظ في الملفات / مشاركة"},
  dlTip:{en:"If the download did not start, tap the button again.",ckb:"ئەگەر داگرتن دەستی پێنەکرد، دووبارە دوگمەکە دابگرە.",ar:"إذا لم يبدأ التنزيل، اضغط الزر مرة أخرى."},
- dlOne:{en:"One code gives one file. For another size or type, close this window and enter a new code.",ckb:"هەر کۆدێک یەک فایل دەدات. بۆ قەبارە یان جۆرێکی تر، ئەم پەنجەرەیە دابخە و کۆدێکی نوێ بنووسە.",ar:"كل رمز يعطي ملفاً واحداً. لحجم أو نوع آخر، أغلق هذه النافذة وأدخل رمزاً جديداً."},
+ dlOne:{en:"While this window is open you can prepare any size and type (PDF or PNG), as many times as you need. After closing it, a new code is needed.",ckb:"تا ئەم پەنجەرەیە کراوە بێت، دەتوانیت هەر قەبارە و جۆرێک (PDF یان PNG) چەند جار بتەوێت ئامادە و دابەزێنیت. دوای داخستنی، کۆدی نوێ پێویستە.",ar:"ما دامت هذه النافذة مفتوحة يمكنك تجهيز أي حجم وأي نوع (PDF أو PNG) كلما احتجت. بعد إغلاقها يلزم رمز جديد."},
+ edT:{en:"Edit text",ckb:"دەستکاریکردنی نووسین",ar:"تعديل النص"},
+ edSave:{en:"Save",ckb:"پاشەکەوتکردن",ar:"حفظ"},
+ edCancel:{en:"Cancel",ckb:"پاشگەزبوونەوە",ar:"إلغاء"},
+ edClear:{en:"Remove from the poster",ckb:"لابردن لە پۆستەر",ar:"إزالة من الملصق"},
+ edReq:{en:"This text cannot be empty. To remove it, use the delete (🗑) button.",ckb:"ئەم نووسینە نابێت بەتاڵ بێت. بۆ لابردنی، دوگمەی سڕینەوە (🗑) بەکاربهێنە.",ar:"لا يمكن ترك هذا النص فارغاً. لإزالته استخدم زر الحذف (🗑)."},
+ edLong:{en:"The text was shortened to {n} characters.",ckb:"نووسینەکە کورت کرایەوە بۆ {n} پیت.",ar:"تم تقصير النص إلى {n} حرفاً."},
+ edBold:{en:"Select words and tap B to make them bold.",ckb:"وشەکان دیاری بکە و B دابگرە بۆ تۆخکردنیان.",ar:"حدّد الكلمات واضغط B لجعلها عريضة."},
+ edTip:{en:"Tap any text on the poster to edit it.",ckb:"دەست لە هەر نووسینێکی پۆستەرەکە بدە بۆ دەستکاریکردنی.",ar:"اضغط على أي نص في الملصق لتعديله."},
+ unBtn:{en:"Undo",ckb:"گەڕاندنەوە",ar:"تراجع"},
+ unDel:{en:"Removed. Tap “Undo” to bring it back.",ckb:"لابرا. بۆ گەڕاندنەوەی «گەڕاندنەوە» دابگرە.",ar:"تمت الإزالة. اضغط «تراجع» لإعادته."},
+ unDone:{en:"Undone ✓",ckb:"گەڕێندرایەوە ✓",ar:"تم التراجع ✓"},
+ efTitle:{en:"Poster title",ckb:"ناونیشانی پۆستەر",ar:"عنوان الملصق"},
+ efSt:{en:"Section heading",ckb:"ناونیشانی بەش",ar:"عنوان القسم"},
+ efSb:{en:"Section text",ckb:"دەقی بەش",ar:"نص القسم"},
+ efStu:{en:"Student name",ckb:"ناوی خوێندکار",ar:"اسم الطالب"},
+ efFv:{en:"Key fact: number",ckb:"ژمارەی گرنگ",ar:"الرقم"},
+ efFl:{en:"Key fact: label",ckb:"ڕوونکردنەوەی ژمارە",ar:"وصف الرقم"},
+ efTd:{en:"Timeline: date",ckb:"هێڵی کات: بەروار",ar:"الخط الزمني: التاريخ"},
+ efTt:{en:"Timeline: event",ckb:"هێڵی کات: ڕووداو",ar:"الخط الزمني: الحدث"},
+ efCl:{en:"Chart: label",ckb:"چارت: ناو",ar:"المخطط: الاسم"},
+ efCv:{en:"Chart: number",ckb:"چارت: ژمارە",ar:"المخطط: الرقم"},
  dlTipI:{en:"On iPhone, if the file opens in a preview, tap Share and choose “Save to Files”.",ckb:"لە ئایفۆن ئەگەر فایلەکە بۆ بینین کرایەوە، Share دابگرە و «Save to Files» هەڵبژێرە.",ar:"على iPhone إذا فُتح الملف للمعاينة، اضغط مشاركة واختر «حفظ في الملفات»."},
  dlCl:{en:"Close",ckb:"داخستن",ar:"إغلاق"},
  dlCfT:{en:"Close the download window?",ckb:"پەنجەرەی داگرتن دابخرێت؟",ar:"إغلاق نافذة التنزيل؟"},
@@ -1667,7 +1704,11 @@ function buildPoster(host,edit){
  {const kk=()=>parseFloat(el.style.getPropertyValue("--k"))||1;let g=0;while(g++<3&&el.clientHeight&&!el.__over&&kk()<0.64&&el.querySelectorAll(".xb").length>=3){const x=el.querySelector(".xq")||el.querySelector(".xt");if(!x)break;x.remove();el.__xdrop++;fitPoster(el);}}
  layoutPhoto(el);layoutLogo(el);
  if(edit){el.classList.add("editing");el.insertAdjacentHTML("beforeend",wmHTML(cls,el.offsetWidth,el.offsetHeight));
-  el.querySelectorAll("[data-ed]").forEach(x=>{x.setAttribute("contenteditable","true");x.setAttribute("spellcheck","false");x.addEventListener("blur",()=>saveEdit(x));});
+  const touch=edTouch();
+  el.querySelectorAll("[data-ed]").forEach(x=>{const k=x.getAttribute("data-ed");
+   if(touch){x.classList.add("ted-t");x.addEventListener("click",ev=>{if(ev.target.closest(".p-del"))return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();openTED(k);});return;}
+   x.setAttribute("contenteditable","true");x.setAttribute("spellcheck","false");
+   x.addEventListener("keydown",ev=>edKey(ev,x));x.addEventListener("paste",ev=>edPaste(ev,x));x.addEventListener("drop",ev=>ev.preventDefault());x.addEventListener("blur",()=>saveEdit(x));});
   el.querySelectorAll("[data-del]").forEach(x=>{const b=document.createElement("button");b.className="p-del";b.type="button";b.setAttribute("contenteditable","false");b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+IC.trash+'"/></svg>';
    b.addEventListener("pointerdown",ev=>ev.preventDefault());b.addEventListener("click",ev=>{ev.stopPropagation();delPart(x.getAttribute("data-del"));});x.appendChild(b);});
   el.querySelectorAll('[data-del="photo"],[data-del="logo"]').forEach(x=>x.addEventListener("click",ev=>{if(ev.target.closest(".p-del"))return;const k=x.getAttribute("data-del");if(k=="photo"&&S.photo){openAdj();return;}tapUpload(k);}));
@@ -1888,13 +1929,33 @@ const XFONTS=["Vazirmatn","Inter","Amiri","Noto Naskh Arabic","Noto Sans Arabic"
 async function loadFonts(doc){try{if(!doc.fonts)return;const fam=new Set(XFONTS);if(S.font)fam.add(S.font);const L=[];
  fam.forEach(f=>[400,500,600,700,800].forEach(w=>{L.push(doc.fonts.load(w+' 16px "'+f+'"',XSAMP).catch(()=>{}));L.push(doc.fonts.load('italic '+w+' 16px "'+f+'"',XSAMP).catch(()=>{}));}));
  await Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,6000))]);await Promise.race([doc.fonts.ready,new Promise(r=>setTimeout(r,4000))]);}catch(x){}}
+/* html2canvas draws CSS box-shadow in the wrong place when it renders at print scale (the long blurred bars seen in some
+   downloads). In the html2canvas copy, every shadow is replaced by soft layers of plain colour, which it draws exactly,
+   so the download keeps the same soft card shadows as Live. */
+function fakeShadows(root){try{const doc=root.ownerDocument,win=doc.defaultView,R0=root.getBoundingClientRect(),k=(R0.width/root.offsetWidth)||1;
+ const st=(n,p,v)=>n.style.setProperty(p,v,"important");const lay=doc.createElement("div");lay.setAttribute("aria-hidden","true");
+ [["position","absolute"],["left","0"],["top","0"],["width",root.offsetWidth+"px"],["height",root.offsetHeight+"px"],["z-index","-1"],["pointer-events","none"],["margin","0"],["padding","0"],["border","0"],["background","none"],["box-shadow","none"],["transform","none"]].forEach(([a,b])=>st(lay,a,b));
+ const parse=x0=>{const out=[];let dep=0,cur="";for(const ch of x0){if(ch=="(")dep++;if(ch==")")dep--;if(ch==","&&!dep){out.push(cur);cur="";}else cur+=ch;}if(cur.trim())out.push(cur);
+  return out.map(x=>{const cm=x.match(/rgba?\([^)]*\)/i),nums=(x.replace(/rgba?\([^)]*\)/ig,"").match(/-?[\d.]+px/g)||[]).map(parseFloat);let c=[0,0,0,1];
+   if(cm){const v=cm[0].match(/[\d.]+/g).map(Number);c=[v[0],v[1],v[2],v.length>3?v[3]:1];}return{inset:/\binset\b/.test(x),c,ox:nums[0]||0,oy:nums[1]||0,b:nums[2]||0,s:nums[3]||0};});};
+ const opaque=cs=>{const m=(cs.backgroundColor||"").match(/[\d.]+/g);const a=m?(m.length>3?+m[3]:1):0;return a>=0.8||(cs.backgroundImage&&cs.backgroundImage!="none");};
+ [root,...root.querySelectorAll("*")].forEach(n=>{const cs=win.getComputedStyle(n),bs=cs.boxShadow;if(!bs||bs=="none")return;st(n,"box-shadow","none");
+  if(n===root||cs.display=="none"||cs.visibility=="hidden"||+cs.opacity===0||!opaque(cs))return;
+  const r=n.getBoundingClientRect();if(r.width<1||r.height<1)return;
+  const x=(r.left-R0.left)/k,y=(r.top-R0.top)/k,w=r.width/k,h=r.height/k,rr=cs.borderTopLeftRadius||"0",rad=/%$/.test(rr)?Math.min(w,h)*parseFloat(rr)/100:(parseFloat(rr)||0);
+  parse(bs).forEach(q=>{if(q.inset||q.c[3]<=0)return;const N=q.b>1?7:1,al=1-Math.pow(1-q.c[3],1/N);
+   for(let i=0;i<N;i++){const ex=q.s+(N>1?(i/(N-1)-0.5)*q.b*0.95:0);if(w+2*ex<1||h+2*ex<1)continue;
+    const d=doc.createElement("div"),D=d.style;D.position="absolute";D.left=(x+q.ox-ex).toFixed(2)+"px";D.top=(y+q.oy-ex).toFixed(2)+"px";D.width=(w+2*ex).toFixed(2)+"px";D.height=(h+2*ex).toFixed(2)+"px";
+    D.borderRadius=Math.max(0,rad+ex).toFixed(2)+"px";D.background="rgba("+q.c[0]+","+q.c[1]+","+q.c[2]+","+al.toFixed(4)+")";lay.appendChild(d);}});});
+ if(lay.childNodes.length){if(win.getComputedStyle(root).position=="static")st(root,"position","relative");st(root,"z-index","0");root.appendChild(lay);}}catch(x){console.warn("shadows",x);}}
 async function posterClonePrep(d){try{pdfResolveColors(d);}catch(x){}
+ try{const r=d.getElementById("pbx");if(r)fakeShadows(r);}catch(x){}
  await loadFonts(d);
  try{await Promise.all([...d.images].map(m=>m.decode?m.decode().catch(()=>{}):0));}catch(x){}
  await new Promise(r=>setTimeout(r,60));}
 /* ===== Live = Download: the browser itself draws the poster (SVG foreignObject -> canvas), with the same CSS and the same
    fonts as Live, on every browser including iPhone Safari. If a browser refuses (blank or blocked canvas), html2canvas is used. ===== */
-const FO={css:null,files:new Map(),off:()=>{try{return localStorage.getItem("pb-fo")==="0"}catch(x){return false}},bad:()=>{try{localStorage.setItem("pb-fo","0")}catch(x){}}};
+const FO={css:null,files:new Map(),off:()=>{try{return sessionStorage.getItem("pb-fo")==="0"}catch(x){return false}},bad:()=>{try{sessionStorage.setItem("pb-fo","0")}catch(x){}}};
 const b2d=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)});
 async function foFonts(el){try{
  const used=new Set();el.querySelectorAll("*").forEach(n=>{const s=getComputedStyle(n),f=(s.fontFamily||"").split(",")[0].trim().replace(/^["']|["']$/g,"");if(f)used.add(f+"|"+s.fontWeight);});
@@ -1922,7 +1983,7 @@ async function foRender(el,W,H,sc){
  try{await img.decode();}catch(x){}
  const c=document.createElement("canvas");c.width=Math.round(W*sc);c.height=Math.round(H*sc);const x=c.getContext("2d");
  const draw=()=>{x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);};
- draw();if(isWebKit()){for(const ms of [180,320]){await new Promise(r=>setTimeout(r,ms));draw();}}   /* Safari paints embedded images and fonts on a later draw */
+ draw();if(isWebKit()){for(const ms of [150,300,550,900]){await new Promise(r=>setTimeout(r,ms));draw();}}   /* Safari paints embedded images and fonts on a later draw */
  /* blocked (tainted) canvas throws here; an empty picture means the browser could not draw it */
  const t=document.createElement("canvas");t.width=t.height=24;const tx=t.getContext("2d");tx.drawImage(c,0,0,24,24);const d=tx.getImageData(0,0,24,24).data;let k=0;for(let i=0;i<d.length;i+=4)if(d[i]<235||d[i+1]<235||d[i+2]<235)k++;
  if(k<2)throw new Error("blank");
@@ -1945,7 +2006,7 @@ async function exportFile(o,onStep){
  /* on-screen copy at the top-left corner (under the download window), like the Report Builder; far off-screen copies are not always painted by iPhone Safari */
  const holder=document.createElement("div");holder.style.cssText="position:fixed;left:0;top:0;z-index:1;pointer-events:none;width:"+W+"px;height:"+H+"px;overflow:hidden";document.body.appendChild(holder);
  let canvas=null,err=null;
- try{const el=buildPoster(holder,false);
+ try{const el=buildPoster(holder,false);el.id="pbx";
   await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):0));layoutPhoto(el);layoutLogo(el);
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   let sc=expScale(o.size).sc;
@@ -2007,22 +2068,23 @@ function openDL(){if($("dls"))return;
    const lg=(S.sections||[]).map(g=>[String(g.title||"").trim(),(String(g.text||"").trim().match(/\S+/g)||[]).length]).filter(x=>x[1]>40).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>"«"+(x[0]||"…")+"» ("+T("words").replace("{w}",x[1]).replace(/ · .*$/,"")+")").join(UIL=="en"?", ":"، ");
    h+='<div class="dl-warn">'+e(T("dlSmall").replace("{p}",pt.toFixed(1)))+' '+e(T(far?"dlFar":"dlRec").replace("{s}",p.size).replace("{m}",mn))+(lg?'<br>'+e(T("dlLong").replace("{l}",lg)):'')+'</div>';}
   $("dli").innerHTML=h;};
- const setP=(k,v)=>{if(busy||made)return;S.pr=Object.assign({},prOpts(),{[k]:v});save();upd();clearRes();st.textContent="";st.className="uf-st";};
+ const setP=(k,v)=>{if(busy)return;S.pr=Object.assign({},prOpts(),{[k]:v});save();upd();st.textContent="";st.className="uf-st";};
  o.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>setP("size",b.dataset.sz));
  o.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>setP("fmt",b.dataset.fm));
  $("dlsw").onclick=()=>{if(prOpts().fmt=="pdf")setP("marks",!prOpts().marks);};
  upd();
- let made=false;/* one code = one file (like the Report Builder: one code, one download). The ready file can be saved again, but a new file needs a new code. */
- go.onclick=async()=>{if(busy||made)return;busy=true;clearRes();go.disabled=true;o.classList.add("busy");st.className="uf-st";st.textContent=T("dlBusy");
-  try{const f=await exportFile(prOpts(),()=>{st.textContent=T("dlRetry");});if(!o.isConnected)return;window.__dlFile=f;st.textContent="";made=true;o.classList.add("made");go.style.display="none";
-   const sh=canShareFile(f.blob,f.name);
-   res.innerHTML='<div class="dl-file"><span class="dl-fi">'+(/\.pdf$/i.test(f.name)?"PDF":"PNG")+'</span><div><b dir="auto">'+e(f.name)+'</b><small>'+fmtMB(f.blob.size)+'</small></div></div>'
-    +'<button type="button" class="pri dl-save" id="dlsv">'+ic("dl")+'<span>'+e(T("dlSave"))+'</span></button>'
-    +(sh?'<button type="button" class="dl-share" id="dlsh">'+ic("upload")+'<span>'+e(T("dlShare"))+'</span></button>':'')
-    +'<p class="dl-tip">'+e(T(sh?"dlTipI":"dlTip"))+'</p><p class="dl-one">'+e(T("dlOne"))+'</p>';
+ /* one code opens this window; while it stays open, any size and any type can be prepared and saved, as many times as needed */
+ const FILES=[];
+ go.onclick=async()=>{if(busy)return;busy=true;go.disabled=true;o.classList.add("busy");st.className="uf-st";st.textContent=T("dlBusy");
+  try{const f=await exportFile(prOpts(),()=>{st.textContent=T("dlRetry");});if(!o.isConnected)return;window.__dlFile=f;st.textContent="";
+   FILES.unshift(f);if(FILES.length>4)FILES.length=4;
+   res.innerHTML=FILES.map((F,i)=>{const sh=canShareFile(F.blob,F.name);return '<div class="dl-item"><div class="dl-file"><span class="dl-fi">'+(/\.pdf$/i.test(F.name)?"PDF":"PNG")+'</span><div><b dir="auto">'+e(F.name)+'</b><small>'+fmtMB(F.blob.size)+'</small></div></div>'
+    +'<button type="button" class="pri dl-save" data-sv="'+i+'">'+ic("dl")+'<span>'+e(T("dlSave"))+'</span></button>'
+    +(sh?'<button type="button" class="dl-share" data-sh="'+i+'">'+ic("upload")+'<span>'+e(T("dlShare"))+'</span></button>':'')+'</div>';}).join("")
+    +'<p class="dl-tip">'+e(T(canShareFile(f.blob,f.name)?"dlTipI":"dlTip"))+'</p><p class="dl-one">'+e(T("dlOne"))+'</p>';
    res.hidden=false;
-   $("dlsv").onclick=async()=>{const F=window.__dlFile;if(!F)return;try{await saveOne(F.blob,F.name);}catch(x){if(!(x&&x.code=="declined"))alert(T("dlFail"));}};
-   const sb=$("dlsh");if(sb)sb.onclick=async()=>{const F=window.__dlFile;if(!F)return;try{await shareOne(F.blob,F.name);}catch(x){if(x&&x.name!="AbortError")alert(T("dlFail"));}};
+   res.querySelectorAll("[data-sv]").forEach(b=>b.onclick=async()=>{const F=FILES[+b.dataset.sv];if(!F)return;try{await saveOne(F.blob,F.name);}catch(x){if(!(x&&x.code=="declined"))alert(T("dlFail"));}});
+   res.querySelectorAll("[data-sh]").forEach(b=>b.onclick=async()=>{const F=FILES[+b.dataset.sh];if(!F)return;try{await shareOne(F.blob,F.name);}catch(x){if(x&&x.name!="AbortError")alert(T("dlFail"));}});
    try{res.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(x){}}
   catch(x){console.error(x);if(o.isConnected){st.className="uf-st bad";st.textContent=T("dlFail");}}
   finally{busy=false;go.disabled=false;o.classList.remove("busy");}};}
@@ -2059,15 +2121,76 @@ function openQRE(){if($("qre"))return;
 /* a small cluster of dots for card corners */
 function dotPatch(h){const k="p"+h;if(PATS[k])return PATS[k];const c=document.createElement("canvas");c.width=120;c.height=72;const x=c.getContext("2d");x.fillStyle=tint(h,.33);for(let j=0;j<4;j++)for(let i=0;i<7;i++){x.beginPath();x.arc(10+i*16.6,10+j*17,2.6,0,6.2832);x.fill();}return PATS[k]=c.toDataURL("image/png");}
 const DOTS={};function dotURL(h){if(DOTS[h])return DOTS[h];const c=document.createElement("canvas");c.width=c.height=36;const x=c.getContext("2d");x.fillStyle=tint(h,.55);x.beginPath();x.arc(18,18,3.2,0,Math.PI*2);x.fill();return DOTS[h]=c.toDataURL("image/png");}
-function saveEdit(el){const k=el.getAttribute("data-ed"),v=el.innerText.trim();S.demo=false;
- if(k=="title")S.info.title=v;else if(k.startsWith("stu:")){const i=+k.slice(4);if(S.info.students&&i<S.info.students.length){S.info.students[i]=v;normInfo(S.info);}}else if(k=="author")S.info.author=v;else if(k.startsWith("i:"))S.info[k.slice(2)]=v;
- else if(k.startsWith("fx:")){const q=k.split(":"),o=(S.facts||[])[+q[2]];if(o)o[q[1]]=v;}
- else if(k.startsWith("tx:")){const q=k.split(":"),o=(S.tline||[])[+q[2]];if(o)o[q[1]]=v;}
- else if(k=="qx:t"||k=="qx:by"){if(S.quote)S.quote[k.slice(3)]=v;}
- else if(k=="cx:t"||k=="cx:u"){if(S.chart)S.chart[k.slice(3)]=v.slice(0,k=="cx:t"?60:30);}
- else if(k.startsWith("cx:")){const q=k.split(":"),o=S.chart&&S.chart.items&&S.chart.items[+q[2]];if(o){const old=o[q[1]];o[q[1]]=v.slice(0,q[1]=="v"?24:40);if(q[1]=="v"&&old!==o.v){save();syncPanel();setTimeout(()=>{if(view=="edit")render();else renderLive();},0);return;}}}
- else if(k.startsWith("st:")){if(S.sections[+k.slice(3)])S.sections[+k.slice(3)].title=v;}else if(k.startsWith("sb:")){if(S.sections[+k.slice(3)])S.sections[+k.slice(3)].text=mdFromEl(el);}
- save();syncPanel();}
+/* ===================== editing text in Live =====================
+   Computer: type straight on the poster. Phone/tablet: tapping a text opens a large edit window (the poster text is
+   tiny on a phone, and typing inside it is error-prone). On both: plain-text paste, Enter ends a one-line text,
+   Esc cancels, a text that must exist cannot be emptied by mistake, the poster re-fits after every change,
+   and every change or deletion can be undone. */
+const ED_MULTI=k=>/^(sb:|qx:t)/.test(k);
+const ED_REQ=k=>/^(title$|st:|sb:|fx:v|tx:d|cx:l|cx:v|qx:t)/.test(k);
+const ED_MAX=k=>k.startsWith("sb:")?1500:k=="qx:t"?400:k=="title"?160:k.startsWith("st:")?100:k.startsWith("i:")?160:k=="cx:t"?60:k=="cx:u"?30:k=="cx:v"?24:90;
+const edTouch=()=>{try{return matchMedia("(hover:none) and (pointer:coarse)").matches}catch(x){return false}};
+function edGet(k){const I=S.info,q=k.split(":");
+ if(k=="title")return I.title||"";if(q[0]=="stu")return (I.students||[])[+q[1]]||"";if(k=="author")return I.author||"";if(q[0]=="i")return I[q[1]]||"";
+ if(q[0]=="fx"){const o=(S.facts||[])[+q[2]];return o&&o[q[1]]||"";}if(q[0]=="tx"){const o=(S.tline||[])[+q[2]];return o&&o[q[1]]||"";}
+ if(q[0]=="qx")return S.quote&&S.quote[q[1]]||"";if(k=="cx:t"||k=="cx:u")return S.chart&&S.chart[q[1]]||"";
+ if(q[0]=="cx"){const o=S.chart&&S.chart.items&&S.chart.items[+q[2]];return o&&o[q[1]]||"";}
+ if(q[0]=="st")return (S.sections[+q[1]]||{}).title||"";if(q[0]=="sb")return (S.sections[+q[1]]||{}).text||"";return "";}
+function edSet(k,v){const I=S.info,q=k.split(":");
+ if(k=="title")I.title=v;else if(q[0]=="stu"){const i=+q[1];if(I.students&&i<I.students.length){I.students[i]=v;normInfo(I);}}else if(k=="author")I.author=v;else if(q[0]=="i")I[q[1]]=v;
+ else if(q[0]=="fx"){const o=(S.facts||[])[+q[2]];if(o)o[q[1]]=v;}else if(q[0]=="tx"){const o=(S.tline||[])[+q[2]];if(o)o[q[1]]=v;}
+ else if(q[0]=="qx"){if(S.quote)S.quote[q[1]]=v;}else if(k=="cx:t"||k=="cx:u"){if(S.chart)S.chart[q[1]]=v;}
+ else if(q[0]=="cx"){const o=S.chart&&S.chart.items&&S.chart.items[+q[2]];if(o)o[q[1]]=v;}
+ else if(q[0]=="st"){if(S.sections[+q[1]])S.sections[+q[1]].title=v;}else if(q[0]=="sb"){if(S.sections[+q[1]])S.sections[+q[1]].text=v;}}
+function edLabel(k){const q=k.split(":"),m={title:"efTitle",st:"efSt",sb:"efSb",stu:"efStu"};if(m[q[0]])return T(m[q[0]]);
+ if(q[0]=="i")return T({sub:"fSub",uni:"fUni",col:"fCol",dep:"fDep",year:"fYear"}[q[1]]||"fTitle").replace(/\s*\(.*\)\s*$/,"");
+ if(q[0]=="fx")return T(q[1]=="v"?"efFv":"efFl");if(q[0]=="tx")return T(q[1]=="d"?"efTd":"efTt");if(k=="qx:t")return T("xqL");if(k=="qx:by")return T("xqBy");
+ if(k=="cx:t")return T("xcT");if(k=="cx:u")return T("xcU").replace(/\s*\(.*\)\s*$/,"");if(q[0]=="cx")return T(q[1]=="v"?"efCv":"efCl");return T("edT");}
+const edClean=(k,v)=>{v=String(v==null?"":v).replace(/ /g," ").replace(/\r/g,"");return ED_MULTI(k)?v.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim():v.replace(/\s*\n+\s*/g," ").replace(/\s{2,}/g," ").trim();};
+/* apply one change; returns false when it was refused */
+function edApply(k,v,quiet){v=edClean(k,v);const old=edClean(k,edGet(k));if(v===old)return true;
+ if(!v&&ED_REQ(k)){if(!quiet)toast(T("edReq"),4000);return false;}
+ const mx=ED_MAX(k);if(v.length>mx){v=v.slice(0,mx);toast(T("edLong").replace("{n}",mx),3000);}
+ snap();edSet(k,v);S.demo=false;save();syncPanel();return true;}
+let ERT=0;function edRefit(){clearTimeout(ERT);ERT=setTimeout(function go(){const a=document.activeElement;if(a&&a.isContentEditable&&a.closest&&a.closest(".poster")){ERT=setTimeout(go,500);return;}renderLive();},160);}
+function saveEdit(el){if(!el.isConnected)return;const k=el.getAttribute("data-ed");
+ if(el.dataset.esc){delete el.dataset.esc;edRefit();return;}
+ const v=k.startsWith("sb:")?mdFromEl(el):el.innerText;
+ if(edClean(k,v)===edClean(k,edGet(k)))return;
+ edApply(k,v);edRefit();}
+function edKey(ev,x){const k=x.getAttribute("data-ed");if(ev.isComposing)return;
+ if(ev.key==="Escape"){ev.preventDefault();x.dataset.esc=1;x.blur();return;}
+ if(ev.key==="Enter"&&(!ED_MULTI(k)||ev.ctrlKey||ev.metaKey)){ev.preventDefault();x.blur();}}
+function edPaste(ev,x){const cd=ev.clipboardData;if(!cd)return;ev.preventDefault();let t=(cd.getData("text/plain")||"").replace(/\r/g,"");
+ if(!ED_MULTI(x.getAttribute("data-ed")))t=t.replace(/\s*\n+\s*/g," ");
+ let ok=false;try{ok=document.execCommand("insertText",false,t);}catch(z){}
+ if(!ok){const sl=getSelection();if(sl&&sl.rangeCount){const r=sl.getRangeAt(0);r.deleteContents();const n=document.createTextNode(t);r.insertNode(n);r.setStartAfter(n);r.collapse(true);sl.removeAllRanges();sl.addRange(r);}}}
+/* phone / tablet: edit window */
+function closeTED(){const o=$("ted");if(o)o.remove();document.removeEventListener("keydown",tedKey);}
+function tedKey(ev){if(ev.key==="Escape")closeTED();}
+function openTED(k){if($("ted"))return;const multi=ED_MULTI(k),body=k.startsWith("sb:"),old=edGet(k);
+ const o=document.createElement("div");o.id="ted";o.dir=UIL==="en"?"ltr":"rtl";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+ o.innerHTML='<div class="uf-sheet"><div class="uf-top"><span class="uf-ic">'+ic("edit")+'</span><div><b>'+e(T("edT"))+'</b><small>'+e(edLabel(k))+'</small></div><button type="button" class="uf-x" aria-label="Close">'+ic("x")+'</button></div>'
+  +(body?'<div class="ted-tools"><button type="button" class="ted-b" id="tedb">B</button><span>'+e(T("edBold"))+'</span></div>':'')
+  +(multi?'<textarea id="tedi" dir="auto" rows="'+(body?8:4)+'" maxlength="'+ED_MAX(k)+'"></textarea>':'<input type="text" id="tedi" dir="auto" maxlength="'+ED_MAX(k)+'" enterkeyhint="done" autocomplete="off">')
+  +'<p class="uf-st" id="tedst" role="status" aria-live="polite"></p>'
+  +'<div class="qre-b"><button type="button" class="pri" id="tedsv">'+e(T("edSave"))+'</button><button type="button" id="tedcn">'+e(T("edCancel"))+'</button></div>'
+  +(!ED_REQ(k)&&old?'<button type="button" class="ted-rm" id="tedrm">'+ic("trash")+'<span>'+e(T("edClear"))+'</span></button>':'')+'</div>';
+ document.body.appendChild(o);document.addEventListener("keydown",tedKey);const inp=$("tedi");inp.value=old;
+ o.addEventListener("click",ev=>{if(ev.target===o||ev.target.closest(".uf-x"))closeTED();});$("tedcn").onclick=closeTED;
+ const done=v=>{if(!edApply(k,v,true)){const st=$("tedst");st.className="uf-st bad";st.textContent=T("edReq");try{inp.focus();}catch(x){}return;}closeTED();renderLive();};
+ $("tedsv").onclick=()=>done(inp.value);const rm=$("tedrm");if(rm)rm.onclick=()=>done("");
+ if(!multi)inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.isComposing){ev.preventDefault();done(inp.value);}});
+ const bb=$("tedb");if(bb){bb.addEventListener("pointerdown",ev=>ev.preventDefault());bb.onclick=()=>{let a0=inp.selectionStart,b0=inp.selectionEnd;const v=inp.value;
+  if(a0===b0){while(a0>0&&/\S/.test(v[a0-1]))a0--;while(b0<v.length&&/\S/.test(v[b0]))b0++;}if(a0===b0)return;
+  let sel=v.slice(a0,b0);const on=/^\*\*[\s\S]*\*\*$/.test(sel);sel=on?sel.slice(2,-2):"**"+sel.replace(/\*\*/g,"")+"**";inp.value=v.slice(0,a0)+sel+v.slice(b0);try{inp.focus();inp.setSelectionRange(a0,a0+sel.length);}catch(x){}};}
+ setTimeout(()=>{try{inp.focus({preventScroll:true});const n=inp.value.length;inp.setSelectionRange(n,n);}catch(x){}},90);}
+/* undo: the last 30 changes made on the poster */
+const UNDO=[];
+function snap(){try{const o=Object.assign({},S),ph=o.photo,lg=o.logo;o.photo=null;o.logo=null;UNDO.push({j:JSON.stringify(o),ph,lg});if(UNDO.length>30)UNDO.shift();}catch(x){}}
+function undo(){const u=UNDO.pop();if(!u)return;try{const o=JSON.parse(u.j);o.photo=u.ph;o.logo=u.lg;Object.keys(S).forEach(k=>{if(!(k in o))delete S[k];});Object.assign(S,o);save();render();toast(T("unDone"));}catch(x){console.error(x);}}
+document.addEventListener("keydown",ev=>{if(!(ev.ctrlKey||ev.metaKey)||ev.shiftKey||ev.altKey||(ev.key!=="z"&&ev.key!=="Z"))return;const t=ev.target;
+ if(t&&t.closest&&t.closest("input,textarea,[contenteditable='true']"))return;if(["ur","upf","qre","dls","hw","ted"].some(i=>$(i)))return;if(UNDO.length){ev.preventDefault();undo();}});
 /* ---- photo position / zoom ---- */
 function layoutPhoto(root){root.querySelectorAll(".p-photo-card img.p-photo").forEach(img=>{
  const c=img.parentElement,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
@@ -2106,7 +2229,7 @@ function photoDrag(card,el){let st=null;
 }
 function tapUpload(kind){const i=document.createElement("input");i.type="file";i.accept="image/*";i.style.cssText="position:fixed;left:-9999px;opacity:0";document.body.appendChild(i);
  i.onchange=()=>{pickImg(i,d=>{if(kind=="photo"){autoPhoto.last=0;S.photo=d;S.hidePhoto=false;S.pz=1;S.px=50;S.py=50;}else{S.logo=d;S.logoV2=1;S.hideLogo=false;}save();render();if(kind=="photo")openAdj();},kind=="logo");setTimeout(()=>i.remove(),1000);};i.click();}
-function delPart(k){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+function delPart(k){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();snap();setTimeout(()=>toast(T("unDel"),3500),60);
  if(k=="photo")S.hidePhoto=true;else if(k=="logo")S.hideLogo=true;else if(k=="qr")S.qr=false;else if(k=="facts")S.hideFacts=true;else if(k=="tline")S.hideTline=true;else if(k=="chart")S.hideChart=true;else if(k=="quote")S.hideQuote=true;else if(k.startsWith("sec:"))S.sections.splice(+k.slice(4),1);
  save();if(view=="edit")render();else renderLive();}
 function syncPanel(){document.querySelectorAll("#stulist [data-stu]").forEach(x=>{if(document.activeElement!==x)x.value=(S.info.students||[])[+x.dataset.stu]||"";});[["title","title"],["sub","sub"],["uni","uni"],["col","col"],["dep","dep"],["year","year"]].forEach(([id,k])=>{const x=$("f_"+id);if(x&&document.activeElement!==x)x.value=S.info[k]||"";});
@@ -2204,6 +2327,7 @@ function renderLive(){
  if(!S.ready){pv.innerHTML='<div class="pv-empty">'+ic("image")+'<p>'+T("liveEmpty")+'</p></div>';return;}
  const wrap=document.createElement("div");wrap.className="pre-wrap";const stage=document.createElement("div");stage.id="stage";wrap.appendChild(stage);pv.appendChild(wrap);
  const el=buildPoster(stage,true);scalePreview(el,wrap,stage);
+ if(UNDO.length){const ub=document.createElement("button");ub.type="button";ub.className="pv-undo";ub.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>'+e(T("unBtn"))+'</span>';ub.onclick=undo;wrap.appendChild(ub);}
  if(el.__xdrop){const n=document.createElement("p");n.className="pv-note";n.textContent=T("xDrop");pv.insertBefore(n,wrap);}
 }
 function scalePreview(el,wrap,stage){
@@ -2535,7 +2659,7 @@ document.addEventListener("dblclick",ev=>{if(!ev.target.closest("input,textarea,
 /* while a window (Create Poster, Upload, QR link, Download, How to use) is open, the page behind it is frozen:
    - the page is pinned with position:fixed (the lock that iPhone Safari always respects); its scroll position comes back on close
    - a drag that reaches the top or bottom of the window's own scroll area is stopped, so it never moves or bounces the page behind */
-(function(){const IDS=["ur","upf","qre","dls","hw"],H=document.documentElement,B=document.body;let locked=false,sy=0;
+(function(){const IDS=["ur","upf","qre","dls","hw","ted"],H=document.documentElement,B=document.body;let locked=false,sy=0;
  const isOpen=()=>IDS.some(i=>document.getElementById(i));
  const lock=()=>{if(locked)return;locked=true;sy=window.scrollY||H.scrollTop||0;H.classList.add("ov-lock");B.style.position="fixed";B.style.top=(-sy)+"px";B.style.left="0";B.style.right="0";B.style.width="100%";};
  const unlock=()=>{if(!locked)return;locked=false;H.classList.remove("ov-lock");B.style.position="";B.style.top="";B.style.left="";B.style.right="";B.style.width="";if(window.__scrollTopNext){window.__scrollTopNext=false;window.scrollTo(0,0);}else window.scrollTo(0,sy);};
