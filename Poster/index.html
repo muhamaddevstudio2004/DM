@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Poster Builder</title>
-<script>window.APP_VERSION="0.20";</script>
+<script>window.APP_VERSION="0.21";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#386D76"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poster"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Vazirmatn:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap">
@@ -598,6 +598,7 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .poster.te .p-sec.full .sh{flex-direction:row}
 .poster.te .p-sec.full h3{margin:0}
 .poster.te.airy .body{align-content:stretch}
+.poster.te.dense .p-photo-card.wide{height:calc(180px*var(--k,1))}
 .poster.te.dense{padding:28px 26px 22px;gap:10px}.poster.te.dense .p-sec{padding:calc(10px*var(--k,1)) 12px}
 
 /* F Banner */
@@ -681,7 +682,7 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 
 /* E Clean */
 .poster.te{background:#fff;overflow:hidden}
-.poster.te>*:not(.deco){position:relative;z-index:1}
+.poster.te>*:not(.deco):not(.pwm){position:relative;z-index:1}
 .poster.te>.deco .o1{width:420px;height:420px;border-radius:50%;background:var(--pt1);top:-210px;inset-inline-end:-160px}
 .poster.te>.deco .dt{width:126px;height:72px;top:22px;inset-inline-end:41%;background-size:18px 18px}
 .poster.te>.deco .db{width:72px;height:126px;bottom:30px;inset-inline-end:14px;background-size:18px 18px}
@@ -813,6 +814,9 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .poster.tl .ft .qrc .qt small{color:rgba(255,255,255,.85)}.poster.tl .ft .qrc .qd{color:#fff;background:rgba(255,255,255,.16)}
 .poster.tq .ft.hasqr{padding-top:8px}
 .poster.tq .ft .qrc .qt small,.poster.tq .ft .qrc .qd{color:#5c4f33}
+/* Timeline + Islamic: the QR always sits on the RIGHT edge (English and Kurdish/Arabic) */
+.poster.tl .ft.hasqr>.qrc,.poster.tq .ft.hasqr>.qrc{order:99;margin-left:auto;margin-right:0}
+.poster.rtl.tl .ft.hasqr>.qrc,.poster.rtl.tq .ft.hasqr>.qrc{order:-1}
 /* Clean: its own row under the cards */
 .poster.te .qrow{flex:none;display:flex;justify-content:flex-end}.poster.te.rtl .qrow{justify-content:flex-start}
 .poster.te .qrow .qrc{min-width:300px}
@@ -939,7 +943,7 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .dl-cf .dng{background:#e5484d;color:#fff;border-color:#e5484d}
 
 /* on-screen watermark (never in downloads) */
-.poster .pwm{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;-webkit-user-select:none;user-select:none}
+.poster .pwm,.poster>.pwm{position:absolute!important;inset:0!important;margin:0!important;z-index:40;pointer-events:none;overflow:hidden;-webkit-user-select:none;user-select:none}
 .poster .pwm svg{display:block;width:100%;height:100%}
 .poster.editing .p-del{z-index:41}
 
@@ -1525,10 +1529,27 @@ const secHTML=(s,i,o)=>{o=o||{};const h='<h3 data-ed="st:'+i+'">'+e(s.title)+'</
 const subHTML=()=>S.info.sub?'<div class="sub" data-ed="i:sub">'+e(S.info.sub)+'</div>':'';
 const uniNoYear=()=>{const I=S.info;return [I.uni&&ed("i:uni",I.uni),I.col&&ed("i:col",I.col),I.dep&&ed("i:dep",I.dep)].filter(Boolean).join("");};
 /* Watermark like the Report Builder: only on the screen (Live and Edit). Downloads are built from a separate copy without it. */
-function wmHTML(cls,W,H){const dark=cls=="tn",fill=dark?"#ffffff":"#143a7b",op=dark?".12":".095",cx=W/2;
- const g=y=>'<g transform="rotate(-30 '+cx+' '+y+')" text-anchor="middle" fill="'+fill+'" fill-opacity="'+op+'"><text x="'+cx+'" y="'+(y-4)+'" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="44" letter-spacing="1">CopyRight DevMuhamad.com</text><text x="'+cx+'" y="'+(y+40)+'" font-family="\'Noto Naskh Arabic\',\'Noto Sans Arabic\',Tahoma,Arial,sans-serif" font-weight="700" font-size="28" direction="rtl" unicode-bidi="embed">ئەم watermark ــە لە دابەزاندن لادەدرێت</text></g>';
- const ys=H>W*1.2?[H*0.27,H*0.73]:W>H*1.2?[H*0.30,H*0.75]:[H*0.28,H*0.74];
- return '<div class="pwm" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+ys.map(y=>g(Math.round(y))).join("")+'</svg></div>';}
+function wmHTML(cls,W,H){const dark=cls=="tn",ink=dark?"#ffffff":"#143a7b",halo=dark?"#000000":"#ffffff",M=Math.min(W,H),cx=W/2,cy=H/2;
+ const KU="ئەم watermark ــە لە دابەزاندن لادەدرێت",EN="CopyRight DevMuhamad.com",FA="Arial,Helvetica,sans-serif",FK="'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,Arial,sans-serif";
+ const ID="w"+Math.random().toString(36).slice(2,8);
+ /* 1) dense tiled text over the WHOLE poster (crosses every word and photo, so cutting it out with AI breaks the poster) */
+ const tw=330,th=58,tile='<pattern id="'+ID+'t" width="'+tw+'" height="'+th+'" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">'
+  +'<text x="6" y="22" font-family="'+FA+'" font-weight="700" font-size="15" letter-spacing=".6" fill="'+ink+'">'+EN+' ✦</text>'
+  +'<text x="'+(tw/2+6)+'" y="'+(th-8)+'" font-family="'+FA+'" font-weight="700" font-size="15" letter-spacing=".6" fill="'+ink+'">DevMuhamad.com ✦</text></pattern>';
+ /* 2) fine wavy guilloche lines in two directions */
+ let wv="";const st=34,A=7,L=Math.hypot(W,H)*1.2;
+ for(let y=-L/2;y<=L/2;y+=st){let d="M"+(-L/2)+" "+y.toFixed(1);for(let x=-L/2;x<L/2;x+=60)d+=" q15 "+(-A)+" 30 0 t30 0";wv+='<path d="'+d+'"/>';}
+ const waves=a=>'<g transform="translate('+cx+' '+cy+') rotate('+a+')" fill="none" stroke="'+ink+'" stroke-width=".8">'+wv+'</g>';
+ /* 3) big stamps: name + note, with a soft halo so they also show on photos and coloured bands */
+ const fs=Math.round(M*0.072),fk=Math.round(fs*0.6);
+ const stamp=(x,y)=>'<g transform="rotate(-30 '+x+' '+y+')" text-anchor="middle" font-weight="800">'
+  +'<text x="'+x+'" y="'+(y-fs*0.12)+'" font-family="'+FA+'" font-size="'+fs+'" letter-spacing="1.5" fill="'+ink+'" fill-opacity="'+(dark?".2":".15")+'" stroke="'+halo+'" stroke-opacity="'+(dark?".18":".35")+'" stroke-width="2.4" paint-order="stroke">'+EN+'</text>'
+  +'<text x="'+x+'" y="'+(y+fk*1.35)+'" font-family="'+FK+'" font-size="'+fk+'" direction="rtl" unicode-bidi="embed" fill="'+ink+'" fill-opacity="'+(dark?".2":".15")+'" stroke="'+halo+'" stroke-opacity="'+(dark?".18":".35")+'" stroke-width="2" paint-order="stroke">'+KU+'</text></g>';
+ const pts=W>H*1.2?[[.27,.3],[.73,.7],[.5,.5]]:H>W*1.2?[[.5,.19],[.5,.5],[.5,.81]]:[[.5,.2],[.5,.5],[.5,.8]];
+ return '<div class="pwm" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><defs>'+tile+'</defs>'
+  +'<g opacity="'+(dark?".09":".075")+'">'+waves(30)+waves(-30)+'</g>'
+  +'<rect width="'+W+'" height="'+H+'" fill="url(#'+ID+'t)" opacity="'+(dark?".11":".085")+'"/>'
+  +pts.map(([a,b])=>stamp(Math.round(W*a),Math.round(H*b))).join("")+'</svg></div>';}
 function buildPoster(host,edit){
  const t=tplOf(S.stpl),cls=t[1],I=S.info,rt=S.dir=="rtl";
  const el=document.createElement("div");el.className="poster "+cls+(rt?" rtl":"");
