@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Poster Builder</title>
 <script>window.APP_VERSION="0.20";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#386D76"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poster"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -20,9 +20,22 @@ addEventListener("load",function(){setTimeout(function(){window.__abLib("jspdf")
 <style>
 :root{--bg:#fff;--fg:#1F4146;--card:#fff;--bd:#CFE2E5;--ac:#386D76;--yl:#d8bb74;--gd:#b8923a;--dc:#386D76;--mut:#607D82;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0}
+html,body{margin:0;touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:none}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* app feel, same as the Report Builder: no text selection / long-press menus on the interface, only in fields and editable poster text */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+img{-webkit-user-drag:none}
+button,a,label,.tab{touch-action:manipulation}
+html.ov-lock,html.ov-lock body{overflow:hidden!important}
+#ur,#upf,#qre,#dls,#hw,#adj{overscroll-behavior:contain}
+/* Create Poster screen as an app screen: fits the visible area (also above the iPhone keyboard), header/footer never drag the page */
+#ur{touch-action:none;top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100dvh)!important}
+#ur .ur-main{touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
+#ur textarea,#ur input{touch-action:pan-x pan-y pinch-zoom}
+#upf,#qre,#dls{touch-action:none}#upf .uf-sheet,#qre .uf-sheet,#dls .uf-sheet{touch-action:pan-y pinch-zoom}
+#upf,#qre,#dls{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%)}
+#upf .uf-sheet,#qre .uf-sheet,#dls .uf-sheet{max-height:calc(var(--vvh,100vh) - 12px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+input,textarea,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button,input,textarea,select{font:inherit}
 button{min-height:40px;display:inline-flex;gap:5px;align-items:center;justify-content:center;color:var(--ac);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:7px 10px;cursor:pointer}
 button.pri{background:var(--yl);color:#1F4146;border-color:#b8923a;font-weight:600}
@@ -906,6 +919,22 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .poster.tn .kick{align-self:flex-start;display:inline-block;padding:calc(2px*var(--kh,1)) calc(8px*var(--kh,1));border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);line-height:1.35}
 .poster.tn .p-sec h3{line-height:1.3}
 .poster.tn .sh{padding-bottom:calc(8px*var(--k,1));border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:calc(10px*var(--k,1))}
+
+/* v9 download sheet: unlocked note, ready file, close confirmation */
+.dl-ok{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:9px 12px;border-radius:10px;background:#e8f5ee;color:#1f5c4a;font-size:13px;font-weight:600;line-height:1.45}.dl-ok .ic{flex:none;width:18px;height:18px}
+#dls.busy .dl-g,#dls.busy .dl-row{opacity:.5;pointer-events:none}
+.dl-res{margin-top:12px;padding:12px;border:1.5px solid var(--yl);border-radius:14px;background:#fffdf5}
+.dl-file{display:flex;align-items:center;gap:10px;margin-bottom:10px}.dl-file b{display:block;font-size:14px;color:var(--ac);word-break:break-all}.dl-file small{color:var(--mut);font-size:12px}
+.dl-fi{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:var(--ac);color:#fff;font-weight:800;font-size:12px}
+.dl-save,.dl-share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;font-size:16px;font-weight:800;margin-top:6px}
+.dl-share{background:#fff;color:var(--ac);border:1.5px solid var(--ac);border-radius:10px}
+.dl-save .ic,.dl-share .ic{width:20px;height:20px}
+.dl-tip{margin:8px 2px 0;font-size:12.5px;color:var(--mut);line-height:1.5}
+.dl-close{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:transparent;color:var(--mut);font-size:14px;font-weight:600}
+.dl-cf{position:sticky;bottom:0;margin-top:10px;padding:14px;border-radius:14px;background:#fff;border:2px solid #e5484d;box-shadow:0 -10px 30px rgba(0,0,0,.12)}
+.dl-cf b{display:block;color:#b00020;font-size:15px}.dl-cf p{margin:4px 0 10px;font-size:13px;color:var(--mut);line-height:1.5}
+.dl-cf div{display:flex;gap:8px}.dl-cf button{flex:1;min-height:44px;font-weight:700}
+.dl-cf .dng{background:#e5484d;color:#fff;border-color:#e5484d}
 </style>
 </head>
 <body data-tab="edit" data-view="home">
@@ -1072,6 +1101,19 @@ const STR={
  dlGo:{en:"Download",ckb:"داگرتن",ar:"تنزيل"},
  dlBusy:{en:"Preparing the file… large sizes can take a few seconds.",ckb:"فایلەکە ئامادە دەکرێت… قەبارەی گەورە چەند چرکەیەک دەخایەنێت.",ar:"جارٍ تجهيز الملف… الأحجام الكبيرة قد تستغرق بضع ثوانٍ."},
  dlRetry:{en:"The device needs a lighter file; trying a slightly lower resolution…",ckb:"ئامێرەکە فایلێکی سووکتری دەوێت؛ بە کوالیتییەکی کەمێک نزمتر هەوڵ دەدرێتەوە…",ar:"يحتاج الجهاز إلى ملف أخف؛ تتم المحاولة بدقة أقل قليلاً…"},
+ autoLang:{en:"Poster language set from your text: {l}",ckb:"زمانی پۆستەر بەپێی نووسینەکەت دانرا: {l}",ar:"تم ضبط لغة الملصق حسب النص: {l}"},
+ dlNoSys:{en:"The download system could not load. Check your connection and try again.",ckb:"سیستەمی داگرتن نەکرایەوە. ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.",ar:"تعذّر تحميل نظام التنزيل. تحقّق من الاتصال وحاول مرة أخرى."},
+ dlUnl:{en:"Code accepted. Choose the size and type, then prepare your file.",ckb:"کۆدەکە پەسەند کرا. قەبارە و جۆر هەڵبژێرە، پاشان فایلەکەت ئامادە بکە.",ar:"تم قبول الرمز. اختر الحجم والنوع ثم جهّز ملفك."},
+ dlPrep:{en:"Prepare file",ckb:"ئامادەکردنی فایل",ar:"تجهيز الملف"},
+ dlSave:{en:"Download file",ckb:"داگرتنی فایل",ar:"تنزيل الملف"},
+ dlShare:{en:"Save to Files / Share",ckb:"پاشەکەوت لە Files / ناردن",ar:"حفظ في الملفات / مشاركة"},
+ dlTip:{en:"You can prepare another size or type before closing.",ckb:"پێش داخستن دەتوانیت قەبارە یان جۆرێکی تریش ئامادە بکەیت.",ar:"يمكنك تجهيز حجم أو نوع آخر قبل الإغلاق."},
+ dlTipI:{en:"On iPhone, if the file opens in a preview, tap Share and choose “Save to Files”.",ckb:"لە ئایفۆن ئەگەر فایلەکە بۆ بینین کرایەوە، Share دابگرە و «Save to Files» هەڵبژێرە.",ar:"على iPhone إذا فُتح الملف للمعاينة، اضغط مشاركة واختر «حفظ في الملفات»."},
+ dlCl:{en:"Close",ckb:"داخستن",ar:"إغلاق"},
+ dlCfT:{en:"Close the download window?",ckb:"پەنجەرەی داگرتن دابخرێت؟",ar:"إغلاق نافذة التنزيل؟"},
+ dlCfP:{en:"To download again you will need to enter a code again.",ckb:"بۆ داگرتنەوە پێویستە دووبارە کۆد بنووسیتەوە.",ar:"للتنزيل مرة أخرى ستحتاج إلى إدخال رمز من جديد."},
+ dlCfY:{en:"Yes, close",ckb:"بەڵێ، دایبخە",ar:"نعم، أغلق"},
+ dlCfN:{en:"Stay",ckb:"نەخێر، بمێنەرەوە",ar:"ابقَ"},
  dlDone:{en:"Done ✓",ckb:"تەواو ✓",ar:"تم ✓"},
  dlFail:{en:"Export failed. Try a smaller paper size or PNG.",ckb:"داگرتن سەرکەوتوو نەبوو. قەبارەیەکی بچووکتر یان PNG تاقی بکەرەوە.",ar:"فشل التصدير. جرّب حجماً أصغر أو PNG."},
  qrL:{en:"QR code (source)",ckb:"QR کۆد (سەرچاوە)",ar:"رمز QR (المصدر)"},
@@ -1207,7 +1249,7 @@ ICON: users
 ## إقليم يتطلع إلى المستقبل
 ICON: compass
 يعمل الإقليم اليوم على تنويع اقتصاده **بعيداً عن النفط والغاز** عبر الزراعة والتجارة والسياحة. ويمنحه جمال طبيعته وغنى تراثه **أساساً قوياً** للتنمية في المستقبل.`};
-function loadExample(){S.plang=UIL;const ok=applyPosterText(EXAMPLE[UIL]||EXAMPLE.en,"Kurdistan Region");closeHelp();if(ok)window.scrollTo(0,0);}
+function loadExample(){S.plang=UIL;const ok=applyPosterText(EXAMPLE[UIL]||EXAMPLE.en,"Kurdistan Region");closeHelp();if(ok){window.__scrollTopNext=true;window.scrollTo(0,0);};}
 
 /* ===================== state ===================== */
 const KEY="academic-poster-builder-v1";
@@ -1259,6 +1301,11 @@ function nextPalette(cls){const list=TPL_PALS[cls]||PALS.map((_,i)=>i);let pool=
 function applyPalette(p){if(!p)return;S.color=p.c;S.color2=p.c2;S.line=p.l;}
 const ICOLS=["#2563eb","#059669","#d97706","#db2777","#7c3aed","#0891b2","#dc2626","#65a30d","#ea580c","#4f46e5","#0d9488","#c026d3"];
 
+/* language of pasted poster text, like the Report Builder: English -> LTR, Kurdish/Arabic -> RTL.
+   Keyword lines (TITLE:, ICON:, IMAGE:, SOURCE: ...), links and **bold** marks are ignored so only the real text counts. */
+function detectLang(raw){const t=String(raw||"").replace(/https?:\/\/\S+/g," ").replace(/^[ \t#*•-]*(?:icon|image|picture|photo|source|sources|reference|link|url)[ \t*]*[:：].*$/gim," ").replace(/\b(?:TITLE|SUBTITLE|FACT|DATE|QUOTE|ICON|IMAGE|SOURCE)\b/g," ").replace(/```[\w-]*/g," ");
+ const W=t.split(/\s+/),a=W.filter(w=>/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(w)).length,l=W.filter(w=>/[A-Za-z]{2,}/.test(w)).length;
+ if(a+l<3)return null;if(a>l){const ku=(t.match(/[ڕڵۆێەڤ]/g)||[]).length,arOnly=(t.match(/[ةكيىأإآؤئ]/g)||[]).length;return ku>=3||ku>arOnly?"ckb":"ar";}return "en";}
 function detectScript(raw){const t=String(raw).replace(/https?:\/\/\S+/g,"");const a=(t.match(/[؀-ۿݐ-ݿ]/g)||[]).length,l=(t.match(/[A-Za-z]/g)||[]).length;if(a<8||a<l*0.5)return null;const ku=(t.match(/[ڕڵۆێەڤپچژگکی]/g)||[]).length;return ku>=3?"ckb":"ar";}
 
 /* ===================== AI prompt ===================== */
@@ -1338,22 +1385,22 @@ function parsePoster(raw){
  let txt=String(raw).replace(/\r/g,"").replace(/^\s*(?:```|~~~)[\w-]*\s*$/gm,"").replace(/__([^_\n]+)__/g,"**$1**").trim();
  const nob=x=>String(x||"").replace(/\*\*/g,"").replace(/^\*+|\*+$/g,"").trim();
  let title="",sub="",sections=[];
- const ms=txt.match(/^\s*(?:subtitle|sub-title|ژێرناونیشان|العنوان الفرعي)\s*[:：]\s*(.+)$/im);
- if(ms){sub=nob(ms[1]);txt=txt.replace(ms[0],"");}
+ /* keyword lines are found even when the AI writes them as headings or in bold ("## TITLE:", "**Title:**"); every copy is removed, the first one is used */
+ const take=w=>{const re=new RegExp("^[ \\t]*(?:#{1,6}[ \\t]*)?(?:[-*•]+[ \\t]+)?\\**[ \\t]*(?:"+w+")[ \\t]*\\**[ \\t]*[:：][ \\t]*(.+)$","gim");let v=null;txt=txt.replace(re,(m,x)=>{if(v==null)v=x;return "";});return v;};
+ {const v=take("subtitle|sub-title|ژێرناونیشان|العنوان الفرعي");if(v!=null)sub=nob(v);}
  const XF=[],XT=[];let XQ=null;
- const KL=w=>new RegExp("^[ \\t]*(?:[-*•]+[ \\t]*)?\\**[ \\t]*(?:"+w+")[ \\t]*\\**[ \\t]*[:：][ \\t]*(.+)$","gim");
+ const KL=w=>new RegExp("^[ \\t]*(?:#{1,6}[ \\t]*)?(?:[-*•]+[ \\t]*)?\\**[ \\t]*(?:"+w+")[ \\t]*\\**[ \\t]*[:：][ \\t]*(.+)$","gim");
  txt=txt.replace(KL("fact|key fact|stat|ڕاستی|حقيقة"),(m,x)=>{XF.push(x);return "";});
  txt=txt.replace(KL("date|timeline|بەروار|تاريخ"),(m,x)=>{XT.push(x);return "";});
  txt=txt.replace(KL("quote|quotation|وتە|اقتباس"),(m,x)=>{if(!XQ)XQ=x;return "";});
  const facts=XF.map(xPair).map(([v,l])=>({v:v.replace(/[.;,]+$/,"").slice(0,40),l:l.slice(0,90)})).filter(f=>f.v&&(f.v.length<=24||f.l)).slice(0,4);
  const tline=XT.map(xPair).map(([d,t])=>({d:d.slice(0,40),t:t.replace(/[.;]+$/,"").slice(0,90)})).filter(x=>x.d).slice(0,6);
  let quote=null;if(XQ){const i=XQ.lastIndexOf("|");let qt=i>=0?XQ.slice(0,i):XQ,by=i>=0?XQ.slice(i+1):"";if(i<0){const m=XQ.match(/^(.*["”»])\s*[—–-]\s*(.+)$/);if(m){qt=m[1];by=m[2];}}qt=xQuoteClean(qt).slice(0,320);by=xQuoteClean(by).replace(/^[—–-]\s*/,"").slice(0,80);if(qt.length>3)quote={t:qt,by};}
- let src="";const mso=txt.match(/^[ \t]*\**[ \t]*(?:source|sources|main source|reference|link|url|سەرچاوە|سەرچاوەکان|المصدر|مصدر)[ \t]*\**[ \t]*[:：][ \t]*(.+)$/im);
- if(mso){let u=(mso[1].match(/https?:\/\/[^\s<>"'`\]]+/)||[""])[0].replace(/[.,;:!?*]+$/,"");while(u.endsWith(")")&&(u.split("(").length<u.split(")").length))u=u.slice(0,-1);src=srcNorm(u);txt=txt.replace(mso[0],"");}
- let image="";const mi=txt.match(/^\s*(?:image|picture|photo)\s*[:：]\s*(.+)$/im);
- let imgUrl="";if(mi){const pp=mi[1].split(/\s+\|\s+|\s*\|\s*(?=https?:)/);image=pp[0].replace(/^["'<\[]+|["'>\]]+$/g,"").trim();const u=(mi[1].match(/https?:\/\/\S+/)||[""])[0].replace(/[)>\].,]+$/,"");if(/\.(?:jpe?g|png|webp)(?:\?|$)/i.test(u))imgUrl=u;if(/^https?:/i.test(image))image="";txt=txt.replace(mi[0],"");}
- const mt=txt.match(/^\s*(?:title|ناونیشان|العنوان)\s*[:：]\s*(.+)$/im);
- if(mt){title=nob(mt[1]);txt=txt.replace(mt[0],"");}
+ let src="";const mso=(()=>{const v=take("source|sources|main source|reference|link|url|سەرچاوە|سەرچاوەکان|المصدر|مصدر");return v==null?null:["",v];})();
+ if(mso){let u=(mso[1].match(/https?:\/\/[^\s<>"'`\]]+/)||[""])[0].replace(/[.,;:!?*]+$/,"");while(u.endsWith(")")&&(u.split("(").length<u.split(")").length))u=u.slice(0,-1);src=srcNorm(u);}
+ let image="";const mi=(()=>{const v=take("image|picture|photo");return v==null?null:["",v.replace(/\*\*/g,"")];})();
+ let imgUrl="";if(mi){const pp=mi[1].split(/\s+\|\s+|\s*\|\s*(?=https?:)/);image=pp[0].replace(/^["'<\[]+|["'>\]]+$/g,"").trim();const u=(mi[1].match(/https?:\/\/\S+/)||[""])[0].replace(/[)>\].,]+$/,"");if(/\.(?:jpe?g|png|webp)(?:\?|$)/i.test(u))imgUrl=u;if(/^https?:/i.test(image))image="";}
+ {const v=take("title|ناونیشان|العنوان");if(v!=null)title=nob(v);}
  const parts=txt.split(/^\s*#{1,3}\s+/m);
  for(let i=0;i<parts.length;i++){const p=parts[i].trim();if(!p)continue;const lines=p.split("\n");const h=nob(lines.shift().replace(/[:：]\s*$/,""));let icon="";const bl=[];lines.forEach(l=>{const m=l.match(/^\s*\**\s*icon\s*\**\s*[:：]\s*\**\s*([a-z-]+)/i);if(m&&!icon)icon=m[1].toLowerCase();else bl.push(l);});
   const body=bl.join("\n").trim().replace(/^[-•]\s+/gm,"").replace(/^\*\s+/gm,"");if(!h)continue;if(!body&&!sections.length&&!title){title=h;continue;}if(!body)continue;sections.push(icon&&PIC[icon]?{title:h,text:body,icon}:{title:h,text:body});}
@@ -1636,6 +1683,44 @@ function canvasOK(c){try{if(!c||!c.width||!c.height)return false;const p=c.getCo
 function edgeStrip(c,side,b){const o=document.createElement("canvas"),W=c.width,H=c.height;const hz=side=="t"||side=="b";o.width=hz?W:b;o.height=hz?b:H;const x=o.getContext("2d");x.imageSmoothingEnabled=false;
  if(side=="t")x.drawImage(c,0,0,W,1,0,0,W,b);else if(side=="b")x.drawImage(c,0,H-1,W,1,0,0,W,b);else if(side=="l")x.drawImage(c,0,0,1,H,0,0,b,H);else x.drawImage(c,W-1,0,1,H,0,0,b,H);return o.toDataURL("image/jpeg",.9);}
 function cornerRGB(c,x,y){try{const p=c.getContext("2d").getImageData(x,y,1,1).data;return[p[0],p[1],p[2]];}catch(z){return[255,255,255];}}
+/* ===== Kurdish / Arabic text in exports =====
+   html2canvas splits Arabic-script words into separate letters on some browsers (iPhone Safari), which breaks the joined letters.
+   So in the export copy those text pieces are hidden, and after the capture they are painted again line by line with the
+   browser's own text engine (canvas fillText), at exactly the positions measured in the real layout. */
+const ARS=/[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+function hideArabicText(d){try{const root=d.querySelector(".poster");if(!root)return;const w=d.createTreeWalker(root,4),L=[];let n;
+ while(n=w.nextNode()){const p=n.parentElement;if(!p||/pseudo/i.test(p.tagName)||p.closest("svg"))continue;if(ARS.test(n.nodeValue||""))L.push(n);}
+ L.forEach(n=>{const s=d.createElement("span");s.style.setProperty("visibility","hidden","important");n.parentNode.replaceChild(s,n);s.appendChild(n);});}catch(x){console.warn("hideArabicText",x)}}
+function paintArabicText(root,canvas,sc){
+ const ctx=canvas.getContext("2d"),P=root.getBoundingClientRect(),rg=document.createRange(),w=document.createTreeWalker(root,4),nodes=[];let n;
+ while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest("svg"))continue;if(ARS.test(n.nodeValue||""))nodes.push(n);}
+ const tf=(s,m)=>m=="uppercase"?s.toUpperCase():m=="lowercase"?s.toLowerCase():s;
+ ctx.save();ctx.setTransform(sc,0,0,sc,0,0);
+ nodes.forEach(n=>{try{
+  const el=n.parentElement,cs=getComputedStyle(el);if(cs.visibility=="hidden"||cs.display=="none")return;
+  let a=1,clip=null;for(let q=el;q&&q!==root.parentElement;q=q.parentElement){const s=getComputedStyle(q);const o=parseFloat(s.opacity);if(!isNaN(o))a*=o;
+   if(q!==el&&(s.overflowX!="visible"||s.overflowY!="visible")){const r=q.getBoundingClientRect();clip=clip?{l:Math.max(clip.l,r.left),t:Math.max(clip.t,r.top),r:Math.min(clip.r,r.right),b:Math.min(clip.b,r.bottom)}:{l:r.left,t:r.top,r:r.right,b:r.bottom};}}
+  if(a<0.01)return;
+  const t=n.nodeValue,lines=[];let cur=null;
+  for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);if(c>=0xDC00&&c<=0xDFFF)continue;const ch=t[i];if(/\s/.test(ch))continue;
+   const e2=(c>=0xD800&&c<=0xDBFF)?i+2:i+1;rg.setStart(n,i);rg.setEnd(n,e2);const rs=rg.getClientRects();if(!rs.length)continue;const r=rs[0];if(!r.height)continue;
+   if(!cur||Math.abs(r.top-cur.top)>r.height*0.5){cur={s:i,e:e2,top:r.top};lines.push(cur);}else cur.e=e2;}
+  if(!lines.length)return;
+  ctx.font=cs.fontStyle+" "+cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;ctx.fillStyle=cs.color;ctx.globalAlpha=a;
+  try{ctx.direction=cs.direction=="rtl"?"rtl":"ltr";}catch(x){}
+  lines.forEach(L=>{rg.setStart(n,L.s);rg.setEnd(n,L.e);const rs=[...rg.getClientRects()].filter(r=>r.width>0&&r.height>0);if(!rs.length)return;
+   const u={l:Math.min(...rs.map(r=>r.left)),r:Math.max(...rs.map(r=>r.right)),t:Math.min(...rs.map(r=>r.top)),b:Math.max(...rs.map(r=>r.bottom))};
+   const str=tf(t.slice(L.s,L.e),cs.textTransform),m=ctx.measureText(str),W=u.r-u.l,H=u.b-u.t;
+   const asc=m.fontBoundingBoxAscent,desc=m.fontBoundingBoxDescent;let y;
+   if(isFinite(asc)&&isFinite(desc)&&asc>0){ctx.textBaseline="alphabetic";y=u.t-P.top+(H-(asc+desc))/2+asc;}else{ctx.textBaseline="middle";y=u.t-P.top+H/2;}
+   const rtl=cs.direction=="rtl",x=(rtl?u.r:u.l)-P.left;
+   ctx.save();
+   if(clip){ctx.beginPath();ctx.rect(clip.l-P.left,clip.t-P.top,clip.r-clip.l,clip.b-clip.t);ctx.clip();}
+   ctx.textAlign=rtl?"right":"left";
+   if(W>0&&m.width>W*1.04){const k=W/m.width;ctx.translate(x,0);ctx.scale(k,1);ctx.fillText(str,0,y);}else ctx.fillText(str,x,y);
+   ctx.restore();});
+ }catch(x){console.warn("paintArabicText",x)}});
+ ctx.restore();}
 async function exportFile(o,onStep){
  if(!S.ready){alert(T("liveEmpty"));return;}
  await window.__abLib("html2canvas");if(o.fmt=="pdf")await window.__abLib("jspdf");
@@ -1647,11 +1732,11 @@ async function exportFile(o,onStep){
   await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):0));layoutPhoto(el);layoutLogo(el);
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   let sc=expScale(o.size).sc;
-  for(let a=0;a<4&&!canvas;a++){try{const c=await html2canvas(el,{scale:sc,backgroundColor:"#ffffff",useCORS:true,logging:false,width:W,height:H,windowWidth:W,windowHeight:H,onclone:d=>pdfResolveColors(d)});if(!canvasOK(c))throw new Error("canvas limit");canvas=c;}catch(x){err=x;sc*=0.72;if(onStep)onStep();}}
+  for(let a=0;a<4&&!canvas;a++){try{const c=await html2canvas(el,{scale:sc,backgroundColor:"#ffffff",useCORS:true,logging:false,width:W,height:H,windowWidth:W,windowHeight:H,onclone:d=>{pdfResolveColors(d);hideArabicText(d);}});if(!canvasOK(c))throw new Error("canvas limit");paintArabicText(el,c,c.width/W);canvas=c;}catch(x){err=x;sc*=0.72;if(onStep)onStep();}}
  }finally{holder.remove();}
  if(!canvas)throw err||new Error("render");
  const dpi=canvas.width/(mm[0]/25.4),name=fileBase()+"_"+o.size;
- if(o.fmt=="png"){const blob=await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("png")),"image/png"));dlBlob(await pngDPI(blob,dpi),name+"_"+Math.round(dpi)+"dpi.png");return;}
+ if(o.fmt=="png"){const blob=await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("png")),"image/png"));return{blob:await pngDPI(blob,dpi),name:name+"_"+Math.round(dpi)+"dpi.png"};}
  const bl=o.marks?3:0,slug=o.marks?10:0,pw=mm[0]+2*(bl+slug),ph=mm[1]+2*(bl+slug);
  const pdf=new window.jspdf.jsPDF({orientation:pw>=ph?"landscape":"portrait",unit:"mm",format:[pw,ph],compress:true});
  try{pdf.setProperties({title:S.info.title||"Poster",keywords:"PBLD1:"+await sbB64(await packState())});}catch(x){console.warn("pack",x)}
@@ -1663,35 +1748,64 @@ async function exportFile(o,onStep){
  if(o.marks){pdf.setDrawColor(0,0,0);pdf.setLineWidth(0.25);const off=bl+1,len=6,R=X+mm[0],B=Y+mm[1];
   [[X,Y,-1,-1],[R,Y,1,-1],[X,B,-1,1],[R,B,1,1]].forEach(([x,y,sx,sy])=>{pdf.line(x+sx*off,y,x+sx*(off+len),y);pdf.line(x,y+sy*off,x,y+sy*(off+len));});
   try{pdf.setFontSize(6);pdf.setTextColor(90,90,90);pdf.text(o.size+"  "+mm[0]+" x "+mm[1]+" mm  |  bleed 3 mm  |  "+Math.round(dpi)+" dpi",X,B+bl+6);}catch(x){}}
- pdf.save(name+".pdf");}
-function closeDL(){const o=$("dls");if(o)o.remove();document.removeEventListener("keydown",dlKey)}
-function dlKey(ev){if(ev.key==="Escape")closeDL()}
-function openDL(){if($("dls"))return;if(!S.ready){alert(T("liveEmpty"));return;}
+ const blob=pdf.output("blob");if(!blob||!blob.size)throw new Error("pdf");return{blob:new Blob([blob],{type:"application/pdf"}),name:name+".pdf"};}
+/* saving a ready file: same method as the Report Builder (works on iPhone: the save happens inside a fresh tap) */
+async function saveOne(blob,name){let dl=null;try{dl=window.claude&&await claude.use("downloads")}catch(x){}
+ if(dl){await dl.save({filename:name,data:blob});return;}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),120000);}
+function canShareFile(blob,name){try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File([blob],name,{type:blob.type})]}));}catch(x){return false;}}
+async function shareOne(blob,name){await navigator.share({files:[new File([blob],name,{type:blob.type})],title:name});}
+const fmtMB=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+/* 1) the code is asked first (codes.js, same as the Report Builder)  2) then this sheet opens to choose and download.
+   The sheet closes only with the Close buttons, after a confirmation, because a new code is needed to open it again. */
+function dlClose(force){const o=$("dls");if(!o)return;if(force){o.remove();document.removeEventListener("keydown",dlKey);window.__dlFile=null;return;}
+ const c=$("dlcf");if(c){c.hidden=false;const y=$("dlcy");if(y)y.focus();}}
+function dlKey(ev){if(ev.key==="Escape"){ev.preventDefault();dlClose(false);}}
+function startDownload(){
+ if(!S.ready){alert(T("liveEmpty"));return;}
+ if(!(window.ACodes&&typeof ACodes.gate=="function")){alert(T("dlNoSys"));return;}
+ try{ACodes.gate(async()=>{openDL();});}catch(x){console.error(x);alert(T("dlNoSys"));}}
+function openDL(){if($("dls"))return;
  const o=document.createElement("div");o.id="dls";o.dir=UIL==="en"?"ltr":"rtl";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
- o.innerHTML='<div class="uf-sheet"><div class="uf-top"><span class="uf-ic">'+ic("dl")+'</span><div><b>'+e(T("dlT"))+'</b><small>'+e(T("dlS"))+'</small></div><button type="button" class="uf-x" aria-label="Close">'+ic("x")+'</button></div>'
+ o.innerHTML='<div class="uf-sheet"><div class="uf-top"><span class="uf-ic">'+ic("dl")+'</span><div><b>'+e(T("dlT"))+'</b><small>'+e(T("dlS"))+'</small></div><button type="button" class="uf-x" id="dlxx" aria-label="Close">'+ic("x")+'</button></div>'
+ +'<div class="dl-ok">'+ic("lock")+'<span>'+e(T("dlUnl"))+'</span></div>'
  +'<label class="dl-l">'+e(T("dlSize"))+'</label><div class="dl-g dl-sz">'+Object.keys(PAPER).map(k=>'<button type="button" data-sz="'+k+'"><b>'+k+'</b><small>'+PAPER[k][0]+'×'+PAPER[k][1]+'</small></button>').join("")+'</div>'
  +'<label class="dl-l">'+e(T("dlFmt"))+'</label><div class="dl-g dl-fm"><button type="button" data-fm="pdf"><b>PDF</b><small>'+e(T("dlPdf"))+'</small></button><button type="button" data-fm="png"><b>PNG</b><small>'+e(T("dlPng"))+'</small></button></div>'
  +'<div class="dl-row" id="dlmk"><div><b>'+e(T("dlMk"))+'</b><small>'+e(T("dlMkS"))+'</small></div><button type="button" class="dl-sw" id="dlsw" role="switch"><i></i></button></div>'
  +'<div class="dl-info" id="dli"></div><p class="uf-st" id="dlst" role="status" aria-live="polite"></p>'
- +'<button type="button" class="pri dl-go" id="dlgo">'+ic("dl")+'<span>'+e(T("dlGo"))+'</span></button></div>';
- o.addEventListener("click",ev=>{if(ev.target===o||ev.target.closest(".uf-x"))closeDL()});
+ +'<button type="button" class="pri dl-go" id="dlgo">'+ic("bolt")+'<span>'+e(T("dlPrep"))+'</span></button>'
+ +'<div class="dl-res" id="dlr" hidden></div>'
+ +'<button type="button" class="dl-close" id="dlcl">'+e(T("dlCl"))+'</button>'
+ +'<div class="dl-cf" id="dlcf" hidden><b>'+e(T("dlCfT"))+'</b><p>'+e(T("dlCfP"))+'</p><div><button type="button" class="dng" id="dlcy">'+e(T("dlCfY"))+'</button><button type="button" id="dlcn">'+e(T("dlCfN"))+'</button></div></div></div>';
  document.body.appendChild(o);document.addEventListener("keydown",dlKey);
- const st=$("dlst"),go=$("dlgo");
+ const st=$("dlst"),go=$("dlgo"),res=$("dlr");let busy=false;
+ $("dlxx").onclick=()=>dlClose(false);$("dlcl").onclick=()=>dlClose(false);
+ $("dlcy").onclick=()=>dlClose(true);$("dlcn").onclick=()=>{$("dlcf").hidden=true;};
+ const clearRes=()=>{window.__dlFile=null;res.hidden=true;res.innerHTML="";};
  const upd=()=>{const p=prOpts(),mm=pageMM(p.size),q=expScale(p.size),pt=minTextPt(p.size),t=tplOf(S.stpl)[4];
   o.querySelectorAll("[data-sz]").forEach(b=>b.classList.toggle("on",b.dataset.sz==p.size));o.querySelectorAll("[data-fm]").forEach(b=>b.classList.toggle("on",b.dataset.fm==p.fmt));
   $("dlmk").classList.toggle("off",p.fmt!="pdf");$("dlsw").classList.toggle("on",p.marks&&p.fmt=="pdf");$("dlsw").setAttribute("aria-checked",String(p.marks&&p.fmt=="pdf"));
   let h='<div><b>'+p.size+' · '+mm[0]+' × '+mm[1]+' mm</b>'+(t[0]==t[1]?' <small>('+e(T("dlSq"))+')</small>':'')+'</div><div>'+e(T("dlQ").replace("{d}",q.dpi))+(p.fmt=="png"?' · '+Math.round(t[0]*q.sc)+' × '+Math.round(t[1]*q.sc)+' px':'')+'</div>';
   if(pt<7.5){const need=Object.keys(PAPER).find(k=>minTextPt(k)>=7.5);h+='<div class="dl-warn">'+e(T("dlSmall").replace("{p}",pt.toFixed(1)))+(need&&need!=p.size?' '+e(T("dlTry").replace("{s}",need)):'')+'</div>';}
   $("dli").innerHTML=h;};
- const setP=(k,v)=>{S.pr=Object.assign({},prOpts(),{[k]:v});save();upd();st.textContent="";st.className="uf-st";};
+ const setP=(k,v)=>{if(busy)return;S.pr=Object.assign({},prOpts(),{[k]:v});save();upd();clearRes();st.textContent="";st.className="uf-st";};
  o.querySelectorAll("[data-sz]").forEach(b=>b.onclick=()=>setP("size",b.dataset.sz));
  o.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>setP("fmt",b.dataset.fm));
  $("dlsw").onclick=()=>{if(prOpts().fmt=="pdf")setP("marks",!prOpts().marks);};
  upd();
- go.onclick=()=>{const p=prOpts();const run=async()=>{go.disabled=true;st.className="uf-st";st.textContent=T("dlBusy");
-   try{await exportFile(p,()=>{st.textContent=T("dlRetry");});st.textContent=T("dlDone");setTimeout(closeDL,900);}
-   catch(x){console.error(x);st.className="uf-st bad";st.textContent=T("dlFail");}finally{go.disabled=false;}};
-  if(!window.ACodes)run();else ACodes.gate(run);};}
+ go.onclick=async()=>{if(busy)return;busy=true;clearRes();go.disabled=true;o.classList.add("busy");st.className="uf-st";st.textContent=T("dlBusy");
+  try{const f=await exportFile(prOpts(),()=>{st.textContent=T("dlRetry");});if(!o.isConnected)return;window.__dlFile=f;st.textContent="";
+   const sh=canShareFile(f.blob,f.name);
+   res.innerHTML='<div class="dl-file"><span class="dl-fi">'+(/\.pdf$/i.test(f.name)?"PDF":"PNG")+'</span><div><b dir="auto">'+e(f.name)+'</b><small>'+fmtMB(f.blob.size)+'</small></div></div>'
+    +'<button type="button" class="pri dl-save" id="dlsv">'+ic("dl")+'<span>'+e(T("dlSave"))+'</span></button>'
+    +(sh?'<button type="button" class="dl-share" id="dlsh">'+ic("upload")+'<span>'+e(T("dlShare"))+'</span></button>':'')
+    +'<p class="dl-tip">'+e(T(sh?"dlTipI":"dlTip"))+'</p>';
+   res.hidden=false;
+   $("dlsv").onclick=async()=>{const F=window.__dlFile;if(!F)return;try{await saveOne(F.blob,F.name);}catch(x){if(!(x&&x.code=="declined"))alert(T("dlFail"));}};
+   const sb=$("dlsh");if(sb)sb.onclick=async()=>{const F=window.__dlFile;if(!F)return;try{await shareOne(F.blob,F.name);}catch(x){if(x&&x.name!="AbortError")alert(T("dlFail"));}};
+   try{res.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(x){}}
+  catch(x){console.error(x);if(o.isConnected){st.className="uf-st bad";st.textContent=T("dlFail");}}
+  finally{busy=false;go.disabled=false;o.classList.remove("busy");}};}
 /* source link helpers */
 function srcNorm(u){u=String(u||"").trim().replace(/^<+|>+$/g,"");if(/^www\./i.test(u))u="https://"+u;if(!/^https?:\/\/[^\s/]+\.[^\s]+/i.test(u)&&!/^https?:\/\/[^\s/]+\.[a-z]{2,}\/?$/i.test(u))return "";try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch(z){return ""}}
 const qrHost=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(x){return ""}};
@@ -1982,8 +2096,8 @@ function nextTemplate(){const all=TPL.filter(t=>!t[5]).map(t=>t[0]),hist=(Array.
  const avoid=hist.slice(-Math.min(3,all.length-1));let pool=all.filter(v=>!avoid.includes(v));if(!pool.length)pool=all.filter(v=>v!==S.stpl);
  const pick=pool[Math.floor(Math.random()*pool.length)];hist.push(pick);S.tplHist=hist.slice(-6);return pick;}
 function applyPosterText(raw,topic){
- const r=parsePoster(raw);if(!r.sections.length)return false;
- const want=curPLang(),SCR=detectScript(raw);applyLang(want=="en"&&SCR?SCR:want);
+ const r=parsePoster(raw);if(!r.sections.length)return false;window.__scrollTopNext=true;
+ const want=curPLang(),DL=detectLang(raw),PLx=DL||want;applyLang(PLx);if(DL&&DL!==want)setTimeout(()=>toast(T("autoLang").replace("{l}",{en:"English · LTR",ckb:"کوردی · RTL",ar:"العربية · RTL"}[DL])),400);
  S.info.title=r.title||S.info.title;S.info.sub=r.sub||"";S.sections=r.sections;S.ready=true;S.demo=false;
  applyExtras(r);S.src=r.src||(r.image?"https://en.wikipedia.org/wiki/"+encodeURIComponent(r.image.replace(/ /g,"_")):"");
  S.photo="";S.hidePhoto=false;S.pz=1;S.px=50;S.py=50;S.stpl=nextTemplate();applyPalette(nextPalette(tplOf(S.stpl)[1]));save();
@@ -2050,7 +2164,7 @@ async function doGenerate(pr){
   try{if(!window.ACodes)throw 0;raw=await ACodes.aiGen(pr||aiPrompt(window.__topic||"",curPLang()));}catch(x){if(gb){gb.disabled=false;gb.innerHTML=T("genP");}alert(T("aiFail"));return;}}
  else{raw=($("paste")&&$("paste").value||"").trim();if(!raw){alert(T("noPaste"));return;}}
  const r=parsePoster(raw);if(!r.sections.length){alert(T("badFmt"));return;}
- const want=curPLang(),SCR=detectScript(raw);applyLang(want=="en"&&SCR?SCR:want);
+ const want=curPLang(),DL=detectLang(raw),PLx=DL||want;applyLang(PLx);if(DL&&DL!==want)setTimeout(()=>toast(T("autoLang").replace("{l}",{en:"English · LTR",ckb:"کوردی · RTL",ar:"العربية · RTL"}[DL])),400);
  S.info.title=r.title||S.info.title;S.info.sub=r.sub||"";S.sections=r.sections;S.ready=true;S.demo=false;
  applyExtras(r);S.src=r.src||(r.image?"https://en.wikipedia.org/wiki/"+encodeURIComponent(r.image.replace(/ /g,"_")):"");
  S.photo="";S.hidePhoto=false;S.pz=1;S.px=50;S.py=50;S.stpl=nextTemplate();applyPalette(nextPalette(tplOf(S.stpl)[1]));save();
@@ -2155,25 +2269,8 @@ function openUF(){
   say("ufRead");
   try{const d=await pbReadFile(f);say("");
    S=d;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}
-   view="edit";CTAB="info";CUR=-1;closeUF();document.body.dataset.tab="pv";$("nav").querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t=="pv"));render();window.scrollTo(0,0);toast(T("ufOk"));
+   view="edit";CTAB="info";CUR=-1;closeUF();document.body.dataset.tab="pv";$("nav").querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t=="pv"));render();window.__scrollTopNext=true;window.scrollTo(0,0);toast(T("ufOk"));
   }catch(x){const k=x&&x.k;say(k==="type"?"ufType":k==="bad"?"ufBad":"ufForeign",true)}});
-}
-async function exportPDF(){
- if(!S.ready){alert(T("liveEmpty"));return;}
- await window.__abLib("html2canvas");await window.__abLib("jspdf");
- const t=tplOf(S.stpl),W=t[4][0],H=t[4][1];
- if(document.fonts&&document.fonts.ready){try{await document.fonts.ready;}catch(x){}}
- const holder=document.createElement("div");holder.style.cssText="position:absolute;left:-10000px;top:0";document.body.appendChild(holder);
- const el=buildPoster(holder,false);
- await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):0));layoutPhoto(el);layoutLogo(el);
- await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
- const IOS=document.documentElement.classList.contains("ios");
- const canvas=await html2canvas(el,{scale:IOS?2:2.5,backgroundColor:"#ffffff",useCORS:true,logging:false,width:W,height:H,windowWidth:W,windowHeight:H,onclone:d=>pdfResolveColors(d)});
- holder.remove();
- const jsPDF=window.jspdf.jsPDF;const pdf=new jsPDF({orientation:W>=H?"landscape":"portrait",unit:"px",format:[W,H]});
- try{pdf.setProperties({title:S.info.title||"Poster",keywords:"PBLD1:"+await sbB64(await packState())});}catch(x){console.warn("pack",x)}
- pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",0,0,W,H);
- pdf.save((S.info.title||"poster").replace(/[^\w؀-ۿ -]+/g,"").slice(0,40).trim()+".pdf");
 }
 function pdfResolveColors(d){try{
  const cv=d.createElement("canvas");cv.width=cv.height=2;const cx=cv.getContext("2d",{willReadFrequently:true});
@@ -2189,8 +2286,30 @@ function pdfResolveColors(d){try{
  if(d.querySelector(".poster.rtl")){const fs=d.createElement("style");fs.textContent='.poster.rtl *{letter-spacing:normal !important;word-spacing:normal !important}.poster.rtl h1,.poster.rtl h2,.poster.rtl h3{font-family:var(--af,Vazirmatn),"Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif !important;direction:rtl !important}';(d.head||d.documentElement).appendChild(fs);}
 }catch(x){console.warn("pdfResolveColors",x);}}
 
-$("bpdf").onclick=()=>openDL();
+$("bpdf").onclick=()=>startDownload();
 
+/* ===================== app behaviour (like the Report Builder) ===================== */
+/* no double-tap zoom on buttons (pinch zoom still works) */
+document.addEventListener("dblclick",ev=>{if(!ev.target.closest("input,textarea,[contenteditable]"))ev.preventDefault()});
+/* while a window (Create Poster, Upload, QR link, Download, How to use) is open, the page behind it is frozen:
+   - the page is pinned with position:fixed (the lock that iPhone Safari always respects); its scroll position comes back on close
+   - a drag that reaches the top or bottom of the window's own scroll area is stopped, so it never moves or bounces the page behind */
+(function(){const IDS=["ur","upf","qre","dls","hw"],H=document.documentElement,B=document.body;let locked=false,sy=0;
+ const isOpen=()=>IDS.some(i=>document.getElementById(i));
+ const lock=()=>{if(locked)return;locked=true;sy=window.scrollY||H.scrollTop||0;H.classList.add("ov-lock");B.style.position="fixed";B.style.top=(-sy)+"px";B.style.left="0";B.style.right="0";B.style.width="100%";};
+ const unlock=()=>{if(!locked)return;locked=false;H.classList.remove("ov-lock");B.style.position="";B.style.top="";B.style.left="";B.style.right="";B.style.width="";if(window.__scrollTopNext){window.__scrollTopNext=false;window.scrollTo(0,0);}else window.scrollTo(0,sy);};
+ const chk=()=>{isOpen()?lock():unlock();};
+ try{new MutationObserver(chk).observe(B,{childList:true});}catch(x){}chk();
+ const canScroll=el=>{if(!el||el.nodeType!==1)return false;if(el.scrollHeight<=el.clientHeight+1)return false;const o=getComputedStyle(el).overflowY;return o=="auto"||o=="scroll"||el.tagName=="TEXTAREA";};
+ let y0=0,sc=null;
+ document.addEventListener("touchstart",ev=>{if(!locked||ev.touches.length!==1)return;y0=ev.touches[0].clientY;sc=null;
+  const ov=IDS.map(i=>document.getElementById(i)).find(Boolean);let n=ev.target;while(n&&n!==ov&&n!==B&&n.nodeType===1){if(canScroll(n)){sc=n;break;}n=n.parentElement;}},{passive:true});
+ document.addEventListener("touchmove",ev=>{if(!locked||ev.touches.length>1)return;
+  if(!sc){if(ev.cancelable)ev.preventDefault();return;}
+  const yy=ev.touches[0].clientY,dy=yy-y0;y0=yy;const top=sc.scrollTop<=0,bot=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1;
+  if((dy>0&&top)||(dy<0&&bot)){if(ev.cancelable)ev.preventDefault();}},{passive:false});})();
+/* keep bottom sheets above the on-screen keyboard */
+(function(){const vv=window.visualViewport;if(!vv)return;const f=()=>{const r=document.documentElement.style;r.setProperty("--vvh",vv.height+"px");r.setProperty("--vvt",vv.offsetTop+"px");};vv.addEventListener("resize",f);vv.addEventListener("scroll",f);f();})();
 /* ===================== init ===================== */
 applyUI();render();
 if(window.ACodes)ACodes.init({app:"poster",ver:"P"+window.APP_VERSION,lang:()=>UIL,onChange:()=>{if(view=="home")render();}});
