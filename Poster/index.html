@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Poster Builder</title>
-<script>window.APP_VERSION="0.25";</script>
+<script>window.APP_VERSION="0.26";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#386D76"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poster"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Vazirmatn:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap">
@@ -1046,6 +1046,8 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .poster .p-sec,.poster .p-photo-card,.poster .xb,.poster .qrc{min-height:min-content}
 
 /* ===================== V0.25 editor · home · Create Poster · Upload ===================== */
+/* computer: Edit and Live are two separate scroll areas, like the Report and Seminar builders */
+@media(min-width:900px){html[data-view="edit"]{overflow:hidden}body[data-view="edit"]{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}body[data-view="edit"] #top{flex:none}body[data-view="edit"] #app{flex:1;min-height:0;align-items:stretch}body[data-view="edit"] #ed,body[data-view="edit"] #pv{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}body[data-view="edit"] .pre-wrap{position:relative;top:0}body[data-view="edit"] :is(.pe-tabs,.se-top){top:0}}
 /* editor shell */
 .pe,.se{max-width:680px;margin:0 auto}
 #ed .backbtn{min-height:40px;padding:6px 14px;border-radius:999px;font-weight:700;margin:0 0 12px;gap:6px}
@@ -1054,7 +1056,7 @@ html.hw-lock,html.hw-lock body{overflow:hidden!important}
 .pe-tabs button .ic{width:18px;height:18px;flex:none}
 .pe-tabs button.on{background:var(--ac);color:#fff;box-shadow:0 2px 8px rgba(31,65,70,.22)}
 .pe-tabs button.on .ic{color:var(--yl)}
-@media(min-width:900px){.pe-tabs,.se-top{top:76px}}
+
 /* cards */
 .ec{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(31,65,70,.04),0 6px 18px rgba(31,65,70,.05)}
 .ec-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}
@@ -1468,12 +1470,13 @@ Object.assign(STR,{
  helpSub:{en:"4 quick steps",ckb:"٤ هەنگاوی خێرا",ar:"٤ خطوات سريعة"},
  /* Create Poster */
  s1T:{en:"Describe your poster",ckb:"پۆستەرەکەت بناسێنە",ar:"صِف ملصقك"},
- s1M:{en:"Type the topic, then copy the prompt to ChatGPT or Gemini.",ckb:"بابەتەکە بنووسە، پاشان پرۆمپتەکە کۆپی بکە بۆ ChatGPT یان Gemini.",ar:"اكتب الموضوع، ثم انسخ الموجّه إلى ChatGPT أو Gemini."},
- s1A:{en:"Type the topic. AI writes the poster for you.",ckb:"بابەتەکە بنووسە. AI پۆستەرەکەت بۆ دەنووسێت.",ar:"اكتب الموضوع. يكتب الذكاء الاصطناعي الملصق لك."},
+ s1Tm:{en:"Copy the prompt",ckb:"پرۆمپتەکە کۆپی بکە",ar:"انسخ الموجّه"},
+ s1M:{en:"Send it to ChatGPT or Gemini.",ckb:"بینێرە بۆ ChatGPT یان Gemini.",ar:"أرسله إلى ChatGPT أو Gemini."},
+ s1A:{en:"AI writes it for you.",ckb:"AI بۆت دەنووسێت.",ar:"يكتبه الذكاء الاصطناعي لك."},
  topic:{en:"Topic",ckb:"بابەت",ar:"الموضوع"},
  topicPh:{en:"e.g. Sherko Bekas",ckb:"بۆ نموونە: شێرکۆ بێکەس",ar:"مثال: شيركو بيكس"},
  plang:{en:"Poster language",ckb:"زمانی پۆستەر",ar:"لغة الملصق"},
- mManual:{en:"Copy & paste",ckb:"کۆپی و پەیست",ar:"نسخ ولصق"},
+ mManual:{en:"Manual",ckb:"دەستی",ar:"يدوي"},
  mAuto:{en:"Automatic",ckb:"خۆکار",ar:"تلقائي"},
  copyP:{en:"Copy prompt",ckb:"کۆپیکردنی پرۆمپت",ar:"نسخ الموجّه"},
  copiedMsg:{en:"Copied. Paste it in ChatGPT or Gemini.",ckb:"کۆپی کرا. لە ChatGPT یان Gemini پەیستی بکە.",ar:"تم النسخ. الصقه في ChatGPT أو Gemini."},
@@ -1493,8 +1496,8 @@ Object.assign(STR,{
  badFmt:{en:"Could not read it. Copy the whole AI answer again.",ckb:"نەخوێندرایەوە. هەموو وەڵامی AI دووبارە کۆپی بکە.",ar:"تعذّرت قراءته. انسخ إجابة الذكاء الاصطناعي كاملة مرة أخرى."},
  gen:{en:"Creating…",ckb:"دروست دەکرێت…",ar:"جارٍ الإنشاء…"},
  aiSlow:{en:"AI took too long. Try again.",ckb:"AI زۆری خایاند. دووبارە هەوڵ بدەرەوە.",ar:"استغرق الذكاء الاصطناعي وقتاً طويلاً. حاول مرة أخرى."},
- aiFail:{en:"AI failed. Try Copy & paste.",ckb:"AI سەرکەوتوو نەبوو. کۆپی و پەیست تاقی بکەرەوە.",ar:"فشل الذكاء الاصطناعي. جرّب النسخ واللصق."},
- aiNoSetup:{en:"AI is not ready yet. Use Copy & paste.",ckb:"AI هێشتا ئامادە نییە. کۆپی و پەیست بەکاربهێنە.",ar:"الذكاء الاصطناعي غير جاهز بعد. استخدم النسخ واللصق."},
+ aiFail:{en:"AI failed. Try Manual.",ckb:"AI سەرکەوتوو نەبوو. دەستی تاقی بکەرەوە.",ar:"فشل الذكاء الاصطناعي. جرّب اليدوي."},
+ aiNoSetup:{en:"AI is not ready yet. Use Manual.",ckb:"AI هێشتا ئامادە نییە. دەستی بەکاربهێنە.",ar:"الذكاء الاصطناعي غير جاهز بعد. استخدم اليدوي."},
  aiNoSub:{en:"Automatic needs an active subscription.",ckb:"خۆکار پێویستی بە بەشداربوونی چالاکە.",ar:"الوضع التلقائي يتطلب اشتراكاً فعّالاً."},
  clipEmpty:{en:"Clipboard is empty.",ckb:"کلیپبۆرد بەتاڵە.",ar:"الحافظة فارغة."},
  clipBlocked:{en:"Can't paste here. Press and hold the box, then Paste.",ckb:"نەتوانرا پەیست بکرێت. پەنجە لەسەر سندوقەکە ڕابگرە و Paste هەڵبژێرە.",ar:"تعذّر اللصق. اضغط مطولاً على المربع ثم اختر لصق."},
@@ -2667,7 +2670,7 @@ function statics(){
  document.querySelector('[data-t="pv"]').innerHTML='<span class="tab-ic">'+ic("eye")+'</span><span class="tab-t">'+T("tLive")+'</span>';
 }
 function render(){
- document.body.dataset.view=view;
+ document.body.dataset.view=view;document.documentElement.dataset.view=view;
  statics();
  $("ed").innerHTML=view=="home"?homeUI():view=="edit"?editUI():"";
  renderLive();
@@ -2768,7 +2771,7 @@ function scalePreview(el,wrap,stage){
  const W=parseInt(el.style.width),H=parseInt(el.style.height),desk=innerWidth>=900;
  const top=$("top").offsetHeight,nav=desk?0:$("nav").offsetHeight;
  const sh=(!desk&&$("adj"))?$("adj").offsetHeight+12:0;
- const availH=Math.max(160,innerHeight-top-nav-sh-(desk?40:24)),availW=Math.max(100,wrap.clientWidth-4);
+ const availH=Math.max(160,(desk&&view=="edit"?($("pv").clientHeight||innerHeight-top):innerHeight-top)-nav-sh-(desk?40:24)),availW=Math.max(100,wrap.clientWidth-4);
  wrap.style.height=availH+"px";
  const sc=Math.min(availW/W,availH/H);
  stage.style.width=W*sc+"px";stage.style.height=H*sc+"px";
@@ -2913,14 +2916,14 @@ function openUR(){if($("ur"))return;
  const spark='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2l1.7 4.3L18 8l-4.3 1.7L12 14l-1.7-4.3L6 8l4.3-1.7L12 2z"/></svg>';
  o.innerHTML='<header class="ur-top"><div class="ur-top-in"><span class="ur-mark">'+ic("upload")+'</span><div class="ur-ttl"><b>'+e(T("create"))+'</b><small>'+e(T("createSub"))+'</small></div><button type="button" id="urc" class="ur-close" aria-label="Close">'+ic("x")+'</button></div></header>'
  +'<main class="ur-main"><div class="ur-wrap">'
- +'<div class="ur-modes" id="aiModes" role="tablist"><button type="button" data-mode="paste" class="on" role="tab"><span>'+e(T("mManual"))+'</span></button><button type="button" data-mode="ai" role="tab"><span>'+e(T("mAuto"))+'</span><small class="ur-beta">'+e(T("beta"))+'</small></button></div>'
- +'<section class="ur-card"><div class="ur-step"><span class="ur-n">1</span><div class="ur-st"><b>'+e(T("s1T"))+'</b><small data-m="paste">'+e(T("s1M"))+'</small><small data-m="ai">'+e(T("s1A"))+'</small></div></div>'
+ +'<div class="ur-modes" id="aiModes" role="tablist"><button type="button" data-mode="ai" role="tab"><span>'+e(T("mAuto"))+'</span><small class="ur-beta">'+e(T("beta"))+'</small></button><button type="button" data-mode="paste" class="on" role="tab"><span>'+e(T("mManual"))+'</span></button></div>'
+ +'<section class="ur-card"><div class="ur-step"><span class="ur-n">1</span><div class="ur-st"><b data-m="paste">'+e(T("s1Tm"))+'</b><b data-m="ai">'+e(T("s1T"))+'</b><small data-m="paste">'+e(T("s1M"))+'</small><small data-m="ai">'+e(T("s1A"))+'</small></div></div>'
  +'<label class="ur-f"><span>'+e(T("topic"))+'</span><input id="aiT" type="text" dir="auto" maxlength="200" placeholder="'+e(T("topicPh"))+'" autocomplete="off" enterkeyhint="done"></label>'
  +'<div class="ur-f"><span>'+e(T("plang"))+'</span><div class="ai-row" id="aiL" role="group"><button type="button" data-v="en">English</button><button type="button" data-v="ckb">کوردی</button><button type="button" data-v="ar">العربية</button></div></div>'
  +'<button type="button" class="pri ur-act" id="aiC" data-m="paste">'+ic("copy")+'<span>'+e(T("copyP"))+'</span></button>'
  +'<button type="button" class="pri ur-act" id="aiGo" data-m="ai">'+spark+'<span>'+e(T("genAI"))+'</span></button>'
  +'<p class="ur-status" id="aiS" role="status" aria-live="polite"></p><textarea id="aiV" readonly dir="ltr" spellcheck="false" hidden></textarea></section>'
- +'<section class="ur-card ur-editor" data-m="paste"><div class="ur-step"><span class="ur-n">2</span><div class="ur-st"><b>'+e(T("s2T"))+'</b><small>'+e(T("s2S"))+'</small></div></div>'
+ +'<section class="ur-card ur-editor" data-m="paste"><div class="ur-step"><span class="ur-n">2</span><div class="ur-st"><b>'+e(T("s2T"))+'</b></div></div>'
  +'<div class="ur-bar"><div class="ur-tools"><button type="button" id="urp">'+ic("doc")+'<span>'+e(T("pasteB"))+'</span></button><button type="button" id="urk">'+ic("trash")+'<span>'+e(T("clearB"))+'</span></button></div><span class="ur-meta" id="urn"></span></div>'
  +'<textarea id="urt" dir="auto" spellcheck="false" placeholder="'+e(T("pastePh"))+'"></textarea></section>'
  +'<p class="uf-warn ur-warn" id="urw" hidden>'+e(T("repWarn"))+'</p>'
