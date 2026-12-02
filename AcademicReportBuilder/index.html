@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Report Builder</title>
-<script>window.APP_VERSION="1.59";</script>
+<script>window.APP_VERSION="1.61";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#143a7b"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Report"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&family=Scheherazade+New:wght@400;700&family=Vazirmatn:wght@400;700&display=swap">
@@ -14,7 +14,7 @@ window.__abLib=function(n){var U={jspdf:"https://cdnjs.cloudflare.com/ajax/libs/
   s.onload=function(){clearTimeout(t);ok()?res(true):rej(new Error(n))};s.onerror=function(){clearTimeout(t);s.remove();rej(new Error(n))};document.head.appendChild(s)})};
  return window.__abLP[n]=once(true).catch(function(){return once(false)}).catch(function(x){delete window.__abLP[n];throw x})};
 addEventListener("load",function(){setTimeout(function(){window.__abLib("jspdf").catch(function(){})},1500)});</script>
-<script src="/codes.js?v=159"></script>
+<script src="/codes.js?v=161"></script>
 <style>
 :root{--bg:#fff;--fg:#0f2a52;--card:#fff;--bd:#c9d6ea;--ac:#143a7b;--yl:#d8bb74;--gd:#b8923a;--dc:#143a7b;--dk:#8b0000;--mut:#51627f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root.never{--bg:#17181a;--fg:#ececec;--card:#232528;--bd:#3d4046;--ac:#ff9a9a;--mut:#a0a5ad}}
@@ -504,6 +504,151 @@ html[dir="rtl"] .hv-tx{text-align:right}
 #isheet .sh-done{flex:1 1 0;min-width:0;min-height:46px;border-radius:11px;font-size:15px;font-weight:700}
 #doc .bd [data-pi]{cursor:pointer}#doc .bd [data-pi]:active{background:rgba(216,187,116,.25)}
 @media print{#doc .bd [data-pi]:active{background:none!important}}
+
+/* ===================== V1.60 editor redesign: INFO · PAGE · DESIGN ===================== */
+#ed{--e-bd:#dbe3ef;--e-soft:#f3f6fb;--e-ink:#1d2b45;--e-r:16px}
+#ed .ep{display:flex;flex-direction:column;gap:14px;max-width:760px;margin:0 auto}
+#ed .ec{background:#fff;border:1px solid var(--e-bd);border-radius:var(--e-r);box-shadow:0 1px 2px rgba(15,42,82,.04),0 6px 18px rgba(15,42,82,.05);padding:16px;margin:0;min-width:0}
+#ed .ec-h{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+#ed .ec-i{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#eef3fb;color:var(--ac)}
+#ed .ec-i .ic{width:19px;height:19px}
+#ed .ec-t{min-width:0}#ed .ec-t h3{margin:0;font-size:16px;line-height:1.3;font-weight:750;color:var(--e-ink)}
+#ed .ec-t p{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--mut)}
+#ed .ec-b{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* fields */
+#ed .ef{display:flex;flex-direction:column;gap:6px;margin:0;color:inherit;font-size:inherit;min-width:0}
+#ed .ef-l,#ed .er-l{display:block;margin:0;font-size:13px;font-weight:650;line-height:1.35;color:#33415c;letter-spacing:0;text-transform:none}
+#ed .ec input[type=text],#ed .ec textarea{width:100%;box-sizing:border-box;min-height:46px;margin:0;padding:11px 13px;border:1.5px solid #cfd9e8;border-radius:11px;background:#fff;color:var(--e-ink);line-height:1.5;transition:border-color .15s,box-shadow .15s}
+#ed .ec textarea{min-height:88px;resize:vertical}
+#ed .ec textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px!important;line-height:1.55;background:#f8fafc}
+#ed .ec input[type=text]:focus,#ed .ec textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(20,58,123,.14)}
+#ed .ef-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:560px){#ed .ef-grid{grid-template-columns:1fr 1fr}#ed .ef-grid .ef-wide{grid-column:1/-1}}
+/* setting rows + segmented choices */
+#ed .er{display:flex;flex-direction:column;gap:8px;min-width:0}
+#ed .er+.er{padding-top:14px;border-top:1px solid #edf1f7}
+#ed .er-h{margin:0;font-size:12px;line-height:1.5;color:var(--mut)}
+#ed .eg{display:flex;gap:4px;padding:4px;margin:0;border-radius:12px;background:var(--e-soft);border:1px solid #e3e9f3;min-width:0}
+#ed .eg>button{flex:1 1 0;min-width:0;min-height:40px;margin:0;padding:6px 8px;border:0;border-radius:9px;background:transparent;color:#3b4a66;font-size:13px;font-weight:650;line-height:1.25;white-space:normal;text-align:center;justify-content:center;box-shadow:none;transition:background .15s,color .15s}
+#ed .eg>button:not(.on):active{background:#e3eaf5}
+#ed .eg>button.on{background:var(--ac);color:#fff;box-shadow:0 1px 4px rgba(15,42,82,.25)}
+#ed .eg.eg-2,#ed .eg.eg-3{display:grid;grid-template-columns:1fr 1fr}
+@media(min-width:520px){#ed .eg.eg-3{grid-template-columns:repeat(3,1fr)}}
+#ed .eg.eg-n>button{white-space:nowrap;padding:6px 2px}#ed .eg.eg-wrap{flex-wrap:wrap}#ed .eg.eg-wrap>button{flex:1 0 40px}
+/* switches */
+#ed .etg{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;margin:0;padding:8px 12px;border:1.5px solid #e1e8f2;border-radius:12px;background:#fff;color:var(--e-ink);font-size:13.5px;font-weight:650;line-height:1.35;text-align:start;box-shadow:none}
+#ed .etg .sw{position:relative;flex:none;width:42px;height:24px;border-radius:999px;background:#c9d6ea;transition:background .2s}
+#ed .etg .sw i{position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .2s}
+#ed .etg.is-on{border-color:#b9cbe6;background:#f6f9fe}#ed .etg.is-on .sw{background:var(--ac)}#ed .etg.is-on .sw i{inset-inline-start:21px;background:var(--yl)}
+#ed .etg-t{min-width:0}
+#ed .etg+.er-h{margin-top:-8px;padding-inline:4px}
+/* inside content blocks the switches are light, so cards stay calm */
+#ed .bk-b .etg{min-height:38px;padding:4px 2px;border:0;background:transparent;font-size:13px;color:#47587a}#ed .bk-b .etg.is-on{background:transparent}#ed .bk-b .etg .sw{width:36px;height:21px}#ed .bk-b .etg .sw i{width:15px;height:15px}#ed .bk-b .etg.is-on .sw i{inset-inline-start:18px}
+/* buttons */
+#ed .eb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:0;padding:8px 16px;border:1.5px solid #cfd9e8;border-radius:12px;background:#fff;color:var(--ac);font-size:14.5px;font-weight:700;cursor:pointer;box-sizing:border-box}
+#ed .eb .ic{width:18px;height:18px}
+#ed .eb.pri,#ed .eb-pri{background:var(--yl);border-color:#b8923a;color:#0f2a52}
+#ed .eb-del{color:#a11b32;border-color:#e3b4bc;background:#fff}
+#ed .eb-add{width:100%;border-style:dashed;background:var(--e-soft)}
+#ed .eb-ghost{width:100%;background:var(--e-soft);border-color:#e1e8f2;font-size:13.5px}
+/* tabs */
+#ed .content-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:760px;margin:0 auto 16px;padding:5px;border-radius:16px;background:#eef2f8;border:1px solid var(--e-bd)}
+#ed .content-tabs button{flex-direction:row;gap:7px;min-height:48px;margin:0;padding:6px;border:0;border-radius:12px;background:transparent;color:#47587a;font-size:14px;font-weight:750;letter-spacing:.04em;box-shadow:none}
+#ed .content-tabs button .ic{width:18px;height:18px}
+#ed .content-tabs button.on{background:var(--ac);color:#fff;box-shadow:0 3px 10px rgba(15,42,82,.25)}#ed .content-tabs button.on .ic{color:var(--yl)}
+@media(max-width:360px){#ed .content-tabs button{font-size:12.5px;gap:5px}#ed .content-tabs button .ic{width:16px;height:16px}}
+#ed>button[data-a="home"]{min-height:40px;margin:0 0 12px!important;padding:6px 14px 6px 10px;border-radius:12px;font-weight:700}
+/* students + logo */
+#ed .stu-list{display:flex;flex-direction:column;gap:8px}#ed .stu-list:empty{display:none}
+#ed .stu-row{display:flex;gap:8px;margin:0}#ed .stu-row input{flex:1;min-width:0}
+#ed .ec .stu-del{flex:none;width:46px;min-width:46px;height:46px;min-height:46px;padding:0;border-radius:11px}
+#ed .lg-row,#ed .im-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#ed .lg-prev,#ed .im-prev{flex:none;width:76px;height:76px;display:grid;place-items:center;border:1.5px dashed #c5d2e6;border-radius:14px;background:var(--e-soft);color:#8b99b3;overflow:hidden}
+#ed .im-prev{width:108px}
+#ed .lg-prev img,#ed .im-prev img{display:block;max-width:100%;max-height:100%;margin:0;object-fit:contain}
+#ed .lg-prev .ic,#ed .im-prev .ic{width:28px;height:28px}
+#ed .lg-act{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+#ed label.eb{margin:0}
+/* design tab */
+#ed .ds{display:contents}
+#ed .cv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#ed .cv-opt{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;height:auto;margin:0;padding:10px 4px;border:1.5px solid #dbe3ef;border-radius:13px;background:#fff;color:var(--e-ink)}
+#ed .cv-opt b{font-size:12.5px;line-height:1.25;color:var(--e-ink);text-align:center}#ed .cv-opt small{font-size:10.5px;line-height:1.3;color:var(--mut);text-align:center}
+#ed .cv-opt.on{border:2px solid var(--ac);background:#f5f8fd;box-shadow:0 0 0 3px rgba(20,58,123,.1)}
+#ed .ds-pick{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 14px}#ed .ds-pre{gap:8px}#ed .ds-hex{grid-column:2;justify-self:start}
+#ed .ds-dot{width:36px;min-width:36px;height:36px;min-height:36px}
+#ed .ds-row{min-height:46px}#ed .ds-row+.ds-row{border-top:1px solid #edf1f7;margin-top:0;padding-top:12px}
+#ed .fo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:-6px}
+@media(min-width:520px){#ed .fo-grid{grid-template-columns:repeat(3,1fr)}}
+#ed .fo{flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;height:auto;margin:0;padding:8px 6px;border:1.5px solid #dbe3ef;border-radius:12px;background:#fff;color:var(--e-ink)}
+#ed .fo-s{font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#ed .fo small{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;font-size:11.5px;font-weight:650;color:var(--mut);line-height:1.2;text-align:center}
+#ed .fo.on{border:2px solid var(--ac);background:#f5f8fd;box-shadow:0 0 0 3px rgba(20,58,123,.1)}#ed .fo.on small{color:var(--ac)}
+/* page list */
+#ed .pl{display:flex;flex-direction:column;gap:10px}
+#ed .pl-row{display:flex;align-items:center;gap:4px;margin:0;padding:0 6px 0 0;border:1px solid var(--e-bd);border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(15,42,82,.04);overflow:hidden}
+html[dir="rtl"] #ed .pl-row{padding:0 0 0 6px}
+#ed .pl-row .pn{flex:1;min-width:0;min-height:68px;display:flex;align-items:center;gap:12px;margin:0;padding:10px 4px 10px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:start}
+html[dir="rtl"] #ed .pl-row .pn{padding:10px 12px 10px 4px}
+#ed .pl-row .pn:active{background:#f5f8fd}
+#ed .pl-row .pn>b{flex:none;width:32px;height:32px;border-radius:10px;background:var(--ac);color:var(--yl);font-size:14px;display:grid;place-items:center}
+#ed .pl-row .pn>span{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+#ed .pl-t{display:block;font-size:15px;font-weight:700;color:var(--e-ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ed .pl-row .pn small{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;color:var(--mut);font-size:12px}
+#ed .pl-k{display:inline-block;padding:1px 8px;border-radius:999px;background:#eef3fb;color:var(--ac);font-weight:700;font-size:11px}
+#ed .pl-n{display:inline}
+#ed .pl-go{flex:none;color:#9aa8c4;display:grid;font-style:normal}#ed .pl-go .ic{width:18px;height:18px}
+html[dir="rtl"] #ed .pl-go .ic,html[dir="rtl"] #ed .pe-back .ic{transform:scaleX(-1)}
+#ed .pl-act{flex:none;display:flex;align-items:center;gap:2px;padding:0;border:0;background:transparent}
+#ed .pl-act button{width:38px;min-width:38px;height:38px;min-height:38px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;color:var(--ac)}
+#ed .pl-act button:disabled{opacity:.3}
+#ed .pl-act .dng{color:#a11b32}
+#ed .pl-act button[data-arm],#ed .bk-a button[data-arm]{width:auto;padding:0 10px;background:#a11b32;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:480px){#ed .pl-go{display:none}#ed .pl-act button{width:34px;min-width:34px}}
+#ed .pl-foot{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:520px){#ed .pl-foot{grid-template-columns:1fr 1fr}}
+#ed .ep-hint,#ed .ep-empty{margin:0;text-align:center;color:var(--mut);font-size:12.5px}
+#ed .ep-empty{padding:18px;border:1.5px dashed var(--e-bd);border-radius:14px;background:#fff}
+/* page editor */
+#ed .pc{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#ed .pe-top{position:sticky;top:64px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;background:var(--bg)}
+#ed .pe-back{min-height:42px;padding:6px 14px 6px 10px}
+#ed .pe-pos{font-size:12.5px;font-weight:700;color:var(--mut);padding:6px 12px;border-radius:999px;background:var(--e-soft)}
+#ed .pe-head{display:flex;flex-direction:column;gap:12px}
+#ed .pe-set{border:1px solid #e3e9f3;border-radius:13px;background:var(--e-soft);overflow:hidden}
+#ed .pe-set summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;cursor:pointer;color:inherit}
+#ed .pe-set summary::-webkit-details-marker{display:none}
+#ed .pe-set summary .ec-i{width:34px;height:34px;background:#fff}
+#ed .pe-st{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}#ed .pe-st b{font-size:14px;color:var(--e-ink)}#ed .pe-st small{display:flex;gap:6px;font-size:12px;color:var(--mut)}
+#ed .pe-ch{display:grid;color:var(--ac);transition:transform .2s;font-style:normal}#ed .pe-set[open] .pe-ch{transform:rotate(180deg)}
+#ed .pe-sb{display:flex;flex-direction:column;gap:14px;padding:14px 12px;border-top:1px solid #e3e9f3;background:#fff}
+#ed .chk-row{display:flex;align-items:flex-start;gap:12px;margin:0;padding:12px;border:1.5px solid #e1e8f2;border-radius:12px;background:#fff;cursor:pointer;color:inherit}
+#ed .chk-row input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:42px;height:24px;margin:1px 0 0;border-radius:999px;background:#c9d6ea;cursor:pointer;transition:background .2s}
+#ed .chk-row input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .2s}
+#ed .chk-row input:checked{background:var(--ac)}#ed .chk-row input:checked::after{inset-inline-start:21px;background:var(--yl)}
+#ed .chk-row span{display:flex;flex-direction:column;gap:3px}#ed .chk-row b{font-size:13.5px;color:var(--e-ink)}#ed .chk-row small{font-size:12px;line-height:1.45;color:var(--mut)}
+/* content blocks */
+#ed .bk-list{display:flex;flex-direction:column;gap:12px}
+#ed .pc .bl.blk{margin:0;padding:0;border:1px solid var(--e-bd);border-inline-start:4px solid var(--ac);border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(15,42,82,.04),0 4px 14px rgba(15,42,82,.04);overflow:hidden}
+#ed .bk-h{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px 6px 12px;background:#f8fafd;border-bottom:1px solid #edf1f7}
+#ed .bk-ic{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#fff;border:1px solid #e3e9f3;color:var(--ac)}#ed .bk-ic .ic{width:16px;height:16px}
+#ed .bk-t{flex:1;min-width:0;font-size:14px;font-weight:750;color:var(--e-ink)}
+#ed .bk-a{flex:none;display:flex;gap:2px}
+#ed .bk-a button{width:38px;min-width:38px;height:38px;min-height:38px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;color:var(--ac)}
+#ed .bk-a button:active{background:#e8eef8}#ed .bk-a .dng{color:#a11b32}
+#ed .bk-a .ic{width:18px;height:18px}
+#ed .bk-b{display:flex;flex-direction:column;gap:14px;padding:12px}
+#ed .bk-b .ef input[type=text],#ed .bk-b textarea,#ed .bk-b input[type=text]{width:100%;box-sizing:border-box;min-height:46px;margin:0;padding:11px 13px;border:1.5px solid #cfd9e8;border-radius:11px;background:#fff;color:var(--e-ink);line-height:1.5}
+#ed .bk-b textarea{min-height:88px;resize:vertical}
+#ed .bk-b textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px!important;line-height:1.55;background:#f8fafc}
+#ed .bk-b input[type=text]:focus,#ed .bk-b textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(20,58,123,.14)}
+/* add-content panel: in the flow, never floating over the blocks */
+#ed .pe-add .addbar{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+@media(min-width:620px){#ed .pe-add .addbar{grid-template-columns:repeat(8,1fr)}}
+#ed .pe-add .addbar button,#ed .pe-add .addbar .ab{width:100%;min-width:0;min-height:68px;margin:0;padding:8px 4px;flex-direction:column;gap:6px;border:1.5px solid #dbe3ef;border-radius:12px;background:var(--e-soft);color:var(--ac);font-size:11.5px;font-weight:700;line-height:1.2;text-align:center}
+#ed .pe-add .addbar button:active,#ed .pe-add .addbar .ab:active{background:#e3eaf5}
+#ed .pe-add .addbar .ic{width:20px;height:20px}
+#ed .ec button:focus-visible,#ed .content-tabs button:focus-visible,#ed .pn:focus-visible,#ed .pe-set summary:focus-visible{outline:3px solid rgba(20,58,123,.3);outline-offset:2px}
+@media(min-width:900px){#ed .pe-top{top:0}}
 </style><style id="wmcss">
 /* Watermark: a background layer on the live view only (#doc). Export builds its own off-screen container, so downloaded files stay clean. */
 #doc .page{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22794%22 height=%221123%22 viewBox=%220 0 794 1123%22%3E%3Cg transform=%22rotate(-30 397 303)%22 text-anchor=%22middle%22 fill=%22%23143a7b%22 fill-opacity=%22.085%22%3E%3Ctext x=%22397%22 y=%22299%22 font-family=%22Arial,Helvetica,sans-serif%22 font-weight=%22700%22 font-size=%2244%22 letter-spacing=%221%22%3ECopyRight DevMuhamad.com%3C/text%3E%3Ctext x=%22397%22 y=%22343%22 font-family=%22'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,Arial,sans-serif%22 font-weight=%22700%22 font-size=%2228%22 direction=%22rtl%22 unicode-bidi=%22embed%22%3E%D8%A6%DB%95%D9%85 watermark %D9%80%D9%80%DB%95 %D9%84%DB%95 %D8%AF%D8%A7%D8%A8%DB%95%D8%B2%D8%A7%D9%86%D8%AF%D9%86 %D9%84%D8%A7%D8%AF%DB%95%D8%AF%D8%B1%DB%8E%D8%AA%3C/text%3E%3C/g%3E%3Cg transform=%22rotate(-30 397 820)%22 text-anchor=%22middle%22 fill=%22%23143a7b%22 fill-opacity=%22.085%22%3E%3Ctext x=%22397%22 y=%22816%22 font-family=%22Arial,Helvetica,sans-serif%22 font-weight=%22700%22 font-size=%2244%22 letter-spacing=%221%22%3ECopyRight DevMuhamad.com%3C/text%3E%3Ctext x=%22397%22 y=%22860%22 font-family=%22'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,Arial,sans-serif%22 font-weight=%22700%22 font-size=%2228%22 direction=%22rtl%22 unicode-bidi=%22embed%22%3E%D8%A6%DB%95%D9%85 watermark %D9%80%D9%80%DB%95 %D9%84%DB%95 %D8%AF%D8%A7%D8%A8%DB%95%D8%B2%D8%A7%D9%86%D8%AF%D9%86 %D9%84%D8%A7%D8%AF%DB%95%D8%AF%D8%B1%DB%8E%D8%AA%3C/text%3E%3C/g%3E%3C/svg%3E");background-repeat:no-repeat;background-position:0 0;background-size:794px 1123px}
@@ -526,6 +671,111 @@ html[dir="rtl"] .hv-tx{text-align:right}
 .uf-warn{margin:10px 2px;font-size:14px;color:#8a5a00;font-weight:700}
 #upf .uf-go{width:100%;min-height:48px;border-radius:10px;font-size:16px}
 .xsw{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0 0}.xsw a{display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;border:1.5px solid var(--bd);border-radius:999px;background:var(--card,#fff);color:var(--ac);font-weight:700;font-size:13px;text-decoration:none}
+
+/* ===================== V1.60 home · Create Report · Upload ===================== */
+html.ov-lock,html.ov-lock body{overflow:hidden!important}
+/* home */
+.hv-hero p{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:var(--mut)}
+.langsw{padding:4px;gap:4px;border-radius:14px;background:#eef2f8;border:1px solid #dbe3ef;margin-bottom:16px}
+.langsw button{min-height:40px;border:0;border-radius:10px;background:transparent;color:#47587a}
+.langsw button.on{background:var(--ac);color:#fff;box-shadow:0 2px 8px rgba(15,42,82,.25)}
+.hv-card.hv-pri{background:linear-gradient(135deg,#143a7b 0%,#1d4f9e 100%);border-bottom-color:var(--yl);box-shadow:0 10px 24px rgba(20,58,123,.28)}
+.hv-card.hv-pri .hv-ic{background:var(--yl);color:#0f2a52}
+.hv-tx small{display:block}
+.hv-cur{display:flex!important;flex-direction:column;gap:1px;min-width:0}
+.hv-cur .utx,.hv-cur .utx-u{display:block;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hv-cur .hv-pg{display:block;color:var(--yl)}
+.hv-card[data-a="help"] .hv-cur .utx{color:var(--ac)}
+/* Create Report */
+#ur .ur-main{padding:14px 14px 18px}
+#ur .ur-wrap{gap:14px;min-height:0}
+#ur .ur-modes{margin:0;padding:4px;gap:4px;border-radius:14px;background:#e9eef6;border:1px solid #dbe3ef}
+#ur .ur-modes button{border:0;border-radius:10px;background:transparent;color:#47587a;min-height:42px}
+#ur .ur-modes button.on{background:var(--ac);color:#fff;box-shadow:0 2px 8px rgba(15,42,82,.25)}
+#ur .ur-card{display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,42,82,.04),0 6px 18px rgba(15,42,82,.05)}
+#ur .ur-step{display:flex;align-items:flex-start;gap:12px}
+#ur .ur-n{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--ac);color:var(--yl);font-weight:800;font-size:15px}
+#ur .ur-st{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+#ur .ur-st b{font-size:16px;line-height:1.3;color:#1d2b45}
+#ur .ur-st small{font-size:12.5px;line-height:1.5;color:var(--mut)}
+#ur .ur-f{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0}
+#ur .ur-f>span{font-size:13px;font-weight:650;color:#33415c;text-transform:none;letter-spacing:0}
+#ur .ur-f input{width:100%;box-sizing:border-box;min-height:46px;margin:0;padding:10px 13px;border:1.5px solid #cfd9e8;border-radius:11px;background:#fff;color:#0f2a52;font-weight:500;text-align:start}
+#ur .ur-f input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(20,58,123,.14)}
+#ur .ur-two{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:560px){#ur .ur-two{grid-template-columns:150px 1fr}}
+#ur .ai-row{display:flex;gap:4px;padding:4px;border-radius:12px;background:#f3f6fb;border:1px solid #e3e9f3}
+#ur .ai-row button{flex:1;min-height:38px;border:0;border-radius:9px;background:transparent;color:#3b4a66;font-weight:700;font-size:13.5px}
+#ur .ai-row button.on{background:var(--ac);color:#fff;box-shadow:0 1px 4px rgba(15,42,82,.25)}
+#ur .ur-act{width:100%;min-height:50px;margin:0;border-radius:12px;font-size:15.5px;font-weight:800;gap:8px}
+#ur .ur-act.ur-confirm,#ur .ur-go.ur-confirm{background:#a11b32;border-color:#a11b32;color:#fff}
+#ur .ur-status{margin:0;min-height:0;font-size:13px;line-height:1.5}#ur .ur-status:empty{display:none}
+#ur #aiV{min-height:150px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:#f4f6fa;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+#ur .ur-editor{flex:1;min-height:320px}
+#ur .ur-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;flex-wrap:wrap}
+#ur .ur-meta{margin:0;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+#ur #urt{flex:1;min-height:220px;margin:0}
+#ur .ur-warn{margin:0}
+#ur .ur-foot button:disabled,#ur .ur-act:disabled{opacity:.6;cursor:wait}
+@media(max-width:380px){#ur .ur-foot-in{flex-direction:row}#ur .ur-cancel{flex:0 0 auto}}
+/* Upload */
+#upf .uf-pick.dis{opacity:.55;pointer-events:none}
+#upf .uf-sheet.drag{box-shadow:0 0 0 4px var(--yl) inset}
+#upf .uf-ok{margin:6px 0 10px}#upf .uf-ok .utx{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+#upf .uf-ok small{display:flex;gap:0}#upf .uf-ok small span{font-size:13px;font-weight:600}
+#upf .uf-warn{margin:0 2px 10px;padding:10px 12px;border-radius:10px;background:#fff8e6;border:1px solid #e8d9a8;font-weight:600;font-size:13px;line-height:1.5}
+#upf .uf-st:empty{display:none}
+/* ===================== V1.60 Live edit sheet ===================== */
+#isheet{background:transparent!important;pointer-events:none}
+#isheet .sh-in{pointer-events:auto;max-width:620px;max-height:62%;border-radius:20px 20px 0 0;background:#fff;box-shadow:0 -12px 40px rgba(15,42,82,.28),0 0 0 1px rgba(15,42,82,.06);animation:shUp .18s ease-out}
+@keyframes shUp{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#isheet .sh-in{animation:none}}
+#isheet.kb .sh-in{max-height:100%;border-radius:14px 14px 0 0}
+#isheet .sh-grab{flex:none;width:40px;height:5px;margin:8px auto 0;border-radius:3px;background:#d3dbe8}
+#isheet.kb .sh-grab{display:none}
+#isheet .sh-hd{gap:10px;padding:6px 12px 10px 14px;background:#fff;border-bottom:1px solid #edf1f7;color:#1d2b45}
+#isheet .sh-ic{width:34px;height:34px;border-radius:10px;background:#eef3fb;color:var(--ac)}
+#isheet .sh-hd b{font-size:16px;font-weight:750;color:#1d2b45}
+#isheet .sh-x{width:38px;min-width:38px;height:38px;min-height:38px;border:1px solid #dbe3ef;border-radius:11px;background:#fff;color:#47587a}
+#isheet .sh-bd{gap:10px;padding:14px;overscroll-behavior:contain}
+#isheet .sh-lb{margin:4px 0 -2px;font-size:12.5px;font-weight:650;letter-spacing:0;text-transform:none;color:#33415c}
+#isheet .sh-lb:first-child{margin-top:0}
+#isheet input[type=text],#isheet textarea{border:1.5px solid #cfd9e8;border-radius:11px;color:#1d2b45}
+#isheet textarea{min-height:96px;resize:none;overscroll-behavior:contain}
+#isheet textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px!important;background:#f8fafc}
+#isheet input[type=text]:focus,#isheet textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(20,58,123,.14)}
+#isheet .sh-hint{font-size:12px;color:var(--mut);margin-top:-4px}
+#isheet .sh-seg{gap:4px;padding:4px;border:1px solid #e3e9f3;border-radius:12px;background:#f3f6fb}
+#isheet .sh-seg button{min-height:40px;border-radius:9px;background:transparent;color:#3b4a66;font-size:13px;font-weight:650}
+#isheet .sh-seg button.on{background:var(--ac);color:#fff;box-shadow:0 1px 4px rgba(15,42,82,.25)}
+#isheet .sh-tog{border-radius:12px;border-color:#e1e8f2;font-size:13.5px}
+#isheet .sh-tog .sh-chk{width:42px;height:24px;border:0;border-radius:999px;background:#c9d6ea;transition:background .2s}
+#isheet .sh-tog .sh-chk:after{content:"";position:absolute;top:3px;inset-inline-start:3px;left:auto;width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:none;transition:inset-inline-start .2s}
+#isheet .sh-tog.on{background:#f6f9fe;border-color:#b9cbe6}
+#isheet .sh-tog.on .sh-chk{background:var(--ac)}#isheet .sh-tog.on .sh-chk:after{inset-inline-start:21px;background:var(--yl)}
+#isheet .sh-btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px}
+#isheet .sh-btn .ic{width:18px;height:18px}
+#isheet .sh-img{display:flex;align-items:center;gap:12px}
+#isheet .sh-img img,#isheet .sh-img-ph{flex:none;width:76px;height:56px;border-radius:10px;object-fit:cover;border:1px solid #dbe3ef;background:#f3f6fb}
+#isheet .sh-img-ph{display:grid;place-items:center;color:#8b99b3}
+#isheet .sh-img .sh-btn{flex:1}
+#isheet .sh-stu{display:flex;flex-direction:column;gap:8px}
+#isheet .stu-row{display:flex;gap:8px;margin:0}#isheet .stu-row input{flex:1;min-width:0}
+#isheet .sh-ft{gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #edf1f7}
+#isheet.kb .sh-ft{padding-bottom:10px}
+#isheet .sh-tools{display:flex;gap:2px;padding:3px;border:1px solid #e3e9f3;border-radius:13px;background:#f3f6fb}
+#isheet .sh-tools .sh-ib{flex:none;width:42px;height:42px;min-height:42px;border:0;border-radius:10px;background:transparent}
+#isheet .sh-tools .sh-ib:active{background:#e3eaf5}
+#isheet .sh-tools .sh-ib.arm{width:auto;padding:0 10px;background:#a11b32;color:#fff}
+#isheet .sh-done{min-height:48px;border-radius:12px;font-size:15.5px}
+@media(min-width:900px){#isheet{justify-content:flex-end;padding-inline-end:24px}#isheet .sh-in{max-width:520px}}
+/* the part of the report that is being edited */
+#doc .is-editing{outline:2px solid #d8bb74!important;outline-offset:3px;border-radius:3px;background-color:rgba(216,187,116,.12)}
+#doc .cv .is-editing{outline:2px solid #d8bb74!important}
+@media print{#doc .is-editing{outline:none!important;background:none!important}}
+#undob{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:9995;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:14px;background:#1d2b45;color:#fff;font:600 14px/1.3 system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#undob button{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--yl);color:#0f2a52;font-weight:800}
+html[dir="rtl"] #undob{padding:8px 16px 8px 8px}
 </style>
 </head><body data-tab="edit">
 <div id="top"><b id="lg"></b><button id="bpdf" class="pri"></button><button id="bdocx" aria-label="Download Word file" style="display:none"></button></div>
@@ -551,7 +801,7 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
 const FIELDS=[["sup","Supervisor / Doctor"],["uni","University"],["col","College"],["dep","Department"],["year","Academic year"],["course","Course name"],["title","Report main title"],["sub","Report subtitle"]];
 const TYPES={h:"Subtitle",p:"Paragraph",ul:"Bullet list",ol:"Numbered list",tbl:"Table",img:"Image",code:"Code"};
 const HINT={code:"Paste code here. One code line per line; indentation is kept.",ul:"One item per line",ol:"One item per line",tbl:"Header 1 | Header 2\nCell | Cell",p:"Write or paste text. A new line starts a new paragraph."};
-let S=load();if(!Array.isArray(S.refs))S.refs=[];S.refs.forEach((r,i)=>{if(!r.id)r.id="ref-legacy-"+i});if(!S.citeStyle)S.citeStyle="apa";S.tpl="report";if(S.lineOn===undefined)S.lineOn=false;if(!S.lineColor)S.lineColor="#b8923a";if(!["classic","c1","c2"].includes(S.cov))S.cov="classic";
+let S=load();if(!Array.isArray(S.refs))S.refs=[];S.refs.forEach((r,i)=>{if(!r.id)r.id="ref-legacy-"+i});if(!S.citeStyle)S.citeStyle="apa";S.tpl="report";if(S.lineOn===undefined)S.lineOn=false;if(!S.lineColor)S.lineColor="#b8923a";if(!["classic","c1","c2","epu1","epu2"].includes(S.cov))S.cov="classic";
 const INSTD={en:["Erbil Polytechnic University","Soran Technical College","IT Department | Morning"],ckb:["زانکۆی پۆلیتەکنیکی هەولێر","کۆلێژی تەکنیکی سۆران","بەشی IT | بەیانی"],ar:["جامعة أربيل التقنية","كلية سوران التقنية","قسم تقنية المعلومات | صباحي"]};
 function seed(){return{info:{students:["Student"],sup:"Dr.Muhamad",uni:"Erbil Polytechnic University",col:"Soran Technical College",dep:"IT Department | Morning",year:"2026-2027",course:"",title:"REPORT TITLE",sub:""},logo:"",pages:[
 {title:"Introduction",blocks:[{t:"p",text:"Write the introduction of your report here. Each page of the editor becomes a numbered section with its own title."}]},
@@ -559,19 +809,29 @@ function seed(){return{info:{students:["Student"],sup:"Dr.Muhamad",uni:"Erbil Po
 {title:"Equipment Used",blocks:[{t:"tbl",text:"Equipment | Function\nOLT | Manages optical connections\nONT | Converts optical signals to Ethernet"}]}]}}
 function mergeOl(d){d.pages.forEach(p=>{const o=[];(p.blocks||[]).forEach(b=>{const l=o[o.length-1];if(l&&b.t=="ol"&&l.t=="ol"&&!b.start&&!l.cap&&!b.cap&&l.linkify===b.linkify)l.text=String(l.text||"").replace(/\s+$/,"")+"\n"+String(b.text||"").replace(/^\s+/,"");else o.push(b)});p.blocks=o})}
 function splitLab(d){const LB=/^\u2063[^\u2063\n]+\u2063$/;d.pages.forEach(p=>{const o=[];(p.blocks||[]).forEach(b=>{const ls=b.t=="p"?String(b.text||"").split("\n"):[];if(ls.length<2||!ls.some(x=>LB.test(x.trim()))){o.push(b);return}let g=[];const fl=()=>{if(g.some(x=>x.trim()))o.push(Object.assign({},b,{text:g.join("\n")}));g=[]};ls.forEach(x=>{if(LB.test(x.trim())){fl();g=[x];fl()}else g.push(x)});fl()});p.blocks=o})}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.info&&d.pages){const i=d.info;if(i.sub==="Visit to an FTTH Service Center – Erbil, Iraq")i.sub="";if(i.course==="Computer Networks II")i.course="";if(!i.students)i.students=[i.s1,i.s2,i.s3].filter(Boolean);if(!Array.isArray(d.refs))d.refs=[];mergeOl(d);splitLab(d);return d}}catch(x){}return seed()}
-let st;function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){alert("Storage is full. Remove or shrink some images.")}},300)}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.info&&d.pages){const i=d.info;if(i.sub==="Visit to an FTTH Service Center – Erbil, Iraq")i.sub="";if(i.course==="Computer Networks II")i.course="";if(!i.students)i.students=[i.s1,i.s2,i.s3].filter(Boolean);if(!Array.isArray(i.students))i.students=[];if(!Array.isArray(d.pages))d.pages=[];d.pages=d.pages.filter(p=>p&&typeof p=="object");d.pages.forEach(p=>{p.blocks=(Array.isArray(p.blocks)?p.blocks:[]).filter(b=>b&&typeof b=="object")});if(!Array.isArray(d.refs))d.refs=[];d.refs=d.refs.filter(r=>r&&typeof r=="object");mergeOl(d);splitLab(d);return d}}catch(x){}return seed()}
+let st,_qWarn=false;function saveNow(){clearTimeout(st);st=0;try{localStorage.setItem(KEY,JSON.stringify(S));_qWarn=false}catch(x){if(!_qWarn){_qWarn=true;alert("Storage is full. Remove or shrink some images.")}}}
+function save(){clearTimeout(st);st=setTimeout(saveNow,300)}
+/* never lose the last edit when the tab is closed or the app is sent to the background */
+addEventListener("pagehide",()=>{if(st)saveNow()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&st)saveNow()});
 /* ---------- editor ---------- */
 IC.uplf="M12 21V9m-5 5 5-5 5 5M5 3h14";
-function homeUI(){
- const C=[["help","help","How to use","4 quick steps","help"],["upl","upload","Create Report","Paste and import","upl"],["pages","doc","Edit","Info, pages, images","go"],["uplf","uplf","Upload","Only PDF or Word from this system","uplf"]];
- return `<div class="hv"><section class="hv-hero"><h2>Academic Report Builder</h2><span class="hv-rule"></span></section>
-<div class="langsw" role="group" aria-label="Interface language">${[["en","English"],["ckb","کوردی"],["ar","العربية"]].map(([v,n])=>`<button data-a="ui" data-v="${v}" class="${UIL==v?"on":""}">${n}</button>`).join("")}</div>
-${window.ACodes?ACodes.homeBadge():""}<div class="hv-grid">${C.map(([v,i,t,d,act])=>`<button class="hv-card" data-a="${act}" data-v="${v}"><span class="hv-ic">${ic(i)}</span><span class="hv-tx"><b>${t}</b><small>${d}</small></span><span class="hv-arrow">${ic("next")}</span></button>`).join("")}</div>
+/* true when the current report holds the user's own work (not the starter outline and not empty) */
+function reportHasContent(){try{if(!S||!Array.isArray(S.pages)||!S.pages.length)return false;if(JSON.stringify(S.pages)===JSON.stringify(seed().pages))return false;return S.pages.some(g=>(g.blocks||[]).some(b=>String(b.text||"").trim()||b.src))}catch(x){return true}}
+function homeUI(){const has=reportHasContent(),t=String((S.info&&S.info.title)||"").trim(),n=(S.pages||[]).length;
+ const editSub=has?`<small class="hv-cur">${t?`<span class="utx">${e(t)}</span>`:`<span class="utx-u">Untitled</span>`}<span class="hv-pg"><span>Pages</span><span>: ${n}</span></span></small>`:`<small>Info, pages, design</small>`;
+ const C=[["upl","upload","Create Report","<small>Use AI or paste text</small>","upl","hv-pri"],["pages","doc","Edit",editSub,"go",""],["uplf","uplf","Upload","<small>Open a saved PDF or Word</small>","uplf",""],["help","help","How to use","<small>4 quick steps</small>","help",""]];
+ return `<div class="hv"><section class="hv-hero"><h2>Academic Report Builder</h2><p>Make your report in minutes</p><span class="hv-rule"></span></section>
+<div class="langsw" role="group" aria-label="Interface language">${[["en","English"],["ckb","کوردی"],["ar","العربية"]].map(([v,nm])=>`<button type="button" data-a="ui" data-v="${v}" class="${UIL==v?"on":""}" aria-pressed="${UIL==v}">${nm}</button>`).join("")}</div>
+${window.ACodes&&ACodes.homeBadge?ACodes.homeBadge():""}<div class="hv-grid">${C.map(([v,i,tt,d,act,cls])=>`<button type="button" class="hv-card${cls?" "+cls:""}" data-a="${act}" data-v="${v}"><span class="hv-ic">${ic(i)}</span><span class="hv-tx"><b>${tt}</b>${d}</span><span class="hv-arrow">${ic("next")}</span></button>`).join("")}</div>
 <div class="xsw"><a href="/"><span>All systems</span></a><a href="/Seminar/"><span>Seminar Builder</span></a></div>
 <div class="ftr">Developed by <a href="https://DevMuhamad.com" target="_blank" rel="noopener noreferrer">DevMuhamad.com</a> V${window.APP_VERSION}</div></div>`}
 function renderEd(){document.body.dataset.view=view;document.documentElement.dataset.view=view;
- const back=`<button data-a="home" style="margin-bottom:10px">${ic("back")}Back</button>`;$("ed").innerHTML=view=="home"?homeUI():(view=="pages"&&curP>=0?"":back)+({tpl:tplUI(),pages:pagesUI()}[view]||"");$("ed").querySelectorAll('input[type=text],textarea').forEach(x=>x.dir="auto")}
+ const back=`<button data-a="home" style="margin-bottom:10px">${ic("back")}Back</button>`;$("ed").innerHTML=view=="home"?homeUI():(view=="pages"&&curP>=0?"":back)+({tpl:tplUI(),pages:pagesUI()}[view]||"");$("ed").querySelectorAll('input[type=text],textarea').forEach(x=>{if(!x.hasAttribute("dir"))x.dir="auto"});$("ed").querySelectorAll("textarea.as").forEach(autoH)}
+/* page settings panel keeps its open/closed state across re-renders; text boxes grow with their content */
+const autoH=t=>{if(!t.isConnected||t.offsetParent===null)return;t.style.height="auto";const h=t.scrollHeight+2;if(h>8)t.style.height=Math.min(h,460)+"px"};
+$("ed").addEventListener("toggle",ev=>{const d=ev.target;if(d&&d.classList&&d.classList.contains("pe-set"))pgSetOpen=d.open},true);
+$("ed").addEventListener("input",ev=>{const t=ev.target;if(t.tagName=="TEXTAREA"&&t.classList.contains("as"))autoH(t)});
 function mv(a,i,d){const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}
 function changed(re){save();if(re)renderEd();rp()}
 $("ed").addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,p=+b.dataset.p,k=+b.dataset.b,pg=S.pages[p];
@@ -595,10 +855,13 @@ $("ed").addEventListener("input",ev=>{const t=ev.target,k=t.dataset.k;if(t.datas
   if(bl)pg.blocks[+bl.dataset.b][t.dataset.f]=t.value;else if(t.type=="checkbox")pg[t.dataset.f]=t.checked;else pg.title=t.value}
  else return;changed(false)});
 $("ed").addEventListener("change",ev=>{const t=ev.target;if(t.type==="checkbox"&&t.dataset.f){const pc=t.closest(".pc");if(pc){S.pages[+pc.dataset.p][t.dataset.f]=t.checked;changed(false)}}});
-function shrink(file,max,type,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;const x=c.getContext("2d");if(type=="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL(type,.82))};im.src=r.result};r.readAsDataURL(file)}
+/* always calls cb exactly once: a data URL, or null when the file is not a readable image (so callers never hang) */
+function shrink(file,max,type,cb){let done=false;const fin=d=>{if(done)return;done=true;try{cb(d)}catch(x){window.logAppError&&window.logAppError(x,"shrink")}};
+ try{const r=new FileReader();r.onerror=()=>fin(null);r.onload=()=>{const im=new Image();im.onerror=()=>fin(null);im.onload=()=>{try{const w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height;if(!w0||!h0)return fin(null);const s=Math.min(1,max/Math.max(w0,h0)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w0*s));c.height=Math.max(1,Math.round(h0*s));const x=c.getContext("2d");if(type=="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL(type,.82);c.width=c.height=0;fin(/^data:image\//.test(d)?d:null)}catch(x){fin(null)}};im.src=r.result};r.readAsDataURL(file)}catch(x){fin(null)}}
+const badImg=()=>toast(tr("This file is not a supported image. Choose a JPG or PNG photo."),5000);
 $("ed").addEventListener("change",ev=>{const t=ev.target,f=t.files&&t.files[0];if(t.type==="checkbox"||!f)return;
- if(t.id=="logo")shrink(f,400,"image/png",d=>{S.logo=d;changed(true)});
- else if(t.dataset.img){const pc=t.closest(".pc"),b=S.pages[+pc.dataset.p].blocks[+t.closest(".bl").dataset.b];shrink(f,1100,"image/jpeg",d=>{b.src=d;changed(true)})}
+ if(t.id=="logo")shrink(f,400,"image/png",d=>{if(!d)return badImg();S.logo=d;changed(true)});
+ else if(t.dataset.img){const pc=t.closest(".pc"),b=S.pages[+pc.dataset.p].blocks[+t.closest(".bl").dataset.b];shrink(f,1100,"image/jpeg",d=>{if(!d)return badImg();b.src=d;changed(true)})}
  else if(t.dataset.txt!==undefined){const r=new FileReader();r.onload=()=>{S.pages[+t.dataset.txt].blocks.push({t:"p",text:String(r.result).trim()});changed(true)};r.readAsText(f)}});
 /* ---------- upload report (paste text, rule-based, no AI) ---------- */
 function parseReport(raw){
@@ -698,7 +961,17 @@ function parseReport(raw){
  splitLab({pages});
  return{title,pages};
 }
-let URD="",URB=false;
+let URD="",URB=false;try{URD=localStorage.getItem("arb_urd")||""}catch(x){}
+/* the pasted text survives a reload or an accidental close */
+const saveURD=()=>{clearTimeout(saveURD.t);saveURD.t=setTimeout(()=>{try{if(URD&&URD.length<600000)localStorage.setItem("arb_urd",URD);else localStorage.removeItem("arb_urd")}catch(x){}},400)};
+/* phone back button / browser back closes the open window (Create, Upload, How to use) instead of leaving the app */
+const OV=[];let ovSkip=0,ovPush=0;
+/* while a "back" step is still on its way, a newly opened window waits with its own history step until that step has finished */
+function ovOpen(id,close){OV.push({id,close});try{if(ovSkip){ovPush++;return}const st=history.state;if(OV.length===1&&st&&st.arbOv)history.replaceState({arbOv:id},"");else history.pushState({arbOv:id},"")}catch(x){}}
+function ovClosed(id,keep){const i=OV.findIndex(o=>o.id===id);if(i<0)return;OV.splice(i,1);if(keep)return;if(ovPush){ovPush--;return}if(ovSkip)return;try{if(history.state&&history.state.arbOv){ovSkip++;history.back()}}catch(x){}}
+/* after a reload no window is open: a history entry left by a window of the old page is cleared, so closing a new window never leaves the page */
+try{if(history.state&&history.state.arbOv)history.replaceState(null,"")}catch(x){}
+addEventListener("popstate",()=>{if(ovSkip){ovSkip--;if(!ovSkip)for(;ovPush>0;ovPush--)try{history.pushState({arbOv:"w"},"")}catch(x){}return}const o=OV.pop();if(o)try{o.close()}catch(x){}});
 /* ---------- How to use + example report ---------- */
 IC.help="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.8M12 17.4h.01";
 const HELP={
@@ -799,12 +1072,12 @@ ar:`# شبكات الحاسوب
 ## المراجع
 - Tanenbaum, A. S., & Wetherall, D. J. (2011). Computer Networks (5th ed.). Pearson.
 - Kurose, J. F., & Ross, K. W. (2021). Computer Networking: A Top-Down Approach (8th ed.). Pearson.`};
-function closeHelp(){document.documentElement.classList.remove("hw-lock");const o=document.getElementById("hw");if(o)o.remove();document.removeEventListener("keydown",helpKey)}
+function closeHelp(keep){document.documentElement.classList.remove("hw-lock");const o=document.getElementById("hw");if(o)o.remove();document.removeEventListener("keydown",helpKey);ovClosed("hw",keep)}
 function helpKey(e){if(e.key==="Escape")closeHelp()}
 function loadExample(){const rep=parseReport(cleanAI(EXAMPLE[UIL]||EXAMPLE.en));
- S.pages=rep.pages;S.info.title=rep.title;S.dir=UIL==="en"?"ltr":"rtl";if(UIL!=="en")S.rlang=UIL;S.notoc=0;
+ S.pages=rep.pages;S.info.title=rep.title;S.dir=UIL==="en"?"ltr":"rtl";if(UIL!=="en")S.rlang=UIL;else S.rlang="";S.notoc=0;
  closeHelp();curP=-1;view="home";changed(true);tab("pv")}
-function openHelp(){closeHelp();document.documentElement.classList.add("hw-lock");const H=HELP[UIL]||HELP.en,o=document.createElement("div");o.id="hw";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",H.h);
+function openHelp(){closeHelp();ovOpen("hw",()=>closeHelp(true));document.documentElement.classList.add("hw-lock");const H=HELP[UIL]||HELP.en,o=document.createElement("div");o.id="hw";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",H.h);
  o.innerHTML=`<div class="hw-sheet"><div class="hw-top"><b>${e(H.h)}</b><button type="button" class="hw-x" aria-label="${e(tr("Close"))}">${ic("x")}</button></div>
 ${`<div class="hw-vid"><div class="hw-vtag"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>${e(tr("Video guide · 2 min"))}</div><div class="hw-vwrap"><button type="button" class="hw-vplay" aria-label="${e(tr("Play video"))}"><img class="hw-vthumb" src="https://i.ytimg.com/vi/9v3BAhOBYv8/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="hw-vshade"></span><span class="hw-vbtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="hw-vcap">${e(tr("Watch how it works"))}</span></button></div></div>`}
 <ol class="hw-steps">${H.s.map(([t,d],i)=>`<li><span class="hw-n">${i+1}</span><div><b>${e(t)}</b><p>${e(d)}</p></div></li>`).join("")}</ol>
@@ -812,10 +1085,10 @@ ${`<div class="hw-vid"><div class="hw-vtag"><svg viewBox="0 0 24 24"><path d="M8
 <div class="hw-acts"><button type="button" class="hw-ex">${e(tr("Try an example report"))}</button><button type="button" class="pri hw-go">${e(tr("Start"))}</button></div></div>`;
  o.addEventListener("click",ev=>{if(ev.target===o||ev.target.closest(".hw-x"))closeHelp()});
  const _vp=o.querySelector(".hw-vplay");if(_vp)_vp.onclick=()=>{const w=_vp.parentElement;w.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/9v3BAhOBYv8?autoplay=1&rel=0&modestbranding=1&playsinline=1&fs=1&iv_load_policy=3&color=white" title="'+e(tr("Video guide"))+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'}; const ex=o.querySelector(".hw-ex");let armT=0;ex.onclick=()=>{if(!ex.dataset.arm){ex.dataset.arm=1;ex.textContent=tr("Tap again to replace your report");ex.classList.add("arm");armT=setTimeout(()=>{if(ex.isConnected){delete ex.dataset.arm;ex.textContent=tr("Try an example report");ex.classList.remove("arm")}},4000);return}clearTimeout(armT);loadExample()};
- o.querySelector(".hw-go").onclick=()=>{closeHelp();openUR()};
+ o.querySelector(".hw-go").onclick=()=>{closeHelp(true);openUR()};
  document.body.appendChild(o);document.addEventListener("keydown",helpKey);const _sh=o.querySelector(".hw-sheet");if(_sh)_sh.scrollTop=0;const _x=o.querySelector(".hw-x");if(_x)_x.focus({preventScroll:true})}
 /* ---------- AI prompt + AI-text cleaner ---------- */
-const AIS={t:"",p:"auto",l:null,d:""};try{AIS.d=(localStorage.getItem("arb_dept")||"").slice(0,60)}catch(x){}
+const AIS={t:"",p:"auto",l:null,d:""};try{AIS.d=(localStorage.getItem("arb_dept")||"").slice(0,60);AIS.t=(localStorage.getItem("arb_topic")||"").slice(0,200)}catch(x){}
 /* V18: department name -> prompt perspective + cover line */
 function deptName(raw){return String(raw||"").replace(/\s+/g," ").trim().slice(0,60).replace(/^(?:department|dept\.?)\s+of\s+/i,"").replace(/\s*(?:department|dept\.?|dep\.?)$/i,"").replace(/^(?:بەشی|قسم)\s+/,"").trim()}
 /* V19: English dept name -> capital initials (Information Technology -> IT); Kurdish kept as-is */
@@ -832,7 +1105,7 @@ const AI_DOMAINS=["smart agriculture and irrigation","healthcare and patient mon
 const AI_SIGS=["one short, concrete worked example with real values","one step-by-step walkthrough of a complete process","one clear comparison table of 3 or 4 real options (only if the report has no other table in that section)","a short list of common mistakes and how to avoid them","a short real-world mini case study with a measurable result","a short checklist the reader could follow","one carefully explained diagram-style description of how the parts connect"];
 const AI_MODS=["close-up","top view","in use","schematic","laboratory","prototype","installation","components","workshop","circuit board","side view","diagram","assembled","outdoor","classroom"];
 const AI_IMGPLAN=["real photographs of the actual subject, taken in a lab or workshop setting","clear technical diagrams or schematics that show how the parts connect","close-up photographs of key components or details","photographs of the subject being used in real applications","a mix: one overview photograph, one diagram, and the rest application photographs"];
-function aiErrMsg(e){const c=e&&e.code;if(c==="not_allowed"||c==="invalid"||c==="expired"||c==="paused"||c==="wrong_app")return "Your print-shop subscription is not active for this app.";if(c==="too_long")return "The topic is too long. Shorten it and try again.";if(c==="bad_request")return "Please write a clear topic first.";if(c==="rate")return "Too many tries right now. Please wait a minute and try again.";if(c==="net")return "Connection problem. Check the internet and try again.";if(c==="sql")return "AI is not installed yet. Run the setup SQL, then try again.";if(c==="server_config")return "AI is not set up yet. Copy the prompt and use ChatGPT for now.";return "AI could not generate right now. Copy the prompt and use ChatGPT, or try again. ["+((e&&e.status)||"")+((e&&e.code&&e.code!=="error")?"/"+e.code:"")+((e&&e.reason)?"/"+e.reason:"")+"]";}
+function aiErrMsg(e){const c=e&&e.code;if(c==="not_allowed"||c==="invalid"||c==="expired"||c==="paused"||c==="wrong_app")return "Your print-shop subscription is not active for this app.";if(c==="too_long")return "The topic is too long. Shorten it and try again.";if(c==="timeout")return "AI took too long. Please try again.";if(c==="bad_request")return "Please write a clear topic first.";if(c==="rate")return "Too many tries right now. Please wait a minute and try again.";if(c==="net")return "Connection problem. Check the internet and try again.";if(c==="sql")return "AI is not installed yet. Run the setup SQL, then try again.";if(c==="server_config")return "AI is not set up yet. Copy the prompt and use ChatGPT for now.";return "AI could not generate right now. Copy the prompt and use ChatGPT, or try again. ["+((e&&e.status)||"")+((e&&e.code&&e.code!=="error")?"/"+e.code:"")+((e&&e.reason)?"/"+e.reason:"")+"]";}
 function aiPrompt(topic,pages,lang,seed,dept,ai){
   const AI=(ai===true);
   const dn=deptName(dept),deptBlk=dn?"\nDEPARTMENT PERSPECTIVE:\nThe student studies in the "+dn+" department. Write the report from the viewpoint of the "+dn+" field: choose the angle, terminology, examples and applications that matter most to "+dn+" students and professionals, while the main subject stays \""+(topic||"").trim()+"\". If this conflicts with the variation plan below, the department perspective wins. Do not put the department name in the report title and do not turn the report into a description of the department.\n":"";
@@ -1046,9 +1319,12 @@ async function autoImages(cb){_linkFail=0;USEDIMG.clear();POOLS.clear();const tg
   if(!r&&b.hint){let f=await findImg(b.hint);if(!f)f=await findImg(ANCHOR||(S.info&&S.info.title)||"");if(f)r=f.d}
   if(r){b.src=r;delete b.url;delete b.hint;n++;save();rp()}}catch(x){}cb&&cb(++i+"/"+tg.length)};await Promise.all(Array.from({length:Math.min(4,tg.length)},async()=>{while(k<tg.length)await one(tg[k++])}));
  return[n,tg.length]}
-let _auto=false;
-async function autoImagesBg(){if(_auto||!rbPend().length)return;_auto=true;toast(tr("Finding images…"));
- try{const[n,t]=await autoImages(i=>toast(tr("Finding images…")+" "+i));renderEd();toast(n?tr("Images added")+": "+n+"/"+t+" · "+tr("tap an image to replace it"):(_linkFail?"Image links could not be opened. If your browser or viewer blocks external images, open this file in Chrome or Safari.":tr("No images found. Tap a placeholder to add one.")),9000)}catch(x){toast(tr("Could not reach the image service"),6000)}_auto=false}
+let _auto=false,_autoP=null,_autoAgain=false;
+function autoImagesBg(){if(_auto){_autoAgain=true;return _autoP||Promise.resolve()}if(!rbPend().length)return Promise.resolve();
+ /* a new report generated while images were still being found is handled right after the current search */
+ _autoP=autoImagesRun().finally(()=>{_autoP=null;if(_autoAgain){_autoAgain=false;if(rbPend().length)autoImagesBg()}});return _autoP}
+async function autoImagesRun(){_auto=true;toast(tr("Finding images…"));
+ try{const[n,t]=await autoImages(i=>toast(tr("Finding images…")+" "+i));renderEd();toast(n?tr("Images added")+": "+n+"/"+t+" · "+tr("tap an image to replace it"):(_linkFail?tr("Image links could not be opened. If your browser or viewer blocks external images, open this file in Chrome or Safari."):tr("No images found. Tap a placeholder to add one.")),9000)}catch(x){toast(tr("Could not reach the image service"),6000)}_auto=false}
 async function runGen(raw){
  const ST=["Reading report content…","Detecting headings and sections…","Organizing report content…","Creating A4 pages…","Applying academic formatting…","Generating table of contents…","Calculating page numbers…","Preparing the final report…"];
  const LD={update(){},steps(){},done(){},el:{remove(){}}};
@@ -1066,81 +1342,91 @@ async function runGen(raw){
   await set(2,1);
   /* 4 pages */
   S.pages=rep.pages;delete S.gr;S.tcap=1;if(rep.title)S.info.title=rep.title;{const dl=deptLabel(AIS.d,S.info.dep,S.dir==="rtl"?(S.rlang||"ckb"):"en");if(dl)S.info.dep=dl}
-  w=document.createElement("div");w.className="x";w.style.cssText="position:absolute;left:-10000px;top:0;width:794px";document.body.appendChild(w);
-  await set(3,0);await fontLoad();build(w);await set(3,1);
-  /* 5 formatting check */
-  await set(4,0);applyCol();w.querySelectorAll(".page .bd").forEach(b=>{if(b.scrollHeight>b.clientHeight+1)console.warn("page overflow")});await set(4,1);
-  /* 6 toc */
-  await set(5,0);const tr=[...w.querySelectorAll(".tr")];await set(5,1);
-  /* 7 page numbers */
-  await set(6,0);w.querySelectorAll(".tr .pgn").forEach(x=>{if(!x.textContent.trim())console.warn("missing page reference")});await set(6,1);
-  /* 8 finish */
-  await set(7,0);w.remove();w=null;curP=-1;view="pages";save();await set(7,1);
+  /* the pages are laid out once, by Live (an extra hidden layout pass here only cost time); the report font is loaded first */
+  applyCol();await fontLoad();
+  curP=-1;view="pages";save();
   LD.done("Your report has been successfully generated!");
   
-  LD.el.remove();const u=$("ur");if(u)u.remove();URD="";renderEd();tab("pv");autoImagesBg();
+  LD.el.remove();closeUR(true);URD="";try{localStorage.removeItem("arb_urd")}catch(x){}renderEd();tab("pv");autoImagesBg();
   const importedChars=S.pages.reduce((n,p)=>n+(p.title||"").length+p.blocks.reduce((m,b)=>m+String(b.text||"").length,0),0);
   console.info("Report import complete:",raw.length,"source characters;",importedChars,"characters placed in",S.pages.length,"sections.");
  }catch(x){
   S.pages=oldP;S.info.dep=oldDp;S.info.sub=oldSb;S.info.title=oldT;S.dir=oldD;S.rlang=oldRl;S.font=oldF;if(w)w.remove();LD.el.remove();throw x}
 }
+function urKey(ev){if(ev.key==="Escape")closeUR()}
+function closeUR(force){if(URB&&!force)return;const o=$("ur");if(!o)return;o.remove();document.documentElement.classList.remove("ov-lock");document.removeEventListener("keydown",urKey);ovClosed("ur")}
 function openUR(){if($("ur"))return;
- const o=document.createElement("div");o.id="ur";
- o.innerHTML=`<header class="ur-top"><div class="ur-top-in"><span class="ur-mark">${ic("upload")}</span><div class="ur-ttl"><b>Upload Report</b><small>Import an existing report into the academic layout</small></div><button type="button" id="urc" class="ur-close" aria-label="Close">${ic("x")}</button></div></header>
+ const o=document.createElement("div");o.id="ur";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Create Report");
+ o.innerHTML=`<header class="ur-top"><div class="ur-top-in"><span class="ur-mark">${ic("upload")}</span><div class="ur-ttl"><b>Create Report</b><small>Use AI or paste text</small></div><button type="button" id="urc" class="ur-close" aria-label="Close">${ic("x")}</button></div></header>
 <main class="ur-main"><div class="ur-wrap">
-<details class="ur-guide ur-ai" id="aiBox" open><summary><b>Create your report</b><small>Type the topic and generate automatically — or switch to copy &amp; paste.</small></summary><div class="ur-modes" id="aiModes"><button type="button" data-mode="ai"><span>Automatic</span><small class="ur-beta">Beta</small></button><button type="button" data-mode="paste" class="on"><span>Manual</span></button></div>
-<input id="aiT" type="text" dir="auto" placeholder="Report Title:" aria-label="Report Title" autocomplete="off">
-<input id="aiD" type="text" dir="auto" placeholder="Department: (e.g. IT)" aria-label="Department" autocomplete="off" style="margin-top:8px">
-<div class="ai-line"><span>Length (A4 pages)</span><input id="aiN" type="number" inputmode="numeric" min="1" max="40" placeholder="Auto" style="width:150px;height:44px;box-sizing:border-box;text-align:center;border:2px solid var(--bd);border-radius:22px;background:var(--card);font-weight:700;color:var(--ac)"></div>
-<div class="ai-line"><span>Report language</span><div class="ai-row" id="aiL"><button type="button" data-v="en">English</button><button type="button" data-v="ckb">کوردی</button><button type="button" data-v="ar">العربية</button></div></div>
-<button type="button" class="pri ur-aigo" id="aiGo" data-m="ai"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2l1.7 4.3L18 8l-4.3 1.7L12 14l-1.7-4.3L6 8l4.3-1.7L12 2z"/></svg><span>Generate with AI</span></button><p class="ai-how" id="aiGoHint" data-m="ai">Generates it for you inside the app — no copy-paste.</p><button type="button" class="pri" id="aiC" data-m="paste">${ic("copy")}<span>Copy AI prompt</span></button><p class="ur-status" id="aiS" role="status" aria-live="polite"></p>
-<p class="ai-how" data-m="paste">Copy the prompt, send it to ChatGPT or Gemini, then paste its answer in the box below.</p><textarea id="aiV" readonly dir="ltr" spellcheck="false" hidden></textarea></details>
-<section class="ur-editor" data-m="paste"><div class="ur-bar"><label for="urt">Report text</label><div class="ur-tools"><button type="button" id="urp">${ic("doc")}<span>Paste</span></button><button type="button" id="urk">${ic("trash")}<span>Clear</span></button></div></div><textarea id="urt" dir="auto" spellcheck="false" placeholder="Paste your complete report here…"></textarea><div class="ur-meta"><span id="urn">0 words · 0 characters</span></div></section>
-<div id="urw" class="ur-warn" role="alert" hidden>This will replace your current report. Tap “Confirm &amp; Replace” to continue.</div>
+<div class="ur-modes" id="aiModes" role="tablist"><button type="button" data-mode="ai" role="tab"><span>Automatic</span><small class="ur-beta">Beta</small></button><button type="button" data-mode="paste" class="on" role="tab"><span>Manual</span></button></div>
+<section class="ur-card" id="aiBox">
+ <div class="ur-step"><span class="ur-n">1</span><div class="ur-st"><b data-m="paste">Copy the prompt</b><b data-m="ai">Describe your report</b><small data-m="paste">Send it to ChatGPT or Gemini.</small><small data-m="ai" id="aiGoHint">AI writes it for you.</small></div></div>
+ <label class="ur-f"><span>Title</span><input id="aiT" type="text" dir="auto" placeholder="e.g. Computer Networks" aria-label="Title" autocomplete="off" maxlength="200"></label>
+ <label class="ur-f"><span>Department</span><input id="aiD" type="text" dir="auto" placeholder="e.g. IT" aria-label="Department" autocomplete="off" maxlength="60"></label>
+ <div class="ur-two"><label class="ur-f"><span>Pages</span><input id="aiN" type="number" inputmode="numeric" min="1" max="40" placeholder="Auto"></label>
+ <div class="ur-f"><span>Language</span><div class="ai-row" id="aiL" role="group"><button type="button" data-v="en">English</button><button type="button" data-v="ckb">کوردی</button><button type="button" data-v="ar">العربية</button></div></div></div>
+ <button type="button" class="pri ur-act" id="aiGo" data-m="ai"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2l1.7 4.3L18 8l-4.3 1.7L12 14l-1.7-4.3L6 8l4.3-1.7L12 2z"/></svg><span>Generate with AI</span></button>
+ <button type="button" class="pri ur-act" id="aiC" data-m="paste">${ic("copy")}<span>Copy prompt</span></button>
+ <p class="ur-status" id="aiS" role="status" aria-live="polite"></p>
+ <textarea id="aiV" readonly dir="ltr" spellcheck="false" hidden></textarea>
+</section>
+<section class="ur-card ur-editor" data-m="paste">
+ <div class="ur-step"><span class="ur-n">2</span><div class="ur-st"><b>Paste the answer</b></div></div>
+ <div class="ur-bar"><div class="ur-tools"><button type="button" id="urp">${ic("doc")}<span>Paste</span></button><button type="button" id="urk">${ic("trash")}<span>Clear</span></button></div><span class="ur-meta" id="urn">0 words · 0 characters</span></div>
+ <textarea id="urt" dir="auto" spellcheck="false" placeholder="Paste here…" aria-label="Report text"></textarea>
+</section>
+<div id="urw" class="ur-warn" role="alert" hidden>This replaces your current report.</div>
 <p class="ur-status" id="urs" role="status" aria-live="polite"></p>
 </div></main>
-<footer class="ur-foot"><div class="ur-foot-in"><button type="button" id="urx" class="ur-cancel">Cancel</button><button type="button" class="pri ur-go" id="urr" data-m="paste">Generate Report</button></div></footer>`;
- document.body.appendChild(o);
- const ta=$("urt"),st=$("urs"),br=$("urr"),wn=$("urw"),cn=$("urn");
- const upd=()=>{const v=ta.value,w=(v.trim().match(/\S+/g)||[]).length;cn.textContent=w.toLocaleString()+" words · "+v.length.toLocaleString()+" characters"};
- const disarm=()=>{delete br.dataset.arm;br.textContent="Generate Report";br.classList.remove("ur-confirm");wn.hidden=true};
+<footer class="ur-foot"><div class="ur-foot-in"><button type="button" id="urx" class="ur-cancel">Cancel</button><button type="button" class="pri ur-go" id="urr" data-m="paste">Create</button></div></footer>`;
+ document.body.appendChild(o);document.documentElement.classList.add("ov-lock");document.addEventListener("keydown",urKey);ovOpen("ur",()=>closeUR(true));
+ const ta=$("urt"),st=$("urs"),br=$("urr"),wn=$("urw"),cn=$("urn"),cx=$("urx");
+ const say=(el,t,bad)=>{el.style.color=bad?"#b00020":"#1f5c4a";el.textContent=t?tr(t):""};
+ const upd=()=>{const v=ta.value,w=(v.trim().match(/\S+/g)||[]).length;cn.textContent=w.toLocaleString("en-US")+" words · "+v.length.toLocaleString("en-US")+" characters"};
+ const disarm=()=>{delete br.dataset.arm;br.textContent="Create";br.classList.remove("ur-confirm");wn.hidden=true};
  ta.value=URD;upd();
  if(AIS.l==null)AIS.l=S.dir=="rtl"?(S.rlang=="ar"?"ar":"ckb"):"en";
  const aT=$("aiT"),aV=$("aiV"),aS=$("aiS");
- const aiUpd=()=>{aV.value=aiPrompt(AIS.t,AIS.p,AIS.l,AIS.seed,AIS.d);$("aiL").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v==AIS.l))};
- aT.value=AIS.t;aT.oninput=()=>{AIS.t=aT.value;aiUpd()};
+ const aiUpd=()=>{aV.value=aiPrompt(AIS.t,AIS.p,AIS.l,AIS.seed,AIS.d);$("aiL").querySelectorAll("button").forEach(b=>{const on=b.dataset.v==AIS.l;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})};
+ aT.value=AIS.t;aT.oninput=()=>{AIS.t=aT.value;try{localStorage.setItem("arb_topic",AIS.t.slice(0,200))}catch(x){}aS.textContent="";aiUpd()};
  const aD=$("aiD");aD.value=AIS.d;aD.oninput=()=>{AIS.d=aD.value.slice(0,60);try{localStorage.setItem("arb_dept",AIS.d)}catch(x){}aiUpd()};
- $("aiN").oninput=()=>{const v=Math.round(+$("aiN").value);AIS.p=v>0?Math.min(40,Math.max(1,v)):"auto";aiUpd()};
+ const aN=$("aiN");aN.oninput=()=>{const v=Math.round(+aN.value);AIS.p=v>0?Math.min(40,Math.max(1,v)):"auto";aiUpd()};
+ aN.onblur=()=>{if(aN.value!==""){const v=Math.round(+aN.value);aN.value=v>0?Math.min(40,Math.max(1,v)):""}};
  $("aiL").onclick=ev=>{const b=ev.target.closest("button");if(b){AIS.l=b.dataset.v;aiUpd()}};
- $("aiC").onclick=async()=>{if(!AIS.t.trim()){aS.style.color="#b00020";aS.textContent="Write the topic first.";aT.focus();return}AIS.seed=Math.random();aiUpd();
-  try{await navigator.clipboard.writeText(aV.value);aS.style.color="#1f5c4a";aS.textContent="Prompt copied. Paste it into ChatGPT or Gemini, then copy the answer."}
-  catch(x){aV.hidden=false;aV.focus();aV.select();aS.style.color="#b00020";aS.textContent="Could not copy automatically. Select the prompt below and copy it."}};
- const aiGo=$("aiGo"),aiGoHint=$("aiGoHint"),aiOn=!!(window.ACodes&&ACodes.canAI&&ACodes.canAI());
+ $("aiC").onclick=async()=>{if(!AIS.t.trim()){say(aS,"Add a title first.",1);aT.focus();return}AIS.seed=Math.random();aiUpd();
+  try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw 0;await navigator.clipboard.writeText(aV.value);say(aS,"Copied. Paste it in ChatGPT or Gemini.")}
+  catch(x){aV.hidden=false;aV.focus();aV.select();say(aS,"Copy failed. Select the text below and copy it.",1)}};
+ const aiGo=$("aiGo"),aiOn=!!(window.ACodes&&ACodes.canAI&&ACodes.canAI()&&ACodes.aiGen);
  o.classList.add("m-paste");
- const _ab=$("aiBox");if(_ab)_ab.addEventListener("toggle",()=>{if(!_ab.open)_ab.open=true});
  const aiModes=$("aiModes");
- if(aiModes){if(!aiOn)aiModes.style.display="none";else aiModes.onclick=ev=>{const bb=ev.target.closest("[data-mode]");if(!bb)return;o.classList.remove("m-ai","m-paste");o.classList.add("m-"+bb.dataset.mode);aiModes.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===bb));aS.textContent="";if(bb.dataset.mode==="ai")aT.focus()}}
- if(aiGo)aiGo.onclick=async()=>{
+ if(!aiOn)aiModes.style.display="none";else aiModes.onclick=ev=>{const bb=ev.target.closest("[data-mode]");if(!bb||URB)return;o.classList.remove("m-ai","m-paste");o.classList.add("m-"+bb.dataset.mode);aiModes.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===bb));aS.textContent="";st.textContent="";disarm();goDisarm();if(bb.dataset.mode==="ai")aT.focus()};
+ const goLbl=aiGo.innerHTML,goDisarm=()=>{if(aiGo.dataset.arm){delete aiGo.dataset.arm;aiGo.innerHTML=goLbl;aiGo.classList.remove("ur-confirm");wn.hidden=true}};
+ aiGo.onclick=async()=>{
   if(URB)return;
-  if(!AIS.t.trim()){aS.style.color="#b00020";aS.textContent="Write the topic first.";aT.focus();return}
+  if(!AIS.t.trim()){say(aS,"Add a title first.",1);aT.focus();return}
+  if(reportHasContent()&&!aiGo.dataset.arm){aiGo.dataset.arm=1;aiGo.innerHTML="<span>"+e(tr("Replace"))+"</span>";aiGo.classList.add("ur-confirm");wn.hidden=false;wn.scrollIntoView({block:"nearest"});return}
   AIS.seed=Math.random();aiUpd();const _p=aiPrompt(AIS.t,AIS.p,AIS.l,AIS.seed,AIS.d,true);
-  URB=true;const _ob=aiGo.innerHTML;aiGo.disabled=true;aiGo.innerHTML="Generating with AI…";aS.style.color="";aS.textContent="";
-  try{const text=await ACodes.aiGen(_p);URB=false;await runGen(text)}
-  catch(e){URB=false;aiGo.disabled=false;aiGo.innerHTML=_ob;aS.style.color="#b00020";aS.textContent=aiErrMsg(e)}
+  URB=true;aiGo.disabled=true;cx.disabled=true;aiGo.innerHTML="<span>"+e(tr("Creating…"))+"</span>";aS.textContent="";wn.hidden=true;
+  try{const text=await Promise.race([ACodes.aiGen(_p),new Promise((_,j)=>setTimeout(()=>j({code:"timeout"}),240000))]);URB=false;await runGen(text)}
+  catch(err){URB=false;if(aiGo.isConnected){aiGo.disabled=false;cx.disabled=false;delete aiGo.dataset.arm;aiGo.classList.remove("ur-confirm");aiGo.innerHTML=goLbl;aS.style.color="#b00020";aS.textContent=tr(aiErrMsg(err))}}
  };
- if(AIS.p!=="auto")$("aiN").value=AIS.p;
+ if(AIS.p!=="auto")aN.value=AIS.p;
  aiUpd();
- ta.oninput=()=>{URD=ta.value;st.textContent="";upd();if(br.dataset.arm)disarm()};
- $("urk").onclick=()=>{if(URB)return;ta.value="";URD="";upd();st.textContent="";disarm();ta.focus()};
- $("urp").onclick=async()=>{if(URB)return;try{const t=await navigator.clipboard.readText();if(t){ta.value=t;URD=t;upd();st.textContent=""}else{st.style.color="#b00020";st.textContent="The clipboard is empty."}}catch(x){st.style.color="#b00020";st.textContent="Clipboard access was blocked. Press and hold in the text box, then choose Paste.";ta.focus()}};
- $("urx").onclick=$("urc").onclick=()=>{if(!URB)o.remove()};
+ ta.oninput=()=>{URD=ta.value;saveURD();st.textContent="";upd();if(br.dataset.arm)disarm()};
+ $("urk").onclick=()=>{if(URB)return;ta.value="";URD="";saveURD();upd();st.textContent="";disarm();ta.focus()};
+ $("urp").onclick=async()=>{if(URB)return;try{if(!navigator.clipboard||!navigator.clipboard.readText)throw 0;const t=await navigator.clipboard.readText();if(t&&t.trim()){ta.value=t;URD=t;saveURD();upd();st.textContent="";disarm()}else say(st,"The clipboard is empty.",1)}catch(x){say(st,"Press and hold the box, then tap Paste.",1);ta.focus()}};
+ cx.onclick=$("urc").onclick=()=>closeUR();
  br.onclick=async()=>{
-  if(URB)return;
-  if(!ta.value.trim()){st.style.color="#b00020";st.textContent="Please paste your report first. The text area is empty.";ta.focus();return}
-  URB=true;br.disabled=true;st.textContent="";
-  try{await runGen(ta.value)}
-  catch(x){console.error(x);if(br.isConnected){st.style.color="#b00020";st.textContent="Could not generate the report. Your pasted text was kept. Please try again.";disarm()}}
-  URB=false;if(br.isConnected)br.disabled=false};
+  if(URB)return;const v=ta.value;
+  if(!v.trim()){say(st,"Paste your report first.",1);ta.focus();return}
+  if((v.trim().match(/\S+/g)||[]).length<8){say(st,"Text is too short.",1);ta.focus();return}
+  if(reportHasContent()&&!br.dataset.arm){br.dataset.arm=1;br.textContent="Replace";br.classList.add("ur-confirm");wn.hidden=false;wn.scrollIntoView({block:"nearest"});return}
+  URB=true;br.disabled=true;cx.disabled=true;br.textContent="Creating…";st.textContent="";wn.hidden=true;
+  try{await runGen(v)}
+  catch(x){console.error(x);window.logAppError&&window.logAppError(x,"generate");if(br.isConnected){say(st,"Something went wrong. Try again.",1);disarm()}}
+  URB=false;if(br.isConnected){br.disabled=false;cx.disabled=false;if(!br.dataset.arm)br.textContent="Create"}};
+ setTimeout(()=>{const m=o.querySelector(".ur-main");if(m)m.scrollTop=0},0);
 }
 
 /* ---------- document builder ---------- */
@@ -1219,6 +1505,8 @@ HLK.arduino="void|int|long|short|char|float|double|bool|boolean|byte|word|unsign
 HLK.sh="if|then|else|elif|fi|for|while|do|done|case|esac|in|function|return|exit|export|local|source|echo|cd|sudo|apt|apt-get|pip|pip3|npm|git|mkdir|rm|cp|mv|ls|cat|chmod|chown|grep|sed|awk|curl|wget|systemctl|service|mysql|mysqldump|php|python|python3|node|install|update|upgrade|clone|commit|push|pull|add|status";
 HLK.java="abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|if|implements|import|instanceof|int|interface|long|new|package|private|protected|public|return|short|static|super|switch|synchronized|this|throw|throws|try|void|volatile|while|var|string|bool|using|namespace|foreach|get|set|override|virtual|async|await";
 const hlK=(k,f)=>new RegExp("\\b(?:"+k+")\\b",f);
+/* built at runtime: a lookbehind regex literal is a syntax error on iOS < 16.4 and would stop the whole app from loading */
+const HLOPT=(()=>{try{return new RegExp("(?<=\\s)--?[A-Za-z][\\w-]*","y")}catch(x){return /(?!)/y}})();
 const HLSTR=/"(?:\\[\s\S]|[^"\\])*"?|'(?:\\[\s\S]|[^'\\])*'?/y,HLNUM=/\b(?:0x[\da-f]+|\d+(?:\.\d+)?)\b/iy,HLCMT=/\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y;
 const HLS={
  php:[["hc",/\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y],["hs",HLSTR],["hv",/\$[A-Za-z_]\w*/y],["hn",HLNUM],["hn",/\b(?:true|false|null)\b/iy],["hk",hlK(HLK.php,"iy")],["hf",/\b[A-Za-z_]\w*(?=\s*\()/y]],
@@ -1227,7 +1515,7 @@ const HLS={
  c:[["hc",HLCMT],["hk",/#\s*(?:include|define|ifdef|ifndef|endif|pragma|if|else)\b[^\n]*/y],["hs",/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/y],["hn",HLNUM],["hn",/\b(?:true|false|null|NULL)\b/y],["hk",hlK(HLK.c,"y")],["hf",/\b[A-Za-z_]\w*(?=\s*\()/y]],
  sql:[["hc",/--[^\n]*|#[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y],["hs",/'(?:''|\\.|[^'\\])*'?|"(?:\\.|[^"\\])*"?/y],["hn",/\b\d+(?:\.\d+)?\b/y],["hy",/\b(?:INT|INTEGER|BIGINT|SMALLINT|TINYINT|MEDIUMINT|VARCHAR|CHAR|TEXT|LONGTEXT|DATE|DATETIME|TIMESTAMP|TIME|YEAR|FLOAT|DOUBLE|DECIMAL|NUMERIC|BOOLEAN|BOOL|BLOB|ENUM|JSON|SERIAL)\b/iy],["hk",hlK(HLK.sql,"iy")],["hf",/\b(?:COUNT|SUM|AVG|MIN|MAX|NOW|CONCAT|UPPER|LOWER|LENGTH|ROUND|COALESCE|IFNULL|DATE_FORMAT|CURDATE|SUBSTRING|TRIM|REPLACE|ABS|CEIL|FLOOR|YEAR|MONTH|DAY|CURRENT_TIMESTAMP)\b(?=\s*\()/iy]],
  arduino:[["hc",HLCMT],["hk",/#\s*(?:include|define|ifdef|ifndef|endif|pragma|if|else)\b[^\n]*/y],["hs",/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/y],["hn",HLNUM],["hn",/\b(?:HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP|LED_BUILTIN|true|false|NULL|nullptr|A\d+)\b/y],["hy",/\b(?:void|int|long|short|char|float|double|bool|boolean|byte|word|unsigned|String|size_t|uint\d+_t|int\d+_t)\b/y],["hk",hlK(HLK.arduino,"y")],["hf",/\b[A-Za-z_]\w*(?=\s*\()/y]],
- sh:[["hc",/#[^\n]*/y],["hs",/"(?:\\.|[^"\\])*"?|'[^']*'?/y],["hv",/\$\{?[A-Za-z_]\w*\}?|\$[0-9@#?]/y],["hn",HLNUM],["ha",/(?<=\s)--?[A-Za-z][\w-]*/y],["hk",hlK(HLK.sh,"y")]],
+ sh:[["hc",/#[^\n]*/y],["hs",/"(?:\\.|[^"\\])*"?|'[^']*'?/y],["hv",/\$\{?[A-Za-z_]\w*\}?|\$[0-9@#?]/y],["hn",HLNUM],["ha",HLOPT],["hk",hlK(HLK.sh,"y")]],
  json:[["ha",/"(?:\\.|[^"\\\n])*"(?=\s*:)/y],["hs",/"(?:\\.|[^"\\\n])*"?/y],["hn",/-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/y],["hk",/\b(?:true|false|null)\b/y]],
  java:[["hc",HLCMT],["hs",/"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/y],["hn",HLNUM],["hn",/\b(?:true|false|null)\b/y],["hk",/@[A-Za-z]\w*/y],["hk",hlK(HLK.java,"y")],["ht",/\b[A-Z][A-Za-z0-9_]*\b/y],["hf",/\b[A-Za-z_]\w*(?=\s*\()/y]],
  gen:[["hc",/\/\/[^\n]*|#[^\n]*|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y],["hs",/`(?:\\[\s\S]|[^`\\])*`?|"(?:\\[\s\S]|[^"\\])*"?|'(?:\\[\s\S]|[^'\\])*'?/y],["hv",/\$[A-Za-z_]\w*/y],["hn",HLNUM],["hn",/\b(?:true|false|null|None|True|False|NULL|nil|undefined)\b/y],["hk",hlK(HLK.js+"|"+HLK.py+"|"+HLK.c+"|"+HLK.php,"y")],["hf",/\b[A-Za-z_]\w*(?=\s*\()/y]]};
@@ -1290,47 +1578,79 @@ function tplUI(){const SUB={report:"Double border",mod:"Side bar",fvr:"Ready out
  return `<div class="tp"><div class="tp-head"><h3>Template</h3><span class="tp-rule"></span></div><div class="tp-grid">${TPL.map(([v,i,n])=>v=="report"
  ?`<button class="tp-card on" data-a="tpl" data-v="report" aria-pressed="true"><span class="tp-ic">${ic(i)}</span><span class="tp-tx"><b>${n}</b><small>${SUB[v]}</small></span><span class="tp-star" aria-label="Selected">${ic("star")}</span></button>`
  :`<button class="tp-card off" disabled aria-disabled="true"><span class="tp-ic">${ic(i)}</span><span class="tp-tx"><b>${n}</b><small>${SUB[v]}</small></span><span class="tp-soon">${ic("lock")}Coming soon</span></button>`).join("")}</div></div>`}
-function logoUI(){return `<div class="card"><label>University logo (optional)</label>${S.logo?`<img class="thumb" src="${S.logo}" alt="">`:""}<label class="fb">${ic("image")}${S.logo?"Change logo":"Upload logo"}<input type="file" accept="image/*" id="logo" hidden></label>${S.logo?`<button data-a="nologo">${ic("trash")}Remove</button>`:""}</div>`}
-function blk(b,p,k){const d=`data-p="${p}" data-b="${k}"`;let f;
- if(b.t=="h")f=`<input type="text" data-f="text" value="${e(b.text)}" placeholder="Heading text (numbering is automatic)"><div class="linkify-setting"><button class="linkify-btn ${b.newPage?"is-enabled":""}" data-a="hnp" ${d} aria-pressed="${!!b.newPage}"><span class="linkify-state" aria-hidden="true"></span><span>Start this subtitle on a new page</span></button></div><div class="tb">${[[2,"Level 2 (1.1)"],[3,"Level 3 (1.1.1)"]].map(([v,l])=>`<button class="${(b.lv==3?3:2)==v?"on":""}" data-a="lv" data-v="${v}" ${d}>${l}</button>`).join("")}</div>`;
- else if(b.t=="img")f=(b.src?`<img class="thumb" src="${b.src}" alt="">`:"")+`<label class="fb">${ic("image")}${b.src?"Change image":"Choose image"}<input type="file" accept="image/*" data-img="1" hidden></label><label>Image caption (optional)</label><input type="text" data-f="cap" value="${e(b.cap)}" placeholder="Figure 1. Image caption"><label>Text beside the image</label><textarea data-f="note" rows="5" placeholder="Write the academic explanation that will appear beside the image">${e(b.note||"")}</textarea><div class="linkify-setting"><button class="linkify-btn ${b.linkify===false?"":"is-enabled"}" data-a="linkify" ${d} aria-pressed="${b.linkify!==false}"><span class="linkify-state" aria-hidden="true"></span><span>${b.linkify===false?"Enable automatic HTTPS links":"Automatic HTTPS links enabled"}</span></button><small class="hint">Web addresses beginning with HTTPS will appear as underlined, clickable links in the report.</small></div><label>Image and text arrangement</label><div class="tb">${[["left","Image left · text right"],["right","Image right · text left"],["top","Image above text"],["bottom","Text above image"]].map(([v,l])=>`<button class="${(b.layout||"left")==v?"on":""}" data-a="layout" data-v="${v}" ${d} style="font-size:12px">${l}</button>`).join("")}</div><label>Image size</label><div class="tb">${[["a","Auto"],["s","S · Small"],["m","M · Medium"],["l","L · Large"]].map(([v,l])=>`<button class="${(b.sz||"m")==v?"on":""}" data-a="sz" data-v="${v}" ${d} style="font-size:13px;padding:6px 4px">${l}</button>`).join("")}</div>`;
- else f=`<textarea data-f="text" rows="${b.t=="code"?7:3}"${b.t=="code"?' dir="ltr" spellcheck="false" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px"':""} placeholder="${e(HINT[b.t])}">${e(b.text)}</textarea>`+(["p","ul","ol","tbl","img"].includes(b.t)?`<div class="linkify-setting"><button class="linkify-btn ${b.linkify===false?"":"is-enabled"}" data-a="linkify" ${d} aria-pressed="${b.linkify!==false}"><span class="linkify-state" aria-hidden="true"></span><span>${b.linkify===false?"Enable automatic HTTPS links":"Automatic HTTPS links enabled"}</span></button><small class="hint">Web addresses beginning with HTTPS will appear as underlined, clickable links in the report.</small></div>`:"")+(b.t=="tbl"?`<input type="text" data-f="cap" value="${e(b.cap)}" placeholder="Table caption (optional)">`:"");
- return `<div class="bl" ${d}><div class="bh"><span class="bh-title">${ic(TI[b.t])} ${TYPES[b.t]}</span><div class="bh-actions" role="group" aria-label="Block actions"><button class="move-btn" data-a="bup" ${d} aria-label="Move block up" title="Move up">${ic("up")}<span>Move up</span></button><button class="move-btn" data-a="bdn" ${d} aria-label="Move block down" title="Move down">${ic("down")}<span>Move down</span></button><button class="dng delete-btn" data-a="delb" ${d} aria-label="Delete block" title="Delete block">${ic("trash")}<span>Delete</span></button></div></div>${f}</div>`}
-function reportInfoUI(){
- const I=S.info;
- const hi=`<div class="card"><label>Students</label>${S.info.students.map((s,i)=>`<div class="stu-row"><input type="text" data-st="${i}" value="${e(s)}" placeholder="Student name"><button type="button" class="dng stu-del" data-a="dels" data-i="${i}" aria-label="Remove student ${i+1}" title="Remove">${ic("trash")}</button></div>`).join("")}<button data-a="adds">${ic("plus")}Add student</button>${FIELDS.map(([k,l])=>`<label>${l}</label><input type="text" data-k="${k}" value="${e(I[k])}">`).join("")}</div>`;
- return hi+logoUI()+typeUI()+acadUI();
-}
-
+/* ---------- editor UI kit: cards, fields, segmented choices, switches ---------- */
+const uCard=(icn,title,sub,body,cls)=>`<section class="ec${cls?" "+cls:""}"><header class="ec-h"><span class="ec-i">${ic(icn)}</span><div class="ec-t"><h3>${e(title)}</h3>${sub?`<p>${e(sub)}</p>`:""}</div></header><div class="ec-b">${body}</div></section>`;
+const uFld=(label,inner,cls)=>`<label class="ef${cls?" "+cls:""}"><span class="ef-l">${e(label)}</span>${inner}</label>`;
+const uRow=(label,ctrl,hint)=>`<div class="er"><div class="er-l">${e(label)}</div>${ctrl}${hint?`<p class="er-h">${e(hint)}</p>`:""}</div>`;
+const uSeg=(items,cls)=>`<div class="eg${cls?" "+cls:""}" role="group">${items.join("")}</div>`;
+const uBtn=(on,attrs,label)=>`<button type="button" class="${on?"on":""}" ${attrs}>${label}</button>`;
+const uSw=(on,attrs,label,hint)=>`<button type="button" class="etg${on?" is-on":""}" ${attrs} aria-pressed="${!!on}"><span class="sw" aria-hidden="true"><i></i></span><span class="etg-t">${e(label)}</span></button>${hint?`<p class="er-h">${e(hint)}</p>`:""}`;
+const KIND_L={ch:"Chapter",abs:"Abstract",ack:"Acknowledgment",ref:"References",app:"Appendix"};
+let pgSetOpen=false;
+function logoUI(){return uCard("image","Logo","",`<div class="lg-row"><div class="lg-prev">${S.logo?`<img class="thumb" src="${S.logo}" alt="">`:ic("image")}</div><div class="lg-act"><label class="eb eb-pri">${ic("upload")}<span>${S.logo?"Change logo":"Upload logo"}</span><input type="file" accept="image/*" id="logo" hidden></label>${S.logo?`<button type="button" class="eb eb-del" data-a="nologo">${ic("trash")}<span>Remove</span></button>`:""}</div></div>`)}
+function blk(b,p,k){const d=`data-p="${p}" data-b="${k}"`,lines=String(b.text||"").split("\n").length,rows=Math.min(14,Math.max(b.t=="code"?5:3,lines+1));let f="";
+ const link=()=>uSw(b.linkify!==false,`data-a="linkify" ${d}`,"Clickable links");
+ if(b.t=="h")f=uFld("Heading",`<input type="text" data-f="text" value="${e(b.text)}">`)+uRow("Level",uSeg([[2,"1.1"],[3,"1.1.1"]].map(([v,l])=>uBtn((b.lv==3?3:2)==v,`data-a="lv" data-v="${v}" ${d}`,l))))+uSw(!!b.newPage,`data-a="hnp" ${d}`,"New page");
+ else if(b.t=="img")f=`<div class="im-row"><div class="im-prev">${b.src?`<img class="thumb" src="${b.src}" alt="">`:ic("image")}</div><label class="eb eb-pri">${ic("image")}<span>${b.src?"Change image":"Choose image"}</span><input type="file" accept="image/*" data-img="1" hidden></label></div>`
+  +uFld("Caption",`<input type="text" data-f="cap" value="${e(b.cap)}" placeholder="Optional">`)
+  +uFld("Side text",`<textarea class="as" data-f="note" rows="3" placeholder="Optional">${e(b.note||"")}</textarea>`)
+  +uRow("Layout",uSeg([["left","Left"],["right","Right"],["top","Top"],["bottom","Bottom"]].map(([v,l])=>uBtn((b.layout||"left")==v,`data-a="layout" data-v="${v}" ${d}`,l))))
+  +uRow("Size",uSeg([["a","Auto"],["s","S"],["m","M"],["l","L"]].map(([v,l])=>uBtn((b.sz||"m")==v,`data-a="sz" data-v="${v}" ${d}`,l))))+link();
+ else f=`<textarea class="as${b.t=="code"?" mono":""}" data-f="text" rows="${rows}"${b.t=="code"?' dir="ltr" spellcheck="false"':S.dir=="rtl"?' dir="rtl"':""} placeholder="${e(HINT[b.t])}">${e(b.text)}</textarea>`
+  +(b.t=="tbl"?uFld("Caption",`<input type="text" data-f="cap" value="${e(b.cap)}" placeholder="Optional">`):"")
+  +(["p","ul","ol","tbl"].includes(b.t)?link():"");
+ return `<div class="bl blk" ${d}><div class="bk-h"><span class="bk-ic">${ic(TI[b.t])}</span><span class="bk-t">${TYPES[b.t]}</span><div class="bk-a" role="group" aria-label="Block actions"><button type="button" class="move-btn" data-a="bup" ${d} aria-label="Move block up" title="Move up">${ic("up")}</button><button type="button" class="move-btn" data-a="bdn" ${d} aria-label="Move block down" title="Move down">${ic("down")}</button><button type="button" class="dng delete-btn" data-a="delb" ${d} aria-label="Delete block" title="Delete block">${ic("trash")}</button></div></div><div class="bk-b">${f}</div></div>`}
+function reportInfoUI(){const I=S.info,inp=k=>`<input type="text" data-k="${k}" value="${e(I[k])}">`;
+ const rep=uCard("doc","Report","",uFld("Title",inp("title"))+uFld("Subtitle",inp("sub"))+uFld("Course",inp("course")));
+ const stu=uCard("user","Students","",`<div class="stu-list">${I.students.map((s,i)=>`<div class="stu-row"><input type="text" data-st="${i}" value="${e(s)}" placeholder="Name"><button type="button" class="dng stu-del" data-a="dels" data-i="${i}" aria-label="Remove student ${i+1}" title="Remove">${ic("trash")}</button></div>`).join("")}</div><button type="button" class="eb eb-add" data-a="adds">${ic("plus")}<span>Add student</span></button>`);
+ const inst=uCard("star","University","",`<div class="ef-grid">${uFld("University",inp("uni"),"ef-wide")+uFld("College",inp("col"))+uFld("Department",inp("dep"))+uFld("Supervisor",inp("sup"))+uFld("Year",inp("year"))}</div>`);
+ return `<div class="ep">`+rep+stu+inst+logoUI()+langUI()+`</div>`}
 function reportAppearanceUI(){const c=S.color||"#143a7b",lc=S.lineColor||"#b8923a",on=S.lineOn!==false;
  const P=["#143a7b","#7a1f2b","#1f5c4a","#0f6b78","#3b3f4a","#5b2a86"];
- const COVS=[["classic","Classic","Double border"],["epu1","EPU Homework","Clean · logo on top"],["epu2","EPU Report","Clean · header left"]]; const cur=S.cov||"classic"; const covsec=`<section class="ds-card"><div class="ds-head"><h4>Cover design</h4></div><div class="row" style="gap:8px">`+COVS.map(([v,n,d])=>`<button type="button" class="cv-opt${cur==v?" on":""}" data-a="cov" data-v="${v}" aria-pressed="${cur==v}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border:1.5px solid ${cur==v?"var(--ac,#143a7b)":"var(--bd,#cfd8e8)"};border-radius:12px;background:#fff">`+covThumb(v,c,lc)+`<small style="font-weight:700;color:#14213d">${n}</small><small style="font-size:10px;color:#6b7280">${d}</small></button>`).join("")+`</div></section>`; return `<div class="ds">`+covsec+`<section class="ds-card"><div class="ds-head"><h4>Report color</h4><span class="ds-hex">${c.toUpperCase()}</span></div><div class="ds-pick"><label class="ds-sw" style="background:${c}" title="Custom color"><input type="color" data-col="1" value="${c}" aria-label="Custom report color"></label><div class="ds-pre">${P.map(v=>`<button type="button" class="ds-dot${v.toLowerCase()==c.toLowerCase()?" on":""}" data-a="col" data-v="${v}" style="background:${v}" aria-label="Use ${v}"></button>`).join("")}</div></div></section>
-<section class="ds-card"><div class="ds-row"><div class="ds-lb"><h4>Title line</h4><small>Under headings and cover</small></div><button type="button" class="ds-tg${on?" on":""}" data-a="lineToggle" role="switch" aria-checked="${on}" aria-label="Title line"><i></i></button></div><div class="ds-row${on?"":" dis"}"><div class="ds-lb"><h4>Line color</h4></div><label class="ds-sw sm" style="background:${lc}"><input type="color" data-line-col="1" value="${lc}" aria-label="Line color"></label></div></section></div>`}
+ const COVS=[["classic","Classic",""],["epu1","EPU Homework",""],["epu2","EPU Report",""]],cur=S.cov||"classic";
+ const cov=uCard("doc","Cover","",`<div class="cv-grid">`+COVS.map(([v,n,d])=>`<button type="button" class="cv-opt${cur==v?" on":""}" data-a="cov" data-v="${v}" aria-pressed="${cur==v}">`+covThumb(v,c,lc)+`<b>${n}</b>${d?`<small>${d}</small>`:""}</button>`).join("")+`</div>`);
+ const col=uCard("palette","Color","",`<div class="ds-pick"><label class="ds-sw" style="background:${c}" title="Custom color"><input type="color" data-col="1" value="${c}" aria-label="Custom report color"></label><div class="ds-pre">${P.map(v=>`<button type="button" class="ds-dot${v.toLowerCase()==c.toLowerCase()?" on":""}" data-a="col" data-v="${v}" style="background:${v}" aria-label="Use ${v}"></button>`).join("")}</div><span class="ds-hex">${c.toUpperCase()}</span></div>`);
+ const line=uCard("al","Title line","",`<div class="ds-row"><div class="er-l">Show</div><button type="button" class="ds-tg${on?" on":""}" data-a="lineToggle" role="switch" aria-checked="${on}" aria-label="Title line"><i></i></button></div><div class="ds-row${on?"":" dis"}"><div class="er-l">Color</div><label class="ds-sw sm" style="background:${lc}"><input type="color" data-line-col="1" value="${lc}" aria-label="Line color"></label></div>`);
+ return `<div class="ds">`+cov+col+line+`</div>`}
 $("ed").addEventListener("input",ev=>{const t=ev.target;if(t.dataset.col){t.parentElement.style.background=t.value;const h=$("ed").querySelector(".ds-hex");if(h)h.textContent=t.value.toUpperCase();$("ed").querySelectorAll(".ds-dot.on").forEach(d=>d.classList.remove("on"))}else if(t.dataset.lineCol)t.parentElement.style.background=t.value});
 function pagesUI(){const pg=S.pages[curP];
- if(!pg){const tabs=`<div class="content-tabs"><button class="${contentTab=="info"?"on":""}" data-a="ctab" data-v="info">INFO</button><button class="${contentTab=="sections"?"on":""}" data-a="ctab" data-v="sections">PAGE</button><button class="${contentTab=="appearance"?"on":""}" data-a="ctab" data-v="appearance">DESIGN</button></div>`;
+ if(!pg){const tabs=`<div class="content-tabs" role="tablist">${[["info","INFO","doc"],["sections","PAGE","list"],["appearance","DESIGN","palette"]].map(([v,l,i])=>`<button type="button" role="tab" aria-selected="${contentTab==v}" class="${contentTab==v?"on":""}" data-a="ctab" data-v="${v}">${ic(i)}<span>${l}</span></button>`).join("")}</div>`;
   if(contentTab=="info")return tabs+reportInfoUI();
-  if(contentTab=="appearance")return tabs+reportAppearanceUI();
-  return tabs+`<div>${S.pages.map((g,i)=>`<div class="pr"><button class="pn" data-a="edp" data-p="${i}"><b>${i+1}</b><span>${e(g.title)||"Untitled"}<small>${g.blocks.length} items</small></span></button><button data-a="pup" data-p="${i}">${ic("up")}</button><button data-a="pdn" data-p="${i}">${ic("down")}</button><button class="dng" data-a="delp" data-p="${i}">${ic("trash")}</button></div>`).join("")}</div><button class="pri" data-a="addp" style="width:100%">${ic("plus")}Add Page</button><button data-a="upl" style="width:100%;margin-top:8px">${ic("upload")}Upload Report</button><p class="hint">Tap a page to edit it. Saved automatically.</p>`;
+  if(contentTab=="appearance")return tabs+`<div class="ep">`+reportAppearanceUI()+fontUI()+textUI()+structUI()+`</div>`;
+  return tabs+`<div class="ep"><div class="pl">${S.pages.map((g,i)=>{const k=kindOf(g);return `<div class="pr pl-row"><button type="button" class="pn" data-a="edp" data-p="${i}"><b>${i+1}</b><span><span class="utx pl-t">${e(g.title)||"Untitled"}</span><small><span class="pl-k">${KIND_L[k]||"Chapter"}</span><span class="pl-n">${g.blocks.length==1?"1 item":g.blocks.length+" items"}</span></small></span><i class="pl-go">${ic("next")}</i></button><div class="pl-act" role="group" aria-label="Block actions"><button type="button" data-a="pup" data-p="${i}" aria-label="Move up" title="Move up"${i==0?" disabled":""}>${ic("up")}</button><button type="button" data-a="pdn" data-p="${i}" aria-label="Move down" title="Move down"${i==S.pages.length-1?" disabled":""}>${ic("down")}</button><button type="button" class="dng" data-a="delp" data-p="${i}" aria-label="Delete" title="Delete">${ic("trash")}</button></div></div>`}).join("")}</div><div class="pl-foot"><button type="button" class="pri eb" data-a="addp">${ic("plus")}<span>Add page</span></button><button type="button" class="eb" data-a="upl">${ic("upload")}<span>Create Report</span></button></div><p class="hint ep-hint">Tap a page to edit.</p></div>`;
  }
- return `<div class="pc" data-p="${curP}"><div class="row" style="margin-bottom:8px"><button data-a="lst">${ic("back")}Pages</button><input type="text" data-f="title" value="${e(pg.title)}" placeholder="Page title"></div><label>Section type</label><div class="row" style="flex-wrap:wrap;margin-bottom:6px">${[["auto","Auto"],["ch","Chapter"],["abs","Abstract"],["ack","Acknowledgment"],["ref","References"],["app","Appendix"]].map(([v,l])=>`<button class="${(pg.kind||"auto")==v?"on":""}" data-a="kind" data-v="${v}" data-p="${curP}" style="flex:1;padding:4px;font-size:12px">${l}</button>`).join("")}</div>${kindOf(pg)=="ch"?`<div class="chapter-break-option"><label class="chapter-break-label"><input type="checkbox" data-f="startNewPage" ${pg.startNewPage?"checked":""}> <span><b>Start this chapter on a new page</b><small>When enabled, this chapter begins at the top of the next printed/PDF page. Other sections remain continuous.</small></span></label></div>`:""}<label>Text size of this page (pt)</label><div class="row" style="margin-bottom:6px">${[10,11,12,13,14,16].map(v=>`<button class="${(pg.fs||12)==v?"on":""}" data-a="fs" data-v="${v}" data-p="${curP}" style="flex:1;padding:4px">${v}${v==12?" ★":""}</button>`).join("")}</div><button data-a="fsall" data-p="${curP}" style="margin-bottom:8px">Apply this size to all pages + contents</button>${pg.blocks.map((b,k)=>blk(b,curP,k)).join("")||'<p class="hint">Tap an icon below to add content.</p>'}<div class="addbar">${Object.keys(TYPES).map(t=>`<button data-a="addb" data-t="${t}" data-p="${curP}">${ic(TI[t])}<span>${TYPES[t]}</span></button>`).join("")}<label class="ab">${ic("upload")}<span>Text file</span><input type="file" accept=".txt,text/plain" data-txt="${curP}" hidden></label></div></div>`}
+ const k=kindOf(pg),fs=pg.fs||12;
+ const set=`<details class="pe-set"${pgSetOpen?" open":""}><summary><span class="ec-i">${ic("edit")}</span><span class="pe-st"><b>Page settings</b><small><span>${KIND_L[k]||"Chapter"}</span><span class="pe-dot">·</span><span>${fs} pt</span></small></span><i class="pe-ch">${ic("down")}</i></summary><div class="pe-sb">`
+  +uRow("Type",uSeg([["auto","Auto"],["ch","Chapter"],["abs","Abstract"],["ack","Acknowledgment"],["ref","References"],["app","Appendix"]].map(([v,l])=>uBtn((pg.kind||"auto")==v,`data-a="kind" data-v="${v}" data-p="${curP}"`,l)),"eg-3"))
+  +(k=="ch"?`<label class="chk-row"><input type="checkbox" data-f="startNewPage" ${pg.startNewPage?"checked":""}><span><b>Start on a new page</b></span></label>`:"")
+  +uRow("Text size",uSeg([10,11,12,13,14,16].map(v=>uBtn(fs==v,`data-a="fs" data-v="${v}" data-p="${curP}"`,v+(v==12?" ★":""))),"eg-n"))
+  +`<button type="button" class="eb eb-ghost" data-a="fsall" data-p="${curP}">${ic("check")}<span>Use on all pages</span></button></div></details>`;
+ return `<div class="pc" data-p="${curP}"><div class="pe-top"><button type="button" class="eb pe-back" data-a="lst">${ic("back")}<span>Pages</span></button><span class="pe-pos">Page ${curP+1} of ${S.pages.length}</span></div>
+<section class="ec pe-head">${uFld("Title",`<input type="text" data-f="title" value="${e(pg.title)}">`)}${set}</section>
+<div class="bk-list">${pg.blocks.map((b,k)=>blk(b,curP,k)).join("")||'<p class="hint ep-empty">Add content below.</p>'}</div>
+${uCard("plus","Add content","",`<div class="addbar">${Object.keys(TYPES).map(t=>`<button type="button" data-a="addb" data-t="${t}" data-p="${curP}">${ic(TI[t])}<span>${TYPES[t]}</span></button>`).join("")}<label class="ab">${ic("upload")}<span>Text file</span><input type="file" accept=".txt,text/plain" data-txt="${curP}" hidden></label></div>`,"pe-add")}</div>`}
 const KF=[["Noto Naskh Arabic","Noto Naskh ★"],["Amiri","Amiri"],["Scheherazade New","Scheherazade"],["Vazirmatn","Vazirmatn"],["Noto Sans Arabic","Noto Sans Arabic"],["Cairo","Cairo"]];
-function typeUI(){const f=S.font||"",z=S.cvs||"m",rt=S.dir=="rtl",tz=S.tocfs||0;return `<div class="card"><label>Language / Direction</label><div class="row">${[["ltr","English · LTR"],["ckb","کوردی · RTL"],["ar","العربية · RTL"]].map(([v,n])=>`<button class="${(rt?RL():"ltr")==v?"on":""}" data-a="dir" data-v="${v}" style="flex:1">${n}</button>`).join("")}</div><p class="hint">Kurdish / Arabic mode writes the report right-to-left with matching cover and contents labels. "Standard" font becomes Noto Naskh.</p><label>Kurdish / Arabic-script fonts (needs internet)</label><div class="tg">${KF.map(([v,n])=>`<button class="tt${f==v?" on":""}" data-a="font" data-v="${v}" style="font-family:'${v}'"><b>${n}</b><small dir="rtl" style="align-self:stretch;text-align:right;font-size:14px">ڕاپۆرتی ئەکادیمی</small></button>`).join("")}</div><label>Font (whole report)</label><div class="tg">${[["","Standard"],["Times New Roman","Times New Roman"],["Georgia","Georgia"],["Arial","Arial"],["Verdana","Verdana"],["Courier New","Courier New"]].map(([v,n])=>`<button class="tt${f==v?" on":""}" data-a="font" data-v="${v}" style="font-family:${v?`'${v}'`:"inherit"}">${n}</button>`).join("")}</div><label>Cover page text size</label><div class="row">${[["s","Small"],["m","Standard"],["l","Large"]].map(([v,n])=>`<button class="${z==v?"on":""}" data-a="cz" data-v="${v}" style="flex:1">${n}</button>`).join("")}</div><label>Contents page text size (pt)</label><div class="row">${[0,10,11,12,13,14,16].map(v=>`<button class="${tz==v?"on":""}" data-a="toc" data-v="${v}" style="flex:1;padding:4px">${v||"Auto"}</button>`).join("")}</div></div>`}
-function acadUI(){const row=(lab,k,arr,cur)=>`<label>${lab}</label><div class="row" style="flex-wrap:wrap;margin-bottom:4px">${arr.map(([v,l])=>`<button class="${cur==v?"on":""}" data-a="opt" data-k="${k}" data-v="${v}" style="flex:1;padding:4px">${l}</button>`).join("")}</div>`;
- const sz=(k,arr,d)=>row(k[1],k[0],arr.map(v=>[v,v+(v==d?" ★":"")]),S[k[0]]||d);
- return `<div class="card"><label style="font-weight:700">Academic structure</label>`+
- row("Page numbers","pn",[["roman","i, ii… then 1, 2…"],["arabic","1, 2, 3 only"]],S.pn=="arabic"?"arabic":"roman")+
- row("Start every page with a heading","hf",[[1,"On"],[0,"Off"]],S.hf===0?0:1)+
- row("Code syntax colours","hlc",[[1,"Colour"],[0,"Black & white"]],S.hlc===0?0:1)+
- row("Keep short sections on one page","keepSec",[[1,"On"],[0,"Off"]],S.keepSec===0?0:1)+
- row("Table of Contents","notoc",[[0,"Show"],[1,"Hide"]],S.notoc?1:0)+
- row("List of Figures (captioned images)","lof",[[0,"Hide"],[1,"Show"]],S.lof?1:0)+
- row("List of Tables (captioned tables)","lot",[[0,"Hide"],[1,"Show"]],S.lot?1:0)+
- `<p class="hint">The cover has no page number. Abstract and Acknowledgment pages are detected by title and placed before the contents. You can set the section type of each page in the Page editor.</p>`+
- `<label style="font-weight:700;margin-top:10px">Heading and paragraph typography</label>`+
- row("Line spacing","ls",[[0,"Auto"],[1.15,"1.15"],[1.5,"1.5 ★"],[2,"2"]],S.ls||0)+
- row("Paragraph alignment","al",[["justify","Justified ★"],["left","Start-aligned"]],S.al||"justify")+
- sz(["h1","Heading 1 size (pt)"],[14,16,18,20],16)+sz(["h2","Heading 2 size (pt)"],[12,13,14,16],14)+sz(["h3","Heading 3 size (pt)"],[11,12,13,14],12)+`</div>`}
+function langUI(){const rt=S.dir=="rtl";return uCard("text","Language","",uSeg([["ltr","English"],["ckb","کوردی"],["ar","العربية"]].map(([v,n])=>uBtn((rt?RL():"ltr")==v,`data-a="dir" data-v="${v}"`,n))))}
+function fontUI(){const f=S.font||"";
+ return uCard("type","Font","",`<div class="er-l">Kurdish / Arabic</div><div class="fo-grid">${KF.map(([v,n])=>`<button type="button" class="fo${f==v?" on":""}" data-a="font" data-v="${v}" style="font-family:'${v}'"><span class="fo-s" dir="rtl">ڕاپۆرتی ئەکادیمی</span><small>${n}</small></button>`).join("")}</div><div class="er-l">English</div><div class="fo-grid">${[["","Standard"],["Times New Roman","Times New Roman"],["Georgia","Georgia"],["Arial","Arial"],["Verdana","Verdana"],["Courier New","Courier New"]].map(([v,n])=>`<button type="button" class="fo${f==v?" on":""}" data-a="font" data-v="${v}" style="font-family:${v?`'${v}'`:"inherit"}"><span class="fo-s">Aa</span><small>${n}</small></button>`).join("")}</div>`)}
+function textUI(){const z=S.cvs||"m",tz=S.tocfs||0,o=(k,arr,cur)=>uSeg(arr.map(([v,l])=>uBtn(String(cur)==String(v),`data-a="opt" data-k="${k}" data-v="${v}"`,l)),"eg-n"),sz=(k,arr,d)=>o(k,arr.map(v=>[v,v+(v==d?" ★":"")]),S[k]||d);
+ return uCard("al","Text","",
+  uRow("Line spacing",o("ls",[[0,"Auto"],[1.15,"1.15"],[1.5,"1.5 ★"],[2,"2"]],S.ls||0))+uRow("Alignment",o("al",[["justify","Justify ★"],["left","Start"]],S.al||"justify"))
+  +uRow("Heading 1",sz("h1",[14,16,18,20],16))+uRow("Heading 2",sz("h2",[12,13,14,16],14))+uRow("Heading 3",sz("h3",[11,12,13,14],12))
+  +uRow("Cover text",uSeg([["s","Small"],["m","Standard"],["l","Large"]].map(([v,n])=>uBtn(z==v,`data-a="cz" data-v="${v}"`,n))))
+  +uRow("Contents text",uSeg([0,10,11,12,13,14,16].map(v=>uBtn(tz==v,`data-a="toc" data-v="${v}"`,v||"Auto")),"eg-wrap eg-n")))}
+function structUI(){const o=(k,arr,cur)=>uSeg(arr.map(([v,l])=>uBtn(String(cur)==String(v),`data-a="opt" data-k="${k}" data-v="${v}"`,l)));
+ return uCard("list","Structure","",
+  uRow("Page numbers",o("pn",[["roman","i, ii + 1, 2"],["arabic","1, 2, 3"]],S.pn=="arabic"?"arabic":"roman"))
+  +uRow("Contents",o("notoc",[[0,"Show"],[1,"Hide"]],S.notoc?1:0))
+  +uRow("List of figures",o("lof",[[1,"Show"],[0,"Hide"]],S.lof?1:0))
+  +uRow("List of tables",o("lot",[[1,"Show"],[0,"Hide"]],S.lot?1:0))
+  +uRow("Heading on each page",o("hf",[[1,"On"],[0,"Off"]],S.hf===0?0:1))
+  +uRow("Keep short sections together",o("keepSec",[[1,"On"],[0,"Off"]],S.keepSec===0?0:1))
+  +uRow("Code colors",o("hlc",[[1,"Color"],[0,"B&W"]],S.hlc===0?0:1)))}
+/* kept for the self-test and older callers: every control of these groups */
+function typeUI(){return langUI()+fontUI()+textUI()}
+function acadUI(){return structUI()+textUI()}
 
 
 function covThumb(v,DC,GD){DC=DC||"#143a7b";GD=GD||"#b8923a";const box=g=>`<span class="cv-thumb"><svg viewBox="0 0 794 1123" width="46" height="62" preserveAspectRatio="none" style="position:absolute;inset:0">${g}</svg><i style="left:9px;right:9px;top:26px;height:3px;background:${DC}"></i><i style="left:14px;right:14px;top:33px;height:2px;background:${GD}"></i></span>`;
@@ -1542,86 +1862,173 @@ function tameJustify(t){
   const fr=document.createDocumentFragment();
   lines.forEach((ln,i)=>{const s=document.createElement("span");s.className="jl"+(flags[i]||i==lines.length-1?" jx":"");s.textContent=txt.slice(ln.words[0][0],ln.words[ln.words.length-1][1]);fr.appendChild(s)});
   const orig=txt;p.textContent="";p.appendChild(fr);const bd=p.closest(".bd");if(bd&&bd.scrollHeight>bd.clientHeight+1)p.textContent=orig})}
-const IMC={};function imgPend(){const p=[];S.pages.forEach(g=>g.blocks.forEach(b=>{if(b.t=="img"&&b.src&&!IMC[b.src]){IMC[b.src]=1;p.push(new Promise(r=>{const im=new Image();im.onload=im.onerror=r;setTimeout(r,5000);im.src=b.src}))}}));return Promise.all(p).then(()=>p.length)}
-const FL={},SAMP="ابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆهەیێ";
-function fontLoad(){const f=S.font||(S.dir=="rtl"?"Noto Naskh Arabic":"");if(!f||FL[f]||!document.fonts)return Promise.resolve(false);
- return Promise.race([Promise.all([400,700].map(w=>document.fonts.load(w+' 16px "'+f+'"',SAMP))).then(()=>{FL[f]=1;return true}).catch(()=>{FL[f]=1;return false}),new Promise(r=>setTimeout(()=>r(false),4000))])}
-function fit(reset){const d=$("doc"),w=$("pv").clientWidth-20,s=Math.min(1,w/794),de=document.documentElement,keep=!reset&&$("pv").offsetParent!==null&&d.childNodes.length>0,y0=window.scrollY,h0=de.scrollHeight,ps=d._fs,hold=keep?d.offsetHeight:0;d.style.cssText=`width:794px;transform:scale(${s});transform-origin:top left;margin-left:${Math.max(0,(w-794*s)/2)}px`;if(hold)d.style.minHeight=hold+"px";build(d);d.style.minHeight="";d.style.marginBottom=(-d.offsetHeight*(1-s))+"px";d._fs=s;if(keep){let ny=y0;if(ps&&Math.abs(ps-s)>.002&&h0>0)ny=y0*de.scrollHeight/h0;window.scrollTo({top:ny,left:window.scrollX,behavior:"instant"})}fontLoad().then(ch=>{if(ch)fit()});imgPend().then(n=>{if(n)fit()})}
+/* Set, not an object: an object key would keep a private copy of every multi-MB image string forever */
+const IMC=new Set();function imgPend(){const p=[],add=src=>{if(!src||IMC.has(src))return;IMC.add(src);p.push(new Promise(r=>{const im=new Image();let t=0;const end=()=>{clearTimeout(t);r()};im.onload=()=>{clearTimeout(t);(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(r)};im.onerror=end;t=setTimeout(r,6000);im.src=src}))};
+ add(S.logo);S.pages.forEach(g=>(g.blocks||[]).forEach(b=>{if(b.t=="img")add(b.src)}));return Promise.all(p).then(()=>p.length)}
+const raf1=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(f);setTimeout(f,120)});
+/* sample covers Arabic-script AND Latin letters, so both parts of a font are ready before pages are measured */
+const FL={},FLP={},SAMP="ابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆهەیێ AaBbGgQq0123456789";
+/* resolves true when the report font has just finished loading; if it is slow, Live is redrawn as soon as it arrives so Live and PDF use the same font */
+function fontLoad(ms){const f=S.font||(S.dir=="rtl"?"Noto Naskh Arabic":"");if(!f||FL[f]||!document.fonts)return Promise.resolve(false);
+ if(!FLP[f]){const p=Promise.all([400,700].map(w=>document.fonts.load(w+' 16px "'+f+'"',SAMP))).then(r=>r.some(a=>a&&a.length)?true:null,()=>false).then(ok=>{
+  /* null: the font stylesheet has not arrived yet - try again next time instead of remembering "loaded" */
+  if(ok===null){delete FLP[f];return false}FL[f]=1;if(p._late)rp();return ok});FLP[f]=p}
+ const p=FLP[f];let wait=true;
+ return Promise.race([p.then(ok=>{wait=false;return ok}),new Promise(r=>setTimeout(()=>{if(wait)p._late=1;r(false)},ms||4000))])}
+function fit(reset){const pv=$("pv"),d=$("doc");if(!reset&&pv.offsetParent===null)return;
+ const w=Math.max(200,pv.clientWidth-20),s=Math.min(1,w/794),de=document.documentElement,keep=!reset&&pv.offsetParent!==null&&d.childNodes.length>0,y0=window.scrollY,h0=de.scrollHeight,ps=d._fs,hold=keep?d.offsetHeight:0;
+ d.style.cssText=`width:794px;transform:scale(${s});transform-origin:top left;margin-left:${Math.max(0,(w-794*s)/2)}px`;if(hold)d.style.minHeight=hold+"px";
+ try{build(d)}catch(x){window.logAppError&&window.logAppError(x,"live/build")}
+ d.style.minHeight="";d.style.marginBottom=(-d.offsetHeight*(1-s))+"px";d._fs=s;
+ if(keep){let ny=y0;if(ps&&Math.abs(ps-s)>.002&&h0>0)ny=y0*de.scrollHeight/h0;try{window.scrollTo({top:ny,left:window.scrollX,behavior:"instant"})}catch(x){window.scrollTo(window.scrollX,ny)}}
+ fontLoad().then(ch=>{if(ch)rp()});imgPend().then(n=>{if(n)rp()});
+ /* an image that was not decoded yet when the pages were measured: measure again once it is ready, exactly like the PDF export does */
+ markEditing();
+ const inc=[...d.querySelectorAll("img")].filter(m=>!m.complete);
+ if(!inc.length)fit._r=0;else if((fit._r=(fit._r||0)+1)<4)Promise.all(inc.map(m=>new Promise(r=>{m.addEventListener("load",r,{once:true});m.addEventListener("error",r,{once:true});setTimeout(r,6000)}))).then(()=>rp())}
 function rp(){if($("pv").offsetParent===null)return;clearTimeout(rp.t);rp.t=setTimeout(fit,200)}
+/* any web font that finishes loading later (slow network, a Latin or Arabic part used for the first time) re-measures Live, so Live never shows a layout made with a fallback font */
+try{if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>rp())}catch(x){}
 /* ---------- tabs, print, pdf ---------- */
-function tab(t){document.body.dataset.tab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t==t));if(t=="pv")fit(true)}
+function tab(t){document.body.dataset.tab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t==t));if(t=="pv")fit(true);else $("ed").querySelectorAll("textarea.as").forEach(autoH)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.t));
-window.addEventListener("resize",rp);
+/* rebuild only when the width really changes (mobile browsers fire resize while scrolling when the address bar hides) */
+let _rw=-1;window.addEventListener("resize",()=>{const w=$("pv").clientWidth;if(w===_rw)return;_rw=w;rp()});
 $("doc").addEventListener("click",ev=>{if(ev.target.closest(".citation"))ev.preventDefault()});
 /* Live: tap the logo to upload it; tap an image to replace or remove it */
 const _fi=fn=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.hidden=true;document.body.appendChild(i);i.onchange=()=>{const f=i.files&&i.files[0];i.value="";if(f)fn(f)};return i};
-const _li=_fi(f=>shrink(f,400,"image/png",d=>{S.logo=d;changed(true)}));
+const _li=_fi(f=>shrink(f,400,"image/png",d=>{if(!d)return badImg();S.logo=d;changed(true)}));
 let _rb=null;
-const _ri=_fi(f=>{const b=_rb;if(!b)return;shrink(f,1100,"image/jpeg",d=>{b.src=d;delete b.url;delete b.hint;_rb=null;changed(true)})});
-function closeSheet(){const o=$("isheet");if(o){if(o._off)o._off();o.remove()}document.documentElement.classList.remove("sh-lock")}
-
+const _ri=_fi(f=>{const b=_rb;if(!b)return;shrink(f,1100,"image/jpeg",d=>{_rb=null;if(!d)return badImg();b.src=d;delete b.url;delete b.hint;changed(true)})});
+/* ---------- Live editing: tap any part of the report to edit it in a bottom sheet ----------
+   The sheet does not block the page: Live keeps scrolling behind it, and tapping another part of the
+   report switches the sheet to that part. The part being edited is highlighted in Live. */
+let SH=null;
+function markEditing(){document.querySelectorAll("#doc .is-editing").forEach(x=>x.classList.remove("is-editing"));if(!SH||!$("isheet"))return;
+ const q=SH.cv?`#doc .cv [data-cv="${SH.cv}"]`:`#doc [data-pi="${SH.pi}"][data-bi="${SH.bi}"]`;document.querySelectorAll(q).forEach(x=>x.classList.add("is-editing"))}
+function shKey(ev){if(ev.key==="Escape"){const o=$("isheet");if(o&&o._fin)o._fin()}}
+function closeSheet(keep){const o=$("isheet");if(o){try{if(o._cleanup)o._cleanup()}catch(x){}const a=document.activeElement;if(a&&o.contains(a)&&a.blur)a.blur();if(o._off)o._off();o.remove()}document.documentElement.classList.remove("sh-lock");document.removeEventListener("keydown",shKey);SH=null;markEditing();ovClosed("isheet",keep)}
 $("doc").addEventListener("click",ev=>{
  if(ev.target.closest(".cv .lgph,.cv .ct img")){_li.click();return}
  });
-/* ---------- Live editing: academic action sheets ---------- */
 const SHT={p:["text","Paragraph"],ul:["list","Bullet list"],ol:["olist","Numbered list"],tbl:["table","Table"],img:["image","Image"],h:["type","Subtitle"],code:["edit","Code"]};
 const mvIdx=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return i;[a[i],a[j]]=[a[j],a[i]];return j};
 const shHint=t=>`<p class="sh-hint">${e(tr(t))}</p>`;
 const shLb=t=>`<label class="sh-lb">${e(tr(t))}</label>`;
-const shSeg=(k,o,cur,c2)=>`<div class="sh-seg${c2?" c2":""}">${o.map(([v,l])=>`<button type="button" class="${String(cur)==String(v)?"on":""}" data-sk="${k}" data-sv="${v}">${e(tr(l))}</button>`).join("")}</div>`;
+const shSeg=(k,o,cur,c2)=>`<div class="sh-seg${c2?" c2":""}" role="group">${o.map(([v,l])=>`<button type="button" class="${String(cur)==String(v)?"on":""}" data-sk="${k}" data-sv="${v}" aria-pressed="${String(cur)==String(v)}">${e(tr(l))}</button>`).join("")}</div>`;
 const shTog=(on,t)=>`<button type="button" class="sh-tog${on?" on":""}" data-st="1" aria-pressed="${!!on}"><span class="sh-chk"></span><span>${e(tr(t))}</span></button>`;
 const shDone=()=>`<button type="button" class="pri sh-done" data-sh="x">${e(tr("Done"))}</button>`;
-const shFoot=add=>`<button type="button" class="sh-ib" data-sh="up" title="${e(tr("Move up"))}" aria-label="${e(tr("Move up"))}">${ic("up")}</button><button type="button" class="sh-ib" data-sh="dn" title="${e(tr("Move down"))}" aria-label="${e(tr("Move down"))}">${ic("down")}</button>${add?`<button type="button" class="sh-ib" data-sh="add" title="${e(tr("Add below"))}" aria-label="${e(tr("Add below"))}">${ic("plus")}</button>`:""}<button type="button" class="sh-ib dng" data-sh="del" title="${e(tr("Delete"))}" aria-label="${e(tr("Delete"))}">${ic("trash")}</button>${shDone()}`;
-function mkSheet(title,icn,body,foot){closeSheet();const o=document.createElement("div");o.id="isheet";o.setAttribute("role","dialog");o.setAttribute("aria-label",title);
- o.innerHTML=`<div class="sh-in"><div class="sh-hd"><span class="sh-ic">${ic(icn)}</span><b>${e(title)}</b><button type="button" class="sh-x" data-sh="x" aria-label="${e(tr("Close"))}">${ic("x")}</button></div><div class="sh-bd">${body}</div><div class="sh-ft">${foot}</div></div>`;
- const vv=window.visualViewport,fx=()=>{if(!vv)return;const kb=window.innerHeight-vv.height-vv.offsetTop>120||window.innerHeight-vv.height>120;o.classList.toggle("kb",!!kb);if(!kb&&vv.offsetTop<2){o.style.top="0";o.style.height="";o.style.bottom="0"}else{o.style.top=vv.offsetTop+"px";o.style.height=vv.height+"px";o.style.bottom="auto"}};
- let sy=0;const ts=ev=>{sy=ev.touches[0].clientY},tm=ev=>{const s=ev.target.closest&&ev.target.closest(".sh-bd");if(!s){ev.preventDefault();return}const dy=ev.touches[0].clientY-sy;if(s.scrollHeight<=s.clientHeight+1||(dy>0&&s.scrollTop<=0)||(dy<0&&s.scrollTop+s.clientHeight>=s.scrollHeight-1))ev.preventDefault()},wh=ev=>{if(!(ev.target.closest&&ev.target.closest(".sh-bd")))ev.preventDefault()};
- o.addEventListener("touchstart",ts,{passive:true});o.addEventListener("touchmove",tm,{passive:false});o.addEventListener("wheel",wh,{passive:false});
- document.documentElement.classList.add("sh-lock");
+const shFoot=add=>`<div class="sh-tools" role="group"><button type="button" class="sh-ib" data-sh="up" title="${e(tr("Move up"))}" aria-label="${e(tr("Move up"))}">${ic("up")}</button><button type="button" class="sh-ib" data-sh="dn" title="${e(tr("Move down"))}" aria-label="${e(tr("Move down"))}">${ic("down")}</button>${add?`<button type="button" class="sh-ib" data-sh="add" title="${e(tr("Add below"))}" aria-label="${e(tr("Add below"))}">${ic("plus")}</button>`:""}<button type="button" class="sh-ib dng" data-sh="del" title="${e(tr("Delete"))}" aria-label="${e(tr("Delete"))}">${ic("trash")}</button></div>${shDone()}`;
+/* text boxes in the sheet grow with their text (up to about 40% of the screen), then scroll inside */
+/* mouse/trackpad computers get the cursor in the text at once; phones and tablets open the sheet first, keyboard on tap */
+const finePtr=()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches}catch(x){return false}};
+const shGrow=t=>{if(!t||t.tagName!=="TEXTAREA"||!t.isConnected)return;t.style.height="auto";const vv=window.visualViewport,mx=Math.max(96,Math.round((vv?vv.height:innerHeight)*.4));t.style.height=Math.min(t.scrollHeight+2,mx)+"px"};
+function mkSheet(title,icn,body,foot){closeSheet(true);const o=document.createElement("div");o.id="isheet";o.setAttribute("role","dialog");o.setAttribute("aria-label",title);
+ o.innerHTML=`<div class="sh-in"><div class="sh-grab" aria-hidden="true"></div><div class="sh-hd"><span class="sh-ic">${ic(icn)}</span><b>${e(title)}</b><button type="button" class="sh-x" data-sh="x" aria-label="${e(tr("Close"))}">${ic("x")}</button></div><div class="sh-bd">${body}</div><div class="sh-ft">${foot}</div></div>`;
+ /* follow the on-screen keyboard: the sheet always sits just above it */
+ const vv=window.visualViewport;let raf=0,last="";
+ /* the sheet is always laid exactly over the VISIBLE part of the screen (the visual viewport).
+    This does not depend on guessing whether a keyboard is open, which some iOS viewers report wrongly. */
+ const fx0=()=>{raf=0;if(!o.isConnected)return;
+  if(!vv||!(vv.height>0)){if(last!=="n"){last="n";o.classList.remove("kb");o.style.top="0";o.style.height="";o.style.bottom="0"}return}
+  const de=document.documentElement,lh=Math.max(de.clientHeight||0,window.innerHeight||0),top=Math.max(0,vv.offsetTop||0),h=vv.height,kb=lh-h>120;
+  const key=kb+"|"+Math.round(top)+"|"+Math.round(h);if(key===last)return;last=key;
+  o.classList.toggle("kb",kb);o.style.top=top+"px";o.style.height=h+"px";o.style.bottom="auto";
+  /* keep the field being typed in visible inside the sheet */
+  const a=document.activeElement,bd=o.querySelector(".sh-bd");
+  if(kb&&a&&bd&&bd.contains(a)&&a.matches("input,textarea"))requestAnimationFrame(()=>{const r=a.getBoundingClientRect(),b=bd.getBoundingClientRect();if(r.bottom>b.bottom-6)bd.scrollTop+=r.bottom-b.bottom+12;else if(r.top<b.top+6)bd.scrollTop-=b.top-r.top+12})};
+ const fx=()=>{if(!raf)raf=requestAnimationFrame(fx0)};
+ /* some in-app viewers (iOS) do not report the keyboard through events: check a few times a second while the sheet is open (it only writes when something changed) */
+ const iv=setInterval(fx0,150);
+ /* touches on the header and footer never drag the page behind */
+ const tm=ev=>{if(ev.target.closest&&ev.target.closest(".sh-hd,.sh-ft,.sh-grab"))ev.preventDefault()};
+ o.addEventListener("touchmove",tm,{passive:false});
  if(vv){vv.addEventListener("resize",fx);vv.addEventListener("scroll",fx)}
- window.addEventListener("resize",fx);window.addEventListener("scroll",fx);o.addEventListener("focusin",()=>{setTimeout(fx,50);setTimeout(fx,300);setTimeout(fx,700)});o.addEventListener("focusout",()=>{setTimeout(fx,50);setTimeout(fx,300);setTimeout(fx,700)});
- const iv=setInterval(fx,250);fx();
- o._off=()=>{clearInterval(iv);window.removeEventListener("resize",fx);window.removeEventListener("scroll",fx);if(vv){vv.removeEventListener("resize",fx);vv.removeEventListener("scroll",fx)}};
- document.body.appendChild(o);return o}
-function showEl(pi,bi,d){setTimeout(()=>{const el=document.querySelector(`#doc [data-pi="${pi}"][data-bi="${bi}"]`);if(!el)return;const t=el.getBoundingClientRect().top,vv=window.visualViewport,vh=vv?vv.height:innerHeight;if(t<80||t>vh*.3)window.scrollBy({top:t-110,behavior:"smooth"})},d||60)}
+ window.addEventListener("resize",fx);window.addEventListener("scroll",fx);
+ const lt=()=>{[30,120,300,600,1000].forEach(t=>setTimeout(fx0,t))};o.addEventListener("focusin",lt);o.addEventListener("focusout",lt);
+ /* phones: a button runs on the finger lift, before the keyboard closes and moves the sheet,
+    so the tap can never land on another field (the old "Done opens the keyboard again" problem) */
+ let tp=null;
+ o.addEventListener("touchstart",ev=>{const a=ev.target.closest&&ev.target.closest("button");tp=a&&ev.touches.length===1?{a,x:ev.touches[0].clientX,y:ev.touches[0].clientY}:null},{passive:true});
+ o.addEventListener("touchmove",ev=>{if(!tp)return;const t=ev.touches[0];if(Math.abs(t.clientX-tp.x)>10||Math.abs(t.clientY-tp.y)>10)tp=null},{passive:true});
+ o.addEventListener("touchcancel",()=>{tp=null},{passive:true});
+ o.addEventListener("touchend",ev=>{const p=tp;tp=null;if(!p||!p.a.isConnected||p.a.disabled||!o.contains(p.a))return;ev.preventDefault();p.a.click()},{passive:false});
+ o.addEventListener("input",ev=>shGrow(ev.target));
+ o._off=()=>{clearInterval(iv);if(raf)cancelAnimationFrame(raf);window.removeEventListener("resize",fx);window.removeEventListener("scroll",fx);if(vv){vv.removeEventListener("resize",fx);vv.removeEventListener("scroll",fx)}};
+ document.body.appendChild(o);fx0();o.querySelectorAll(".sh-bd textarea").forEach(shGrow);
+ document.addEventListener("keydown",shKey);ovOpen("isheet",()=>{const x=$("isheet");if(x&&x._fin)x._fin(true);else closeSheet(true)});
+ return o}
+/* the part being edited is scrolled into the free space above the sheet */
+function showEl(pi,bi,d){setTimeout(()=>{const el=document.querySelector(`#doc [data-pi="${pi}"][data-bi="${bi}"]`);if(!el)return;
+ const box=document.body.dataset.view==="pages"&&innerWidth>=900?$("pv"):null,t=el.getBoundingClientRect().top-(box?box.getBoundingClientRect().top:0),vv=window.visualViewport,vh=vv?vv.height:innerHeight,sh=$("isheet"),free=sh?Math.max(120,(sh.querySelector(".sh-in")||sh).getBoundingClientRect().top-(box?box.getBoundingClientRect().top:0)):vh;
+ if(t<70||t>Math.min(vh*.32,free-60)){const dy=t-90;try{(box||window).scrollBy({top:dy,behavior:"smooth"})}catch(x){(box||window).scrollBy(0,dy)}}},d||60)}
 function armDel(a){if(a.dataset.arm)return true;a.dataset.arm=1;a._h=a.innerHTML;a.classList.add("arm");a.textContent=tr("Sure? Tap again");setTimeout(()=>{if(a.isConnected){delete a.dataset.arm;a.classList.remove("arm");a.innerHTML=a._h}},3000);return false}
-function blockSheet(pi,bi,fromTap){
+/* a short "Undo" bar after deleting from Live */
+function undoBar(msg,fn){let u=$("undob");if(u){clearTimeout(u._t);u.remove()}u=document.createElement("div");u.id="undob";u.setAttribute("role","status");u.innerHTML=`<span>${e(tr(msg))}</span><button type="button">${e(tr("Undo"))}</button>`;document.body.appendChild(u);u._t=setTimeout(()=>u.remove(),7000);u.querySelector("button").onclick=()=>{clearTimeout(u._t);u.remove();fn()}}
+function blockSheet(pi,bi,fromTap,isNew){
  let P=pi,B=bi;const sec=bi<0,g0=S.pages[P];if(!g0)return;const b0=sec?null:g0.blocks[B];if(!sec&&!b0)return;
  const T=()=>sec?S.pages[P]:S.pages[P].blocks[B],t0=b0?b0.t:"",ty=sec?["doc","Section"]:(SHT[t0]||SHT.p);let body="";
- if(sec)body=shLb("Section title")+`<input type="text" dir="auto" data-f="title" value="${e(g0.title)}">`+shTog(!!g0.startNewPage,"Start on a new page");
- else if(t0=="h")body=shLb("Subtitle")+`<input type="text" dir="auto" data-f="text" value="${e(b0.text)}">`+shLb("Heading level")+shSeg("lv",[[2,"Level 2 (1.1)"],[3,"Level 3 (1.1.1)"]],b0.lv==3?3:2)+shTog(!!b0.newPage,"Start on a new page");
- else if(t0=="img"){const has=!!b0.src;body=`<button type="button" class="sh-btn" data-sh="rep">${ic("image")}${e(tr(has?"Replace image":"Upload image"))}</button>`+shLb("Figure caption (optional)")+`<input type="text" dir="auto" data-f="cap" value="${e(b0.cap)}" placeholder="${e(tr("e.g. Figure 1. Arduino Uno board"))}">`+shHint("Appears under the figure and in the List of Figures.")+(has?shLb("Image size on the page")+shSeg("sz",[["a","Auto · Fit page"],["s","S · Small"],["m","M · Medium"],["l","L · Large"]],b0.sz||"m")+shHint("Auto fits the figure to the space left on the page; S, M and L set a fixed size.")+shLb("Position of image and text")+shSeg("layout",[["top","Image above text"],["bottom","Text above image"],["left","Image left · text right"],["right","Image right · text left"]],b0.layout||"left",1)+shHint("Where the figure is placed relative to its explanatory text.")+shLb("Explanatory text (optional)")+`<textarea dir="auto" rows="3" data-f="note" placeholder="${e(tr("Write a short academic description of the figure"))}">${e(b0.note||"")}</textarea>`+shHint("A short academic description of the figure (what it shows and why it matters). It is placed according to the position chosen above."):"")}
- else{body=shLb(ty[1])+`<textarea dir="auto" rows="5" data-f="text">${e(b0.text)}</textarea><p class="sh-hint">${e(tr(t0=="tbl"?HINT.tbl:HINT[t0]||HINT.p)).replace(/\n/g,"<br>")}</p>`;if(t0=="code")body+=shLb("Card style")+shSeg("cs",[[0,"Classic"],[1,"Modern"],[2,"Terminal"],[3,"Night"]],+b0.cs||0);if(t0=="tbl")body+=`<input type="text" dir="auto" data-f="cap" value="${e(b0.cap)}" placeholder="${e(tr("Table caption (optional)"))}">`}
- const o=mkSheet(tr(ty[1]),ty[0],body,shFoot(true)),fin=()=>{closeSheet();save();renderEd();rp()};
- o.addEventListener("input",ev=>{const t=ev.target,f=t.dataset.f;if(!f)return;T()[f]=t.value;save();rp()});
- o.addEventListener("click",ev=>{const t=ev.target;if(t===o){fin();return}
-  const sk=t.closest("[data-sk]");if(sk){const k=sk.dataset.sk,v=sk.dataset.sv;T()[k]=(k=="lv"||k=="cs")?+v:v;if(k=="cs")S.pages.forEach(g=>g.blocks.forEach(x=>{if(x.t=="code")x.cs=+v}));sk.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===sk));save();rp();showEl(P,sec?-1:B,450);return}
-  const st=t.closest("[data-st]");if(st){const x=T(),k=sec?"startNewPage":"newPage";x[k]=!x[k];st.classList.toggle("on",!!x[k]);st.setAttribute("aria-pressed",!!x[k]);save();rp();showEl(P,sec?-1:B,450);return}
+ if(sec)body=shLb("Section title")+`<input type="text" dir="auto" data-f="title" value="${e(g0.title)}" enterkeyhint="done">`+shTog(!!g0.startNewPage,"Start on a new page");
+ else if(t0=="h")body=shLb("Subtitle")+`<input type="text" dir="auto" data-f="text" value="${e(b0.text)}" enterkeyhint="done">`+shLb("Heading level")+shSeg("lv",[[2,"Level 2 (1.1)"],[3,"Level 3 (1.1.1)"]],b0.lv==3?3:2)+shTog(!!b0.newPage,"Start on a new page");
+ else if(t0=="img"){const has=!!b0.src;body=`<div class="sh-img">${has?`<img src="${b0.src}" alt="">`:`<span class="sh-img-ph">${ic("image")}</span>`}<button type="button" class="sh-btn" data-sh="rep">${ic("image")}<span>${e(tr(has?"Replace image":"Upload image"))}</span></button></div>`+shLb("Figure caption (optional)")+`<input type="text" dir="auto" data-f="cap" value="${e(b0.cap)}" placeholder="${e(tr("e.g. Figure 1. Arduino Uno board"))}" enterkeyhint="done">`+shHint("Appears under the figure and in the List of Figures.")+(has?shLb("Image size on the page")+shSeg("sz",[["a","Auto · Fit page"],["s","S · Small"],["m","M · Medium"],["l","L · Large"]],b0.sz||"m")+shHint("Auto fits the figure to the space left on the page; S, M and L set a fixed size.")+shLb("Position of image and text")+shSeg("layout",[["top","Image above text"],["bottom","Text above image"],["left","Image left · text right"],["right","Image right · text left"]],b0.layout||"left",1)+shLb("Explanatory text (optional)")+`<textarea dir="${S.dir=="rtl"?"rtl":"auto"}" rows="3" data-f="note" placeholder="${e(tr("Write a short academic description of the figure"))}">${e(b0.note||"")}</textarea>`+shHint("A short academic description of the figure (what it shows and why it matters). It is placed according to the position chosen above."):"")}
+ else{const code=t0=="code";body=`<textarea ${code?'dir="ltr" spellcheck="false" autocapitalize="off" autocorrect="off" class="mono"':`dir="${S.dir=="rtl"?"rtl":"auto"}"`} rows="4" data-f="text" aria-label="${e(tr(ty[1]))}" placeholder="${e(tr(t0=="tbl"?HINT.tbl:HINT[t0]||HINT.p))}">${e(b0.text)}</textarea><p class="sh-hint">${e(tr(t0=="tbl"?HINT.tbl:HINT[t0]||HINT.p)).replace(/\n/g,"<br>")}</p>`;if(code)body+=shLb("Card style")+shSeg("cs",[[0,"Classic"],[1,"Modern"],[2,"Terminal"],[3,"Night"]],+b0.cs||0);if(t0=="tbl")body+=shLb("Table caption (optional)")+`<input type="text" dir="auto" data-f="cap" value="${e(b0.cap)}" placeholder="${e(tr("Table caption (optional)"))}" enterkeyhint="done">`}
+ const o=mkSheet(tr(ty[1]),ty[0],body,shFoot(true));
+ /* the previous sheet may have removed an unused empty block: find this block again by identity */
+ if(!sec){const i=S.pages[P]?S.pages[P].blocks.indexOf(b0):-1;if(i<0){closeSheet();return}B=i}
+ SH={pi:P,bi:sec?-1:B};markEditing();
+ const nb=isNew?b0:null;
+ /* a new empty paragraph that was never written in is removed again when the sheet closes */
+ o._cleanup=()=>{if(!nb||String(nb.text||"").trim())return;for(const g of S.pages){const i=g.blocks.indexOf(nb);if(i>=0&&g.blocks.length>1){g.blocks.splice(i,1);save();rp()}}};
+ o._fin=back=>{closeSheet(!!back);save();renderEd();rp()};
+ const moved=()=>{SH={pi:P,bi:sec?-1:B};save();rp();showEl(P,sec?-1:B,450)};
+ o.addEventListener("input",ev=>{const t=ev.target,f=t.dataset.f;if(!f)return;const x=T();if(!x)return;x[f]=t.value;save();rp()});
+ o.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.tagName==="INPUT"){ev.preventDefault();ev.target.blur()}});
+ o.addEventListener("click",ev=>{const t=ev.target;
+  const sk=t.closest("[data-sk]");if(sk){const k=sk.dataset.sk,v=sk.dataset.sv;T()[k]=(k=="lv"||k=="cs")?+v:v;if(k=="cs")S.pages.forEach(g=>g.blocks.forEach(x=>{if(x.t=="code")x.cs=+v}));sk.parentNode.querySelectorAll("button").forEach(x=>{const on=x===sk;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});moved();return}
+  const st=t.closest("[data-st]");if(st){const x=T(),k=sec?"startNewPage":"newPage";x[k]=!x[k];st.classList.toggle("on",!!x[k]);st.setAttribute("aria-pressed",!!x[k]);moved();return}
   const a=t.closest("[data-sh]");if(!a)return;const act=a.dataset.sh;
-  if(act=="x"){fin();return}
-  if(act=="up"||act=="dn"){const d=act=="up"?-1:1;if(sec)P=mvIdx(S.pages,P,d);else B=mvIdx(S.pages[P].blocks,B,d);save();rp();showEl(P,sec?-1:B,450);return}
-  if(act=="add"){if(sec){S.pages.splice(P+1,0,{title:"New Section",blocks:[{t:"p",text:"",cap:""}]});save();rp();blockSheet(P+1,-1);showEl(P+1,-1,450)}else{S.pages[P].blocks.splice(B+1,0,{t:"p",text:"",cap:""});save();rp();blockSheet(P,B+1);showEl(P,B+1,450)}return}
-  if(act=="rep"){closeSheet();_rb=b0;_ri.click();return}
-  if(act=="del"){if(!armDel(a))return;if(sec){S.pages.splice(P,1);if(!S.pages.length)S.pages.push({title:"New Section",blocks:[{t:"p",text:"",cap:""}]})}else{const bl=S.pages[P].blocks;bl.splice(B,1);if(!bl.length)bl.push({t:"p",text:"",cap:""})}closeSheet();changed(true)}});
- o.addEventListener("mousedown",ev=>{if(ev.target.closest(".sh-seg button,.sh-tog"))ev.preventDefault()});
- if(["p","ul","ol","tbl"].includes(t0))setTimeout(()=>{const ta=o.querySelector("textarea");if(ta)ta.focus()},60);
- if(fromTap)showEl(P,B,80)}
+  if(act=="x"){o._fin();return}
+  if(act=="up"||act=="dn"){const d=act=="up"?-1:1;if(sec)P=mvIdx(S.pages,P,d);else B=mvIdx(S.pages[P].blocks,B,d);moved();return}
+  if(act=="add"){if(sec){S.pages.splice(P+1,0,{title:"New Section",blocks:[{t:"p",text:"",cap:""}]});save();rp();blockSheet(P+1,-1);showEl(P+1,-1,450)}else{S.pages[P].blocks.splice(B+1,0,{t:"p",text:"",cap:""});save();rp();blockSheet(P,B+1,0,1);showEl(P,B+1,450)}return}
+  if(act=="rep"){_rb=b0;closeSheet();_ri.click();return}
+  if(act=="del"){if(!armDel(a))return;
+   if(sec){const gone=S.pages.splice(P,1)[0],auto=!S.pages.length;if(auto)S.pages.push({title:"New Section",blocks:[{t:"p",text:"",cap:""}]});closeSheet();changed(true);
+    undoBar("Section deleted",()=>{if(auto)S.pages.length=0;S.pages.splice(Math.min(P,S.pages.length),0,gone);changed(true)})}
+   else{const bl=S.pages[P].blocks,gone=bl.splice(B,1)[0],auto=!bl.length;if(auto)bl.push({t:"p",text:"",cap:""});o._cleanup=null;closeSheet();changed(true);
+    undoBar("Block deleted",()=>{const g=S.pages.find(x=>x.blocks===bl);if(!g)return;if(auto&&bl.length==1&&!String(bl[0].text||"").trim())bl.length=0;bl.splice(Math.min(B,bl.length),0,gone);changed(true)})}}});
+ o.addEventListener("mousedown",ev=>{if(ev.target.closest(".sh-seg button,.sh-tog,.sh-ib"))ev.preventDefault()});
+ /* text is ready to type at once (focus inside the tap, so phones open the keyboard), cursor at the end */
+ if(["p","ul","ol","tbl","code","h"].includes(t0)&&(isNew||finePtr())){const f=o.querySelector(t0=="h"?"input[data-f=text]":"textarea");if(f){try{f.focus({preventScroll:true});const n=f.value.length;f.setSelectionRange(n,n)}catch(x){}}}
+ if(fromTap||isNew)showEl(P,sec?-1:B,isNew?450:120)}
 function coverSheet(kind,focusLast){const I=S.info;let ttl="Cover",icn="edit",body="";
- const fld=(k,l)=>shLb(l)+`<input type="text" dir="auto" data-ck="${k}" value="${e(I[k])}">`;
+ const fld=(k,l)=>shLb(l)+`<input type="text" dir="auto" data-ck="${k}" value="${e(I[k])}" enterkeyhint="done">`;
  if(kind=="top")body=fld("uni","University")+fld("col","College")+fld("dep","Department");
  else if(kind=="title")body=fld("title","Report main title")+fld("sub","Report subtitle")+fld("course","Course name");
  else if(kind=="sup"){ttl="Supervisor / Doctor";icn="user";body=fld("sup","Supervisor / Doctor")}
  else if(kind=="yr"){ttl="Academic year";body=fld("year","Academic year")}
- else{ttl="Students";icn="user";body=I.students.map((v,i)=>`<div class="stu-row"><input type="text" dir="auto" data-cs="${i}" value="${e(v)}" placeholder="${e(tr("Student name"))}"><button type="button" class="dng stu-del" data-cd="${i}" aria-label="${e(tr("Remove student "+(i+1)))}">${ic("trash")}</button></div>`).join("")+`<button type="button" class="sh-btn" data-ca="1">${ic("plus")}${e(tr("Add student"))}</button>`}
- const o=mkSheet(tr(ttl),icn,body,shDone()),fin=()=>{closeSheet();save();renderEd();rp()};
+ else{kind="stu";ttl="Students";icn="user";body=`<div class="sh-stu">${I.students.map((v,i)=>`<div class="stu-row"><input type="text" dir="auto" data-cs="${i}" value="${e(v)}" placeholder="${e(tr("Student name"))}" enterkeyhint="done"><button type="button" class="dng stu-del" data-cd="${i}" aria-label="${e(tr("Remove student "+(i+1)))}">${ic("trash")}</button></div>`).join("")}</div><button type="button" class="sh-btn" data-ca="1">${ic("plus")}<span>${e(tr("Add student"))}</span></button>`}
+ const o=mkSheet(tr(ttl),icn,body,shDone());
+ SH={cv:kind};markEditing();
+ o._fin=back=>{closeSheet(!!back);save();renderEd();rp()};
  o.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.ck)I[t.dataset.ck]=t.value;else if(t.dataset.cs!==undefined)I.students[+t.dataset.cs]=t.value;else return;save();rp()});
- o.addEventListener("click",ev=>{const t=ev.target;if(t===o){fin();return}const x=t.closest("[data-sh],[data-cd],[data-ca]");if(!x)return;
-  if(x.dataset.sh=="x"){fin();return}
-  if(x.dataset.cd!==undefined){I.students.splice(+x.dataset.cd,1);save();rp();coverSheet("stu");return}
-  if(x.dataset.ca){I.students.push("");save();rp();coverSheet("stu",1)}});
- setTimeout(()=>{const ins=[...o.querySelectorAll("input")],f=focusLast?ins[ins.length-1]:ins[0];if(f)f.focus()},60)}
-$("doc").addEventListener("click",ev=>{const t=ev.target,c=t.closest(".cv [data-cv]");if(c){coverSheet(c.dataset.cv);return}
- const el=t.closest(".bd [data-pi]");if(el)blockSheet(+el.dataset.pi,+el.dataset.bi,1)});
+ o.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.tagName==="INPUT"){ev.preventDefault();ev.target.blur()}});
+ /* students are added and removed in place: no flicker, the keyboard stays open */
+ const list=o.querySelector(".sh-stu");
+ const row=(v,i)=>`<div class="stu-row"><input type="text" dir="auto" data-cs="${i}" value="${e(v)}" placeholder="${e(tr("Student name"))}" enterkeyhint="done"><button type="button" class="dng stu-del" data-cd="${i}" aria-label="${e(tr("Remove student "+(i+1)))}">${ic("trash")}</button></div>`;
+ const redraw=()=>{if(list)list.innerHTML=I.students.map(row).join("")};
+ o.addEventListener("click",ev=>{const t=ev.target,x=t.closest("[data-sh],[data-cd],[data-ca]");if(!x)return;
+  if(x.dataset.sh=="x"){o._fin();return}
+  if(x.dataset.cd!==undefined){I.students.splice(+x.dataset.cd,1);save();rp();redraw();return}
+  if(x.dataset.ca){I.students.push("");save();rp();redraw();const ins=list?list.querySelectorAll("input"):[];const f=ins[ins.length-1];if(f)f.focus()}});
+ o.addEventListener("mousedown",ev=>{if(ev.target.closest(".stu-del"))ev.preventDefault()});
+ const ins=[...o.querySelectorAll("input")],f=focusLast?ins[ins.length-1]:ins[0];if(f&&(focusLast||finePtr())){try{f.focus({preventScroll:true});const n=f.value.length;f.setSelectionRange(n,n)}catch(x){}}}
+$("doc").addEventListener("click",ev=>{const t=ev.target;
+ /* links inside the report never leave the editor */
+ if(t.closest("a"))ev.preventDefault();
+ const c=t.closest(".cv [data-cv]");if(c){coverSheet(c.dataset.cv);return}
+ const el=t.closest(".bd [data-pi]");if(el){blockSheet(+el.dataset.pi,+el.dataset.bi,1);return}
+ /* a tap on empty paper closes the open sheet */
+ const o=$("isheet");if(o&&o._fin&&!t.closest(".cv .lgph,.cv .ct img"))o._fin()});
 
 /* ---------- Word (.docx) export: real, editable document built from the report data ---------- */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -1812,7 +2219,7 @@ $("bdocx").onclick=async()=>{const b=$("bdocx"),old=b.innerHTML;b.disabled=true;
  const w=document.createElement("div");w.className="x";w.style.cssText="position:absolute;left:0;top:0;width:794px;z-index:1";document.body.appendChild(w);
  try{scrollTo(0,0);let pgn,lay;const key=JSON.stringify(S);
   if(LASTLAY&&LASTLAY.key===key){pgn=LASTLAY.pgn;lay=LASTLAY.lay}   /* the PDF was just built from the same report: reuse its pages */
-  else{await fontLoad();await imgPend();await buildStable(w);pgn=[...w.querySelectorAll(".tr")].map(d=>(d.querySelector(".pgn")||{}).textContent||"");lay=docxLayout(w)}
+  else{await fontLoad(15000);await imgPend();await buildStable(w);pgn=[...w.querySelectorAll(".tr")].map(d=>(d.querySelector(".pgn")||{}).textContent||"");lay=docxLayout(w)}
   LASTLAY=null;w.remove();
   L.update(40,"Building Word document…");await new Promise(r=>setTimeout(r,0));
   const blob=await makeDocx(pgn,lay),name=((S.info.title||"").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_").slice(0,50)||"Report")+".docx";
@@ -1834,9 +2241,11 @@ function fixRtlMarkers(root){
   [...l.children].forEach(li=>{
    if(li.tagName!="LI")return;n++;
    li.style.listStyle="none";li.style.position="relative";
+   /* placed where the browser draws its own marker in Live: about 1em outside the text edge */
    const m=document.createElement("span");
-   m.textContent=ord?n+".":"•";
-   m.style.cssText="position:absolute;top:0;right:-"+pad+"px;width:"+pad+"px;text-align:center;font-weight:normal;pointer-events:none";
+   m.style.cssText="position:absolute;top:0;right:"+(ord?"-1.13em":"-.97em")+";white-space:nowrap;font-weight:normal;font-style:normal;pointer-events:none";
+   if(ord)m.textContent=n+".";
+   else{const d=document.createElement("i");d.style.cssText="display:inline-block;width:.3em;height:.3em;border-radius:50%;background:currentColor;vertical-align:middle;position:relative;top:-.06em";m.appendChild(d);m.appendChild(document.createTextNode("\u200b"))}
    li.insertBefore(m,li.firstChild)})})}
 async function pdfClonePrep(doc){
  try{doc.querySelectorAll(".page .bd").forEach(b=>{b.style.overflow="visible"})}catch(x){}
@@ -1844,16 +2253,17 @@ async function pdfClonePrep(doc){
   if(doc.fonts){if(f)await Promise.all([400,700].map(w=>doc.fonts.load(w+' 16px "'+f+'"',SAMP).catch(()=>{})));await doc.fonts.ready}}catch(x){}
  try{await Promise.all([...doc.images].map(m=>m.decode?m.decode().catch(()=>{}):0))}catch(x){}
  await new Promise(r=>setTimeout(r,40))}
-async function buildStable(w){const dec=()=>Promise.all([...w.querySelectorAll("img")].map(m=>m.decode?m.decode().catch(()=>{}):0));
- for(let k=0;k<3;k++){build(w);await dec();await new Promise(r=>requestAnimationFrame(()=>r()));
-  if(![...w.querySelectorAll(".page .bd")].some(b=>b.scrollHeight>b.clientHeight+1))break}}
+async function buildStable(w){const im=()=>[...w.querySelectorAll("img")],dec=()=>Promise.all(im().map(m=>m.decode?m.decode().catch(()=>{}):0));
+ for(let k=0;k<3;k++){build(w);const inc=im().some(m=>!m.complete);await dec();await raf1();
+  /* pages measured before every image was ready are built again, so the export always matches Live */
+  if(!inc&&![...w.querySelectorAll(".page .bd")].some(b=>b.scrollHeight>b.clientHeight+1))break}}
 $("bpdf").onclick=async()=>{const b=$("bpdf"),old=b.innerHTML;
  if(!(window.jspdf&&window.jspdf.jsPDF))try{await window.__abLib("jspdf")}catch(x){}
  if(!(window.jspdf&&window.jspdf.jsPDF)){window.logAppError&&window.logAppError("PDF library failed to load (jspdf)","pdf/lib");alert("The PDF library could not load. Check your connection and try again.");return}
  b.disabled=true;
  const L=mkLoader({title:"Creating PDF"});L.el.style.zIndex=9999;L.update(3,"Preparing pages…");
  const w=document.createElement("div");w.className="x";w.style.cssText="position:absolute;left:0;top:0;width:794px;z-index:1";document.body.appendChild(w);
- try{scrollTo(0,0);await fontLoad();await imgPend();await buildStable(w);
+ try{scrollTo(0,0);await fontLoad(15000);await imgPend();await buildStable(w);
   LASTLAY={key:JSON.stringify(S),pgn:[...w.querySelectorAll(".tr")].map(d=>(d.querySelector(".pgn")||{}).textContent||""),lay:docxLayout(w)};
   const pg=[...w.querySelectorAll(".page")],pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});pdf.setProperties({keywords:"RBLD1:"+await sbB64(await packState())});
   let shots=null;
@@ -1863,11 +2273,11 @@ $("bpdf").onclick=async()=>{const b=$("bpdf"),old=b.innerHTML;
   const SC=innerWidth<900?1.5:2;
   for(let i=0;i<pg.length;i++){
    L.update(8+(i/pg.length)*86,"Page "+(i+1)+" of "+pg.length);
-   await new Promise(r=>requestAnimationFrame(()=>r()));
+   await raf1();
    /* one bad page must never fail the whole PDF: try normal, then lower scale, then a titled placeholder */
    let c=null;const scales=[SC,1.1];
    for(let a=0;a<scales.length&&!c;a++){try{
-     c=await html2canvas(pg[i],{scale:scales[a],backgroundColor:"#fff",useCORS:true,scrollX:0,scrollY:0,windowWidth:794,windowHeight:1123,onclone:async d=>{pdfFixCode(d);await pdfClonePrep(d)}});
+     c=await html2canvas(pg[i],{scale:scales[a],backgroundColor:"#fff",useCORS:true,scrollX:0,scrollY:0,windowWidth:794,windowHeight:1123,onclone:async d=>{pdfFixCode(d);await pdfClonePrep(d);pdfFixImgs(d)}});
    }catch(err){console.warn("page "+(i+1)+" render attempt "+(a+1)+" failed",err);c=null;if(a<scales.length-1)await new Promise(r=>setTimeout(r,80))}}
    if(i)pdf.addPage("a4","portrait");
    if(!c){c=document.createElement("canvas");c.width=Math.round(794*SC);c.height=Math.round(1123*SC);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#1f2430";x.textAlign="center";x.textBaseline="middle";x.font="bold "+Math.round(30*SC)+"px Arial,Helvetica,sans-serif";const tt=((((pg[i].querySelector(".cv h1,.bd>h1,h1,h2")||{}).textContent)||("Page "+(i+1)))).trim().slice(0,60);x.fillText(tt,c.width/2,c.height/2)}
@@ -1913,15 +2323,21 @@ function sbClean(d){
  if(d.dir!=="rtl")d.dir="ltr";if(d.rlang!=null&&d.rlang!=="ar"&&d.rlang!=="ckb")delete d.rlang;
  d.pages=d.pages.filter(p=>p&&typeof p==="object");d.pages.forEach(p=>{p.blocks=(Array.isArray(p.blocks)?p.blocks:[]).filter(b=>b&&typeof b==="object")});
  if(!Array.isArray(d.refs))d.refs=[];if(!Array.isArray(d.info.students))d.info.students=[];
- d.refs.forEach((r,i)=>{if(r&&!r.id)r.id="ref-legacy-"+i});if(!d.citeStyle)d.citeStyle="apa";d.tpl="report";if(!["classic","c1","c2"].includes(d.cov))d.cov="classic";if(d.lineOn===undefined)d.lineOn=false;if(!d.lineColor)d.lineColor="#b8923a";
+ d.refs.forEach((r,i)=>{if(r&&!r.id)r.id="ref-legacy-"+i});if(!d.citeStyle)d.citeStyle="apa";d.tpl="report";if(!["classic","c1","c2","epu1","epu2"].includes(d.cov))d.cov="classic";if(d.lineOn===undefined)d.lineOn=false;if(!d.lineColor)d.lineColor="#b8923a";
  return d}
 async function sbReadFile(f){
- const nm=(f.name||"").toLowerCase(),pdf=/\.pdf$/.test(nm),ppt=/\.docx$/.test(nm);
- if(!pdf&&!ppt)throw{k:"type"};
- const buf=await f.arrayBuffer();let pay=null;
- if(ppt)pay=await sbUnzipFind(buf,"docProps/report.bin");
- else{const t=new TextDecoder("latin1").decode(new Uint8Array(buf)),i=t.indexOf("RBLD1:");
-  if(i>=0){const r=t.slice(i+6),j=r.search(/[^A-Za-z0-9+\/=]/);pay=await sbUnB64(j<0?r:r.slice(0,j))}}
+ if(!f||!f.size)throw{k:"empty"};
+ if(f.size>150*1024*1024)throw{k:"big"};
+ const nm=(f.name||"").toLowerCase(),buf=await f.arrayBuffer(),u=new Uint8Array(buf);
+ /* the file kind is taken from its content, so files without a proper name (some phones) still open */
+ let isPdf=false;for(let i=0;i<Math.min(1024,u.length-4);i++)if(u[i]==37&&u[i+1]==80&&u[i+2]==68&&u[i+3]==70){isPdf=true;break}
+ const isZip=u[0]==80&&u[1]==75;
+ if(!isPdf&&!isZip)throw{k:/\.(pdf|docx)$/.test(nm)?"foreign":"type"};
+ let pay=null;
+ if(isZip)pay=await sbUnzipFind(buf,"docProps/report.bin");
+ else{/* byte search: no need to turn a large PDF into one huge string */
+  const P=[82,66,76,68,49,58];let i=-1,k=0;while((k=u.indexOf(82,k))>=0){let ok=true;for(let j=1;j<6;j++)if(u[k+j]!==P[j]){ok=false;break}if(ok){i=k;break}k++}
+  if(i>=0){let j=i+6;const b64=c=>(c>=65&&c<=90)||(c>=97&&c<=122)||(c>=48&&c<=57)||c==43||c==47||c==61;while(j<u.length&&b64(u[j]))j++;pay=await sbUnB64(new TextDecoder("latin1").decode(u.subarray(i+6,j)))}}
  if(!pay||pay.length<3)throw{k:"foreign"};
  let env;
  try{const body=pay.subarray(1),raw=pay[0]===1?await sbBytes(body,"u"):body;if(!raw)throw 0;env=JSON.parse(new TextDecoder().decode(raw))}catch(x){throw{k:"bad"}}
@@ -1929,30 +2345,40 @@ async function sbReadFile(f){
  if(env.sig!==SBSIG("RBLD1|"+env.d))throw{k:"bad"};
  let st;try{st=sbClean(JSON.parse(env.d))}catch(x){st=null}
  if(!st)throw{k:"bad"};return st}
-function closeUF(){const o=document.getElementById("upf");if(o)o.remove();document.removeEventListener("keydown",ufKey)}
+function closeUF(keep){const o=document.getElementById("upf");if(o)o.remove();document.documentElement.classList.remove("ov-lock");document.removeEventListener("keydown",ufKey);ovClosed("upf",keep)}
 function ufKey(ev){if(ev.key==="Escape")closeUF()}
 function openUF(){
  if(document.getElementById("upf"))return;
- const o=document.createElement("div");o.id="upf";o.dir=UIL==="en"?"ltr":"rtl";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
- o.innerHTML=`<div class="uf-sheet"><div class="uf-top"><span class="uf-ic">${ic("uplf")}</span><div><b>${e(tr("Upload Report"))}</b><small>${e(tr("Reopen a report you downloaded from this system"))}</small></div><button type="button" class="uf-x" aria-label="${e(tr("Close"))}">${ic("x")}</button></div>
-<div class="uf-note"><span class="uf-lock">${ic("lock")}</span><div><b>${e(tr("Only files from this system are accepted"))}</b><p>${e(tr("Upload the PDF or Word file that you downloaded from Report Builder. It opens exactly as you saved it, ready to edit. Files from other places, or files edited or re-saved in another program, are rejected."))}</p><div class="uf-chips"><span>PDF</span><span>WORD</span></div></div></div>
-<label class="fb uf-pick">${ic("uplf")}<span>${e(tr("Choose PDF or Word file"))}</span><input type="file" id="ufi" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>
-<p class="uf-tip">${e(tr("Tip: do not re-save the file in Word or a PDF editor before uploading."))}</p>
+ const o=document.createElement("div");o.id="upf";o.dir=UIL==="en"?"ltr":"rtl";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",tr("Upload Report"));
+ o.innerHTML=`<div class="uf-sheet"><div class="uf-top"><span class="uf-ic">${ic("uplf")}</span><div><b>${e(tr("Upload Report"))}</b><small>${e(tr("Open a saved report"))}</small></div><button type="button" class="uf-x" aria-label="${e(tr("Close"))}">${ic("x")}</button></div>
+<div class="uf-note"><span class="uf-lock">${ic("lock")}</span><div><b>${e(tr("Only PDF or Word files made here."))}</b><div class="uf-chips"><span>PDF</span><span>WORD</span></div></div></div>
+<label class="fb uf-pick" id="ufp">${ic("uplf")}<span>${e(tr("Choose file"))}</span><input type="file" id="ufi" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>
+<p class="uf-tip">${e(tr("Don't edit the file in other apps."))}</p>
 <p class="uf-st" id="ufs" role="status" aria-live="polite"></p><div id="ufr"></div></div>`;
- o.addEventListener("click",ev=>{if(ev.target===o||ev.target.closest(".uf-x"))closeUF()});
- document.body.appendChild(o);document.addEventListener("keydown",ufKey);
- const st=o.querySelector("#ufs"),res=o.querySelector("#ufr"),inp=o.querySelector("#ufi");
+ o.addEventListener("click",ev=>{if(busy)return;if(ev.target===o||ev.target.closest(".uf-x"))closeUF()});
+ document.body.appendChild(o);document.documentElement.classList.add("ov-lock");document.addEventListener("keydown",ufKey);ovOpen("upf",()=>closeUF(true));
+ const st=o.querySelector("#ufs"),res=o.querySelector("#ufr"),inp=o.querySelector("#ufi"),pick=o.querySelector("#ufp");let busy=false;
  const say=(t,bad)=>{st.textContent=t?tr(t):"";st.className="uf-st"+(bad?" bad":"")};
- inp.addEventListener("change",async()=>{
-  const f=inp.files&&inp.files[0];inp.value="";res.innerHTML="";if(!f)return;
-  say("Reading file…");
+ const handle=async f=>{if(busy||!f)return;busy=true;pick.classList.add("dis");res.innerHTML="";say("Reading file…");
   try{
    const d=await sbReadFile(f);say("");
-   S=d;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){alert("Storage is full. Remove or shrink some images.")}
-   applyCol();view="pages";contentTab="info";curP=-1;closeUF();renderEd();tab("pv");window.scrollTo(0,0)
+   const n=(d.pages||[]).length,t=String((d.info&&d.info.title)||"").trim()||tr("Untitled");
+   res.innerHTML=`<div class="uf-ok"><b>${e(tr("Report found"))}</b><span class="utx">${e(t)}</span><small><span>${e(tr("Pages"))}</span><span>: ${n}</span></small></div>${reportHasContent()?`<p class="uf-warn">${e(tr("This replaces your current report."))}</p>`:""}<button type="button" class="pri uf-go">${e(tr("Open report"))}</button>`;
+   res.querySelector(".uf-go").onclick=()=>{
+    S=d;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){alert("Storage is full. Remove or shrink some images.")}
+    IMC.clear();applyCol();view="pages";contentTab="info";curP=-1;closeUF();renderEd();tab("pv");window.scrollTo(0,0)};
+   setTimeout(()=>{const g=res.querySelector(".uf-go");if(g){g.scrollIntoView({block:"nearest"});g.focus({preventScroll:true})}},30);
   }catch(x){
-   const k=x&&x.k;
-   say(k==="type"?"Please choose a PDF or Word file.":k==="bad"?"The report data in this file is damaged or was changed, so it cannot be opened.":"This file was not created by Report Builder. Only PDF or Word files downloaded from this system can be uploaded.",true)}});
+   const k=x&&x.k;if(!k)window.logAppError&&window.logAppError(x,"upload");
+   say(k==="type"?"Choose a PDF or Word file.":k==="empty"?"This file is empty.":k==="big"?"This file is too large.":k==="bad"?"This file is damaged.":k==="foreign"?"This file was not made here.":"Can't read this file. Try again.",true)}
+  finally{busy=false;pick.classList.remove("dis")}};
+ inp.addEventListener("change",()=>{const f=inp.files&&inp.files[0];inp.value="";handle(f)});
+ /* computers: a file can also be dropped on the window */
+ const sh=o.querySelector(".uf-sheet");
+ ["dragenter","dragover"].forEach(t=>sh.addEventListener(t,ev=>{ev.preventDefault();sh.classList.add("drag")}));
+ ["dragleave","drop"].forEach(t=>sh.addEventListener(t,ev=>{ev.preventDefault();if(t=="dragleave"&&sh.contains(ev.relatedTarget))return;sh.classList.remove("drag")}));
+ sh.addEventListener("drop",ev=>{const f=ev.dataTransfer&&ev.dataTransfer.files&&ev.dataTransfer.files[0];handle(f)});
+ o.addEventListener("dragover",ev=>ev.preventDefault());o.addEventListener("drop",ev=>ev.preventDefault());
 }
 /* PDF capture: html2canvas cannot draw inset box-shadows or gradient pseudo-elements, so in the temporary copy that is photographed the code cards use plain shapes that look the same as Live */
 function pdfFixCode(doc){
@@ -1977,11 +2403,30 @@ function pdfFixCode(doc){
    const start=parseInt(pre.style.getPropertyValue("--ln0")||"0",10)||0;
    [...pre.querySelectorAll("code")].forEach((cd,idx)=>{
     if(cd.querySelector(".pdf-ln"))return;
+    /* number column + text column: wrapped code lines stay indented under the text, exactly as in Live */
     const s=doc.createElement("span");s.className="pdf-ln";s.setAttribute("aria-hidden","true");
-    s.style.cssText="display:inline-block;width:1.9em;margin-right:.6em;text-align:right;color:"+(dark?"#6e7681":"#8a94a6");
+    s.style.cssText="flex:0 0 1.9em;margin-right:.6em;text-align:right;color:"+(dark?"#6e7681":"#8a94a6");
     s.textContent=String(start+idx+1);
-    cd.insertBefore(s,cd.firstChild)})})
+    const t=doc.createElement("span");t.style.cssText="flex:1 1 auto;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word";
+    while(cd.firstChild)t.appendChild(cd.firstChild);
+    cd.style.display="flex";cd.style.alignItems="flex-start";cd.appendChild(s);cd.appendChild(t)})})
  }catch(x){console.warn("pdfFixCode",x)}}
+/* PDF capture: html2canvas ignores object-fit:contain, so an image whose box is not the picture's own shape would be stretched.
+   In the copy that is photographed, the box keeps its exact size (same layout as Live) and the picture is fitted inside it. */
+function pdfFixImgs(doc){
+ try{doc.querySelectorAll(".page img").forEach(m=>{
+  if(m.classList.contains("cvdeco"))return;
+  /* exact (fractional) size, so the text beside the picture does not move even half a pixel */
+  const rc=m.getBoundingClientRect(),nw=m.naturalWidth,nh=m.naturalHeight,bw=rc.width,bh=rc.height;if(!nw||!nh||!bw||!bh)return;
+  const cs=doc.defaultView.getComputedStyle(m),bl=parseFloat(cs.borderLeftWidth)||0,br=parseFloat(cs.borderRightWidth)||0,bt=parseFloat(cs.borderTopWidth)||0,bb=parseFloat(cs.borderBottomWidth)||0;
+  const cw=bw-bl-br,ch=bh-bt-bb;if(cw<=0||ch<=0)return;
+  if(Math.abs(nw/nh-cw/ch)<=.01*(nw/nh))return;
+  const k=Math.min(cw/nw,ch/nh),w=nw*k,h=nh*k;
+  const box=doc.createElement("span");
+  box.style.cssText="display:"+(cs.display=="block"?"flex":"inline-flex")+";align-items:center;justify-content:center;box-sizing:border-box;flex:"+cs.flex+";width:"+bw+"px;height:"+bh+"px;margin:"+cs.margin+";border:"+cs.border+";border-radius:"+cs.borderRadius+";box-shadow:"+cs.boxShadow+";vertical-align:"+cs.verticalAlign+";overflow:hidden";
+  m.parentNode.insertBefore(box,m);box.appendChild(m);
+  m.style.cssText="display:block;width:"+w+"px;height:"+h+"px;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;opacity:"+cs.opacity;
+ })}catch(x){console.warn("pdfFixImgs",x)}}
 function statics(){$("lg").innerHTML=`<span class="lg-mark"><svg class="ic cap" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5 2 12l14 7 14-7z" fill="currentColor" stroke="none"/><path d="M8 16.2v5.1c0 1.7 3.6 3.4 8 3.4s8-1.7 8-3.4v-5.1l-8 4z" fill="currentColor" stroke="none"/><path d="M28 13v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="22.6" r="1.8" fill="currentColor" stroke="none"/></svg></span><span class="lg-t">Report Builder</span>`;{const dl=({ckb:"داگرتن",ar:"تحميل"})[UIL]||"Download";$("bpdf").innerHTML=ic("dl")+"<span>"+dl+"</span>";$("bpdf").setAttribute("aria-label",dl+" PDF + Word")}
 document.querySelector('[data-t="edit"]').innerHTML=`<span class="tab-ic">${ic("edit")}</span><span class="tab-t">Edit</span>`;document.querySelector('[data-t="pv"]').innerHTML=`<span class="tab-ic">${ic("eye")}</span><span class="tab-t">Live</span>`;
 }
@@ -2102,7 +2547,7 @@ function trMsg(s){const a=tr(s);if(a!==s)return a;return String(s).split("\n").m
 const _alert=window.alert.bind(window);window.alert=m=>_alert(trMsg(m));
 const TRSKIP="TEXTAREA,PRE,INPUT,SCRIPT,STYLE";
 function trTree(root){if(UIL==="en"||!root)return;
- if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest("#doc,.x,.page,"+TRSKIP)&&!p.matches(".pn > span")){const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v}return}
+ if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest("#doc,.x,.page,.utx,"+TRSKIP)&&!p.matches(".pn > span")){const v=tr(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v}return}
  if(root.nodeType!==1||root.closest("#doc,.x,.page"))return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while(n=w.nextNode())L.push(n);L.forEach(trTree);
  const A=[...root.querySelectorAll("[placeholder],[title],[aria-label]")];if(root.matches("[placeholder],[title],[aria-label]"))A.push(root);
@@ -2121,6 +2566,16 @@ Object.assign(DICT.ar,{"Replace image":"استبدال الصورة","Upload ima
 Object.assign(DICT.ckb,{"Start every page with a heading":"هەر لاپەڕەیەک بە ناونیشان دەست پێبکات","Section":"بەش","Section title":"ناونیشانی بەش","Heading level":"ئاستی ناونیشان","Add below":"زیادکردن لە خوارەوە","Cover":"بەرگ","Done":"تەواو","Start this subtitle on a new page":"ئەم ناونیشانە لاوەکییە لە لاپەڕەیەکی نوێ دەست پێبکات","Start on a new page":"گواستنەوە بۆ لاپەڕەی نوێ","Remove page break":"لابردنی بڕینی لاپەڕە"});
 Object.assign(DICT.ar,{"Start every page with a heading":"ابدأ كل صفحة بعنوان","Section":"قسم","Section title":"عنوان القسم","Heading level":"مستوى العنوان","Add below":"إضافة بالأسفل","Cover":"الغلاف","Done":"تم","Start this subtitle on a new page":"ابدأ هذا العنوان الفرعي في صفحة جديدة","Start on a new page":"النقل إلى صفحة جديدة","Remove page break":"إزالة فاصل الصفحة"});
 [["Code syntax colours","ڕەنگی سینتاکسی کۆد","ألوان تلوين الكود"],["Colour","ڕەنگاوڕەنگ","ملوّن"],["Black & white","ڕەش و سپی","أبيض وأسود"]].forEach(([k,a,b])=>{if(!DICT.ckb[k])DICT.ckb[k]=a;if(!DICT.ar[k])DICT.ar[k]=b});
+Object.assign(DICT.ckb,{"This file is not a supported image. Choose a JPG or PNG photo.":"ئەم فایلە وێنەیەکی گونجاو نییە. وێنەیەکی JPG یان PNG هەڵبژێرە.","Image links could not be opened. If your browser or viewer blocks external images, open this file in Chrome or Safari.":"لینکی وێنەکان نەکرانەوە. ئەگەر وێبگەڕەکەت وێنەی دەرەکی بلۆک دەکات، لە Chrome یان Safari بیکەرەوە.","Download failed. Please try again.":"دابەزاندن سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەرەوە.","The download system could not load. Check your connection and try again.":"سیستەمی دابەزاندن بار نەبوو. ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.","PDF export failed. Please try again.":"دروستکردنی PDF سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەرەوە.","Word export failed. Please try again.":"دروستکردنی Word سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەرەوە."});
+Object.assign(DICT.ar,{"This file is not a supported image. Choose a JPG or PNG photo.":"هذا الملف ليس صورة مدعومة. اختر صورة JPG أو PNG.","Image links could not be opened. If your browser or viewer blocks external images, open this file in Chrome or Safari.":"تعذر فتح روابط الصور. إذا كان المتصفح يحظر الصور الخارجية فافتح الملف في Chrome أو Safari.","Download failed. Please try again.":"فشل التنزيل. حاول مرة أخرى.","The download system could not load. Check your connection and try again.":"تعذر تحميل نظام التنزيل. تحقق من الاتصال وحاول مرة أخرى.","PDF export failed. Please try again.":"فشل إنشاء PDF. حاول مرة أخرى.","Word export failed. Please try again.":"فشل إنشاء ملف Word. حاول مرة أخرى."});
+Object.assign(DICT.ckb,{"Title shown on the cover":"ئەو ناونیشانەی لەسەر بەرگ دەردەکەوێت","Names shown on the cover":"ئەو ناوانەی لەسەر بەرگ دەردەکەون","Institution":"دامەزراوە","University, college and supervisor":"زانکۆ، کۆلێژ و سەرپەرشتیار","Shown at the top of the cover":"لە سەرەوەی بەرگ دەردەکەوێت","Fonts":"فۆنتەکان","One font is used for the whole report":"یەک فۆنت بۆ هەموو ڕاپۆرتەکە بەکاردێت","Text and headings":"دەق و ناونیشانەکان","Sizes, spacing and alignment":"قەبارە، مەودا و ڕێکخستن","Report structure":"پێکهاتەی ڕاپۆرت","Contents, lists and page numbers":"ناوەڕۆک، لیستەکان و ژمارەی لاپەڕە","Page settings":"ڕێکخستنی لاپەڕە","Add content":"زیادکردنی ناوەڕۆک","1 item":"١ بڕگە"});
+Object.assign(DICT.ar,{"Title shown on the cover":"العنوان الظاهر على الغلاف","Names shown on the cover":"الأسماء الظاهرة على الغلاف","Institution":"المؤسسة","University, college and supervisor":"الجامعة والكلية والمشرف","Shown at the top of the cover":"يظهر أعلى الغلاف","Fonts":"الخطوط","One font is used for the whole report":"يُستخدم خط واحد للتقرير كله","Text and headings":"النص والعناوين","Sizes, spacing and alignment":"الأحجام والتباعد والمحاذاة","Report structure":"بنية التقرير","Contents, lists and page numbers":"المحتويات والقوائم وأرقام الصفحات","Page settings":"إعدادات الصفحة","Add content":"إضافة محتوى","1 item":"عنصر واحد"});
+Object.assign(DICT.ckb,{"Department: (e.g. IT)":"بەش: (بۆ نموونە IT)"});Object.assign(DICT.ar,{"Department: (e.g. IT)":"القسم: (مثلاً IT)"});
+Object.assign(DICT.ckb,{"Create a professional academic report in minutes":"ڕاپۆرتێکی ئەکادیمی پرۆفیشناڵ لە چەند خولەکێکدا دروست بکە","With AI or by pasting text":"بە AI یان بە لکاندنی دەق","Continue editing":"بەردەوامبوون لە دەستکاری","Generate with AI or paste a ready report":"بە AI دروستی بکە یان ڕاپۆرتێکی ئامادە بلکێنە","Prepare the AI prompt":"پرۆمپتی AI ئامادە بکە","Describe your report":"ڕاپۆرتەکەت وەسف بکە","Paste the AI answer":"وەڵامی AI بلکێنە","Headings, lists, tables and code are arranged automatically.":"ناونیشان، لیست، خشتە و کۆد خۆکارانە ڕێک دەخرێن.","e.g. Computer Networks":"بۆ نموونە: تۆڕی کۆمپیوتەر","AI took too long. Please try again.":"AI زۆری خایاند. تکایە دووبارە هەوڵ بدەرەوە.","Report found":"ڕاپۆرت دۆزرایەوە","Open this report":"کردنەوەی ئەم ڕاپۆرتە","Opening it will replace the report you are working on now.":"کردنەوەی ئەم فایلە ڕاپۆرتی ئێستات دەگۆڕێت.","This file is empty.":"ئەم فایلە بەتاڵە.","This file is too large.":"ئەم فایلە زۆر گەورەیە.","The file could not be read. Please try again.":"فایلەکە نەخوێندرایەوە. تکایە دووبارە هەوڵ بدەرەوە."});
+Object.assign(DICT.ar,{"Create a professional academic report in minutes":"أنشئ تقريراً أكاديمياً احترافياً في دقائق","With AI or by pasting text":"بالذكاء الاصطناعي أو بلصق النص","Continue editing":"متابعة التحرير","Generate with AI or paste a ready report":"أنشئه بالذكاء الاصطناعي أو الصق تقريراً جاهزاً","Prepare the AI prompt":"جهّز موجّه الذكاء الاصطناعي","Describe your report":"صف تقريرك","Paste the AI answer":"الصق إجابة الذكاء الاصطناعي","Headings, lists, tables and code are arranged automatically.":"تُرتَّب العناوين والقوائم والجداول والكود تلقائياً.","e.g. Computer Networks":"مثال: شبكات الحاسوب","AI took too long. Please try again.":"استغرق الذكاء الاصطناعي وقتاً طويلاً. حاول مرة أخرى.","Report found":"تم العثور على التقرير","Open this report":"فتح هذا التقرير","Opening it will replace the report you are working on now.":"فتحه سيستبدل التقرير الذي تعمل عليه الآن.","This file is empty.":"هذا الملف فارغ.","This file is too large.":"هذا الملف كبير جداً.","The file could not be read. Please try again.":"تعذرت قراءة الملف. حاول مرة أخرى."});
+Object.assign(DICT.ckb,{"Block deleted":"بلۆکەکە سڕایەوە","Section deleted":"بەشەکە سڕایەوە","Undo":"گەڕاندنەوە"});Object.assign(DICT.ar,{"Block deleted":"تم حذف الكتلة","Section deleted":"تم حذف القسم","Undo":"تراجع"});
+Object.assign(DICT.ckb,{"Make your report in minutes": "ڕاپۆرتەکەت لە چەند خولەکێکدا دروست بکە", "Use AI or paste text": "بە AI یان لکاندنی دەق", "Info, pages, design": "زانیاری، لاپەڕە، دیزاین", "Open a saved PDF or Word": "کردنەوەی PDF یان Word", "Copy the prompt": "پرۆمپتەکە کۆپی بکە", "Send it to ChatGPT or Gemini.": "بینێرە بۆ ChatGPT یان Gemini.", "AI writes it for you.": "AI بۆت دەینووسێت.", "Title": "ناونیشان", "e.g. IT": "بۆ نموونە IT", "Language": "زمان", "Copy prompt": "کۆپیکردنی پرۆمپت", "Paste the answer": "وەڵامەکە بلکێنە", "Paste here…": "لێرە بیلکێنە…", "This replaces your current report.": "ئەمە ڕاپۆرتی ئێستات دەگۆڕێت.", "Replace": "گۆڕین", "Create": "دروستکردن", "Creating…": "دروست دەکرێت…", "Add a title first.": "سەرەتا ناونیشانێک بنووسە.", "Copied. Paste it in ChatGPT or Gemini.": "کۆپی کرا. لە ChatGPT یان Gemini بیلکێنە.", "Copy failed. Select the text below and copy it.": "کۆپی نەکرا. دەقی خوارەوە هەڵبژێرە و کۆپی بکە.", "Paste your report first.": "سەرەتا ڕاپۆرتەکەت بلکێنە.", "Text is too short.": "دەقەکە زۆر کورتە.", "Press and hold the box, then tap Paste.": "پەنجە لەسەر سندوقەکە ڕابگرە، پاشان Paste دابگرە.", "Something went wrong. Try again.": "هەڵەیەک ڕوویدا. دووبارە هەوڵ بدەرەوە.", "Open a saved report": "کردنەوەی ڕاپۆرتی پاشەکەوتکراو", "Only PDF or Word files made here.": "تەنها فایلی PDF یان Word کە لێرە دروستکراون.", "Choose file": "هەڵبژاردنی فایل", "Don't edit the file in other apps.": "فایلەکە لە ئەپی تردا دەستکاری مەکە.", "Open report": "کردنەوەی ڕاپۆرت", "Can't read this file. Try again.": "ئەم فایلە ناخوێندرێتەوە. دووبارە هەوڵ بدەرەوە.", "Logo": "لۆگۆ", "Clickable links": "لینکی کلیککراو", "Heading": "ناونیشان", "Level": "ئاست", "New page": "لاپەڕەی نوێ", "Caption": "ژێرنووس", "Optional": "ئارەزوومەندانە", "Side text": "دەقی لاتەنیشت", "Layout": "ڕێکخستن", "Left": "چەپ", "Right": "ڕاست", "Top": "سەرەوە", "Bottom": "خوارەوە", "Size": "قەبارە", "Course": "وانە", "Name": "ناو", "Supervisor": "سەرپەرشتیار", "Year": "ساڵ", "Color": "ڕەنگ", "Add page": "زیادکردنی لاپەڕە", "Tap a page to edit.": "بۆ دەستکاری لەسەر لاپەڕەیەک دابگرە.", "Type": "جۆر", "Text size": "قەبارەی دەق", "Use on all pages": "بۆ هەموو لاپەڕەکان", "Add content below.": "ناوەڕۆک لە خوارەوە زیاد بکە.", "Font": "فۆنت", "Kurdish / Arabic": "کوردی / عەرەبی", "English": "ئینگلیزی", "Text": "دەق", "Alignment": "ڕێکخستنی دێڕ", "Justify ★": "هاوتەریب ★", "Heading 1": "ناونیشانی ١", "Heading 2": "ناونیشانی ٢", "Heading 3": "ناونیشانی ٣", "Cover text": "دەقی بەرگ", "Contents text": "دەقی ناوەڕۆک", "Structure": "پێکهاتە", "Contents": "ناوەڕۆک", "List of figures": "لیستی وێنەکان", "List of tables": "لیستی خشتەکان", "Heading on each page": "ناونیشان لە هەر لاپەڕەیەک", "Keep short sections together": "بەشە کورتەکان پێکەوە بهێڵەوە", "Code colors": "ڕەنگی کۆد"});Object.assign(DICT.ar,{"Make your report in minutes": "أنشئ تقريرك في دقائق", "Use AI or paste text": "بالذكاء الاصطناعي أو لصق النص", "Info, pages, design": "المعلومات، الصفحات، التصميم", "Open a saved PDF or Word": "افتح PDF أو Word", "Copy the prompt": "انسخ الموجّه", "Send it to ChatGPT or Gemini.": "أرسله إلى ChatGPT أو Gemini.", "AI writes it for you.": "الذكاء الاصطناعي يكتبه لك.", "Title": "العنوان", "e.g. IT": "مثلاً IT", "Language": "اللغة", "Copy prompt": "نسخ الموجّه", "Paste the answer": "الصق الإجابة", "Paste here…": "الصق هنا…", "This replaces your current report.": "سيستبدل هذا تقريرك الحالي.", "Replace": "استبدال", "Create": "إنشاء", "Creating…": "جارٍ الإنشاء…", "Add a title first.": "أضف عنواناً أولاً.", "Copied. Paste it in ChatGPT or Gemini.": "تم النسخ. الصقه في ChatGPT أو Gemini.", "Copy failed. Select the text below and copy it.": "فشل النسخ. حدد النص أدناه وانسخه.", "Paste your report first.": "الصق تقريرك أولاً.", "Text is too short.": "النص قصير جداً.", "Press and hold the box, then tap Paste.": "اضغط مطولاً على المربع ثم اختر لصق.", "Something went wrong. Try again.": "حدث خطأ. حاول مرة أخرى.", "Open a saved report": "افتح تقريراً محفوظاً", "Only PDF or Word files made here.": "فقط ملفات PDF أو Word المنشأة هنا.", "Choose file": "اختر ملفاً", "Don't edit the file in other apps.": "لا تعدّل الملف في تطبيقات أخرى.", "Open report": "فتح التقرير", "Can't read this file. Try again.": "تعذرت قراءة الملف. حاول مرة أخرى.", "Logo": "الشعار", "Clickable links": "روابط قابلة للنقر", "Heading": "العنوان", "Level": "المستوى", "New page": "صفحة جديدة", "Caption": "التسمية", "Optional": "اختياري", "Side text": "النص الجانبي", "Layout": "التخطيط", "Left": "يسار", "Right": "يمين", "Top": "أعلى", "Bottom": "أسفل", "Size": "الحجم", "Course": "المادة", "Name": "الاسم", "Supervisor": "المشرف", "Year": "السنة", "Color": "اللون", "Add page": "إضافة صفحة", "Tap a page to edit.": "اضغط على صفحة لتعديلها.", "Type": "النوع", "Text size": "حجم النص", "Use on all pages": "على كل الصفحات", "Add content below.": "أضف المحتوى بالأسفل.", "Font": "الخط", "Kurdish / Arabic": "كردي / عربي", "English": "الإنجليزية", "Text": "النص", "Alignment": "المحاذاة", "Justify ★": "ضبط ★", "Heading 1": "العنوان ١", "Heading 2": "العنوان ٢", "Heading 3": "العنوان ٣", "Cover text": "نص الغلاف", "Contents text": "نص المحتويات", "Structure": "البنية", "Contents": "المحتويات", "List of figures": "قائمة الأشكال", "List of tables": "قائمة الجداول", "Heading on each page": "عنوان في كل صفحة", "Keep short sections together": "إبقاء الأقسام القصيرة معاً", "Code colors": "ألوان الكود"});
+Object.assign(DICT.ckb,{"Choose a PDF or Word file.":"فایلێکی PDF یان Word هەڵبژێرە.","This file is damaged.":"ئەم فایلە تێکچووە.","This file was not made here.":"ئەم فایلە لێرە دروست نەکراوە.","Untitled":"بێ ناونیشان"});Object.assign(DICT.ar,{"Choose a PDF or Word file.":"اختر ملف PDF أو Word.","This file is damaged.":"هذا الملف تالف.","This file was not made here.":"هذا الملف لم يُنشأ هنا.","Untitled":"بدون عنوان"});
 statics();applyUI();trInit();renderEd();trTree(document.getElementById("top"));trTree(document.getElementById("nav"));trTree(document.getElementById("ed"));
 
 /* ---------- download codes, print-shop mode and admin panel live in codes.js (shared with the Seminar system) ---------- */
@@ -2321,7 +2776,7 @@ const extraCheck=async(T,add)=>{
      ...["info","sections","appearance"].map(t=>["تابی "+t,()=>{curP=-1;contentTab=t;return pagesUI()}]),["لاپەڕە",()=>{curP=0;contentTab="sections";return pagesUI()}]];
     const seen=new Set();
     for(const [n,fn] of UIS){let d;try{d=dom(fn());trTree(d)}catch(x){out.push(LGN[l]+"/"+n+": "+x.message);continue}
-     const tx=[];const wk=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let nd;while(nd=wk.nextNode()){const p=nd.parentElement;if(p&&p.closest("textarea,pre,input,script,style,.pn"))continue;tx.push(nd.nodeValue.trim())}
+     const tx=[];const wk=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let nd;while(nd=wk.nextNode()){const p=nd.parentElement;if(p&&p.closest("textarea,pre,input,script,style,.pn,.utx"))continue;tx.push(nd.nodeValue.trim())}
      d.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>["placeholder","title","aria-label"].forEach(a=>{const v=el.getAttribute(a);if(v)tx.push(v.trim())}));
      tx.forEach(t=>{if(/[A-Za-z]{3,}/.test(t)&&!/[\u0600-\u06FF]/.test(t)&&!ALLOW.test(t)&&!seen.has(t)){seen.add(t);out.push(LGN[l]+" / "+n+": وەرنەگێڕدراوە «"+t.slice(0,40)+"»")}})}}}
    finally{UIL=oldU;back()}
@@ -2361,7 +2816,7 @@ const extraCheck=async(T,add)=>{
    return fin(out)});
   await T("پرۆمپت — ڕووکاری یارمەتیدەر (مۆد، زمان، ژمارە، بەش، دوگمەکان)",async()=>{
    if($("ur"))return true;
-   const out=[],sv={...AIS},sU=URD,lsv={};try{lsv.d=localStorage.getItem("arb_dept")}catch(x){}
+   const out=[],sv={...AIS},sU=URD,lsv={};try{lsv.d=localStorage.getItem("arb_dept");lsv.t=localStorage.getItem("arb_topic")}catch(x){}
    const cR=p=>Math.min(40,Math.max(1,Math.round(+p)));
    const ev=(el,v)=>{el.value=v;el.dispatchEvent(new Event("input"))};
    try{openUR();
@@ -2384,7 +2839,7 @@ const extraCheck=async(T,add)=>{
     ev($("urt"),"");$("urr").click();if(!$("urs").textContent.trim())out.push("دەقی بەتاڵ: پەیامی هەڵە نەهات");
    }catch(x){out.push("هەڵە: "+(x&&x.message||x))}
    finally{try{const c=$("urc");if(c&&!URB)c.click();const u=$("ur");if(u)u.remove()}catch(x){}
-    Object.assign(AIS,sv);URD=sU;try{lsv.d==null?localStorage.removeItem("arb_dept"):localStorage.setItem("arb_dept",lsv.d)}catch(x){}}
+    Object.assign(AIS,sv);URD=sU;try{lsv.d==null?localStorage.removeItem("arb_dept"):localStorage.setItem("arb_dept",lsv.d);lsv.t==null?localStorage.removeItem("arb_topic"):localStorage.setItem("arb_topic",lsv.t);saveURD()}catch(x){}}
    return fin(out)});
   /* ---- report: AI text, import, structure ---- */
   await T("ڕاپۆرت — پاککردنەوە و پارسکردنی دەقی AI، ناسینەوەی زمان",async()=>{const out=[],ck=(n,c,m)=>{if(!c)out.push(n+": "+m)};
@@ -2495,20 +2950,33 @@ window.APP_SELFTEST={app:"report",count:(extraCheck.toString().match(/await T\(/
  const saveOne=async(blob,name)=>{let dl=null;try{dl=window.claude&&await claude.use("downloads")}catch(x){}
   if(dl)await dl.save({filename:name,data:blob});
   else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
+ /* on phones the file is shared (share sheet: save to Files or send to someone) instead of downloaded; some phones only preview a downloaded PDF */
+ const mobile=()=>{try{return matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}catch(x){return false}};
+ const shareOne=async(blob,name)=>{
+  if(mobile()&&navigator.share&&navigator.canShare&&typeof File==="function"){let f=null;
+   try{f=new File([blob],name,{type:/\.pdf$/i.test(name)?"application/pdf":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}catch(x){}
+   if(f&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(x){if(x&&x.name==="AbortError")return}}}
+  await saveOne(blob,name)};
  /* V14: both files are built first, then each gets its own button (iOS blocks a second automatic download) */
  const showDL=items=>{const old=document.getElementById("dlres");if(old)old.remove();
-  const T={ckb:["فایلەکانت ئامادەن","بۆ دابەزاندن لەسەر هەر دوگمەیەک دابگرە","داخستن"],ar:["ملفاتك جاهزة","اضغط على كل زر لتنزيل الملف","إغلاق"],en:["Your files are ready","Tap each button to download the file","Close"]}[UIL]||["Your files are ready","Tap each button to download the file","Close"];
+  const T={ckb:["فایلەکانت ئامادەن","لەسەر هەر دوگمەیەک دابگرە بۆ شەیرکردن، پاشەکەوتکردن یان ناردنی فایلەکە","داخستن"],ar:["ملفاتك جاهزة","اضغط على كل زر لمشاركة الملف أو حفظه أو إرساله","إغلاق"],en:["Your files are ready","Tap each button to share, save or send the file","Close"]}[UIL]||["Your files are ready","Tap each button to share, save or send the file","Close"];
   const o=document.createElement("div");o.id="dlres";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(15,42,82,.5);display:flex;align-items:center;justify-content:center;padding:18px";
   o.innerHTML='<div style="background:var(--card,#fff);color:var(--fg,#0f2a52);border-top:4px solid var(--yl,#d8bb74);border-radius:14px;max-width:380px;width:100%;box-sizing:border-box;padding:22px 20px 16px;text-align:center;box-shadow:0 16px 44px rgba(15,42,82,.3)"><h3 style="margin:0 0 6px;color:var(--ac,#143a7b);font-size:19px">'+e(T[0])+'</h3><p style="margin:0 0 16px;font-size:14px;color:var(--mut,#51627f)">'+e(T[1])+'</p><div id="dlb"></div><button type="button" id="dlx" style="width:100%;min-height:42px;margin-top:6px;border:0;background:transparent;color:var(--mut,#51627f);font-size:14px">'+e(T[2])+'</button></div>';
   document.body.appendChild(o);const box=o.querySelector("#dlb");
   items.forEach(it=>{const bt=document.createElement("button");bt.type="button";bt.style.cssText="width:100%;min-height:48px;margin-bottom:10px;border-radius:10px;background:var(--ac,#143a7b);color:var(--yl,#d8bb74);border:1px solid var(--ac,#143a7b);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px";
    bt.innerHTML=ic("dl")+"<span>"+(/\.pdf$/i.test(it.name)?"PDF":"Word (DOCX)")+"</span>";
-   bt.onclick=async()=>{try{await saveOne(it.blob,it.name)}catch(x){if(!(x&&x.code=="declined"))alert("Download failed. Please try again.")}};box.appendChild(bt)});
+   bt.onclick=async()=>{try{await shareOne(it.blob,it.name)}catch(x){if(!(x&&x.code=="declined"))alert("Download failed. Please try again.")}};box.appendChild(bt)});
   {const xb=o.querySelector("#dlx"),SU={ckb:"دڵنیایت؟ دووبارە دابگرە",ar:"هل أنت متأكد؟ اضغط مرة أخرى",en:"Sure? Tap again"}[UIL]||"Sure? Tap again";let xt=0;
   /* only the Close button closes this dialog, and only after a second tap; taps outside do nothing */
   xb.onclick=()=>{if(!xb.dataset.arm){xb.dataset.arm=1;const h=xb.textContent;xb.textContent=SU;xb.style.color="#b00020";xb.style.fontWeight="700";xt=setTimeout(()=>{if(xb.isConnected){delete xb.dataset.arm;xb.textContent=h;xb.style.color="";xb.style.fontWeight=""}},3000);return}clearTimeout(xt);o.remove()}}};
  window.__chk={pdf:()=>pdfFn.call(bp),docx:()=>docxFn.call(bw)};
- bp.onclick=()=>{if(!window.ACodes){alert("The download system could not load. Check your connection and try again.");return}ACodes.gate(async()=>{window.__dlc=[];try{await pdfFn.call(bp)}catch(x){console.error(x)}try{await docxFn.call(bw)}catch(x){console.error(x)}const items=window.__dlc||[];window.__dlc=null;if(items.length)showDL(items)})}}
+ let busy=false;
+ bp.onclick=()=>{if(busy)return;if(!window.ACodes){alert("The download system could not load. Check your connection and try again.");return}
+  ACodes.gate(async()=>{if(busy)return;busy=true;bp.disabled=true;
+   try{/* images that are still being found are finished first, so the files contain what Live shows */
+    if(_autoP){toast(tr("Finding images…"));await Promise.race([_autoP.catch(()=>{}),new Promise(r=>setTimeout(r,30000))])}
+    saveNow();window.__dlc=[];try{await pdfFn.call(bp)}catch(x){console.error(x)}try{await docxFn.call(bw)}catch(x){console.error(x)}const items=window.__dlc||[];window.__dlc=null;if(items.length)showDL(items)}
+   finally{window.__dlc=null;busy=false;bp.disabled=false}})}}
 if(window.ACodes)ACodes.init({app:"report",ver:"V"+window.APP_VERSION,lang:()=>UIL,onChange:()=>{if(view=="home")renderEd()},
  /* codes sold before the merge (old report functions) keep working */
  legacy:{url:"https://niiznyukddmmdqajmpcl.supabase.co",key:"sb_publishable_wnhwx9LqUR5JnI4A_iVFjA_qvIGv7Lj"}});
