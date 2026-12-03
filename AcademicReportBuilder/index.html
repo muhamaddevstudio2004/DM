@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Report Builder</title>
-<script>window.APP_VERSION="1.61";</script>
+<script>window.APP_VERSION="1.62";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#143a7b"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Report"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&family=Scheherazade+New:wght@400;700&family=Vazirmatn:wght@400;700&display=swap">
@@ -14,7 +14,7 @@ window.__abLib=function(n){var U={jspdf:"https://cdnjs.cloudflare.com/ajax/libs/
   s.onload=function(){clearTimeout(t);ok()?res(true):rej(new Error(n))};s.onerror=function(){clearTimeout(t);s.remove();rej(new Error(n))};document.head.appendChild(s)})};
  return window.__abLP[n]=once(true).catch(function(){return once(false)}).catch(function(x){delete window.__abLP[n];throw x})};
 addEventListener("load",function(){setTimeout(function(){window.__abLib("jspdf").catch(function(){})},1500)});</script>
-<script src="/codes.js?v=161"></script>
+<script src="/codes.js?v=162"></script>
 <style>
 :root{--bg:#fff;--fg:#0f2a52;--card:#fff;--bd:#c9d6ea;--ac:#143a7b;--yl:#d8bb74;--gd:#b8923a;--dc:#143a7b;--dk:#8b0000;--mut:#51627f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root.never{--bg:#17181a;--fg:#ececec;--card:#232528;--bd:#3d4046;--ac:#ff9a9a;--mut:#a0a5ad}}
@@ -776,6 +776,21 @@ html.ov-lock,html.ov-lock body{overflow:hidden!important}
 #undob{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:9995;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:14px;background:#1d2b45;color:#fff;font:600 14px/1.3 system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #undob button{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--yl);color:#0f2a52;font-weight:800}
 html[dir="rtl"] #undob{padding:8px 16px 8px 8px}
+/* V1.62: cover names and supervisor wrap instead of running off the page; six or more students use two columns */
+.cv li{white-space:normal;overflow-wrap:anywhere}
+.cv .cb{gap:28px}
+.cv .cb>div{flex:0 1 auto;min-width:0;max-width:48%}
+.cv .cb:has(ul.two)>div[data-cv="stu"]{max-width:none;flex:1 1 0}
+.cv .cb:has(ul.two)>div[data-cv="sup"]{flex:0 0 34%;max-width:34%}
+.cv .cb ul.two{font-size:calc(1em*var(--nz,1))}.cv .cb ul.two li{white-space:nowrap}.cv.wrapn .cb ul.two li{white-space:normal}
+.cv .cb ul.two{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));column-gap:26px}
+.cv.epu1 .cb,.cv.epu2 .cb{gap:56px}
+.cv.epu1 .cb>div,.cv.epu2 .cb>div{max-width:44%}
+.cv.epu1 .cb:has(ul.two)>div[data-cv="stu"],.cv.epu2 .cb:has(ul.two)>div[data-cv="stu"]{max-width:none;flex:1 1 0}
+.cv.epu1 .cb:has(ul.two)>div[data-cv="sup"],.cv.epu2 .cb:has(ul.two)>div[data-cv="sup"]{flex:0 0 30%;max-width:30%}
+.cv.epu1 .cb:has(ul.two),.cv.epu2 .cb:has(ul.two){gap:36px}
+.cv .ct>div{min-width:0;overflow-wrap:anywhere}
+.cv h1,.cv .sb{overflow-wrap:anywhere}
 </style>
 </head><body data-tab="edit">
 <div id="top"><b id="lg"></b><button id="bpdf" class="pri"></button><button id="bdocx" aria-label="Download Word file" style="display:none"></button></div>
@@ -792,7 +807,7 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&r.
 document.addEventListener("dblclick",ev=>{if(!ev.target.closest("input,textarea"))ev.preventDefault()});
 if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");
 const $=id=>document.getElementById(id);
-const e=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const e=s=>String(s==null?"":s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="academic-report-builder-v1";let curP=-1,view="home",contentTab="info",FZ=12;
 const IC={doc:"M6 2h9l5 5v15H6zM14 2v6h6",dl:"M12 3v12m-5-5 5 5 5-5M5 21h14",print:"M6 9V3h12v6M6 18H4v-8h16v8h-2M7 14h10v7H7z",edit:"M4 20h4L19 9l-4-4L4 16zM13 7l4 4",eye:"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6",plus:"M12 5v14M5 12h14",trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",up:"M6 15l6-6 6 6",down:"M6 9l6 6 6-6",image:"M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M8 8h.01",text:"M5 6h14M5 11h14M5 16h9",type:"M5 6V4h14v2M12 4v16M9 20h6",list:"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",olist:"M10 6h11M10 12h11M10 18h11M4 4l1.5-1V8M4 10.5c0-1.5 3-1.5 3 0 0 1.2-3 2-3 3h3M4 16.5h3l-1.8 2c1.4 0 1.8.6 1.8 1.2s-.6 1.3-1.8 1.3-1.2-.2-1.4-.6",table:"M3 5h18v14H3zM3 10h18M3 15h18M9 5v14M15 5v14",upload:"M12 16V4m-5 5 5-5 5 5M5 20h14",user:"M12 12a4 4 0 100-8 4 4 0 000 8M4 21c0-4 4-6 8-6s8 2 8 6",al:"M4 6h16M4 12h10M4 18h14",ac:"M4 6h16M7 12h10M5 18h14",ar:"M4 6h16M10 12h10M6 18h14",palette:"M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3c0-5-4-11-8-11zM7.5 11h.01M10 7h.01M15 7h.01",back:"M15 6l-6 6 6 6",x:"M6 6l12 12M18 6L6 18",next:"M9 6l6 6-6 6",star:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",lock:"M6 11h12v9H6zM8 11V8a4 4 0 118 0v3",check:"M5 12l5 5 9-10"};
 const TI={h:"type",p:"text",ul:"list",ol:"olist",tbl:"table",img:"image",code:"edit"};
@@ -1707,7 +1722,9 @@ const names=(I.students||[]).filter(x=>x&&x.trim());
  const dline=cvk=="cov2"?`<svg class="dline" viewBox="0 0 300 16" width="150" height="8" aria-hidden="true"><line x1="22" y1="8" x2="278" y2="8" stroke="${CGD}" stroke-width="2.5"/><rect x="3" y="3" width="10" height="10" fill="${CGD}" transform="rotate(45 8 8)"/><rect x="287" y="3" width="10" height="10" fill="${CGD}" transform="rotate(45 292 8)"/></svg>`:"";
  const cpg=np();if(cvk)cpg.classList.add(cvk);
  const deco=cvk?`<img class="cvdeco" alt="" src="data:image/svg+xml;utf8,${encodeURIComponent(covDeco(cvk,CDC,CGD))}">`:"";
- cpg.innerHTML=deco+`<div class="cv${cvk?" "+cvk:""}"><div class="ct"><div data-cv="top">${[I.uni,I.col,I.dep].filter(Boolean).map(e).join("<br>")}</div>${S.logo?`<img src="${S.logo}" alt="">`:`<div class="lgph" aria-label="Logo placeholder">${ic("image")}<b>LOGO</b></div>`}</div><div class="cm${I.sub||I.course?"":" ns"}" data-cv="title"><h1>${e(I.title||"Report Title")}</h1>${dline}${I.sub?`<div class="sb">${e(I.sub)}</div>`:""}${I.course?`<div class="sb" style="font-size:calc(13pt*var(--cz,1));margin-top:6px">${L.course+e(I.course)}</div>`:""}</div><div class="cb"><div data-cv="stu"><b class="r">${L.by}</b><ul>${names.map(x=>"<li>"+e(x)+"</li>").join("")}</ul></div><div data-cv="sup"><b class="r">${L.sup}</b><ul>${I.sup?"<li>"+e(I.sup)+"</li>":""}</ul></div></div><div class="yr" data-cv="yr">${e(I.year)}</div></div>`;
+ cpg.innerHTML=deco+`<div class="cv${cvk?" "+cvk:""}"><div class="ct"><div data-cv="top">${[I.uni,I.col,I.dep].filter(Boolean).map(e).join("<br>")}</div>${S.logo?`<img src="${S.logo}" alt="">`:`<div class="lgph" aria-label="Logo placeholder">${ic("image")}<b>LOGO</b></div>`}</div><div class="cm${I.sub||I.course?"":" ns"}" data-cv="title"><h1>${e(I.title||"Report Title")}</h1>${dline}${I.sub?`<div class="sb">${e(I.sub)}</div>`:""}${I.course?`<div class="sb" style="font-size:calc(13pt*var(--cz,1));margin-top:6px">${L.course+e(I.course)}</div>`:""}</div><div class="cb"><div data-cv="stu"><b class="r">${L.by}</b><ul${names.length>5?' class="two"':""}>${names.map(x=>"<li>"+e(x)+"</li>").join("")}</ul></div><div data-cv="sup"><b class="r">${L.sup}</b><ul>${I.sup?"<li>"+e(I.sup)+"</li>":""}</ul></div></div><div class="yr" data-cv="yr">${e(I.year)}</div></div>`;
+  /* V1.62: the cover always fits its page - long titles, many students, long names: the cover text gets smaller step by step (Word uses the same size) */
+ {const cv=cpg.querySelector(".cv"),z0={s:.85,m:1,l:1.2}[S.cvs||"m"]||1;if(cv){let z=z0;const nm=()=>[...cv.querySelectorAll("ul.two li")].some(li=>li.scrollWidth>li.clientWidth+1),ov=()=>cv.scrollHeight>cv.clientHeight+1||cv.scrollWidth>cv.clientWidth+1;let nz=1;while(nm()&&nz>.66){nz=Math.round((nz-.04)*100)/100;cv.style.setProperty("--nz",nz)}if(nm())cv.classList.add("wrapn");while(ov()&&z>.5){z=Math.round((z-.05)*100)/100;cv.style.setProperty("--cz",z)}cpg.dataset.cz=z;cpg.dataset.nz=nz}}
   const LL=rt?RLAB[RL()]:{lof:"List of Figures",lot:"List of Tables",fig:"Figure ",tab:"Table "};
  const O=outline(),cm=new Map(),caps=[],rows=[];let fn=0,tn=0;
  O.front.concat(O.body).forEach(sec=>sec.pg.blocks.forEach(b=>{const has=String(b.cap||"").trim();
@@ -1717,7 +1734,7 @@ const names=(I.students||[]).filter(x=>x&&x.trim());
  const isHd=x=>x.tagName=="H1"||x.tagName=="H2"||x.tagName=="H3";
  const over=()=>cur.bd.scrollHeight>cur.bd.clientHeight+1;
  const lh=el=>{const c=getComputedStyle(el);return parseFloat(c.lineHeight)||parseFloat(c.fontSize)*1.5};
- const clone=(el,tg)=>{const r=document.createElement(tg||el.tagName);r.style.fontSize=el.style.fontSize;if(el.classList&&el.classList.contains("ref-blk"))r.classList.add("ref-blk");if(el.getAttribute&&el.getAttribute("dir"))r.setAttribute("dir",el.getAttribute("dir"));if(el.dataset&&el.dataset.pi!==undefined){r.dataset.pi=el.dataset.pi;r.dataset.bi=el.dataset.bi}return r};
+ const clone=(el,tg)=>{const r=document.createElement(tg||el.tagName);r.style.fontSize=el.style.fontSize;if(el.classList&&el.classList.contains("ref-blk"))r.classList.add("ref-blk");if(el.getAttribute&&el.getAttribute("dir"))r.setAttribute("dir",el.getAttribute("dir"));if(el.dataset&&el.dataset.pi!==undefined){r.dataset.pi=el.dataset.pi;r.dataset.bi=el.dataset.bi;r.dataset.cont="1"}return r};
  const sz=(el,fs)=>{const g=el.tagName,m={H1:S.h1||16,H2:S.h2||14,H3:S.h3||12};el.style.fontSize=(g in m?m[g]:g=="TABLE"?+(fs*.92).toFixed(2):g=="PRE"?+(fs*.82).toFixed(2):fs)+"pt";return el};
  const whole=el=>{const g=el.tagName;if(g=="P")return Math.round(el.offsetHeight/lh(el))<=4;if(g=="UL"||g=="OL"||g=="PRE")return el.children.length<=(g=="PRE"?7:3);if(g=="TABLE")return el.rows.length<=4;return true};
  function toNext(el){cur.bd.removeChild(el);const mv=[el];let pv;
@@ -2045,13 +2062,15 @@ function zipStore(files){
  en.setUint32(0,0x06054b50,true);en.setUint16(8,files.length,true);en.setUint16(10,files.length,true);en.setUint32(12,cs,true);en.setUint32(16,off,true);
  return new Blob([...parts,...cd,new Uint8Array(en.buffer)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
 const WNS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
-async function makeDocx(pgn,LAY){LAY=LAY||{starts:new Set(),img:new Map()};let CK="";
+/* V1.62: characters that are not allowed in XML (pasted from PDFs: \u000b, \u000c, \u0000 ...) made Word refuse to open the file - they are removed */
+function XMLOK(s){return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,"").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g,"$1")}
+async function makeDocx(pgn,LAY){LAY=LAY||{starts:new Set(),img:new Map()};if(!LAY.cont)LAY.cont=new Map();let CK="",SUB=-1;const CUTS=tag=>((LAY.cont.get(CK)||[]).filter(x=>x.sub===SUB&&x.tag===tag).map(x=>x.off).filter(x=>x>0));
  const rt=S.dir=="rtl",I=S.info,TW=9626,enc=new TextEncoder();
  const col=(S.color||"#143a7b").replace("#","").toUpperCase();
  const dk=col.match(/\w\w/g).map(v=>Math.round(parseInt(v,16)*.72).toString(16).padStart(2,"0")).join("").toUpperCase();
  const gd=(S.lineColor||"#b8923a").replace("#","").toUpperCase(),lineOn=S.lineOn!==false;
  const ff=S.font||"Times New Roman",csf=S.font||(rt?"Arial":"Times New Roman"),cvf=S.font||(rt?null:"Calibri");
- const cz={s:.85,m:1,l:1.2}[S.cvs||"m"],ls=S.ls||(rt?1.7:1.5),al=S.al=="left"?"left":"both";
+ const cz=(LAY&&LAY.cz?LAY.cz*.97:0)||{s:.85,m:1,l:1.2}[S.cvs||"m"]||1,ls=S.ls||(rt?1.7:1.5),al=S.al=="left"?"left":"both";
  const H1=S.h1||16,H2=S.h2||14,H3=S.h3||12;
  const L=rt?RLAB[RL()]:{toc:"Table of Contents",by:"Prepared by:",sup:"Supervised by:",course:"Course: ",lof:"List of Figures",lot:"List of Tables",fig:"Figure ",tab:"Table "};
  const AR=/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
@@ -2078,7 +2097,10 @@ async function makeDocx(pgn,LAY){LAY=LAY||{starts:new Set(),img:new Map()};let C
   if(o.style)s+=`<w:pStyle w:val="${o.style}"/>`;if(o.keepNext)s+="<w:keepNext/>";if(o.pb)s+="<w:pageBreakBefore/>";
   if(o.num)s+=`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${o.num}"/></w:numPr>`;
   if(o.bdr)s+=`<w:pBdr><w:bottom w:val="single" w:sz="${o.bdr[0]}" w:space="1" w:color="${o.bdr[1]}"/></w:pBdr>`;
-  if(o.shd)s+=`<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`;if(rt&&!o.ltr)s+="<w:bidi/>";if(o.sp)s+=`<w:spacing ${o.sp}/>`;if(o.ind)s+=`<w:ind ${o.ind}/>`;if(o.jc)s+=`<w:jc w:val="${o.jc}"/>`;
+  if(o.shd)s+=`<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>`;if(rt&&!o.ltr)s+="<w:bidi/>";else if(rt&&o.ltr)s+='<w:bidi w:val="0"/>';
+  /* V1.62: a picture paragraph must use automatic line height - the Normal style's exact 18 pt line cut pictures to a thin strip in Word */
+  if(/<w:drawing>/.test(runs)){const sp=(o.sp||"").replace(/w:line="[^"]*"|w:lineRule="[^"]*"/g,"").trim();o=Object.assign({},o,{sp:(sp?sp+" ":"")+'w:line="240" w:lineRule="auto"'})}
+  if(o.sp)s+=`<w:spacing ${o.sp}/>`;if(o.ind)s+=`<w:ind ${o.ind}/>`;if(o.jc)s+=`<w:jc w:val="${o.jc}"/>`;
   if(o.tiny)s+="";
   const rp=o.tiny?'<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>':"";
   if(o.bm){const n=bmid++;runs=`<w:bookmarkStart w:id="${n}" w:name="${o.bm}"/>${runs}<w:bookmarkEnd w:id="${n}"/>`}
@@ -2112,17 +2134,21 @@ async function makeDocx(pgn,LAY){LAY=LAY||{starts:new Set(),img:new Map()};let C
  /* ---- block (dom) -> xml ---- */
  const LH=(fs,k)=>Math.round(fs*k*20),pbX=x=>{x=String(x||"");if(!x)return x;if(x.startsWith("<w:p>")){return x.replace(/^<w:p><w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?)(?:<w:pageBreakBefore\/>)?/,"<w:p><w:pPr>$1<w:pageBreakBefore/>")}return P("",{pb:1,sp:'w:before="0" w:after="0" w:line="20" w:lineRule="exact"',tiny:1})+x};
  function conv(el,fs,c,b){const t=el.tagName,o={sz:fs*2};
+  if(t=="P"&&SUB>=0&&CUTS("P").length){const w=el.textContent.split(/\s+/).filter(Boolean),cuts=CUTS("P").filter(x=>x<w.length),pts=[0].concat(cuts,[w.length]);let out="";
+   for(let i=0;i<pts.length-1;i++){const d=document.createElement("p");d.textContent=w.slice(pts[i],pts[i+1]).join(" ");out+=P(runsOf(d,o),{pb:i>0?1:0,sp:`w:after="120" w:line="${LH(fs,ls)}" w:lineRule="exact"`})}return out}
   if(t=="P")return P(runsOf(el,o),{keepNext:el.dataset&&el.dataset.lead=="1"?1:0,sp:`w:after="120" w:line="${LH(fs,ls)}" w:lineRule="exact"`});
   if(t=="PRE"){const ln=[...el.children],cs=el.classList.contains("cs2")?2:el.classList.contains("cs3")?3:el.classList.contains("cs1")?1:0,dk2=cs>1,bg=["F3F5F8","F8FAFC","0D1117","1E1E2E"][cs],fg=["","1E293B","C9D1D9","CDD6F4"][cs],HD={hk:"FF7B72",hs:"A5D6FF",hc:"8B949E",hn:"79C0FF",hv:"FFA657",hf:"D2A8FF",ht:"7EE787",ha:"D2A8FF",hy:"79C0FF"},co={font:"Courier New",sz:Math.round(fs*2*.8),rtl:0,color:fg||undefined},nl=ln.length>1,st=+(el.style.getPropertyValue("--ln0")||0);
    const cr=x=>[...x.childNodes].map(n=>{if(n.nodeType==3)return R(n.nodeValue,co);const c=n.className;return R(n.textContent,Object.assign({},co,HLC[c.slice(1)]?{color:(dk2?HD:HLC)[c.slice(1)],i:c=="xhc"?1:0}:{}))}).join("");
-   return ln.map((x,i)=>P(R((nl?String(st+i+1).padStart(2," ")+"  ":""),Object.assign({},co,{color:dk2?"6E7681":"8A94A6"}))+cr(x),{ltr:1,shd:bg,jc:"left",keepNext:i<ln.length-1?1:0,sp:`w:before="0" w:after="${i==ln.length-1?150:0}" w:line="${LH(fs,.82*1.45)}" w:lineRule="exact"`})).join("")}
-  if(t=="UL"||t=="OL"){const nid=t=="OL"?newNum(el.start||1):1,li=[...el.children];
-   return li.map((x,i)=>P(runsOf(x,o),{num:nid,sp:`w:after="${i==li.length-1?120:0}" w:line="${LH(fs,ls)}" w:lineRule="exact"`,jc:el.classList.contains("ref-blk")?"left":undefined,ltr:el.classList.contains("ref-blk")&&refDir(x.textContent)=="ltr"})).join("")}
+   const cut=new Set(SUB>=0?CUTS("PRE"):[]);return ln.map((x,i)=>P(R((nl?String(st+i+1).padStart(2," ")+"  ":""),Object.assign({},co,{color:dk2?"6E7681":"8A94A6"}))+cr(x),{ltr:1,shd:bg,jc:"left",pb:cut.has(i)?1:0,keepNext:i<ln.length-1&&!cut.has(i+1)?1:0,sp:`w:before="0" w:after="${i==ln.length-1?150:0}" w:line="${LH(fs,.82*1.45)}" w:lineRule="exact"`})).join("")}
+  if(t=="UL"||t=="OL"){const nid=t=="OL"?newNum(el.start||1):1,li=[...el.children],cut=new Set(SUB>=0?CUTS(t):[]);
+   return li.map((x,i)=>P(runsOf(x,o),{num:nid,pb:cut.has(i)?1:0,sp:`w:after="${i==li.length-1?120:0}" w:line="${LH(fs,ls)}" w:lineRule="exact"`,jc:el.classList.contains("ref-blk")?"left":undefined,ltr:el.classList.contains("ref-blk")&&refDir(x.textContent)=="ltr"})).join("")}
   if(t=="TABLE"){const cap=el.querySelector("caption");let out="";
    if(cap)out+=P(R(cap.textContent,{i:!rt,sz:Math.round(fs*2*.95)}),{keepNext:1,jc:"center",sp:'w:before="60" w:after="80" w:line="260" w:lineRule="auto"',bm:c&&c.bm});
    const hr=[...el.querySelectorAll("thead tr")],br=[...el.querySelectorAll("tbody tr")],nc=Math.max(1,((hr[0]||br[0]||{children:[]}).children.length)),cw=Math.floor(TW/nc),tsz=Math.round(fs*2*.92);
    const row=(r,hd)=>`<w:tr><w:trPr><w:cantSplit/>${hd?"<w:tblHeader/>":""}</w:trPr>${[...r.children].map(cc=>tc(cw,P(runsOf(cc,{sz:tsz,b:hd,color:hd?"FFFFFF":""}),{sp:`w:before="60" w:after="60" w:line="${LH(fs,.92*1.3)}" w:lineRule="exact"`,jc:"left"}),{shd:hd?dk:""})).join("")}</w:tr>`;
-   out+=tbl(Array(nc).fill(cw),hr.map(r=>row(r,1)).join("")+br.map(r=>row(r,0)).join(""),1)+TINY();return out}
+   const cuts=(SUB>=0?CUTS("TABLE"):[]).filter(x=>x<br.length),pts=[0].concat(cuts,[br.length]);
+   for(let i=0;i<pts.length-1;i++){if(i>0)out+=P("",{pb:1,sp:'w:before="0" w:after="0" w:line="20" w:lineRule="exact"',tiny:1});out+=tbl(Array(nc).fill(cw),hr.map(r=>row(r,1)).join("")+br.slice(pts[i],pts[i+1]).map(r=>row(r,0)).join(""),1)}
+   out+=TINY();return out}
   if(t=="FIGURE"){const lay=el.querySelector(".image-layout"),cl=lay?([...lay.classList].find(x=>["left","right","top","bottom","center"].includes(x))||"left"):"left";
    const note=lay&&lay.querySelector(".image-copy"),fc=el.querySelector("figcaption"),info=imgs[b&&b.src];let out="";
    const hasNote=note&&note.textContent.trim();
@@ -2138,31 +2164,39 @@ async function makeDocx(pgn,LAY){LAY=LAY||{starts:new Set(),img:new Map()};let C
   return ""}
  /* ---- cover ---- */
  const u=pt=>Math.round(pt*2*cz);
- function cover(){let s="";const lines=[I.uni,I.col,I.dep].filter(Boolean),cvo=x=>Object.assign({font:cvf||""},x);
+ function cover(){let s="";const CV=LAY&&LAY.cvh,RH=(i,d)=>CV?CV[i]:d,RR="atLeast";const lines=[I.uni,I.col,I.dep].filter(Boolean),cvo=x=>Object.assign({font:cvf||""},x);
   const topL=lines.map(t=>P(R(t,cvo({b:1,sz:u(19)})),{sp:'w:after="0" w:line="300" w:lineRule="auto"',jc:"left"})).join("")||P("");
   let logo="";if(S.logo&&imgs[S.logo]){const[w,h]=fit(imgs[S.logo],120,120,0);logo=P(DR(imgs[S.logo],w,h),{jc:"right",sp:'w:after="0"'})}
-  s+=tbl([6600,3026],`<w:tr><w:trPr><w:trHeight w:val="1900" w:hRule="atLeast"/></w:trPr>${tc(6600,topL,{va:"center"})}${tc(3026,logo||P(""),{va:"center"})}</w:tr>`,0)+TINY();
+  s+=tbl([6600,3026],`<w:tr><w:trPr><w:trHeight w:val="${RH(0,1900)}" w:hRule="${RR}"/></w:trPr>${tc(6600,topL,{va:CV?"top":"center"})}${tc(3026,logo||P(""),{va:CV?"top":"center"})}</w:tr>`,0)+TINY();
   let mid=P(R(I.title||"Report Title",cvo({b:1,color:col,sz:u(27)})),{jc:"center",sp:'w:after="160" w:line="288" w:lineRule="auto"'});
   if(lineOn)mid+=P("",{bdr:[18,gd],ind:`w:left="${Math.round((TW-1350)/2)}" w:right="${Math.round((TW-1350)/2)}"`,sp:'w:before="0" w:after="200" w:line="40" w:lineRule="exact"',tiny:1});
   if(I.sub)mid+=P(R(I.sub,cvo({color:"333333",sz:u(15)})),{jc:"center",sp:'w:after="120"'});
   if(I.course)mid+=P(R(L.course+I.course,cvo({color:"333333",sz:u(13)})),{jc:"center",sp:'w:after="0"'});
-  s+=tbl([TW],`<w:tr><w:trPr><w:trHeight w:val="6800" w:hRule="atLeast"/></w:trPr>${tc(TW,mid,{va:"center"})}</w:tr>`,0)+TINY();
+  s+=tbl([TW],`<w:tr><w:trPr><w:trHeight w:val="${RH(1,6800)}" w:hRule="${RR}"/></w:trPr>${tc(TW,mid,{va:"center"})}</w:tr>`,0)+TINY();
   const names=(I.students||[]).filter(x=>x&&x.trim()),blk=(lab,arr)=>P(R(lab,cvo({b:1,color:col,sz:u(19)})),{sp:'w:after="40"',jc:"left"})+arr.map(n=>P(R(n,cvo({b:1,sz:u(17)})),{num:1,sp:'w:after="20"',jc:"left"})).join("");
-  s+=tbl([4813,4813],`<w:tr><w:trPr><w:trHeight w:val="2800" w:hRule="atLeast"/></w:trPr>${tc(4813,blk(L.by,names),{va:"top"})}${tc(4813,blk(L.sup,I.sup?[I.sup]:[]),{va:"top"})}</w:tr>`,0)+TINY();
-  s+=tbl([TW],`<w:tr><w:trPr><w:trHeight w:val="1700" w:hRule="atLeast"/></w:trPr>${tc(TW,P(R(I.year,cvo({color:col,sz:u(18)})),{jc:"center",sp:'w:after="0"'}),{va:"bottom"})}</w:tr>`,0);
+  /* V1.62: six or more students: two columns of names, like Live */
+  const two=names.length>5,h=Math.ceil(names.length/2),W1=two?5900:4813,W2=TW-W1;
+  const stu=two?P(R(L.by,cvo({b:1,color:col,sz:u(19)})),{sp:'w:after="40"',jc:"left"})+tbl([Math.floor(W1/2),W1-Math.floor(W1/2)],`<w:tr>${tc(Math.floor(W1/2),names.slice(0,h).map(n=>P(R(n,cvo({b:1,sz:Math.round(u(17)*((LAY&&LAY.nz)||1))})),{num:1,sp:'w:after="20"',jc:"left"})).join(""),{})}${tc(W1-Math.floor(W1/2),names.slice(h).map(n=>P(R(n,cvo({b:1,sz:Math.round(u(17)*((LAY&&LAY.nz)||1))})),{num:1,sp:'w:after="20"',jc:"left"})).join("")||P(""),{})}</w:tr>`,0)+P(""):blk(L.by,names);
+  s+=tbl([W1,W2],`<w:tr><w:trPr><w:trHeight w:val="${RH(2,2800)}" w:hRule="${RR}"/></w:trPr>${tc(W1,stu,{va:CV?"center":"top"})}${tc(W2,blk(L.sup,I.sup?[I.sup]:[]),{va:CV?"center":"top"})}</w:tr>`,0)+TINY();
+  s+=tbl([TW],`<w:tr><w:trPr><w:trHeight w:val="${RH(3,1700)}" w:hRule="${RR}"/></w:trPr>${tc(TW,P(R(I.year,cvo({color:col,sz:u(18)})),{jc:"center",sp:'w:after="0"'}),{va:"bottom"})}</w:tr>`,0);
   return s}
  /* ---- sections ---- */
  const borders=`<w:pgBorders w:offsetFrom="page">${["top","left","bottom","right"].map(x=>`<w:${x} w:val="double" w:sz="18" w:space="11" w:color="${col}"/>`).join("")}</w:pgBorders>`;
- const sect=(foot,fmt,start)=>`<w:sectPr>${foot?'<w:footerReference w:type="default" r:id="rId3"/>':""}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1140" w:bottom="1304" w:left="1140" w:header="567" w:footer="567" w:gutter="0"/>${borders}${fmt?`<w:pgNumType w:fmt="${fmt}"${start?` w:start="${start}"`:""}/>`:""}${rt?"<w:bidi/>":""}</w:sectPr>`;
+ const sect=(foot,fmt,start)=>`<w:sectPr>${foot?'<w:footerReference w:type="default" r:id="rId3"/>':""}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1140" w:bottom="960" w:left="1140" w:header="567" w:footer="567" w:gutter="0"/>${borders}${fmt?`<w:pgNumType w:fmt="${fmt}"${start?` w:start="${start}"`:""}/>`:""}${rt?"<w:bidi/>":""}</w:sectPr>`;
  const sectP=(x)=>P("",{sect:x,sp:'w:before="0" w:after="0" w:line="20" w:lineRule="exact"',tiny:1});
  let doc=cover()+sectP(sect(0));
  const mkSec=(sec,front,first)=>{const fs=sec.pg.fs||12,im={},PI=S.pages.indexOf(sec.pg),ST=k=>!front&&LAY.starts.has(PI+":"+k);sec.items.forEach(x=>im[x.bi]=x);let out="";
   out+=P(R((sec.num?sec.num+" ":"")+sec.title),{style:front?"FrontHeading":"Heading1",pb:front?!first:((!!sec.pg.startNewPage||ST(-1))&&!first)});
   if(sec.k==="ref"){sec.pg.blocks.forEach(b=>blockEls(b).forEach(el=>{el.classList.add("ref-blk");out+=conv(el,fs,null,b)}));
    citationList().forEach((r,i)=>{const d=document.createElement("div");d.innerHTML=referenceHTML(r,i);out+=P(runsOf(d,{sz:fs*2}),{ind:'w:left="720" w:hanging="720"',sp:'w:after="150"',jc:"left"})});return out}
+  /* V1.62: blocks are written in the same order as Live shows them (a picture that Live moves to the next page moves in Word too),
+     and every page starts with the same element as in Live */
+  const units=[],STS=(bi,si)=>!front&&LAY.startsSub?LAY.startsSub.has(PI+":"+bi+":"+si):(si===0&&ST(bi));
   sec.pg.blocks.forEach((b,bi)=>{
-   if(b.t=="h"){const x=im[bi];if(!x)return;out+=P(R((x.num?x.num+" ":"")+x.title),{style:x.lv==3?"Heading3":"Heading2",pb:!!b.newPage||ST(bi)});return}
-   CK=PI+":"+bi;let bx="";const c=cm.get(b);blockEls(b,c&&c.label,c&&c.text).forEach(el=>bx+=conv(el,fs,c,b));out+=ST(bi)?pbX(bx):bx});
+   if(b.t=="h"){const x=im[bi];if(!x)return;units.push({k:PI+":"+bi+":0",x:P(R((x.num?x.num+" ":"")+x.title),{style:x.lv==3?"Heading3":"Heading2",pb:!!b.newPage||STS(bi,0)})});return}
+   CK=PI+":"+bi;const c=cm.get(b);blockEls(b,c&&c.label,c&&c.text).forEach((el,si)=>{SUB=si;const x=conv(el,fs,c,b);if(x)units.push({k:PI+":"+bi+":"+si,x:STS(bi,si)?pbX(x):x})});SUB=-1});
+  if(!front&&LAY.order&&LAY.order.size){let last=-1;units.forEach((u,i)=>{if(LAY.order.has(u.k)){u.r=LAY.order.get(u.k);last=u.r}else u.r=last+(i+1)*1e-6;u.i=i});units.sort((a,b)=>(a.r-b.r)||(a.i-b.i))}
+  units.forEach(u=>out+=u.x);
   return out};
  let first=true,front="";
  O.front.forEach(sec=>{front+=mkSec(sec,true,first);first=false});
@@ -2171,10 +2205,10 @@ async function makeDocx(pgn,LAY){LAY=LAY||{starts:new Set(),img:new Map()};let C
  let pi=0;
  if(rows.length){front+=P(R(L.toc),{style:"FrontHeading",pb:!first});first=false;
   rows.forEach((r,i)=>{let runs="";if(i==0)runs+=`<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>`;
-   runs+=R(r.txt)+"<w:r><w:tab/></w:r>"+R(pgn[pi++]||"");front+=P(runs,{style:"TOC"+r.lv})});
+   const tb=LAY.tbrk&&LAY.tbrk.get(pi);if(tb){front+=P(R(tb,{color:"6C6280",sz:20,i:!rt}),{pb:1,bdr:[4,"C9C3D6"],sp:'w:before="0" w:after="160"',jc:rt?"right":"left"})}runs+=R(r.txt)+"<w:r><w:tab/></w:r>"+R(pgn[pi++]||"");front+=P(runs,{style:"TOC"+r.lv})});
   front+=P('<w:r><w:fldChar w:fldCharType="end"/></w:r>',{})}
  const lst=(title,k)=>{const cs=caps.filter(c=>c.k==k);if(!cs.length)return;front+=P(R(title),{style:"FrontHeading",pb:!first});first=false;
-  cs.forEach(c=>{front+=P(R(c.label+c.text)+"<w:r><w:tab/></w:r>"+FLD("PAGEREF "+c.bm+" \\h",pgn[pi++]||""),{style:"TOCLine"})})};
+  cs.forEach(c=>{const tb=LAY.tbrk&&LAY.tbrk.get(pi);if(tb){front+=P(R(tb,{color:"6C6280",sz:20,i:!rt}),{pb:1,bdr:[4,"C9C3D6"],sp:'w:before="0" w:after="160"',jc:rt?"right":"left"})}front+=P(R(c.label+c.text)+"<w:r><w:tab/></w:r>"+FLD("PAGEREF "+c.bm+" \\h",pgn[pi++]||""),{style:"TOCLine"})})};
  if(S.lof)lst(L.lof,"f");if(S.lot)lst(L.lot,"t");
  const ro=S.pn!="arabic";
  if(front)doc+=front+sectP(sect(1,ro?"lowerRoman":"decimal",1));
@@ -2202,17 +2236,28 @@ async function makeDocx(pgn,LAY){LAY=LAY||{starts:new Set(),img:new Map()};let C
  const R0="http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
  const rootRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R0}officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="${R0}reportData" Target="docProps/report.bin"/></Relationships>`;
  const docRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R0}styles" Target="styles.xml"/><Relationship Id="rId2" Type="${R0}numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="${R0}footer" Target="footer1.xml"/><Relationship Id="rId4" Type="${R0}settings" Target="settings.xml"/>${rels.join("")}</Relationships>`;
- const T=[["[Content_Types].xml",ct],["_rels/.rels",rootRels],["word/document.xml",docXml],["word/_rels/document.xml.rels",docRels],["word/styles.xml",styles],["word/numbering.xml",numbering],["word/settings.xml",settings],["word/footer1.xml",footer]].map(([n,s])=>[n,enc.encode(s)]);
+ const T=[["[Content_Types].xml",ct],["_rels/.rels",rootRels],["word/document.xml",docXml],["word/_rels/document.xml.rels",docRels],["word/styles.xml",styles],["word/numbering.xml",numbering],["word/settings.xml",settings],["word/footer1.xml",footer]].map(([n,s])=>[n,enc.encode(XMLOK(s))]);
  T.push(["docProps/report.bin",await packState()]);
  return zipStore(T.concat(media))}
 
 /* reads the Live pagination of a built container: which block starts each body page, and the real image sizes */
-function docxLayout(w){const starts=new Set(),seen=new Set(),img=new Map();
+function docxLayout(w){const starts=new Set(),seen=new Set(),img=new Map(),cont=new Map(),sub=new Map(),done=new Map(),order=new Map(),startsSub=new Set();let rank=0;
+ /* V1.62: a paragraph / list / code / table that Live splits over two pages is split at the same word / item / line / row in Word */
+ const units=el=>{const g=el.tagName;if(g=="P")return el.textContent.split(/\s+/).filter(Boolean).length;if(g=="UL"||g=="OL"||g=="PRE")return el.children.length;if(g=="TABLE")return el.querySelectorAll("tbody tr").length||Math.max(0,el.rows.length-1);return 0};
+ [...w.querySelectorAll(".page")].filter(p=>p.dataset.z==="b").forEach((p,pi)=>{const bd=p.querySelector(".bd");if(!bd)return;[...bd.children].forEach(el=>{if(el.dataset.pi===undefined)return;const k=el.dataset.pi+":"+el.dataset.bi;
+  if(el.dataset.cont!=="1"){sub.set(k,(sub.has(k)?sub.get(k):-1)+1);done.set(k,units(el));const k3=k+":"+sub.get(k);order.set(k3,rank++);if(pi>0&&el===bd.firstElementChild)startsSub.add(k3);return}
+  const si=sub.has(k)?sub.get(k):0;if(!cont.has(k))cont.set(k,[]);cont.get(k).push({sub:si,off:done.get(k)||0,tag:el.tagName});done.set(k,(done.get(k)||0)+units(el))})});
  [...w.querySelectorAll(".page")].filter(p=>p.dataset.z==="b").forEach((p,i)=>{const bd=p.querySelector(".bd");if(!bd)return;const f=bd.firstElementChild;
   if(i>0&&f&&f.dataset.pi!==undefined){const k=f.dataset.pi+":"+f.dataset.bi;if(!seen.has(k))starts.add(k)}
   bd.querySelectorAll("[data-pi]").forEach(el=>seen.add(el.dataset.pi+":"+el.dataset.bi))});
  w.querySelectorAll("figure[data-pi] img.academic-report-image").forEach(im=>{const f=im.closest("figure");if(im.offsetWidth&&im.offsetHeight)img.set(f.dataset.pi+":"+f.dataset.bi,[im.offsetWidth,im.offsetHeight])});
- return{starts,img}}
+ const cp=w.querySelector(".page[data-cz]");
+ /* V1.62: cover rows in Word get the same heights as the Live cover blocks, so the Word cover is always exactly one page */
+ let cvh=null;try{const cv=cp&&cp.querySelector(".cv"),q=k=>cv.querySelector(":scope > "+k);if(cv&&q(".ct")&&q(".cm")&&q(".cb")&&q(".yr")){const sc=cv.getBoundingClientRect().height/cv.offsetHeight||1,T=cv.getBoundingClientRect().top,r=k=>{const b=q(k).getBoundingClientRect();return[(b.top-T)/sc,(b.bottom-T)/sc]},a=r(".ct"),b=r(".cm"),c=r(".cb"),d=r(".yr"),H=cv.offsetHeight;
+  const cut=[0,(a[1]+b[0])/2,(b[1]+c[0])/2,(c[1]+d[0])/2,H];cvh=[0,1,2,3].map(i=>Math.max(300,Math.round((cut[i+1]-cut[i])*13600/H)))}}catch(x){cvh=null}
+ /* V1.62: contents / figure / table lists continue on the same row as in Live, with the same "(continued)" title */
+ const tbrk=new Map();{let gi=0;[...w.querySelectorAll(".page")].forEach(p=>{const trs=p.querySelectorAll(".tr");if(!trs.length)return;const c=p.querySelector(".tcn");if(c&&gi>0)tbrk.set(gi,c.textContent);gi+=trs.length})}
+ return{starts,img,cont,order,startsSub,tbrk,cz:cp?+cp.dataset.cz:0,nz:cp?+(cp.dataset.nz||1):1,cvh}}
 let LASTLAY=null;
 $("bdocx").onclick=async()=>{const b=$("bdocx"),old=b.innerHTML;b.disabled=true;
  const L=mkLoader({title:"Creating Word file"});L.el.style.zIndex=9999;L.update(5,"Preparing pages…");
