@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Poster Builder</title>
-<script>window.APP_VERSION="0.26";</script>
+<script>window.APP_VERSION="0.27";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#386D76"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poster"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Vazirmatn:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap">
@@ -2308,27 +2308,36 @@ const PDFG=(()=>{
   for(let i=1;i<o.length;i++)if(o[i].p==null){let j=i;while(o[j].p==null)j++;const a=o[i-1].p,b=o[j].p;for(let k=i;k<j;k++)o[k].p=a+(b-a)*(k-i+1)/(j-i+1);i=j}
   return o};
  /* CSS mixes stop colours with premultiplied alpha */
- const mix=(a,b,t)=>{const A=a[3]+(b[3]-a[3])*t;if(A<=1e-9)return[b[0],b[1],b[2],0];const f=i=>(a[i]*a[3]*(1-t)+b[i]*b[3]*t)/A;return[f(0),f(1),f(2),A]};
+ let OKM=false;const mix=(a,b,t)=>OKM?mixOk(a,b,t):mixS(a,b,t);
+ const mixS=(a,b,t)=>{const A=a[3]+(b[3]-a[3])*t;if(A<=1e-9)return[b[0],b[1],b[2],0];const f=i=>(a[i]*a[3]*(1-t)+b[i]*b[3]*t)/A;return[f(0),f(1),f(2),A]};
  const atR=(o,p)=>{const i=o.findIndex(q=>q.p>p);if(i<0)return o[o.length-1].c;if(!i)return o[0].c;const a=o[i-1],b=o[i];return mix(a.c,b.c,(p-a.p)/(b.p-a.p))};
  const atL=(o,p)=>{const j=o.findIndex(q=>q.p>=p);if(j<0)return o[o.length-1].c;if(!j)return o[0].c;const a=o[j-1],b=o[j];return b.p>a.p?mix(a.c,b.c,(p-a.p)/(b.p-a.p)):b.c};
  const clip=(o,lo,hi)=>{const r=[{c:atR(o,lo),p:lo}];for(const q of o)if(q.p>lo&&(hi==null||q.p<hi))r.push(q);if(hi!=null)r.push({c:atL(o,hi),p:hi});return r};
  const rep=(o,hi)=>{const a=o[0].p,P=o[o.length-1].p-a;if(!(P>.01)||hi/P>4000)return null;const r=[];for(let n=Math.floor(-o[o.length-1].p/P)-1;a+n*P<=hi;n++)for(const q of o)r.push({c:q.c,p:q.p+n*P});return r};
  /* stops that mix the same with or without premultiplied alpha: a transparent stop takes its neighbour's colour,
     and a fade between two different semi-transparent colours gets extra stops on the CSS curve */
- const flat=(o,N)=>{const r=[];if(o.length<2)return[{p:0,c:o[0].c}];
+ /* CSS Color 4: a gradient that has any modern colour (color(), lab(), oklch()…, e.g. from color-mix) is blended
+    in Oklab, otherwise in sRGB; the extra stops follow the same curve, so a canvas draws what the browser draws */
+ const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},gam=v=>255*(v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055);
+ const toOk=c=>{const r=lin(c[0]),g=lin(c[1]),b=lin(c[2]),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]};
+ const fromOk=k=>{const l=(k[0]+.3963377774*k[1]+.2158037573*k[2])**3,m=(k[0]-.1055613458*k[1]-.0638541728*k[2])**3,s=(k[0]-.0894841775*k[1]-1.291485548*k[2])**3;return[gam(4.0767416621*l-3.3077115913*m+.2309699292*s),gam(-1.2684380046*l+2.6097574011*m-.3413193965*s),gam(-.0041960863*l-.7034186147*m+1.707614701*s)].map(v=>cl(v,0,255))};
+ const mixOk=(a,b,t)=>{const A=a[3]+(b[3]-a[3])*t;if(A<=1e-9)return[b[0],b[1],b[2],0];const p=toOk(a),q=toOk(b);return fromOk([0,1,2].map(i=>(p[i]*a[3]*(1-t)+q[i]*b[3]*t)/A)).concat(A)};
+ const OKC=/color\(|oklab|oklch|\blab\(|\blch\(/i;
+ const flat=(o,N,ok)=>{const r=[];if(o.length<2)return[{p:0,c:o[0].c}];
   for(let i=0;i<o.length-1;i++){const a=o[i],b=o[i+1];let ca=a.c,cb=b.c;
    if(!ca[3]&&cb[3])ca=[cb[0],cb[1],cb[2],0];if(!cb[3]&&ca[3])cb=[ca[0],ca[1],ca[2],0];
    r.push({p:a.p,c:ca});
-   if(b.p-a.p>.5&&ca[3]&&cb[3]&&ca[3]!=cb[3]&&(ca[0]!=cb[0]||ca[1]!=cb[1]||ca[2]!=cb[2]))for(let k=1;k<N;k++)r.push({p:a.p+(b.p-a.p)*k/N,c:mix(a.c,b.c,k/N)});
+   if(ok){if(b.p-a.p>.5&&(a.c[0]!=b.c[0]||a.c[1]!=b.c[1]||a.c[2]!=b.c[2]||a.c[3]!=b.c[3]))for(let k=1;k<48;k++)r.push({p:a.p+(b.p-a.p)*k/48,c:mixOk(a.c,b.c,k/48)})}
+   else if(b.p-a.p>.5&&ca[3]&&cb[3]&&ca[3]!=cb[3]&&(ca[0]!=cb[0]||ca[1]!=cb[1]||ca[2]!=cb[2]))for(let k=1;k<N;k++)r.push({p:a.p+(b.p-a.p)*k/N,c:mixS(a.c,b.c,k/N)});
    r.push({p:b.p,c:cb})}return r};
- const emit=(G,o,D)=>{for(const q of flat(o,8))G.addColorStop(cl(q.p/D,0,1),css(q.c))};
+ const emit=(G,o,D,ok)=>{for(const q of flat(o,8,ok))G.addColorStop(cl(q.p/D,0,1),css(q.c))};
  const smooth=(o,q)=>{for(let i=0;i<o.length-1;i++){const a=o[i].c,b=o[i+1].c;if((o[i+1].p-o[i].p)*Math.min(1,1/q)<4&&(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])>3||Math.abs(a[3]-b[3])>.01))return false}return true};
  const posn=t=>{t=t.map(v=>v.toLowerCase());const P=v=>w=>len(v,w),K=k=>w=>k/100*w,HX={left:0,center:50,right:100},HY={top:0,center:50,bottom:100},hx=v=>Object.prototype.hasOwnProperty.call(HX,v),hy=v=>Object.prototype.hasOwnProperty.call(HY,v);
   if(t.length==1){const v=t[0];if(v=="top"||v=="bottom")return[K(50),K(HY[v])];return[hx(v)?K(HX[v]):P(v),K(50)]}
   if(t.length==2){let[a,b]=t;if(a=="top"||a=="bottom"||b=="left"||b=="right")[a,b]=[b,a];if(a=="top"||a=="bottom"||b=="left"||b=="right")return null;return[hx(a)?K(HX[a]):P(a),hy(b)?K(HY[b]):P(b)]}
   if(t.length==4){let[a,o1,b,o2]=t;if(a=="top"||a=="bottom")[a,b,o1,o2]=[b,a,o2,o1];if(!(a=="left"||a=="right")||!(b=="top"||b=="bottom"))return null;return[w=>a=="right"?w-len(o1,w):len(o1,w),h=>b=="bottom"?h-len(o2,h):len(o2,h)]}
   return null};
- const radial=(rp,a,W,H)=>{let shape="",ext="farthest-corner",sz=null,ps=null,i0=0;
+ const radial=(rp,a,W,H)=>{OKM=OKC.test(a.join(","));let shape="",ext="farthest-corner",sz=null,ps=null,i0=0;
   if(/^(?:circle|ellipse|closest-side|closest-corner|farthest-side|farthest-corner|at)\b|^[-+.\d]/i.test(a[0])){
    const t=a[0].split(/\s+/),k=t.findIndex(v=>v.toLowerCase()=="at"),pre=k<0?t:t.slice(0,k),post=k<0?[]:t.slice(k+1),L=[];
    for(const v of pre){const l=v.toLowerCase();if(l=="circle"||l=="ellipse")shape=l;else if(/^(closest|farthest)-(side|corner)$/.test(l))ext=l;else L.push(v)}
@@ -2345,16 +2354,16 @@ const PDFG=(()=>{
   const q=rx/ry,far=Math.max(...[[0,0],[W,0],[0,H],[W,H]].map(([u,v])=>Math.hypot(u-cx,(v-cy)*q)));
   if(rp){if(!(o=rep(o,far)))return false;o=clip(o,0,far)}else o=clip(o,0,null);
   const D=rp?far:Math.max(o[o.length-1].p,1e-3);
-  return{soft:smooth(o,q),draw:x=>{x.save();x.translate(cx,cy);x.scale(1,1/q);const G=x.createRadialGradient(0,0,0,0,0,D);emit(G,o,D);x.fillStyle=G;x.fillRect(-cx-1,(-cy-1)*q,W+2,(H+2)*q);x.restore()}}};
+  return{soft:smooth(o,q),draw:x=>{x.save();x.translate(cx,cy);x.scale(1,1/q);const G=x.createRadialGradient(0,0,0,0,0,D);emit(G,o,D,OKC.test(a.join(",")));x.fillStyle=G;x.fillRect(-cx-1,(-cy-1)*q,W+2,(H+2)*q);x.restore()}}};
  const f3=v=>+v.toFixed(3);
- const linear=(rp,a,W,H)=>{let g=Math.PI,i0=0,m;const t=a[0].trim().toLowerCase();
+ const linear=(rp,a,W,H)=>{OKM=OKC.test(a.join(","));let g=Math.PI,i0=0,m;const t=a[0].trim().toLowerCase();
   if(m=t.match(/^(-?[\d.]+(?:e-?\d+)?)(deg|rad|turn|grad)$/)){const v=+m[1];g=m[2]=="deg"?v*Math.PI/180:m[2]=="rad"?v:m[2]=="turn"?v*2*Math.PI:v*Math.PI/200;i0=1}
   else if(/^to\s/.test(t)){let sx=0,sy=0;for(const v of t.split(/\s+/).slice(1)){if(v=="left")sx=-1;else if(v=="right")sx=1;else if(v=="top")sy=-1;else if(v=="bottom")sy=1;else return null}
    g=sx&&sy?Math.atan2(sx*H,-sy*W):sx?sx*Math.PI/2:sy>0?Math.PI:0;i0=1}
   const L=Math.abs(W*Math.sin(g))+Math.abs(H*Math.cos(g));if(!(L>0))return null;
   let o=stops(a.slice(i0));if(!o||!(o=fix(o,L)))return null;if(rp&&!(o=rep(o,L)))return null;o=clip(o,0,L);
   const d=((g*180/Math.PI)%360+360)%360;
-  return"linear-gradient("+f3(d)+"deg, "+flat(o,12).map(q=>css(q.c)+" "+f3(q.p)+"px").join(", ")+")"};
+  return"linear-gradient("+f3(d)+"deg, "+flat(o,12,OKC.test(a.join(","))).map(q=>css(q.c)+" "+f3(q.p)+"px").join(", ")+")"};
  const paint=(g,W,H)=>{const key=g+"|"+W.toFixed(2)+"|"+H.toFixed(2);if(CACHE.has(key))return CACHE.get(key);let u=null;
   const m=g.match(/^(repeating-)?(linear|radial)-gradient\(([\s\S]*)\)$/i);
   try{if(m&&m[2].toLowerCase()=="linear"){const c=linear(!!m[1],top(m[3],/,/),W,H);u=c?{css:c}:null}
