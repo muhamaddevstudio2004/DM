@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Seminar Builder</title>
-<script>window.APP_VERSION="2.65";</script>
+<script>window.APP_VERSION="2.66";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4B3869"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Seminar"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Scheherazade+New:wght@400;600;700&family=Vazirmatn:wght@400;600;700;800&display=swap">
@@ -494,7 +494,7 @@ html[dir="rtl"] .hv-tx{text-align:right}
 .slide .t1{display:flex;justify-content:space-between;align-items:center;gap:24px}
 .slide .inst{max-width:640px}.slide .inst b{display:block;font-size:46px;line-height:1.25}
 .slide .inst span{display:block;font-size:31px;color:#e9dfc3;margin-top:4px}
-.slide .lgc{position:absolute;right:80px;top:30px;z-index:2;width:240px;height:240px;box-sizing:border-box;padding:6px;display:flex;align-items:center;justify-content:center}.slide .lgc img{max-width:calc(100% * var(--lgz,1));max-height:calc(100% * var(--lgz,1));object-fit:contain}
+.slide .lgc{position:absolute;right:80px;top:30px;z-index:2;width:240px;height:240px;box-sizing:border-box;padding:6px;display:flex;align-items:center;justify-content:center}.slide .lgc img{max-width:calc(100% * min(1,var(--lgz,1)));max-height:calc(100% * min(1,var(--lgz,1)));object-fit:contain}.slide .lgc{transform:scale(var(--lgb,1));transform-origin:100% 0}.slide.rtl .lgc{transform-origin:0 0}
 .slide .t2{max-width:730px}.slide .kick{font-size:31px;letter-spacing:.08em;color:var(--gl);margin-bottom:14px;text-transform:uppercase}
 .slide .ts h1{font:700 78px/1.15 var(--ff),serif;margin:0 0 20px;color:#fff;border:0;padding:0}
 .slide .ts .rule{display:block;width:130px;height:5px;background:var(--gd);margin-bottom:20px}
@@ -570,7 +570,7 @@ html[dir="rtl"] .hv-tx{text-align:right}
 .slide .pic .pic-x{position:absolute;top:12px;right:12px;min-width:68px;height:68px;min-height:0;padding:0 14px;border-radius:34px;border:3px solid #fff;background:#b00020;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;z-index:3;box-shadow:0 3px 10px rgba(0,0,0,.35);font:700 26px/1 var(--cf),system-ui,sans-serif}
 .slide .pic .pic-x .ic{width:34px;height:34px;stroke-width:3}
 .slide .pic .pic-x.arm{background:#7a0016}
-.slide .lgc{cursor:pointer}
+.slide .lgc{cursor:pointer}.slide .stph{border:2px dashed currentColor;opacity:.55;border-radius:10px;padding:6px 12px;font-size:22px;cursor:pointer;display:inline-block;align-self:start}
 /* RTL: bullet cards must sit in the same column as the lead paragraph card */
 .slide.rtl .bd ul{padding:0}
 /* cover: college / department line stays on ONE row (font shrinks to fit) */
@@ -3498,7 +3498,7 @@ function hxS(a){return "#"+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toSt
 function hxL(h){const c=hxA(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 function hxMix(h,t,k){return hxS(hxA(h).map((v,i)=>v+(t[i]-v)*k))}
 function hxFit(h,lo,hi){let x=h;for(let i=0;i<40&&hxL(x)>hi;i++)x=hxMix(x,[0,0,0],.06);for(let i=0;i<40&&hxL(x)<lo;i++)x=hxMix(x,[255,255,255],.06);return x}
-function applyCol(){const c=hxFit(HX(S.color)?S.color:"#4B3869",0,.22),m=hxA(c),r=document.documentElement.style;document.documentElement.classList.toggle("no-report-line",S.lineOn===false);const gd=hxFit(HX(S.lineColor)?S.lineColor:"#b8923a",.16,.66);r.setProperty("--gd",gd);{const g=hxA(gd);r.setProperty("--gl",hxS(g.map(v=>v+(255-v)*.45)))}r.setProperty("--dc",c);r.setProperty("--d2",HX(S.color2)?hxFit(S.color2,0,.22):hxS(m.map(v=>v*.72)));const fo=S.font?`"${S.font}"`:null;const rt=S.dir=="rtl";r.setProperty("--ff",fo||(rt?'"Noto Naskh Arabic"':'"Times New Roman"'));r.setProperty("--cf",fo||(rt?'"Noto Naskh Arabic"':"Calibri,Carlito,Arial,sans-serif"));r.setProperty("--cz",{s:.85,m:1,l:1.2}[S.cvs||"m"]||1);r.setProperty("--lgz",+S.lgz>0?Math.min(1.6,+S.lgz):1);r.setProperty("--ls",S.ls||(rt?1.7:1.5));r.setProperty("--ta",S.al||"justify");r.setProperty("--dk",hxS(m.map(v=>v*.72)))}
+function applyCol(){const c=hxFit(HX(S.color)?S.color:"#4B3869",0,.22),m=hxA(c),r=document.documentElement.style;document.documentElement.classList.toggle("no-report-line",S.lineOn===false);const gd=hxFit(HX(S.lineColor)?S.lineColor:"#b8923a",.16,.66);r.setProperty("--gd",gd);{const g=hxA(gd);r.setProperty("--gl",hxS(g.map(v=>v+(255-v)*.45)))}r.setProperty("--dc",c);r.setProperty("--d2",HX(S.color2)?hxFit(S.color2,0,.22):hxS(m.map(v=>v*.72)));const fo=S.font?`"${S.font}"`:null;const rt=S.dir=="rtl";r.setProperty("--ff",fo||(rt?'"Noto Naskh Arabic"':'"Times New Roman"'));r.setProperty("--cf",fo||(rt?'"Noto Naskh Arabic"':"Calibri,Carlito,Arial,sans-serif"));r.setProperty("--cz",{s:.85,m:1,l:1.2}[S.cvs||"m"]||1);r.setProperty("--lgz",+S.lgz>0?Math.min(2.5,+S.lgz):1);r.setProperty("--lgb",+S.lgz>1?Math.min(2.5,+S.lgz):1);r.setProperty("--ls",S.ls||(rt?1.7:1.5));r.setProperty("--ta",S.al||"justify");r.setProperty("--dk",hxS(m.map(v=>v*.72)))}
 /* keeps the first k words of a paragraph (with their bold text and links) and returns the rest, so a paragraph split over two pages keeps its formatting */
 function cutWords(el,k){const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,seen=0,inW=false;
  while((n=tw.nextNode())){const s=n.nodeValue;for(let i=0;i<s.length;i++){const ws=/\s/.test(s[i]);
@@ -3516,7 +3516,7 @@ function build(t,doc,exp){const SL=!doc;let K=SL?2.75:1;applyCol();const I=S.inf
  const hdrH=()=>`<div class="sl-h"${curPg?` data-ed="pg:${S.pages.indexOf(curPg)}"`:LTK?` data-ed="lt:${LTK}"`:""}><span class="sl-n">${e(cn)}</span><span class="sl-t">${e(ct)}</span>${curPg&&!isRefPg(curPg)||curPg&&curPg.icon?`<span class="sl-i">${ic(iconFor(curPg))}</span>`:""}${I.course||I.year?`<span class="sl-r">${e(I.course||I.year)}</span>`:""}</div>`;const bp=()=>{const p=np();n++;p.innerHTML=SL?DZ+hdrH()+`<div class="bd"></div><div class="ft"><span class="fl">${e([I.uni,I.title].filter(Boolean).join(" · "))}</span><b>${n}</b><i class="pb"></i></div>`:`<div class="bd"></div><div class="ft">${n}</div>`;p.dataset.z=zone;if(SL)picApply(p);const bd=p.querySelector(".bd");bd.style.fontSize=(FZ*K)+"pt";return{p,bd}};
  if(S.tpl=="cv"){buildCV(bp);return}
 const names=(I.students||[]).filter(x=>x&&x.trim());
- np().innerHTML=SL?SLCOVER(I,L,names):`<div class="cv"><div class="ct"><div>${[I.uni,I.col,I.dep].filter(Boolean).map(e).join("<br>")}</div>${S.logo?`<img src="${S.logo}" alt="">`:`<div class="lgph" aria-label="Logo placeholder">${ic("image")}<b>LOGO</b></div>`}</div><div class="cm${I.sub||I.course?"":" ns"}"><h1>${e(I.title||"Seminar Title")}</h1>${I.sub?`<div class="sb">${e(I.sub)}</div>`:""}${I.course?`<div class="sb" style="font-size:calc(13pt*var(--cz,1));margin-top:6px">${L.course+e(I.course)}</div>`:""}</div><div class="cb"><div><b class="r">${L.by}</b><ul>${names.map(x=>"<li>"+e(x)+"</li>").join("")}</ul></div><div><b class="r">${L.sup}</b><ul>${I.sup?"<li>"+e(I.sup)+"</li>":""}</ul></div></div><div class="yr">${e(I.year)}</div></div>`;
+ np().innerHTML=SL?SLCOVER(I,L,names,exp):`<div class="cv"><div class="ct"><div>${[I.uni,I.col,I.dep].filter(Boolean).map(e).join("<br>")}</div>${S.logo?`<img src="${S.logo}" alt="">`:`<div class="lgph" aria-label="Logo placeholder">${ic("image")}<b>LOGO</b></div>`}</div><div class="cm${I.sub||I.course?"":" ns"}"><h1>${e(I.title||"Seminar Title")}</h1>${I.sub?`<div class="sb">${e(I.sub)}</div>`:""}${I.course?`<div class="sb" style="font-size:calc(13pt*var(--cz,1));margin-top:6px">${L.course+e(I.course)}</div>`:""}</div><div class="cb"><div><b class="r">${L.by}</b><ul>${names.map(x=>"<li>"+e(x)+"</li>").join("")}</ul></div><div><b class="r">${L.sup}</b><ul>${I.sup?"<li>"+e(I.sup)+"</li>":""}</ul></div></div><div class="yr">${e(I.year)}</div></div>`;
   const LL=rt?RLAB[RL()]:{lof:"List of Figures",lot:"List of Tables",fig:"Figure ",tab:"Table "};
  const O=outline(),cm=new Map(),caps=[],rows=[];let fn=0,tn=0;
  O.front.concat(O.body).forEach(sec=>sec.pg.blocks.forEach(b=>{const has=String(b.cap||"").trim();
@@ -3627,7 +3627,7 @@ const names=(I.students||[]).filter(x=>x&&x.trim());
  if(SL)try{t.querySelectorAll(".slide").forEach(p=>ellipsize(p))}catch(x){console.warn("ellipsis skipped",x)}
  try{tameJustify(t)}catch(x){console.warn("justify smoothing skipped",x)}
  t.querySelectorAll(".page .bd").forEach(b=>{if(b.scrollHeight>b.clientHeight+1)console.warn("page overflow")})}
-function SLCOVER(I,L,names){return `<div class="ts">${DZ}<div class="tc"><div class="t1"><div class="inst" data-ed="info:uni,col,dep"><b>${e(I.uni||"")}</b><span>${[I.col,I.dep].filter(Boolean).map(e).join(" &middot; ")}</span></div>${S.logo?`<div class="lgc"><img src="${S.logo}" alt=""></div>`:`<div class="lgc ph">${ic("image")}<span>${S.dir=="rtl"?(RL()=="ar"?"الشعار":"لۆگۆ"):"LOGO"}</span></div>`}</div><div class="t2" data-ed="info:title,sub,course">${I.course?`<div class="kick">${e(I.course)}</div>`:""}<h1>${e(I.title||"Seminar Title")}</h1><span class="rule"></span>${I.sub?`<div class="sub">${e(I.sub)}</div>`:""}</div><div class="t3${names.length>=3?" many":""}">${names.length?`<div data-ed="stu"><b data-ed="lbl:by">${L.by}</b><ul>${names.map(x=>"<li>"+e(x)+"</li>").join("")}</ul></div>`:"<div></div>"}${I.sup&&I.sup.trim()?`<div data-ed="stu"><b data-ed="lbl:sup">${L.sup}</b><ul><li>${e(I.sup)}</li></ul></div>`:"<div></div>"}<div class="yr" data-ed="info:year">${e(I.year||"")}</div></div></div></div>`}
+function SLCOVER(I,L,names,exp){const PH=k=>exp?"<div></div>":`<div class="stph" data-ed="stu">+ ${e(tr(k))}</div>`;return `<div class="ts">${DZ}<div class="tc"><div class="t1"><div class="inst" data-ed="info:uni,col,dep"><b>${e(I.uni||"")}</b><span>${[I.col,I.dep].filter(Boolean).map(e).join(" &middot; ")}</span></div>${S.logo?`<div class="lgc"><img src="${S.logo}" alt=""></div>`:`<div class="lgc ph">${ic("image")}<span>${S.dir=="rtl"?(RL()=="ar"?"الشعار":"لۆگۆ"):"LOGO"}</span></div>`}</div><div class="t2" data-ed="info:title,sub,course">${I.course?`<div class="kick">${e(I.course)}</div>`:""}<h1>${e(I.title||"Seminar Title")}</h1><span class="rule"></span>${I.sub?`<div class="sub">${e(I.sub)}</div>`:""}</div><div class="t3${names.length>=3?" many":""}">${names.length?`<div data-ed="stu"><b data-ed="lbl:by">${L.by}</b><ul>${names.map(x=>"<li>"+e(x)+"</li>").join("")}</ul></div>`:PH("Student name")}${I.sup&&I.sup.trim()?`<div data-ed="stu"><b data-ed="lbl:sup">${L.sup}</b><ul><li>${e(I.sup)}</li></ul></div>`:PH("Supervisor / Doctor")}<div class="yr" data-ed="info:year">${e(I.year||"")}</div></div></div></div>`}
 function iconFor(g){if(!g)return"";if(g.icon&&ICONS.includes(g.icon))return"i_"+g.icon;
  const q=(g.title||"").toLowerCase().replace(/^[\d.\s]+/,"").trim();
  for(const l of["en","ckb","ar"]){const N=AISEC[l];const m=[[N.intro,"book"],[N.obj,"target"],[N.lit,"search"],[N.main,"gear"],[N.app,"rocket"],[N.chal,"scale"],[N.con,"check"],[N.rec,"bulb"],[N.ref,"link"],[N.abs,"list"]];for(const[k,v]of m)if(k.toLowerCase()===q)return"i_"+v}
@@ -4604,8 +4604,8 @@ const seg=(k,o,cur)=>`<div class="lseg" data-seg="${k}">${o.map(([v,l])=>`<butto
 const btn=(a,l,cls,extra)=>`<button type="button" data-act="${a}" class="${cls||""}" ${extra||""}>${l}</button>`;
 /* size slider: sh.d[k] holds the value; the page is changed when "Done" is tapped */
 const rng=(k,l,min,max,st,v,u)=>`<div class="lf"><label>${X(l)}</label><div class="lrg" data-rg="${k}" data-u="${u}"><button type="button" class="lrb" data-rs="-1" aria-label="${X("Smaller")}">&minus;</button><input type="range" min="${min}" max="${max}" step="${st}" value="${v}" aria-label="${X(l)}"><button type="button" class="lrb" data-rs="1" aria-label="${X("Larger")}">+</button><output>${v}${u}</output></div></div>`;
-const rgSet=(box,v)=>{const r=box.querySelector("input"),st=+r.step||1;v=Math.min(+r.max,Math.max(+r.min,Math.round(v/st)*st));v=+v.toFixed(2);r.value=v;box.querySelector("output").textContent=v+box.dataset.u;if(sh){sh.d[box.dataset.rg]=v;if(box.dataset.rg=="tfs")sh.d.tauto=0}};
-ov.addEventListener("input",ev=>{const r=ev.target;if(r.type!=="range")return;const b=r.closest("[data-rg]");if(b)rgSet(b,+r.value)});
+const rgSet=(box,v)=>{const r=box.querySelector("input"),st=+r.step||1;v=Math.min(+r.max,Math.max(+r.min,Math.round(v/st)*st));v=+v.toFixed(2);r.value=v;box.querySelector("output").textContent=v+box.dataset.u;if(sh){sh.d[box.dataset.rg]=v;if(box.dataset.rg=="tfs")sh.d.tauto=0;live(120)}};
+ov.addEventListener("input",ev=>{const r=ev.target;if(r.type!=="range"){if(r.matches&&r.matches("input[type=text],textarea"))live();return}const b=r.closest("[data-rg]");if(b)rgSet(b,+r.value)});
 ov.addEventListener("click",ev=>{const b=ev.target.closest("[data-rs]");if(!b)return;const g=b.closest("[data-rg]"),r=g&&g.querySelector("input");if(r)rgSet(g,+r.value+(+b.dataset.rs)*(+r.step||1))});
 const setAll=(fn)=>{S.pages.forEach(g=>fn(g))};
 let _vk="";const vvFit=()=>{const v=window.visualViewport;if(!v||ov.hidden)return;const k=Math.round(v.height)+"|"+Math.round(v.offsetTop);if(k===_vk)return;_vk=k;ov.style.height=v.height+"px";ov.style.top=Math.max(0,v.offsetTop)+"px"};
@@ -4619,10 +4619,15 @@ ov.addEventListener("touchcancel",()=>{_tp=null},{passive:true});
 ov.addEventListener("touchend",ev=>{const p=_tp;_tp=null;if(!p||!p.a.isConnected||p.a.disabled||!ov.contains(p.a))return;ev.preventDefault();p.a.click()},{passive:false});
 if(window.visualViewport){visualViewport.addEventListener("resize",vvFit);visualViewport.addEventListener("scroll",vvFit)}
 function show(title,body,o){ov.innerHTML=`<div class="lcard" role="dialog" aria-modal="true"><div class="lhd"><b>${X(title)}</b><button type="button" class="lx" data-x="close" aria-label="${X("Close")}">${ic("x")}</button></div><div class="lbd">${body}</div><div class="lft"><button type="button" class="pri" data-x="done">${X("Done")}</button><button type="button" data-x="close">${X("Cancel")}</button></div></div>`;
- const wasOpen=!ov.hidden;ov.hidden=false;document.body.classList.add("lsh-open");sh=Object.assign({d:{}},o);_vk="";vvFit();clearInterval(_vI);_vI=setInterval(vvFit,150);
- if(!wasOpen)ovOpen("lsh",()=>{if(sh&&sh.cancel)sh.cancel();close(true)});
+ const wasOpen=!ov.hidden;ov.hidden=false;document.body.classList.add("lsh-open");sh=Object.assign({d:{}},o);sh.snap=o.done&&!o.isNew?JSON.stringify(S):null;_dirty=false;clearTimeout(_lt);_vk="";vvFit();clearInterval(_vI);_vI=setInterval(vvFit,150);
+ if(!wasOpen)ovOpen("lsh",()=>{const s=sh;flush();close(true);if(s)commit()});
  ov.querySelectorAll("input[type=text],textarea").forEach(x=>x.dir="auto");
  if(o.focus!==false){const f=ov.querySelector("textarea,input[type=text]");if(f)setTimeout(()=>{f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(x){}},80)}}
+/* V2.66: changes in the sheets apply to the slides immediately; Cancel puts everything back */
+let _lt=0,_dirty=false;
+function live(ms){if(!sh||!sh.done)return;_dirty=true;clearTimeout(_lt);const s=sh;_lt=setTimeout(()=>{if(sh!==s)return;s.live=true;try{s.done()}catch(x){console.warn(x)}s.live=false;commit()},ms==null?200:ms)}
+function flush(){clearTimeout(_lt);if(sh&&sh.done){sh.live=false;sh.done()}}
+function cancelSheet(){const s=sh;clearTimeout(_lt);if(!s)return;if(s.isNew&&s.cancel)s.cancel();else if(s.snap&&_dirty){const o=JSON.parse(s.snap);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o)}close();commit()}
 function close(keep){const a=document.activeElement;if(a&&ov.contains(a)&&a.blur)a.blur();clearInterval(_vI);ov.hidden=true;ov.innerHTML="";document.body.classList.remove("lsh-open");sh=null;ovClosed("lsh",keep)}
 function commit(){const y=window.scrollY;save();renderEd();fit();window.scrollTo(0,y);setTimeout(()=>window.scrollTo(0,y),60)}
 const val=()=>{const o={};ov.querySelectorAll("[data-k]").forEach(x=>o[x.dataset.k]=x.value);return o};
@@ -4634,8 +4639,8 @@ const emptyBlk=b=>b.t=="img"?!b.src:!String(b.text||"").trim();
 
 /* --- logo: change, size inside its frame, remove --- */
 function sLogo(){if(!S.logo){return}
- const d={logo:S.logo,lgz:Math.round(Math.min(1,+S.lgz>0?+S.lgz:1)*100)};
- show("Logo",`<div id="lprev"><img class="lthumb" src="${S.logo}" alt=""></div><div class="lact">${btn("lpick",ic("image")+X("Change logo"))}</div>`+rng("lgz","Logo size",40,100,5,d.lgz,"%")+`<div class="lact" style="margin-top:12px">${btn("lrm",ic("trash")+X("Remove logo"),"dng")}</div>`,
+ const d={logo:S.logo,lgz:Math.round(Math.min(2.5,+S.lgz>0?+S.lgz:1)*100)};
+ show("Logo",`<div id="lprev"><img class="lthumb" src="${S.logo}" alt=""></div><div class="lact">${btn("lpick",ic("image")+X("Change logo"))}</div>`+rng("lgz","Logo size",40,250,5,d.lgz,"%")+`<div class="lact" style="margin-top:12px">${btn("lrm",ic("trash")+X("Remove logo"),"dng")}</div>`,
  {focus:false,d,done(){S.logo=sh.d.logo;S.lgz=sh.d.lgz/100}})}
 /* --- cover info fields --- */
 function sInfo(keys){const ks=keys.split(","),I=S.info,t=ks.includes("title")?"Seminar title":ks.includes("uni")?"University details":"Academic year";
@@ -4671,12 +4676,12 @@ function sBlk(i,k,isNew){const g=S.pages[i],b=g&&g.blocks[k];if(!b)return;const 
  body+=`<div class="lsub">${X("Add below")}</div><div class="lact">${[["p","Paragraph"],["ul","Bullet list"],["tbl","Table"],["img","Image"],["h","Subtitle"]].map(([x,l])=>btn("add","+ "+X(l),"",`data-t="${x}"`)).join("")}</div>`
   +`<div class="lact" style="margin-top:12px">${btn("bup",ic("up")+X("Move up"))}${btn("bdn",ic("down")+X("Move down"))}${btn("delb",ic("trash")+X("Delete this item"),"dng")}</div>`;
  show(t,body,{focus,d,g,b,i,k,isNew,
-  cancel(){if(isNew&&emptyBlk(b)){const x=g.blocks.indexOf(b);if(x>=0)g.blocks.splice(x,1)}},
+  cancel(){if(isNew){const x=g.blocks.indexOf(b);if(x>=0)g.blocks.splice(x,1)}},
   done(){const v=val(),dd=sh.d;
    if(b.t=="img"){b.src=dd.src;b.cap=(v.cap||"").trim();b.note=v.note||"";b.layout=ph(dd.layout);b.sz=dd.sz}
    else if(b.t=="h"){b.text=(v.text||"").trim();b.lv=+dd.lv;const df=b.lv==3?(S.h3||12):(S.h2||14);if(+dd.fs!==(+b.fs||df))b.fs=+dd.fs;if(+b.fs===df)delete b.fs}
    else{b.text=String(v.text||"").replace(/\s+$/,"");if(+dd.fs!==fs0()){b.fs=+dd.fs}if(+b.fs===(g.fs||12))delete b.fs;if(b.t=="tbl")b.cap=(v.cap||"").trim();else{if(dd.lt)b.t=dd.lt;if(dd.ta)b.ta=dd.ta;else delete b.ta}}
-   if(b.t=="img"?!b.src&&!String(b.note).trim():!String(b.text).trim()){const x=g.blocks.indexOf(b);if(x>=0)g.blocks.splice(x,1)}}})}
+   if(!sh.live&&(b.t=="img"?!b.src&&!String(b.note).trim():!String(b.text).trim())){const x=g.blocks.indexOf(b);if(x>=0)g.blocks.splice(x,1)}}})}
 function sTitle(i){const g=S.pages[i];if(!g)return;show("Section title",row("Section title",inp("title",g.title)),{g,done(){const v=val();g.title=(v.title||"").trim()||g.title}})}
 /* closing (thank-you) slide: editable title + subtitle; empty = language default */
 function endDef(){const ar=RL()=="ar",rt=S.dir=="rtl";return !rt?["Thank You","Questions & Discussion"]:ar?["شكراً لحسن استماعكم","الأسئلة والمناقشة"]:["سوپاس بۆ گوێگرتنتان","پرسیار و گفتوگۆ"]}
@@ -4691,15 +4696,15 @@ function open(id){const p=String(id).split(":");
 window.LV={open};
 /* --- actions inside the sheet --- */
 ov.addEventListener("click",ev=>{const t=ev.target;
- if(t===ov){if(sh&&sh.cancel)sh.cancel();close();return}
+ if(t===ov){const s=sh;flush();close();if(s)commit();return}
  const x=t.closest("[data-x]");
- if(x){if(x.dataset.x=="close"){if(sh&&sh.cancel)sh.cancel();close()}else if(sh){const was=sh;was.done&&was.done();close();commit()}return}
- const sg=t.closest(".lseg button");if(sg&&sh){const w=sg.parentElement;sh.d[w.dataset.seg]=w.dataset.seg=="fs"||w.dataset.seg=="lv"?+sg.dataset.v:sg.dataset.v;w.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===sg));return}
+ if(x){if(x.dataset.x=="close"){cancelSheet()}else if(sh){clearTimeout(_lt);const was=sh;was.done&&was.done();close();commit()}return}
+ const sg=t.closest(".lseg button");if(sg&&sh){const w=sg.parentElement;sh.d[w.dataset.seg]=w.dataset.seg=="fs"||w.dataset.seg=="lv"?+sg.dataset.v:sg.dataset.v;w.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===sg));live(0);return}
  const a=t.closest("[data-act]");if(!a||!sh)return;const act=a.dataset.act,s=sh;
  if(act=="addstu"){const w=ov.querySelector("#lstu");w.insertAdjacentHTML("beforeend",s.sr("",0));const n=w.lastElementChild.querySelector("input");n.dir="auto";n.focus();return}
  if(act=="delstu"){a.closest(".lsr").remove();return}
- if(act=="pick"){pickImg(s.b?1100:1000,d=>{s.d[s.b?"src":"pic"]=d;ov.querySelector("#lprev").innerHTML=`<img class="lthumb" src="${d}" alt="">`});return}
- if(act=="lpick"){const f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=()=>{const x=f.files&&f.files[0];if(x)shrink(x,400,"image/png",dt=>{if(!dt)return badImg();if(sh===s){s.d.logo=dt;const im=ov.querySelector("#lprev img");if(im)im.src=dt}})};f.click();return}
+ if(act=="pick"){pickImg(s.b?1100:1000,d=>{s.d[s.b?"src":"pic"]=d;ov.querySelector("#lprev").innerHTML=`<img class="lthumb" src="${d}" alt="">`;live(0)});return}
+ if(act=="lpick"){const f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=()=>{const x=f.files&&f.files[0];if(x)shrink(x,400,"image/png",dt=>{if(!dt)return badImg();if(sh===s){s.d.logo=dt;const im=ov.querySelector("#lprev img");if(im)im.src=dt;live(0)}})};f.click();return}
  if(act=="lrm"){if(!armed(a))return;S.logo="";delete S.lgz;close();commit();return}
  if(act=="rmpic"){if(!armed(a))return;s.g.pos="n";delete s.g.pic;delete s.g.credit;delete s.g.picUrl;close();commit();return}
  if(act=="delref"){if(!armed(a))return;const x=S.refs.indexOf(s.ref);if(x>=0)S.refs.splice(x,1);close();commit();return}
@@ -4712,7 +4717,7 @@ ov.addEventListener("click",ev=>{const t=ev.target;
  if(act=="add"){const nb=Object.assign({},NEW[a.dataset.t]),at0=s.g.blocks.indexOf(s.b);s.done&&s.done();const at=s.g.blocks.indexOf(s.b),pos=at>=0?at+1:at0;s.g.blocks.splice(pos,0,nb);close();commit();sBlk(s.i,pos,true);return}
  if(act=="bup"||act=="bdn"){s.done&&s.done();const at=s.g.blocks.indexOf(s.b);if(at>=0)mv(s.g.blocks,at,act=="bup"?-1:1);close();commit();return}
  if(act=="delb"){if(!armed(a))return;const at=s.g.blocks.indexOf(s.b);if(at>=0)s.g.blocks.splice(at,1);close();commit()}});
-document.addEventListener("keydown",ev=>{if(ev.key=="Escape"&&sh){if(sh.cancel)sh.cancel();close()}});
+document.addEventListener("keydown",ev=>{if(ev.key=="Escape"&&sh){const s=sh;flush();close();commit()}});
 /* --- open the editor when an element in Live is tapped --- */
 $("doc").addEventListener("click",ev=>{/* links inside the slides never leave the editor */if(ev.target.closest("a[href]"))ev.preventDefault();if(ev.target.closest(".pic,.lgc"))return;const t=ev.target.closest("[data-ed]");if(!t)return;ev.preventDefault();open(t.dataset.ed)});
 const _tab=tab;tab=function(t){_tab(t);if(t==="pv"&&!window.LV.hinted){window.LV.hinted=1;toast(tr("Tap any text or image on a slide to edit it"),5000)}};
