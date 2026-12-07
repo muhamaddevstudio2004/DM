@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>Academic Report Builder</title>
-<script>window.APP_VERSION="1.64";</script>
+<script>window.APP_VERSION="1.65";</script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#143a7b"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Report"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&family=Scheherazade+New:wght@400;700&family=Vazirmatn:wght@400;700&display=swap">
@@ -736,6 +736,8 @@ html.ov-lock,html.ov-lock body{overflow:hidden!important}
 @keyframes shUp{from{opacity:.35}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#isheet .sh-in{animation:none}}
 #isheet.kb .sh-in{max-height:100%;border-radius:14px 14px 0 0}
+#isheet .sh-in,#isheet.kb .sh-in{max-height:var(--shmax,62%)}
+#isheet .sh-bd{touch-action:pan-y}
 #isheet .sh-grab{flex:none;width:40px;height:5px;margin:8px auto 0;border-radius:3px;background:#d3dbe8}
 #isheet.kb .sh-grab{display:none}
 #isheet .sh-hd{gap:10px;padding:6px 12px 10px 14px;background:#fff;border-bottom:1px solid #edf1f7;color:#1d2b45}
@@ -2016,9 +2018,14 @@ function mkSheet(title,icn,body,foot){closeSheet(true);const o=document.createEl
     This does not depend on guessing whether a keyboard is open, which some iOS viewers report wrongly. */
  const fx0=()=>{raf=0;if(!o.isConnected)return;
   if(!vv||!(vv.height>0)){if(last!=="n"){last="n";o.classList.remove("kb");o.style.top="0";o.style.height="";o.style.bottom="0"}return}
-  const de=document.documentElement,lh=Math.max(de.clientHeight||0,window.innerHeight||0),top=Math.max(0,vv.offsetTop||0),h=vv.height,kb=lh-h>120;
-  const key=kb+"|"+Math.round(top)+"|"+Math.round(h);if(key===last)return;last=key;
-  o.classList.toggle("kb",kb);o.style.top=top+"px";o.style.height=h+"px";o.style.bottom="auto";
+  const de=document.documentElement,lh=Math.max(de.clientHeight||0,window.innerHeight||0),a0=document.activeElement;
+  /* V1.64b: the sheet can never be taller than the screen the person really sees (some phones report a too-big visual viewport, which made the sheet so tall that its buttons could not be reached).
+     "keyboard open" now also needs a text field inside the sheet to be focused, so a toolbar that hides or shows is never mistaken for a keyboard. */
+  const sc=window.screen&&screen.height>0?Math.max(screen.height,screen.width||0):9999,h=Math.round(Math.min(vv.height,window.innerHeight||vv.height,sc)),
+   typing=!!(a0&&o.contains(a0)&&a0.matches("input:not([type=checkbox]):not([type=range]):not([type=file]),textarea")),kb=typing&&lh-vv.height>120,
+   top=Math.min(Math.max(0,vv.offsetTop||0),Math.max(0,lh-h));
+  const key=kb+"|"+Math.round(top)+"|"+h;if(key===last)return;last=key;
+  o.classList.toggle("kb",kb);o.style.top=top+"px";o.style.height=h+"px";o.style.bottom="auto";o.style.setProperty("--shmax",Math.round(h*(kb||h<560?.94:.62))+"px");
   /* keep the field being typed in visible inside the sheet */
   const a=document.activeElement,bd=o.querySelector(".sh-bd");
   if(kb&&a&&bd&&bd.contains(a)&&a.matches("input,textarea"))requestAnimationFrame(()=>{const r=a.getBoundingClientRect(),b=bd.getBoundingClientRect();if(r.bottom>b.bottom-6)bd.scrollTop+=r.bottom-b.bottom+12;else if(r.top<b.top+6)bd.scrollTop-=b.top-r.top+12})};
