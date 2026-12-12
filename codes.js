@@ -135,6 +135,21 @@ A.aiGen=async function(prompt){
  if(!prompt||prompt.length<10)throw{code:"bad_request"};
  const sh=shopGet(),tok=sh&&sh.t||"";
  const body={p_token:tok,p_code:"",p_app:APP,p_prompt:prompt};
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ /* start a job, then ask for the answer every 3 seconds: long texts are not cut by the ~60-second request limit */
+ let s=await rpc("ai_start",body);
+ if(s&&s.error==="net"){await wait(2000);s=await rpc("ai_start",body)}
+ if(s&&s.ok===true&&s.job){
+  const t1=Date.now();let miss=0;await wait(4000);
+  while(Date.now()-t1<235000){
+   const r=await rpc("ai_poll",{p_job:s.job});
+   if(r&&r.ok===true&&!r.pending&&typeof r.text==="string")return r.text;
+   if(r&&r.ok===false)throw{code:r.error||"error",reason:r.reason,status:r.status};
+   if(!r||r.error){if(++miss>8)throw{code:"net"}}else miss=0;
+   await wait(3000)}
+  throw{code:"timeout"}}
+ if(s&&s.error!=="sql")throw{code:(s&&s.error)||"error",reason:s&&s.reason,status:s&&s.status};
+ /* ai_start is not installed yet: the old one-request way */
  const t0=Date.now();
  let j=await rpc("ai_generate",body);
  /* one quick retry only when it failed FAST (a transient network/queue hiccup on the free tier), never after a long timeout */
