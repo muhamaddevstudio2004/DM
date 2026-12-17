@@ -209,21 +209,88 @@ const blob2data=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=
 const FONTCACHE=new Map();let GCSS=null;
 const GFAM=["Amiri","Cairo","Noto Naskh Arabic","Noto Sans Arabic","Scheherazade New","Vazirmatn"];
 /* web fonts must be embedded, an SVG image cannot use the page's fonts */
-async function fontCSS(fams){
- if(!fams.length)return"";
- const link=[...document.querySelectorAll('link[rel="stylesheet"]')].find(l=>/fonts\.googleapis\.com/.test(l.href));if(!link)return"";
+async function fontCSS(fams){return (await fontFaces(fams)).map(f=>f.x).join("\n")}
+async function fontFaces(fams){
+ if(!fams.length)return[];
+ const link=[...document.querySelectorAll('link[rel="stylesheet"]')].find(l=>/fonts\.googleapis\.com/.test(l.href));if(!link)return[];
  if(!GCSS)GCSS=fetch(link.href).then(r=>{if(!r.ok)throw new Error("font css");return r.text()}).catch(x=>{GCSS=null;throw x});
  const css=await GCSS,out=[];
  const re=/(?:\/\*\s*([\w-]+)\s*\*\/\s*)?(@font-face\s*\{[^}]*\})/g;let m;
  while((m=re.exec(css))){const sub=m[1]||"",blk=m[2],fam=(blk.match(/font-family:\s*['"]?([^;'"]+)['"]?\s*;/)||[])[1];
   if(!fam||!fams.includes(fam.trim()))continue;if(sub&&!/^(arabic|latin|latin-ext)$/.test(sub))continue;
-  const um=blk.match(/url\(([^)]+)\)/);if(!um){out.push(blk);continue}const url=um[1].replace(/['"]/g,"");
+  const fw=(blk.match(/font-weight:\s*(\d+)\s*;/)||[])[1],w=fw&&!/font-style:\s*(italic|oblique)/.test(blk)?+fw:null,F=fam.trim();
+  const um=blk.match(/url\(([^)]+)\)/);if(!um){out.push({fam:F,w,x:blk});continue}const url=um[1].replace(/['"]/g,"");
   if(!FONTCACHE.has(url))FONTCACHE.set(url,fetch(url).then(r=>{if(!r.ok)throw new Error("font");return r.blob()}).then(blob2data).catch(x=>{FONTCACHE.delete(url);throw x}));
-  out.push(blk.replace(um[0],"url("+await FONTCACHE.get(url)+")"))}
- return out.join("\n")}
+  out.push({fam:F,w,x:blk.replace(um[0],"url("+await FONTCACHE.get(url)+")")})}
+ return out}
 /* the page CSS, with html / body / :root selectors pointed at the wrapper */
 function pageCSS(){return [...document.querySelectorAll("style")].filter(s=>s.id!=="ab-css"&&s.id!=="wmcss"&&!s.closest("#dlg,#adm,#isheet,#lsh")).map(s=>s.textContent).join("\n")
  .replace(/:root/g,".fo-root").replace(/(^|[\s,{}>+~(])html(?=[\s.\[:#,{>)])/g,"$1.fo-root").replace(/(^|[\s,{}>+~(])body(?=[\s.\[:#,{>)])/g,"$1.fo-body")}
+/* ---- V3.2 speed: each page carries only what it can use ----
+   A page picture used to carry ALL the app's CSS (every template) and EVERY weight of every font, for every page.
+   Now it carries only the CSS rules that can apply to an element of that page (same rules, same order, the original
+   text) and only the font weights its text uses (chosen the way the browser chooses them). The picture is exactly the
+   same, made faster. If anything cannot be read with certainty, the full CSS / all fonts are used, as before. */
+const PCS=new Map();
+function cssSplit(t){try{let i=0;const n=t.length;
+ const str=j=>{const q=t[j];j++;while(j<n&&t[j]!==q){if(t[j]==="\\")j++;j++}if(j>=n)throw 0;return j+1};
+ const com=j=>{const e=t.indexOf("*/",j+2);if(e<0)throw 0;return e+2};
+ const block=inner=>{const out=[];for(;;){
+  while(i<n){const c=t[i];if(c===" "||c==="\n"||c==="\t"||c==="\r"||c==="\f")i++;else if(c==="/"&&t[i+1]==="*")i=com(i);else break}
+  if(i>=n){if(inner)throw 0;return out}
+  if(t[i]==="}"){if(!inner)throw 0;i++;return out}
+  const s0=i;let p=0;
+  for(;;){if(i>=n)throw 0;const c=t[i];if(c==='"'||c==="'"){i=str(i);continue}if(c==="\\"){i+=2;continue}if(c==="/"&&t[i+1]==="*"){i=com(i);continue}
+   if(c==="("||c==="[")p++;else if(c===")"||c==="]")p--;else if(p<=0&&(c==="{"||c===";"))break;else if(p<=0&&c==="}")throw 0;i++}
+  const pre=t.slice(s0,i);
+  if(t[i]===";"){i++;out.push({k:1,x:pre+";"});continue}
+  const m=/^@([\w-]+)/.exec(pre),at=m?m[1].toLowerCase():"";
+  if(at==="media"||at==="supports"||at==="container"||at==="layer"){i++;const kids=block(true);out.push({k:2,pre:pre+"{",kids});continue}
+  const b0=i;i++;let d=1;
+  while(d>0){if(i>=n)throw 0;const c=t[i];if(c==='"'||c==="'"){i=str(i);continue}if(c==="\\"){i+=2;continue}if(c==="/"&&t[i+1]==="*"){i=com(i);continue}if(c==="{")d++;else if(c==="}")d--;i++}
+  const x=t.slice(s0,i);
+  if(at||t.slice(b0+1,i-1).indexOf("{")>=0)out.push({k:1,x});else out.push({k:0,x,r:cssKeys(pre)})}};
+ return block(false)}catch(x){return null}}
+/* what each selector needs (classes, ids, tags that must exist in the page); null = cannot tell, so the rule is kept */
+function cssKeys(sel){try{const parts=[];let d=0,s=0;
+ for(let j=0;j<sel.length;j++){const c=sel[j];if(c==='"'||c==="'")return null;if(c==="("||c==="[")d++;else if(c===")"||c==="]")d--;else if(c===","&&d===0){parts.push(sel.slice(s,j));s=j+1}}parts.push(sel.slice(s));
+ const out=[];
+ for(let p of parts){p=p.replace(/::[\w-]+(\([^)]*\))?/g,"").replace(/:(before|after|first-letter|first-line)(?![\w-])/gi,"").trim();
+  if(!p||/[\\|]/.test(p)||/[^\x00-\x7f]/.test(p))return null;
+  /* every part of the selector must match some element of the page picture: collect what each part needs */
+  let flat="",k=0;for(const c of p){if(c==="("||c==="["){k++;flat+=" ";continue}if(c===")"||c==="]"){k--;continue}if(k===0)flat+=(c===">"||c==="+"||c==="~"||c==="\n"||c==="\t"||c==="\r")?" ":c}
+  const cls=[],ids=[],tgs=[];
+  flat.split(" ").forEach(comp=>{if(!comp)return;comp.replace(/\.(-?[_a-zA-Z][\w-]*)/g,(a,b)=>{cls.push(b);return a});comp.replace(/#(-?[_a-zA-Z][\w-]*)/g,(a,b)=>{ids.push(b);return a});const tg=(comp.match(/^([a-zA-Z][\w-]*)/)||[])[1];if(tg)tgs.push(tg.toLowerCase())});
+  if(!cls.length&&!ids.length&&!tgs.length)return null;
+  out.push({c:cls,i:ids,t:tgs})}
+ return out}catch(x){return null}}
+/* the classes, ids and tags that exist in the page picture (the page itself + its wrappers) */
+function cssHave(node){const c=new Set(["fo-root","fo-body","x"]),i=new Set(),t=new Set(["html","body","div","style","svg","foreignobject"]);
+ document.documentElement.classList.forEach(x=>c.add(x));
+ const add=el=>{const l=el.classList;if(l)for(let j=0;j<l.length;j++)c.add(l[j]);if(el.id)i.add(el.id);t.add(String(el.localName||el.tagName||"").toLowerCase())};
+ add(node);const all=node.getElementsByTagName("*");for(let j=0;j<all.length;j++)add(all[j]);return{c,i,t}}
+const cssMay=(r,H)=>!r||r.some(k=>k.t.every(x=>H.t.has(x))&&k.i.every(x=>H.i.has(x))&&k.c.every(x=>H.c.has(x)));
+function cssKeep(items,H){let s="";for(const it of items){if(it.k===1)s+=it.x+"\n";else if(it.k===0){if(cssMay(it.r,H))s+=it.x+"\n"}else{const inner=cssKeep(it.kids,H);if(inner)s+=it.pre+"\n"+inner+"}\n"}}return s}
+function pageCSSFor(node){const H=cssHave(node);
+ return [...document.querySelectorAll("style")].filter(s=>s.id!=="ab-css"&&s.id!=="wmcss"&&!s.closest("#dlg,#adm,#isheet,#lsh")).map(s=>{const t=s.textContent;let it=PCS.get(t);if(it===undefined){it=cssSplit(t);if(PCS.size>60)PCS.clear();PCS.set(t,it)}return it?cssKeep(it,H):t}).join("\n")
+ .replace(/:root/g,".fo-root").replace(/(^|[\s,{}>+~(])html(?=[\s.\[:#,{>)])/g,"$1.fo-root").replace(/(^|[\s,{}>+~(])body(?=[\s.\[:#,{>)])/g,"$1.fo-body")}
+/* the font weights the page's text uses, per family (elements and their ::before / ::after text) */
+function fontNeed(node,fams){const need=new Map();fams.forEach(f=>need.set(f,new Set()));
+ const add=cs=>{if(!cs)return;const v=String(cs.fontWeight||"").trim(),w=/^\d+$/.test(v)?+v:v==="bold"?700:v==="normal"||v===""?400:null;
+  String(cs.fontFamily||"").split(",").forEach(f=>{const k=f.trim().replace(/^["']|["']$/g,"");if(!need.has(k))return;const s=need.get(k);if(w==null)need.set(k,null);else if(s)s.add(w)})};
+ const els=[node,...node.getElementsByTagName("*")];
+ for(const el of els){add(getComputedStyle(el));for(const ps of["::before","::after"]){const c=getComputedStyle(el,ps);if(c&&c.content&&c.content!=="none"&&c.content!=="normal")add(c)}}
+ return need}
+/* the face the browser picks for a weight (CSS Fonts: exact, else the nearest in the standard order) */
+const matchW=(av,w)=>{if(av.includes(w))return w;let c;
+ if(w>=400&&w<=500){c=av.filter(a=>a>w&&a<=500);if(c.length)return c[0];c=av.filter(a=>a<w);if(c.length)return c[c.length-1];c=av.filter(a=>a>500);return c.length?c[0]:null}
+ if(w<400){c=av.filter(a=>a<w);if(c.length)return c[c.length-1];c=av.filter(a=>a>w);return c.length?c[0]:null}
+ c=av.filter(a=>a>w);if(c.length)return c[0];c=av.filter(a=>a<w);return c.length?c[c.length-1]:null};
+function pickFaces(faces,need){const keep=new Map();
+ const fams=new Set(faces.map(f=>f.fam));
+ fams.forEach(fam=>{const L=faces.filter(f=>f.fam===fam),ws=need.get(fam);if(!ws||L.some(f=>f.w==null)){keep.set(fam,null);return}/* unknown = every face */
+  const av=[...new Set(L.map(f=>f.w))].sort((a,b)=>a-b),k=new Set();ws.forEach(w=>{const m=matchW(av,w);if(m!=null)k.add(m)});keep.set(fam,k)});
+ return faces.filter(f=>{const k=keep.get(f.fam);return k===null||k===undefined||k.has(f.w)}).map(f=>f.x).join("\n")}
 async function inlineImgs(node){const im=[...node.querySelectorAll("img")];await Promise.all(im.map(async i=>{const s=i.getAttribute("src")||"";if(!s||/^data:/i.test(s))return;try{const r=await fetch(s,{mode:"cors"});if(r.ok)i.setAttribute("src",await blob2data(await r.blob()))}catch(x){}}))}
 function usedFams(nodes){const set=new Set(),st=document.documentElement.style,add=v=>String(v||"").split(",").forEach(f=>{f=f.trim().replace(/^["']|["']$/g,"");if(GFAM.includes(f))set.add(f)});
  add(st.getPropertyValue("--ff"));add(st.getPropertyValue("--cf"));
@@ -234,7 +301,8 @@ const toBlob=(c,q)=>new Promise((res,rej)=>{try{c.toBlob(b=>b?res(b):rej(new Err
 /* warm-up: jsPDF + the fonts used now are fetched while the user is typing, so Download starts at once */
 R.warm=function(){try{
  const cn=navigator.connection||{};R.lib("jspdf").catch(()=>{});
- if(!document.querySelector('link[data-h2c]')){const l=document.createElement("link");l.rel="prefetch";l.as="script";l.href=LIBS.html2canvas[0];l.setAttribute("data-h2c","");document.head.appendChild(l)}
+ /* V3.2: html2canvas is fetched ahead only where it will be used (iPhone/Safari, or if the native drawing failed before): saves mobile data */
+ if(!R.enabled()&&!document.querySelector('link[data-h2c]')){const l=document.createElement("link");l.rel="prefetch";l.as="script";l.href=LIBS.html2canvas[0];l.setAttribute("data-h2c","");document.head.appendChild(l)}
  if(cn.saveData||!R.enabled())return;
  const st=document.documentElement.style,f=new Set(),add=v=>String(v||"").split(",").forEach(x=>{x=x.trim().replace(/^["']|["']$/g,"");if(GFAM.includes(x))f.add(x)});
  add(st.getPropertyValue("--ff"));add(st.getPropertyValue("--cf"));f.add("Noto Naskh Arabic");if(APP==="seminar")f.add("Noto Sans Arabic");
@@ -242,10 +310,12 @@ R.warm=function(){try{
 /* nodes: .page / .slide elements (already built, attached). Returns [{blob,u8,d}] in order. */
 R.render=async function(nodes,o){o=o||{};const W=o.w,H=o.h,sc=o.scale||2,q=o.quality||.9,prog=o.progress||(()=>{});
  if(!R.enabled())throw new Error("native disabled");
- const fonts=await fontCSS(usedFams(nodes));
- const de=document.documentElement,css=pageCSS()+"\n"+fonts+"\n.fo-root,.fo-body{margin:0;padding:0;width:"+W+"px;height:"+H+"px;overflow:hidden}";
+ const fams=usedFams(nodes),faces=await fontFaces(fams),tail="\n.fo-root,.fo-body{margin:0;padding:0;width:"+W+"px;height:"+H+"px;overflow:hidden}";
+ let full=null;const fullCSS=()=>full||(full=pageCSS()+"\n"+faces.map(f=>f.x).join("\n")+tail);
+ const de=document.documentElement;
  const wk=isWK(),out=new Array(nodes.length);let done=0;
- const one=async i=>{const n=nodes[i].cloneNode(true);n.querySelectorAll(".wm,.pic-x").forEach(x=>x.remove());await inlineImgs(n);
+ const one=async i=>{let css;try{css=R.slim===false?null:pageCSSFor(nodes[i])+"\n"+pickFaces(faces,fontNeed(nodes[i],fams))+tail}catch(x){css=null}if(!css)css=fullCSS();
+  const n=nodes[i].cloneNode(true);n.querySelectorAll(".wm,.pic-x").forEach(x=>x.remove());await inlineImgs(n);
   const root=document.createElement("div");root.className=("fo-root "+de.className).trim();["dir","lang"].forEach(a=>{if(de.getAttribute(a))root.setAttribute(a,de.getAttribute(a))});if(de.dataset.ui)root.setAttribute("data-ui",de.dataset.ui);root.setAttribute("style",de.style.cssText);
   const stl=document.createElement("style");stl.textContent=css;root.appendChild(stl);
   const body=document.createElement("div");body.className="fo-body x";body.appendChild(n);root.appendChild(body);
@@ -549,16 +619,21 @@ const serverChecks=async T=>{
   catch(x){return String(x&&x.message||x)}finally{if(code){const d=await rpc("admin_delete",{p_pw:pw,p_codes:[code]});if(!d.ok)return "کۆدی تاقیکردنەوە نەسڕایەوە: "+code}}};
  await T("کۆدی یەکجاری: سیستەمی هەڵە، بەکارهێنان، دووبارە",()=>cyc("single",async c=>{const d=tid();let r=await rpc("redeem",{p_code:fc(c),p_app:other,p_device:d,p_info:"selftest"});if(r.r!=="wrong_app")return "سیستەمی تر: "+r.r;r=await rpc("redeem",{p_code:c,p_app:APP,p_device:d,p_info:"selftest"});if(r.r!=="ok")return "بەکارهێنان: "+r.r;r=await rpc("redeem",{p_code:c,p_app:APP,p_device:d,p_info:"selftest"});return r.r==="used"?true:"دووبارە: "+r.r}));
  await T("کۆدی کاتی: ڕاگرتن، چالاککردنەوە، درێژکردنەوە، سنووری ئامێر",()=>cyc("timed",async c=>{const d=tid();let x=await rpc("admin_set_revoked",{p_pw:pw,p_codes:[c],p_revoked:true});if(!x.ok)return "ڕاگرتن: "+aerr(x);let r=await rpc("redeem",{p_code:c,p_app:APP,p_device:d,p_info:"selftest"});if(r.r!=="paused")return "کۆدی ڕاگیراو: "+r.r;await rpc("admin_set_revoked",{p_pw:pw,p_codes:[c],p_revoked:false});r=await rpc("redeem",{p_code:c,p_app:APP,p_device:d,p_info:"selftest"});if(r.r!=="ok")return "دوای چالاککردنەوە: "+r.r;x=await rpc("admin_extend",{p_pw:pw,p_code:c,p_days:30});if(!x.ok)return "درێژکردنەوە: "+aerr(x);
-  const b=tid();r=await rpc("redeem",{p_code:c,p_app:APP,p_device:b,p_info:"selftest"});if(r.r!=="devices")return "ئامێری دووەم ڕەت نەکرایەوە (SQL ی ئامێرەکان جێبەجێ بکە): "+r.r;
+  const b=tid();r=await rpc("redeem",{p_code:c,p_app:APP,p_device:b,p_info:"selftest|other"});if(r.r!=="devices")return "ئامێری دووەم ڕەت نەکرایەوە (SQL ی ئامێرەکان جێبەجێ بکە): "+r.r;
   r=await rpc("redeem",{p_code:c,p_app:APP,p_device:d,p_info:"selftest"});if(r.r!=="ok")return "هەمان ئامێر دووبارە: "+r.r;
+  r=await rpc("redeem",{p_code:c,p_app:APP,p_device:b,p_info:"selftest"});if(r.r!=="ok")return "ئامێری هاوشێوە (دوای پاککردنەوەی بیرگە) جێگەی نەگرتەوە (fix-active-devices.sql جێبەجێ بکە): "+r.r;
+  r=await rpc("redeem",{p_code:c,p_app:APP,p_device:d,p_info:"selftest"});if(r.r!=="ok")return "گەڕانەوەی ئامێری یەکەم: "+r.r;
   x=await rpc("admin_reset_devices",{p_pw:pw,p_code:c});if(!x.ok)return "سڕینەوەی ئامێر: "+aerr(x);
   r=await rpc("redeem",{p_code:c,p_app:APP,p_device:b,p_info:"selftest"});return r.r==="ok"?true:"دوای سڕینەوەی ئامێر: "+r.r}));
  await T("کۆدی پەراوگە: چالاککردن، دابەزاندن، سنووری ئامێر",()=>cyc("shop",async c=>{const a=tid(),b=tid();let r=await rpc("redeem",{p_code:c,p_app:APP,p_device:a,p_info:"selftest"});if(r.r!=="ok"||!r.shop||!r.shop.token)return "چالاککردن: "+r.r;const tok=r.shop.token;
   r=await rpc("shop_use",{p_token:tok,p_app:APP,p_device:a,p_info:"selftest"});if(r.r!=="ok")return "دابەزاندن: "+r.r;
   r=await rpc("shop_status",{p_token:tok,p_device:a});if(r.r!=="ok")return "دۆخ: "+r.r;
-  r=await rpc("redeem",{p_code:c,p_app:APP,p_device:b,p_info:"selftest"});if(r.r!=="devices")return "ئامێری دووەم ڕەت نەکرایەوە: "+r.r;
+  r=await rpc("redeem",{p_code:c,p_app:APP,p_device:b,p_info:"selftest|other"});if(r.r!=="devices")return "ئامێری دووەم ڕەت نەکرایەوە: "+r.r;
+  r=await rpc("redeem",{p_code:c,p_app:APP,p_device:b,p_info:"selftest"});if(r.r!=="ok"||!r.shop||!r.shop.token)return "ئامێری هاوشێوە (دوای پاککردنەوەی بیرگە) جێگەی نەگرتەوە (fix-active-devices.sql جێبەجێ بکە): "+r.r;const tok2=r.shop.token;
+  r=await rpc("shop_use",{p_token:tok,p_app:APP,p_device:a,p_info:"selftest"});if(r.r!=="invalid")return "ئامێری کۆن دەرنەچوو: "+r.r;
+  r=await rpc("shop_use",{p_token:tok2,p_app:APP,p_device:b,p_info:"selftest"});if(r.r!=="ok")return "ئامێری نوێ: "+r.r;
   const x=await rpc("admin_reset_devices",{p_pw:pw,p_code:c});if(!x.ok)return "سڕینەوەی ئامێر: "+aerr(x);
-  r=await rpc("shop_use",{p_token:tok,p_app:APP,p_device:a,p_info:"selftest"});return r.r==="invalid"?true:"دوای سڕینەوەی ئامێر: "+r.r}));};
+  r=await rpc("shop_use",{p_token:tok2,p_app:APP,p_device:b,p_info:"selftest"});return r.r==="invalid"?true:"دوای سڕینەوەی ئامێر: "+r.r}));};
 const runCheck=async()=>{if(CHKB)return;CHKB=true;CHK=[];render();const STT=window.APP_SELFTEST;CKP.t=SRV+(STT&&STT.count||0);CKP.t0=Date.now();CKP.cur="";
  const iv=setInterval(()=>{if(!CHKB){clearInterval(iv);return}const el=box.querySelector("#chk");if(el)el.innerHTML=chkH()},500);
  const add=(n,ok,m,ms)=>{CHK.push({n,ok,m,ms});const el=box.querySelector("#chk");if(el)el.innerHTML=chkH()};
@@ -651,7 +726,7 @@ const vDet=()=>{const c=byCode(det),s=st(c),L=X(c.code),D=DET[c.code],rows=[],ev
  rows.push(kv("دابەزاندن",(c.uses||0)+" جار"));if(c.created_at)rows.push(kv("دروستکراوە",`<bdi>${ft(c.created_at)}</bdi>`));if(c.last_use)rows.push(kv("دوایین بەکارهێنان",`<bdi>${ft(c.last_use)}</bdi>`));
  const ext=c.kind==="single"?"":`<div class="pn"><div class="ph"><h4>${c.kind==="shop"?"نوێکردنەوەی بەشداربوون":"درێژکردنەوەی ماوە"}</h4></div><div class="row">${[7,30,90,365].map(d=>`<button class="chp" data-a="ext" data-l="${L}" data-v="${d}">+${d} ڕۆژ</button>`).join("")}</div><div class="row"><input id="exd" type="number" inputmode="numeric" style="flex:1;width:auto;min-width:0" placeholder="ژمارەی ڕۆژ (بۆ کەمکردنەوە: −)"><button class="ib" data-a="extc" data-l="${L}">${I.clock}<span>جێبەجێکردن</span></button></div></div>`;
  const apps=`<div class="pn"><div class="ph"><h4>بۆ کام سیستەم</h4><small>دەتوانیت چەندیان هەڵبژێریت</small></div><div class="ap">${[["report","ڕاپۆرت"],["seminar","سیمینار"],["poster","پۆستەر"]].map(([v,t])=>`<button class="chp${c.apps.includes(v)?" on":""}" data-a="sapps" data-l="${L}" data-v="${v}">${t}</button>`).join("")}</div></div>`;
- const devs=c.kind==="single"?devSingle(c,D):`<div class="pn"><div class="ph"><h4>ئامێرەکان</h4><small>${c.devices||0} لە ${c.max_devices}</small></div><div class="row"><span class="fl" style="flex:1">زۆرترین ژمارەی ئامێر</span><div class="stp"><button data-a="mdv" data-l="${L}" data-s="-1" aria-label="کەمکردن">−</button><input type="number" readonly value="${c.max_devices}"><button data-a="mdv" data-l="${L}" data-s="1" aria-label="زیادکردن">+</button></div></div>${D?(D.devices.length?`<div class="dvl">${D.devices.map(d=>{const x=dv(d.info);return `<div class="hi"><span class="hc">${x.ic}</span><div><b>${X(x.t)}</b><small>${c.kind==="shop"?"چالاککرا":"یەکەم جار"} <bdi>${ft(d.created_at)}</bdi> • دوایین جار <bdi>${ft(d.last_seen)}</bdi></small></div></div>`}).join("")}</div><button class="b wn" data-a="rstd" data-l="${L}">${I.reset}<span>سڕینەوەی ئامێرەکان</span></button><p class="sub" style="margin:0">${c.kind==="shop"?"دوای سڕینەوە، پەراوگە دەبێت کۆدەکە دووبارە بنووسێت (بۆ نموونە کاتێک ئامێرەکەی گۆڕیوە).":"دوای سڕینەوە، ئامێرێکی نوێ دەتوانێت کۆدەکە بەکاربهێنێت (بۆ نموونە کاتێک خوێندکار مۆبایلەکەی گۆڕیوە)."}</p>`:`<p class="sub">هێشتا هیچ ئامێرێک چالاک نەکراوە.</p>`):`<p class="sub">بارکردن…</p>`}</div>`;
+ const devs=c.kind==="single"?devSingle(c,D):`<div class="pn"><div class="ph"><h4>ئامێرەکان</h4><small>${c.devices||0} لە ${c.max_devices}${c.devices_all>c.devices?" • "+(c.devices_all-c.devices)+" ناچالاک":""}</small></div><div class="row"><span class="fl" style="flex:1">زۆرترین ژمارەی ئامێر</span><div class="stp"><button data-a="mdv" data-l="${L}" data-s="-1" aria-label="کەمکردن">−</button><input type="number" readonly value="${c.max_devices}"><button data-a="mdv" data-l="${L}" data-s="1" aria-label="زیادکردن">+</button></div></div>${D?(D.devices.length?`<div class="dvl">${D.devices.map(d=>{const x=dv(d.info);return `<div class="hi"><span class="hc">${x.ic}</span><div><b>${X(x.t)}</b><small>${c.kind==="shop"?"چالاککرا":"یەکەم جار"} <bdi>${ft(d.created_at)}</bdi> • دوایین جار <bdi>${ft(d.last_seen)}</bdi>${d.active===false?` • <b style="color:var(--pa)">ناچالاک</b>`:""}</small></div></div>`}).join("")}</div><button class="b wn" data-a="rstd" data-l="${L}">${I.reset}<span>سڕینەوەی ئامێرەکان</span></button><p class="sub" style="margin:0">${c.kind==="shop"?"دوای سڕینەوە، پەراوگە دەبێت کۆدەکە دووبارە بنووسێت (بۆ نموونە کاتێک ئامێرەکەی گۆڕیوە).":"دوای سڕینەوە، ئامێرێکی نوێ دەتوانێت کۆدەکە بەکاربهێنێت (بۆ نموونە کاتێک خوێندکار مۆبایلەکەی گۆڕیوە)."}</p>`:`<p class="sub">هێشتا هیچ ئامێرێک چالاک نەکراوە.</p>`):`<p class="sub">بارکردن…</p>`}</div>`;
  const hist=!D?`<p class="sub">بارکردن…</p>`:ev.length?`<div class="hl">${ev.slice(0,50).map(e=>{const d=dv(e.info);return `<div class="hi"><span class="hc">${d.ic}</span><div><b><bdi>${ft(e.at)}</bdi></b><small>${X(APN[e.app]||e.app||"")}${e.action==="activate"?" • چالاککردن":""} • ${X(d.t)}</small></div></div>`}).join("")}</div>`:`<p class="sub">هێشتا هیچ بەکارهێنانێک تۆمار نەکراوە.</p>`;
  const wk=D&&D.weeks?D.weeks:null,pays=D&&D.payments?D.payments:null;
  const stx=c.r30==null?"":`<div class="pn"><div class="ph"><h4>ئاماری دابەزاندن</h4>${legend()}</div><div class="pt">${[["٧ ڕۆژ",c.r7,c.s7,c.p7||0],["٣٠ ڕۆژ",c.r30,c.s30,c.p30||0],["کۆی گشتی",c.rt,c.st,c.pt||0]].map(z=>`<div class="kc"><span class="kl">${z[0]}</span><b>${z[1]+z[2]+z[3]}</b><small>ڕ ${z[1]} • س ${z[2]} • پ ${z[3]}</small></div>`).join("")}</div>${wk?`<h4 style="font-size:13.5px;margin-top:4px">٨ هەفتەی ڕابردوو</h4>`+bars(wk.map((z,i)=>({r:z.r,s:z.s,p:z.p||0,t:z.w,l:i===wk.length-1?"ئەم هەفتە":String(z.w).slice(5).replace("-","/")})),1):D?"":`<p class="sub">بارکردن…</p>`}</div>`;
