@@ -29,7 +29,7 @@ var APPS={"report": {"ver": "1.87", "theme": "#143a7b", "head": ["/* PDF librari
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "1.0"};
+var SA = window.SA = {v: "3.4"};
 var LS = {
   g: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v } catch (x) { return d } },
   s: function (k, v) { try { localStorage.setItem(k, v) } catch (x) {} },
