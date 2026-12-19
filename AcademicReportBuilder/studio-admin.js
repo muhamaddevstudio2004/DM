@@ -111,7 +111,7 @@ var CSS = ':host{all:initial}\n' +
 /* create */
 '.stp{display:flex;align-items:center;gap:8px}.stp button{width:52px;height:52px;border-radius:16px;background:var(--acs);color:var(--ac);font-size:24px;font-weight:800}.stp input{flex:1;min-width:0;height:52px;border:1.5px solid var(--bd);border-radius:16px;text-align:center;font-size:22px;font-weight:900;outline:0;background:var(--card)}\n' +
 '.qk{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}\n' +
-'.ty{display:grid;grid-template-columns:1fr 1fr;gap:10px}.to{display:grid;gap:6px;justify-items:center;text-align:center;padding:16px 10px;border-radius:18px;border:2px solid var(--bd);background:var(--card)}\n' +
+'.ty{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ty.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ty.three .to{padding:14px 6px}.ty.three .to small{font-size:11.5px}.to{display:grid;gap:6px;justify-items:center;text-align:center;padding:16px 10px;border-radius:18px;border:2px solid var(--bd);background:var(--card)}\n' +
 '.to i{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--acs);color:var(--ac);font-style:normal}.to b{font-size:15px;font-weight:800}.to small{font-size:12px;color:var(--mut);line-height:1.5}\n' +
 '.to.on{border-color:var(--ac);background:var(--acs)}.to.on i{background:var(--ac);color:#fff}\n' +
 '.dr{display:grid;grid-template-columns:110px 1fr;gap:8px}.dr input{height:52px;border:1.5px solid var(--bd);border-radius:16px;text-align:center;font-size:20px;font-weight:900;outline:0;background:var(--card);width:100%}\n' +
@@ -159,8 +159,8 @@ function open(o) {
   try { document.documentElement.classList.add("ov-lock") } catch (x) {}
   var W = root.getElementById("w"), A = root.getElementById("app"), TO = root.getElementById("toast");
   var pw = "", R = [], REV = null, DAILY = null, LOG = [], tab = "dash", q = "", flt = "all", lim = 40, busy = false, upd = null, made = null, tk = 0, idle = 0, toT = 0;
-  var CF = {n: 1, type: "once", amt: 1, unit: "d", dev: 1, apps: ["report", "seminar", "poster"], t: ""};
-  try { var sv = JSON.parse(LS.g("sa-adm-cf", "null")); if (sv && typeof sv === "object") { ["type", "unit"].forEach(function (k) { if (typeof sv[k] === "string") CF[k] = sv[k] }); ["amt", "dev"].forEach(function (k) { if (+sv[k] > 0) CF[k] = +sv[k] }); if (Array.isArray(sv.apps) && sv.apps.length) CF.apps = sv.apps.filter(function (a) { return AN[a] && a !== "cv" }) } } catch (x) {}
+  var CF = {n: 1, type: "once", amt: 1, unit: "d", dev: 1, uses: 10, apps: ["report", "seminar", "poster"], t: ""};
+  try { var sv = JSON.parse(LS.g("sa-adm-cf", "null")); if (sv && typeof sv === "object") { ["type", "unit"].forEach(function (k) { if (typeof sv[k] === "string") CF[k] = sv[k] }); ["amt", "dev", "uses"].forEach(function (k) { if (+sv[k] > 0) CF[k] = +sv[k] }); if (Array.isArray(sv.apps) && sv.apps.length) CF.apps = sv.apps.filter(function (a) { return AN[a] && a !== "cv" }) } } catch (x) {}
   var LOCK = +LS.g("adm-lock", "5");
   var toast = function (t, bad) { TO.textContent = t; TO.className = "toast on" + (bad ? " bad" : ""); clearTimeout(toT); toT = setTimeout(function () { TO.className = "toast" }, 2400) };
   var close = function () { clearInterval(tk); clearTimeout(idle); document.removeEventListener("keydown", key); host.remove(); try { document.documentElement.classList.remove("ov-lock") } catch (x) {} };
@@ -178,17 +178,18 @@ function open(o) {
   var doCopy = function (t, m) { copy(t).then(function (k) { toast(k ? (m || "کۆپی کرا ✓") : "کۆپی نەکرا", !k) }) };
   var site = location.origin + "/AcademicReportBuilder/";
   var waMsg = function (codes, c) {
-    var how = c ? (c.kind === "single" ? "بۆ یەکجار داگرتن" : c.kind === "timed" ? "بۆ ماوەی " + dur(c.days) + (c.expires_at ? " (تا " + ft(c.expires_at) + ")" : "") : "پەراوگە") : "";
+    var how = c ? (c.kind === "single" ? "بۆ یەکجار داگرتن" : c.kind === "multi" ? "بۆ " + N(c.max_uses || 1) + " جار داگرتن" : c.kind === "timed" ? "بۆ ماوەی " + (c.hours ? N(c.hours) + " کاتژمێر" : dur(c.days)) + (c.expires_at ? " (تا " + ft(c.expires_at) + ")" : "") : "پەراوگە") : "";
     return "سڵاو 👋\nکۆدی داگرتنی ستۆدیۆی ئەکادیمی:\n" + codes.map(fc).join("\n") + (how ? "\n" + how : "") + "\n\n" + site;
   };
   var wa = function (t) { try { window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank") } catch (x) {} };
 
   /* ---------- data ---------- */
+  var dlOnly = function (l) { return l && l.ok && Array.isArray(l.items) ? l.items.filter(function (e) { return !e.action || e.action === "download" }) : [] };
   var load = function () {
     return rpc("admin_list", {p_pw: pw}).then(function (x) {
       if (!x || !x.ok) { toast(aerr(x), true); return false }
       R = x.items || []; REV = x.rev || null; DAILY = Array.isArray(x.daily) ? x.daily : null;
-      return rpc("admin_log", {p_pw: pw}).then(function (l) { LOG = l && l.ok && Array.isArray(l.items) ? l.items : []; upd = new Date(); return true });
+      return rpc("admin_log", {p_pw: pw}).then(function (l) { LOG = dlOnly(l); upd = new Date(); return true });
     });
   };
   var refresh = function () {
@@ -200,10 +201,12 @@ function open(o) {
     var now = Date.now(), e = c.expires_at ? new Date(c.expires_at).getTime() : null, ex = e !== null && e <= now, soon = e !== null && !ex && e - now < 3 * 864e5;
     if (c.revoked) return {k: "pa", t: "ڕاگیراو"};
     if (c.kind === "single") { if (c.used_at) return {k: "us", t: "بەکارهێنراو"}; if (ex) return {k: "ex", t: "بەسەرچوو"}; return {k: "ok", t: "ئامادە", soon: soon} }
+    if (c.kind === "multi") { if ((c.uses || 0) >= (c.max_uses || 1)) return {k: "us", t: "تەواوبوو"}; if (ex) return {k: "ex", t: "بەسەرچوو"}; return {k: "ok", t: N(c.uses || 0) + "/" + N(c.max_uses || 1), soon: soon} }
     if (c.kind === "shop" && !c.activated_at) return {k: "us", t: "چالاک نەکراوە"};
     if (ex) return {k: "ex", t: "بەسەرچوو"}; return {k: "ok", t: "چالاک", soon: soon};
   };
-  var kindL = function (c) { return c.kind === "single" ? "یەکجار" : c.kind === "timed" ? (dur(c.days) || "بۆ ماوەیەک") : "پەراوگە" + (c.days ? " · " + dur(c.days) : "") };
+  var durC = function (c) { return c.hours ? N(c.hours) + " کاتژمێر" : dur(c.days) };
+  var kindL = function (c) { return c.kind === "single" ? "یەکجار" : c.kind === "multi" ? N(c.max_uses || 1) + " داگرتن" : c.kind === "timed" ? (durC(c) || "بۆ ماوەیەک") : "پەراوگە" + (c.days ? " · " + dur(c.days) : "") };
   var nameOf = function (c) { return c ? (c.title || c.group_title || "") : "" };
   var byCode = function (l) { for (var i = 0; i < R.length; i++) if (R[i].code === l) return R[i]; return null };
   var dayKey = function (d) { var x = new Date(d); return x.getFullYear() + "-" + pad(x.getMonth() + 1) + "-" + pad(x.getDate()) };
@@ -214,7 +217,9 @@ function open(o) {
     var since = Date.now() - 30 * 864e5, cv = 0, cvDay = {};
     LOG.forEach(function (ev) { if (sysOf(ev) === "cv" && new Date(ev.at).getTime() >= since) { cv++; var k = dayKey(ev.at); cvDay[k] = (cvDay[k] || 0) + 1 } });
     if (!DAILY) { LOG.forEach(function (ev) { if (new Date(ev.at).getTime() < since) return; var a = sysOf(ev); if (a === "seminar") s++; else if (a === "poster") p++; else if (a === "report") r++; if (dayKey(ev.at) === tk0) today++ }); r += cv }
-    days.forEach(function (z) { z.c = Math.min(z.r, cvDay[dayKey(z.d)] || 0); z.r -= z.c });
+    var srvC = DAILY && DAILY.length && DAILY[0].c != null;
+    if (srvC) { cv = 0; DAILY.forEach(function (z, i) { var k = +z.c || 0; cv += k; days[i].c = Math.min(days[i].r, k); days[i].r -= days[i].c }) }
+    else days.forEach(function (z) { z.c = Math.min(z.r, cvDay[dayKey(z.d)] || 0); z.r -= z.c });
     var rep = Math.max(0, r - cv);
     return {total: rep + s + p + cv, today: today, sys: {report: rep, seminar: s, poster: p, cv: cv}, days: days};
   };
@@ -261,10 +266,10 @@ function open(o) {
     h += "<section class='card'><div class='ch'><h4>دوایین داگرتنەکان</h4><button class='lnk' data-a='last' data-v='all'>هەمووی</button></div>" + (LOG.length ? "<div class='ev'>" + LOG.slice(0, 5).map(evRow).join("") + "</div>" : "<div class='empty'>هێشتا هیچ داگرتنێک تۆمار نەکراوە.</div>") + "</section>";
     return h;
   };
-  var FL = [["all", "هەموو"], ["ok", "چالاک"], ["us", "بەکارهێنراو"], ["ex", "بەسەرچوو"], ["pa", "ڕاگیراو"], ["once", "یەکجار"], ["time", "بۆ ماوەیەک"], ["shop", "پەراوگە"]];
+  var FL = [["all", "هەموو"], ["ok", "چالاک"], ["us", "بەکارهێنراو"], ["ex", "بەسەرچوو"], ["pa", "ڕاگیراو"], ["once", "یەکجار"], ["multi", "چەند جار"], ["time", "بۆ ماوەیەک"], ["shop", "پەراوگە"]];
   var match = function (c) {
     var s = st(c);
-    if (flt === "once" && c.kind !== "single") return false; if (flt === "time" && c.kind !== "timed") return false; if (flt === "shop" && c.kind !== "shop") return false;
+    if (flt === "once" && c.kind !== "single") return false; if (flt === "multi" && c.kind !== "multi") return false; if (flt === "time" && c.kind !== "timed") return false; if (flt === "shop" && c.kind !== "shop") return false;
     if (["ok", "us", "ex", "pa"].indexOf(flt) >= 0 && s.k !== flt) return false;
     if (q) { var t = (String(c.code) + " " + fc(c.code) + " " + nameOf(c)).toLowerCase(); if (t.indexOf(q.toLowerCase().replace(/\s+/g, "")) < 0 && t.indexOf(q.toLowerCase()) < 0) return false }
     return true;
@@ -278,6 +283,7 @@ function open(o) {
     h += "<div class='cl'>" + L.slice(0, lim).map(function (c) {
       var s = st(c), nm = nameOf(c), sub = [kindL(c)];
       if (c.kind === "single") sub.push(c.used_at ? "بەکارهێنرا " + ago(c.used_at) : "دروستکرا " + ago(c.created_at));
+      else if (c.kind === "multi") sub.push(N(c.uses || 0) + "/" + N(c.max_uses || 1) + " داگیراوە");
       else if (c.expires_at && s.k === "ok") sub.push("ماوە: " + left(c.expires_at)); else if (c.uses) sub.push(N(c.uses) + " داگرتن");
       return "<button class='cr k-" + s.k + "' data-a='code' data-v='" + X(c.code) + "'><span class='dot'></span><span class='cb'><b>" + (nm ? X(nm) + " · " : "") + "<span class='mono'>" + X(fc(c.code)) + "</span></b><small>" + X(sub.join(" · ")) + "</small></span><span class='pill'>" + X(s.t) + "</span></button>";
     }).join("") + "</div>" + (L.length > lim ? "<button class='more' data-a='more'>زیاتر (" + N(L.length - lim) + ")</button>" : "");
@@ -286,6 +292,7 @@ function open(o) {
   var daysOf = function () { var a = Math.max(1, +CF.amt || 1); return CF.unit === "h" ? a / 24 : CF.unit === "m" ? a * 30 : CF.unit === "y" ? a * 365 : a };
   var UNITS = [["h", "کاتژمێر"], ["d", "ڕۆژ"], ["m", "مانگ"], ["y", "ساڵ"]];
   var unitL = function () { for (var i = 0; i < UNITS.length; i++) if (UNITS[i][0] === CF.unit) return UNITS[i][1]; return "" };
+  var sumTxt = function () { return N(CF.n) + " کۆد · " + (CF.type === "once" ? "هەر یەکە بۆ یەکجار داگرتن" : CF.type === "multi" ? "هەر یەکە بۆ " + N(CF.uses) + " جار داگرتن" : "هەر یەکە بۆ ماوەی " + N(CF.amt) + " " + unitL() + " · لەسەر " + N(CF.dev) + " ئامێر") };
   var make = function () {
     var h = "";
     if (made) {
@@ -293,12 +300,18 @@ function open(o) {
         made.codes.map(function (c) { return "<div class='nci'><b class='mono'>" + X(fc(c)) + "</b><button class='ib' data-a='cp' data-v='" + X(c) + "' aria-label='کۆپی'>" + ic("copy", 18) + "</button></div>" }).join("") +
         "</div><div class='two' style='margin-top:10px'><button class='sb2' data-a='cpall'>" + ic("copy", 18) + "کۆپی هەمووی</button><button class='sb2' data-a='waall'>" + ic("wa", 18) + "واتساپ</button></div></section>";
     }
-    var sum = N(CF.n) + " کۆد · " + (CF.type === "once" ? "هەر یەکە بۆ یەکجار داگرتن" : "هەر یەکە بۆ ماوەی " + N(CF.amt) + " " + unitL() + " · لەسەر " + N(CF.dev) + " ئامێر");
+    var sum = sumTxt();
     h += "<section class='card'><label class='fl'>١. چەند کۆد دروست بکەم؟</label><div class='stp'><button data-a='n' data-v='-1' aria-label='کەمکردن'>−</button><input id='n' type='number' inputmode='numeric' min='1' max='50' value='" + CF.n + "'><button data-a='n' data-v='1' aria-label='زیادکردن'>+</button></div>" +
       "<div class='qk'>" + [1, 5, 10, 20, 50].map(function (v) { return "<button class='chip" + (CF.n === v ? " on" : "") + "' data-a='nset' data-v='" + v + "'>" + N(v) + "</button>" }).join("") + "</div></section>";
-    h += "<section class='card'><label class='fl'>٢. کۆدەکە چۆن کار بکات؟</label><div class='ty'>" +
-      "<button class='to" + (CF.type === "once" ? " on" : "") + "' data-a='ty' data-v='once'><i>" + ic("once", 22) + "</i><b>یەکجار</b><small>تەنها یەک داگرتن، دواتر بەکارنایەت</small></button>" +
-      "<button class='to" + (CF.type === "time" ? " on" : "") + "' data-a='ty' data-v='time'><i>" + ic("clock", 22) + "</i><b>بۆ ماوەیەک</b><small>داگرتنی بێسنوور تا ماوەکە تەواو دەبێت</small></button></div>";
+    h += "<section class='card'><label class='fl'>٢. کۆدەکە چۆن کار بکات؟</label><div class='ty three'>" +
+      "<button class='to" + (CF.type === "once" ? " on" : "") + "' data-a='ty' data-v='once'><i>" + ic("once", 22) + "</i><b>یەکجار</b><small>تەنها یەک داگرتن</small></button>" +
+      "<button class='to" + (CF.type === "multi" ? " on" : "") + "' data-a='ty' data-v='multi'><i>" + ic("dl", 22) + "</i><b>چەند جار</b><small>یەک کۆد بۆ چەند داگرتنێک، نموونە ٧/١٠</small></button>" +
+      "<button class='to" + (CF.type === "time" ? " on" : "") + "' data-a='ty' data-v='time'><i>" + ic("clock", 22) + "</i><b>بۆ ماوەیەک</b><small>بێسنوور تا ماوەکە تەواو دەبێت</small></button></div>";
+    if (CF.type === "multi") {
+      h += "<label class='fl'>هەر کۆدێک چەند جار داگرتنی پێ بکرێت؟</label><div class='stp'><button data-a='uses' data-v='-1' aria-label='کەمکردن'>−</button><input id='uses' type='number' inputmode='numeric' min='1' max='100000' value='" + CF.uses + "'><button data-a='uses' data-v='1' aria-label='زیادکردن'>+</button></div>" +
+        "<div class='qk'>" + [2, 5, 10, 20, 50, 100].map(function (v) { return "<button class='chip" + (CF.uses === v ? " on" : "") + "' data-a='useset' data-v='" + v + "'>" + N(v) + " جار</button>" }).join("") + "</div>" +
+        "<p style='margin:8px 2px 0;font-size:12px;color:var(--mut)'>لەسەر هەر ئامێرێک کار دەکات و تا ساڵێک دەمێنێت. بەکارهێنەر دوای هەر داگرتنێک دەبینێت چەندی ماوە (نموونە ٧/١٠).</p>";
+    }
     if (CF.type === "time") {
       h += "<label class='fl'>ماوەکە</label><div class='dr'><input id='amt' type='number' inputmode='numeric' min='1' max='999' value='" + CF.amt + "' aria-label='ژمارە'><div class='un'>" + UNITS.map(function (u) { return "<button class='" + (CF.unit === u[0] ? "on" : "") + "' data-a='unit' data-v='" + u[0] + "'>" + u[1] + "</button>" }).join("") + "</div></div>" +
         "<div class='qk'>" + [[2, "h", "٢ کاتژمێر"], [1, "d", "١ ڕۆژ"], [2, "d", "٢ ڕۆژ"], [7, "d", "١ هەفتە"], [1, "m", "١ مانگ"], [1, "y", "١ ساڵ"], [2, "y", "٢ ساڵ"]].map(function (p) { return "<button class='chip" + (CF.amt === p[0] && CF.unit === p[1] ? " on" : "") + "' data-a='pre' data-v='" + p[0] + "|" + p[1] + "'>" + p[2] + "</button>" }).join("") + "</div>" +
@@ -342,13 +355,13 @@ function open(o) {
     var b = "<div class='cbig k-" + s.k + "'><span class='pill'>" + X(s.t) + "</span><div class='cv mono'>" + X(fc(c.code)) + "</div>" + (nameOf(c) ? "<div class='nm'>" + X(nameOf(c)) + "</div>" : "") + "</div>" +
       "<div class='two' style='margin:10px 0'><button class='sb2' data-a='cp' data-v='" + X(c.code) + "'>" + ic("copy", 18) + "کۆپی</button><button class='sb2' data-a='wa1' data-v='" + X(c.code) + "'>" + ic("wa", 18) + "واتساپ</button></div>" +
       "<section class='card'>" + kv("جۆر", X(kindL(c))) + kv("سیستەم", X(apps)) + kv("دروستکراوە", "<bdi>" + X(ft(c.created_at)) + "</bdi>") +
-      (c.kind === "single" ? kv("بەکارهێنراوە", c.used_at ? "<bdi>" + X(ft(c.used_at)) + "</bdi>" : "نەخێر") : kv("چالاککرا", c.activated_at ? "<bdi>" + X(ft(c.activated_at)) + "</bdi>" : "")) +
+      (c.kind === "single" ? kv("بەکارهێنراوە", c.used_at ? "<bdi>" + X(ft(c.used_at)) + "</bdi>" : "نەخێر") : c.kind === "multi" ? kv("داگرتن", N(c.uses || 0) + " لە " + N(c.max_uses || 1) + " · " + N(Math.max(0, (c.max_uses || 1) - (c.uses || 0))) + " ماوە") + "<div class='br' style='margin:2px 0 8px'><i style='width:" + Math.min(100, Math.round((c.uses || 0) / (c.max_uses || 1) * 100)) + "%'></i></div>" : kv("چالاککرا", c.activated_at ? "<bdi>" + X(ft(c.activated_at)) + "</bdi>" : "")) +
       kv(s.k === "ex" ? "بەسەرچوو لە" : "تەواو دەبێت", c.expires_at ? "<bdi>" + X(ft(c.expires_at)) + "</bdi>" + (s.k === "ok" ? " · " + X(left(c.expires_at)) : "") : "") +
-      (c.kind !== "single" ? kv("ئامێر", N(c.devices || 0) + " لە " + N(c.max_devices || 1)) : "") + kv("داگرتن (٣٠ ڕۆژ)", X(dn)) + kv("کۆی داگرتن", c.uses ? N(c.uses) : "") + kv("دوایین داگرتن", c.last_use ? X(ago(c.last_use)) : "") + "</section>" +
+      (c.kind === "timed" || c.kind === "shop" ? kv("ئامێر", N(c.devices || 0) + " لە " + N(c.max_devices || 1)) : "") + kv("داگرتن (٣٠ ڕۆژ)", X(dn)) + kv("کۆی داگرتن", c.uses ? N(c.uses) : "") + kv("دوایین داگرتن", c.last_use ? X(ago(c.last_use)) : "") + "</section>" +
       "<div class='acts' style='margin-top:10px'>" +
       (c.revoked ? "<button class='sb2' data-a='rev' data-v='0'>" + ic("play", 18) + "چالاککردنەوە</button>" : "<button class='sb2' data-a='rev' data-v='1'>" + ic("pause", 18) + "ڕاگرتن</button>") +
       "<button class='sb2' data-a='ren'>" + ic("edit", 18) + "ناو</button>" +
-      (c.kind !== "single" ? "<button class='sb2' data-a='ext' data-v='1'>+" + N(1) + " ڕۆژ</button><button class='sb2' data-a='ext' data-v='30'>+" + N(30) + " ڕۆژ</button><button class='sb2' data-a='rst'>" + ic("rst", 18) + "سڕینەوەی ئامێرەکان</button>" : "") +
+      (c.kind === "timed" || c.kind === "shop" ? "<button class='sb2' data-a='ext' data-v='1'>+" + N(1) + " ڕۆژ</button><button class='sb2' data-a='ext' data-v='30'>+" + N(30) + " ڕۆژ</button><button class='sb2' data-a='rst'>" + ic("rst", 18) + "سڕینەوەی ئامێرەکان</button>" : "") +
       "<button class='sb2 dg' data-a='del'>" + ic("trash", 18) + "سڕینەوە</button></div>";
     var sh = sheet("کۆد", b); sh.dataset.code = c.code;
   };
@@ -363,21 +376,22 @@ function open(o) {
   var doMake = function () {
     var b = root.getElementById("mkb"); if (!b || b.disabled) return;
     if (!CF.apps.length) { toast(AE.apps, true); return }
-    var n = Math.max(1, Math.min(50, Math.round(+CF.n) || 1)), once = CF.type === "once", days = once ? 365 : daysOf();
-    if (!once && days > 3650) { toast("ماوەکە زۆر درێژە (زۆرترین ١٠ ساڵ).", true); return }
+    var n = Math.max(1, Math.min(50, Math.round(+CF.n) || 1)), once = CF.type === "once", multi = CF.type === "multi", tm = !once && !multi;
+    var hrs = tm && CF.unit === "h" ? Math.max(1, Math.round(+CF.amt) || 1) : null, days = tm ? (hrs ? Math.ceil(hrs / 24) : Math.round(daysOf())) : 365;
+    if (tm && days > 3650) { toast("ماوەکە زۆر درێژە (زۆرترین ١٠ ساڵ).", true); return }
     b.disabled = true; b.innerHTML = ic("ref", 20) + "دروستدەکرێت…";
-    LS.s("sa-adm-cf", JSON.stringify({type: CF.type, unit: CF.unit, amt: CF.amt, dev: CF.dev, apps: CF.apps}));
-    rpc("admin_make", {p_pw: pw, p_kind: once ? "single" : "timed", p_apps: CF.apps.slice(), p_count: n, p_days: days, p_max_devices: once ? 1 : Math.max(1, Math.min(50, Math.round(+CF.dev) || 1)), p_title: String(CF.t || "").trim()}).then(function (x) {
-      if (!x || !x.ok || !Array.isArray(x.codes)) {
-        var hrs = !once && CF.unit === "h";
-        toast(hrs ? "سێرڤەرەکە کاتژمێر وەرناگرێت؛ ڕۆژ هەڵبژێرە." : aerr(x), true); render(); return;
-      }
+    LS.s("sa-adm-cf", JSON.stringify({type: CF.type, unit: CF.unit, amt: CF.amt, dev: CF.dev, uses: CF.uses, apps: CF.apps}));
+    var body = {p_pw: pw, p_kind: once ? "single" : multi ? "multi" : "timed", p_apps: CF.apps.slice(), p_count: n, p_days: days, p_max_devices: tm ? Math.max(1, Math.min(50, Math.round(+CF.dev) || 1)) : 1, p_title: String(CF.t || "").trim()};
+    if (hrs) body.p_hours = hrs;
+    if (multi) body.p_max_uses = Math.max(1, Math.min(100000, Math.round(+CF.uses) || 1));
+    rpc("admin_make", body).then(function (x) {
+      if (!x || !x.ok || !Array.isArray(x.codes)) { toast(aerr(x), true); render(); return }
       made = {codes: x.codes}; CF.t = ""; load().then(function () { render(); toast(N(x.codes.length) + " کۆد دروستکرا ✓") });
     }, function () { toast(AE.net, true); render() });
   };
   var sumUpd = function () {
     var e = root.getElementById("sum"); if (!e) return;
-    e.textContent = N(CF.n) + " کۆد · " + (CF.type === "once" ? "هەر یەکە بۆ یەکجار داگرتن" : "هەر یەکە بۆ ماوەی " + N(CF.amt) + " " + unitL() + " · لەسەر " + N(CF.dev) + " ئامێر");
+    e.textContent = sumTxt();
   };
 
   /* ---------- events ---------- */
@@ -387,6 +401,7 @@ function open(o) {
     if (id === "n") { CF.n = Math.max(1, Math.min(50, Math.round(+t.value) || 1)); sumUpd(); return }
     if (id === "amt") { CF.amt = Math.max(1, Math.min(999, Math.round(+t.value) || 1)); sumUpd(); return }
     if (id === "dev") { CF.dev = Math.max(1, Math.min(50, Math.round(+t.value) || 1)); sumUpd(); return }
+    if (id === "uses") { CF.uses = Math.max(1, Math.min(100000, Math.round(+t.value) || 1)); sumUpd(); return }
     if (id === "tt") { CF.t = t.value; return }
   });
   root.addEventListener("click", function (ev) {
@@ -407,6 +422,8 @@ function open(o) {
       case "unit": CF.unit = v; render.keep = true; render(); break;
       case "pre": { var p = v.split("|"); CF.amt = +p[0]; CF.unit = p[1]; render.keep = true; render(); break }
       case "dev": CF.dev = Math.max(1, Math.min(50, (+CF.dev || 1) + (+v))); render.keep = true; render(); break;
+      case "uses": CF.uses = Math.max(1, Math.min(100000, (+CF.uses || 1) + (+v))); render.keep = true; render(); break;
+      case "useset": CF.uses = +v; render.keep = true; render(); break;
       case "app": { var i = CF.apps.indexOf(v); if (i >= 0) { if (CF.apps.length > 1) CF.apps.splice(i, 1) } else CF.apps.push(v); render.keep = true; render(); break }
       case "mk": doMake(); break;
       case "mk-x": made = null; render(); break;
@@ -441,7 +458,7 @@ function open(o) {
         wait = false; go.disabled = false; msg.style.color = "";
         if (!x || !x.ok) { msg.textContent = aerr(x); return }
         pw = p; R = x.items || []; REV = x.rev || null; DAILY = Array.isArray(x.daily) ? x.daily : null;
-        rpc("admin_log", {p_pw: pw}).then(function (l) { LOG = l && l.ok && Array.isArray(l.items) ? l.items : []; upd = new Date(); bump(); render() }, function () { upd = new Date(); render() });
+        rpc("admin_log", {p_pw: pw}).then(function (l) { LOG = dlOnly(l); upd = new Date(); bump(); render() }, function () { upd = new Date(); render() });
         tk = setInterval(function () { var ae = root.activeElement; if (!root.querySelector(".sh") && !(ae && /INPUT|TEXTAREA/.test(ae.tagName)) && tab !== "make") load().then(function () { render.keep = true; render() }) }, 6e4);
       }, function () { wait = false; go.disabled = false; msg.textContent = AE.net });
     };
@@ -449,5 +466,5 @@ function open(o) {
   };
   render();
 }
-window.SA_ADMIN = {open: open, v: "2.0"};
+window.SA_ADMIN = {open: open, v: "2.1"};
 })();
