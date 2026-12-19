@@ -259,7 +259,7 @@ const GFAM=["Amiri","Cairo","Noto Naskh Arabic","Noto Sans Arabic","Scheherazade
 async function fontCSS(fams){return (await fontFaces(fams)).map(f=>f.x).join("\n")}
 async function fontFaces(fams){
  if(!fams.length)return[];
- const link=[...document.querySelectorAll('link[rel="stylesheet"]')].find(l=>/fonts\.googleapis\.com/.test(l.href));if(!link)return[];
+ const link=[...document.querySelectorAll('link[rel="stylesheet"]')].find(l=>/fonts\.googleapis\.com|\/fonts\/fonts\.css/.test(l.href));if(!link)return[];
  if(!GCSS)GCSS=fetch(link.href).then(r=>{if(!r.ok)throw new Error("font css");return r.text()}).catch(x=>{GCSS=null;throw x});
  const css=await GCSS,out=[];
  const re=/(?:\/\*\s*([\w-]+)\s*\*\/\s*)?(@font-face\s*\{[^}]*\})/g;let m;

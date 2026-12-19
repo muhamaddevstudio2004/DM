@@ -1,11 +1,11 @@
-/* Studio Academic — service worker (V5.4)
+/* Studio Academic — service worker (V5.5)
    Makes the app open fast and work without internet, without ever showing an old version:
    - the page itself: always asked from the server first; the saved copy is used only when the
      internet is off or very slow;
    - studio.js, studio-report/seminar/poster/cv/admin.js and .css (?v=…): kept after the first visit (a new version has a new address, so it is fetched fresh);
    - codes.js (?v=…): the saved copy of the same version opens at once and is refreshed in the background;
      a new version (new ?v=) is asked from the server first, and an older copy is used only offline;
-   - the PDF libraries and the fonts: kept after the first download;
+   - the PDF libraries and the fonts (served from this site, /fonts/): kept after the first download;
    - everything else (Supabase, image search, AI, any upload or POST): never touched. */
 "use strict";
 var CORE = "sa-core-1", LIB = "sa-lib-1", FONT = "sa-font-1", KEEP = [CORE, LIB, FONT];
@@ -108,6 +108,7 @@ self.addEventListener("fetch", function (e) {
     var p = u.pathname;
     if (/\/studio(-report|-seminar|-poster|-cv|-admin)?\.(js|css)$/.test(p) && /[?&]v=/.test(u.search)) { e.respondWith(cacheFirst(req, CORE, true)); return; }
     if (/\/codes\.js$/.test(p)) { e.respondWith(codesJs(req, new Request(u.origin + p))); return; }
+    if (/\/AcademicReportBuilder\/fonts\/[^\/]+\.(woff2|css)$/.test(p)) { e.respondWith(cacheFirst(req, FONT, false)); return; }
     if (/\/(manifest\.json|icon[^\/]*\.png|apple-touch-icon[^\/]*\.png)$/.test(p)) { e.respondWith(swr(req, CORE)); return; }
     return;
   }
