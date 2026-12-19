@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "5.1"};
+var SA = window.SA = {v: "5.2"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
@@ -98,7 +98,7 @@ var W = {
     step: "Step {k} of 3", steps: ["Content", "Design", "Download"], pages: "{n} pages", slides: "{n} slides",
     more: "More ways to start", write: "Write it myself", writeSub: "Open the editor and type your own content", open: "Open saved file", openSub: "PDF · Word · PowerPoint",
     x2r: "Make slides from this report", x2s: "Make a report from this seminar",
-    code: "Free to make. You need a code to download.", dev: "Developed by", lang: "Interface language", help: "How to use",
+    code: "Free to make. You need a code to download.", dev: "Developed by", lang: "Interface language", help: "How to use", legal: "Terms & Privacy",
     intro: "Academic reports, seminars and posters, ready in minutes", chips: ["AI writing", "Reports", "Seminars", "Posters"],
     load: ["Loading fonts", "Preparing editor", "Ready"], opening: "Opening…"},
   ckb: {brand: "ستۆدیۆی ئەکادیمی", morn: "بەیانیت باش", noon: "ڕۆژت باش", eve: "ئێوارەت باش",
@@ -108,7 +108,7 @@ var W = {
     step: "هەنگاوی {k} لە 3", steps: ["ناوەڕۆک", "دیزاین", "داگرتن"], pages: "{n} لاپەڕە", slides: "{n} سلاید",
     more: "ڕێگاکانی تری دەستپێکردن", write: "خۆم دەینووسم", writeSub: "دەستکاریکەر بکەرەوە و ناوەڕۆکی خۆت بنووسە", open: "کردنەوەی فایلی پاشەکەوتکراو", openSub: "PDF · Word · PowerPoint",
     x2r: "سلاید لەم ڕاپۆرتە دروست بکە", x2s: "ڕاپۆرت لەم سیمینارە دروست بکە",
-    code: "دروستکردن بەخۆڕاییە. بۆ داگرتن کۆدت پێویستە.", dev: "پەرەپێدراوە لەلایەن", lang: "زمانی ڕووکار", help: "چۆن بەکاری بهێنم؟",
+    code: "دروستکردن بەخۆڕاییە. بۆ داگرتن کۆدت پێویستە.", dev: "پەرەپێدراوە لەلایەن", lang: "زمانی ڕووکار", help: "چۆن بەکاری بهێنم؟", legal: "مەرج و تایبەتمەندی",
     intro: "ڕاپۆرت، سیمینار و پۆستەری ئەکادیمی، ئامادە لە چەند خولەکێکدا", chips: ["نووسینی AI", "ڕاپۆرت", "سیمینار", "پۆستەر"],
     load: ["بارکردنی فۆنتەکان", "ئامادەکردنی دەستکاریکەر", "ئامادەیە"], opening: "دەکرێتەوە…"},
   ar: {brand: "الاستوديو الأكاديمي", morn: "صباح الخير", noon: "مساء الخير", eve: "مساء الخير",
@@ -118,7 +118,7 @@ var W = {
     step: "الخطوة {k} من 3", steps: ["المحتوى", "التصميم", "التنزيل"], pages: "{n} صفحات", slides: "{n} شرائح",
     more: "طرق أخرى للبدء", write: "سأكتبه بنفسي", writeSub: "افتح المحرر واكتب المحتوى بنفسك", open: "فتح ملف محفوظ", openSub: "PDF · Word · PowerPoint",
     x2r: "أنشئ شرائح من هذا التقرير", x2s: "أنشئ تقريراً من هذا السمنار",
-    code: "الإنشاء مجاني. تحتاج إلى رمز للتنزيل.", dev: "تطوير", lang: "لغة الواجهة", help: "كيفية الاستخدام",
+    code: "الإنشاء مجاني. تحتاج إلى رمز للتنزيل.", dev: "تطوير", lang: "لغة الواجهة", help: "كيفية الاستخدام", legal: "الشروط والخصوصية",
     intro: "تقارير وسمنارات وملصقات أكاديمية جاهزة في دقائق", chips: ["كتابة بالذكاء الاصطناعي", "تقارير", "سمنارات", "ملصقات"],
     load: ["تحميل الخطوط", "تجهيز المحرر", "جاهز"], opening: "جارٍ الفتح…"}
 };
@@ -385,6 +385,7 @@ function render() {
       (badge ? "<div class='sa-badge'>" + badge + "</div>" : "") +
       (code ? "<p class='sa-code'>" + ic("lock") + "<span>" + esc(t.code) + "</span></p>" : "") +
       "<footer class='sa-foot ftr'>" + esc(t.dev) + " <a href='https://DevMuhamad.com' target='_blank' rel='noopener noreferrer'>DevMuhamad.com</a><span>" + esc(t.brand) + " " + SA.v + "</span></footer>" +
+      "<p class='sa-legal' style='margin:4px 0 0;text-align:center;font-size:12px'><a href='legal.html?app=" + encodeURIComponent(APP) + "' style='color:var(--mu);text-decoration:underline;text-underline-offset:3px;opacity:.85'>" + esc(t.legal || "Terms & Privacy") + "</a></p>" +
     "</main>" +
     "<input type='file' id='sa-file' hidden accept='.pdf,.docx,.pptx,.doc,.ppt,application/pdf,application/msword,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation'>";
   /* the print-shop code card sits as a small chip under the greeting, where it is seen at once */
