@@ -2184,4 +2184,20 @@ html[dir="rtl"] #ed .dz-tx>*{text-align:right}
 #ed .wz-dl .pw-create{display:flex}
 /* two editor tabs, like the Report: Sections | Design */
 #ed .pw-pe .pe-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* V4.0: Save draft (as in the Report) */
+#top #bdraft{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;font-family:inherit}
+#top #bdraft[hidden]{display:none}
+#top #bdraft:hover{background:rgba(255,255,255,.2)}
+#top #bdraft:disabled{opacity:.6}
+#top #bdraft .ic{width:17px;height:17px}
+@media(max-width:560px){#top #bdraft{padding:0 10px}#top #bdraft .bd-t{display:none}}
+#ed .dz-row:disabled{opacity:.6}
+#drs{position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:18px}
+#drs .drs-c{width:100%;max-width:380px;box-sizing:border-box;background:var(--card,#fff);color:var(--fg,#1F4146);border-top:4px solid var(--yl,#d8bb74);border-radius:16px;padding:22px 20px 16px;text-align:center;box-shadow:0 16px 44px rgba(15,23,42,.3);display:flex;flex-direction:column;align-items:center;gap:8px}
+#drs .drs-i{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--ac);color:var(--yl,#fff)}
+#drs .drs-i .ic{width:26px;height:26px}
+#drs b{font-size:18px;color:var(--ac)}
+#drs p{margin:0 0 6px;font-size:14px;line-height:1.5;color:var(--mut,#607D82)}
+#drs .drs-go{width:100%;min-height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700}
+#drs .drs-x{width:100%;min-height:44px;border:0;background:transparent;color:var(--mut,#607D82);font-weight:600;font-size:15px;cursor:pointer;font-family:inherit}
 

@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "3.9"};
+var SA = window.SA = {v: "4.0"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
@@ -201,6 +201,10 @@ function kindOf(buf, name) {
     if (s.indexOf("docProps/seminar.bin") >= 0) return "seminar";
     if (s.indexOf("docProps/report.bin") >= 0) return "report";
   } else if (pdf) {
+    /* a saved draft (its mark sits at the start of the file): a Poster draft opens in the Poster, a Report / Seminar draft never in the Poster */
+    var hd = s.slice(0, 400);
+    if (hd.indexOf("APDRF1:") >= 0) return "poster";
+    if (hd.indexOf("ABDRF1:") >= 0) return APP === "poster" ? "report" : null;
     var a = s.lastIndexOf("SBLD1:"), b = s.lastIndexOf("RBLD1:"), c = s.lastIndexOf("PBLD1:");
     if (c > a && c > b) return "poster"; if (a > b) return "seminar"; if (b > a) return "report";
   }
