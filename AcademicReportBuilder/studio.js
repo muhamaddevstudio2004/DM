@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "4.8"};
+var SA = window.SA = {v: "4.9"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
@@ -301,22 +301,13 @@ SA.showFiles = function (items) {
 /* ---------- splash (first visit intro / switching systems) ---------- */
 function splash(out, intro) {
   var t = T(), rtl = lang() !== "en", el = document.createElement("div");
-  el.id = "sa-sp"; el.className = (intro ? "intro" : "quick") + (out ? " in" : ""); el.dir = rtl ? "rtl" : "ltr"; el.setAttribute("aria-hidden", "true");
-  var h = "<div class='sp-g'></div>";
+  el.id = "sa-sp"; el.className = "pz " + (intro ? "intro" : "quick") + (out ? " in" : ""); el.dir = rtl ? "rtl" : "ltr"; el.setAttribute("aria-hidden", "true");
+  /* a page being written: the same mark as the loading screen in index.html */
+  var h = "<div class='pz-m'><div class='pz-k'><i class='pz-b'></i><div class='pz-f'><i class='pz-h'></i><i class='pz-r'></i><i></i><i></i><i></i><i></i></div></div>";
   if (intro) {
-    [["∑", "8%", "14%", 30, 0], ["π", "82%", "20%", 34, 1.2], ["α", "14%", "68%", 28, 2.1], ["%", "76%", "72%", 26, .6], ["√", "50%", "6%", 24, 1.7], ["∫", "90%", "48%", 30, 2.6], ["≈", "4%", "40%", 24, .9]].forEach(function (f) {
-      h += "<span class='sp-f' style='left:" + f[1] + ";top:" + f[2] + ";font-size:" + f[3] + "px;animation-delay:" + f[4] + "s," + (f[4] / 3) + "s'>" + f[0] + "</span>";
-    });
-  }
-  h += "<div class='sp-m'><div class='sp-lo'><i class='sp-gl'></i>" +
-    "<svg class='sp-o1' viewBox='0 0 148 148'><circle cx='74' cy='74' r='72' fill='none' stroke='rgba(216,187,116,.4)' stroke-width='1.5' stroke-dasharray='2 8' stroke-linecap='round'/><circle cx='74' cy='2' r='4' fill='#e8d092'/></svg>" +
-    "<svg class='sp-o2' viewBox='0 0 120 120'><path d='M60 2a58 58 0 0 1 56 44' fill='none' stroke='rgba(255,255,255,.6)' stroke-width='2' stroke-linecap='round'/><circle cx='60' cy='60' r='58' fill='none' stroke='rgba(255,255,255,.1)' stroke-width='1'/></svg>" +
-    "<span class='sp-mk'>" + CAP + "</span></div>";
-  if (intro) {
-    h += "<h1>" + esc(t.brand) + "</h1><div class='sp-ln'></div><div class='sp-s'>" + esc(t.intro) + "</div><div class='sp-ch'>";
-    t.chips.forEach(function (c, i) { h += "<span style='animation-delay:" + (1.45 + i * .18) + "s'>" + ic(["spark", "doc", "slide", "poster"][i]) + esc(c) + "</span>" });
-    h += "</div></div><div class='sp-pb'><div class='sp-tr'><div class='sp-fl'></div></div><div class='sp-st'>" + esc(t.load[0]) + "</div></div><div class='sp-v'>v" + SA.v + "</div>";
-  } else h += "<div class='sp-q'>" + esc(t.opening) + "</div></div>";
+    h += "<h1 class='pz-t'>" + esc(t.brand) + "</h1><p class='pz-s'>" + esc(t.intro) + "</p></div>" +
+      "<div class='pz-pb'><div class='pz-tr'><i></i></div><div class='pz-st'>" + esc(t.load[0]) + "</div></div><div class='pz-v'>v" + SA.v + "</div>";
+  } else h += "<div class='pz-q'>" + esc(t.opening) + "</div></div>";
   el.innerHTML = h;
   (document.body || document.documentElement).appendChild(el);
   if (out) { requestAnimationFrame(function () { el.classList.remove("in") }); return el }
@@ -327,7 +318,7 @@ function splash(out, intro) {
   }
   el.addEventListener("click", close); el.addEventListener("touchstart", close, {passive: true});
   if (intro) {
-    var st = el.querySelector(".sp-st");
+    var st = el.querySelector(".pz-st");
     tm.push(setTimeout(function () { st.textContent = t.load[1] }, 950));
     tm.push(setTimeout(function () { st.textContent = t.load[2] }, 1900));
     tm.push(setTimeout(close, 2650));

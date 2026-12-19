@@ -1152,6 +1152,35 @@ html[data-sapp] body #dlg .sb-t small.sb-sv{color:#8a6414}
 #sa-home .sa-wb.sa-cv .sa-wi{background:linear-gradient(150deg,#a94d63,var(--cv))}
 #dlres.sa-dl #dlb button.sa-png::before{background:linear-gradient(150deg,#34c38f,#12805c)}
 
+/*  first-visit intro: a page being written (same look as the loading screen in index.html)  */
+#sa-sp.pz{background:#f7f5f0;color:#0f1d36;cursor:pointer}
+#sa-sp.pz .pz-m{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 32px;max-width:440px}
+#sa-sp.pz .pz-k{animation:pzIn .5s ease both}
+#sa-sp.pz .pz-t{margin:30px 0 0;font:600 30px/1.2 "Iowan Old Style","Source Serif 4",Georgia,"Noto Serif","Noto Naskh Arabic",serif;letter-spacing:-.015em;color:#0f1d36;opacity:1;filter:none;animation:pzIn .6s .25s ease both}
+#sa-sp.pz[dir=rtl] .pz-t{font-family:"Noto Naskh Arabic","Noto Sans Arabic",Georgia,serif;letter-spacing:0;line-height:1.45}
+#sa-sp.pz .pz-s{margin:10px 0 0;font-size:15px;line-height:1.6;color:#5d6472;max-width:320px;animation:pzIn .6s .45s ease both}
+#sa-sp.pz .pz-q{margin-top:22px;font-size:12.5px;color:#8b909b}
+#sa-sp.pz .pz-pb{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(180px,56vw);text-align:center;animation:pzIn .6s .6s ease both}
+#sa-sp.pz .pz-tr{height:2px;border-radius:2px;background:#e4dfd3;overflow:hidden}
+#sa-sp.pz .pz-tr i{display:block;height:100%;width:100%;background:#143a7b;transform:scaleX(0);transform-origin:0 50%;animation:pzP 2.5s cubic-bezier(.4,0,.2,1) forwards}
+#sa-sp.pz[dir=rtl] .pz-tr i{transform-origin:100% 50%}
+#sa-sp.pz .pz-st{margin-top:10px;font-size:12px;color:#8b909b}
+#sa-sp.pz .pz-v{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:11px;color:#b1b4bb;letter-spacing:.04em}
+@keyframes pzIn{from{opacity:0;transform:translateY(5px)}}
+@keyframes pzP{to{transform:scaleX(1)}}
+#sa-sp.pz[dir=rtl] .pz-f i{transform-origin:100% 50%}
+#sa-sp.pz .pz-k{position:relative;width:64px;height:82px}
+#sa-sp.pz .pz-b,#sa-sp.pz .pz-f{position:absolute;inset:0;border-radius:5px;background:#fff;border:1px solid #e4dfd3}
+#sa-sp.pz .pz-b{transform:rotate(-7deg) translate(-7px,3px);opacity:.75;box-shadow:0 1px 2px rgba(15,29,54,.05)}
+#sa-sp.pz .pz-f{display:flex;flex-direction:column;gap:6px;padding:12px 10px;box-shadow:0 1px 2px rgba(15,29,54,.06),0 14px 28px -16px rgba(15,29,54,.35)}
+#sa-sp.pz .pz-f i{display:block;height:3px;border-radius:2px;background:#d3d9e3;transform-origin:0 50%;animation:pzL 2.6s cubic-bezier(.65,0,.35,1) infinite}
+#sa-sp.pz .pz-f .pz-h{width:62%;height:5px;background:#143a7b;animation-delay:0s}
+#sa-sp.pz .pz-f .pz-r{width:22%;height:2px;margin:-2px 0 3px;background:#c9a352;animation-delay:.12s}
+#sa-sp.pz .pz-f i:nth-child(3){animation-delay:.26s}#sa-sp.pz .pz-f i:nth-child(4){width:90%;animation-delay:.38s}#sa-sp.pz .pz-f i:nth-child(5){animation-delay:.5s}#sa-sp.pz .pz-f i:nth-child(6){width:64%;animation-delay:.62s}
+@keyframes pzL{0%{transform:scaleX(0);opacity:1}22%,74%{transform:scaleX(1);opacity:1}90%,100%{transform:scaleX(1);opacity:0}}
+@keyframes pzD{0%,100%{opacity:.2}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#sa-sp.pz .pz-f i{animation:none}}
+
 /*@@sa:adm@@*/
 /* Studio Academic: a softer, more modern look for the admin panel (light mode only; dark mode is left as it is) */
 @keyframes aIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
