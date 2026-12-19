@@ -1,4 +1,4 @@
-/* Studio Academic — service worker (V4.5)
+/* Studio Academic — service worker (V4.6)
    Makes the app open fast and work without internet, without ever showing an old version:
    - the page itself: always asked from the server first; the saved copy is used only when the
      internet is off or very slow;

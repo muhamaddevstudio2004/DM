@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "4.5"};
+var SA = window.SA = {v: "4.6"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
@@ -256,6 +256,48 @@ function go(app, a, f) {
 }
 SA.go = go;
 
+/* ---------- V4.6: "Your file is ready" — the same window as the Report and the Seminar, for the CV and the Poster ----------
+   Each file gets its own button: on phones it opens the share sheet (save to Files, send on WhatsApp…), on computers it downloads.
+   Only the Close button closes it, and only after a second tap (a new code is needed to download again). */
+SA.showFiles = function (items) {
+  var old = document.getElementById("dlres"); if (old) old.remove();
+  var L = lang(), one = items.length === 1;
+  var TX = {ckb: [one ? "فایلەکەت ئامادەیە" : "فایلەکانت ئامادەن", one ? "لەسەر دوگمەکە دابگرە بۆ شەیرکردن، پاشەکەوتکردن یان ناردنی فایلەکە" : "لەسەر هەر دوگمەیەک دابگرە بۆ شەیرکردن، پاشەکەوتکردن یان ناردنی فایلەکە", "داخستن", "دڵنیایت؟ دووبارە دابگرە"],
+    ar: [one ? "ملفك جاهز" : "ملفاتك جاهزة", one ? "اضغط على الزر لمشاركة الملف أو حفظه أو إرساله" : "اضغط على كل زر لمشاركة الملف أو حفظه أو إرساله", "إغلاق", "هل أنت متأكد؟ اضغط مرة أخرى"],
+    en: [one ? "Your file is ready" : "Your files are ready", one ? "Tap the button to share, save or send the file" : "Tap each button to share, save or send the file", "Close", "Sure? Tap again"]}[L] || null;
+  var T = TX || ["Your file is ready", "Tap the button to share, save or send the file", "Close", "Sure? Tap again"];
+  var mobile = function () { try { return matchMedia("(pointer:coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) } catch (x) { return false } };
+  var saveOne = function (blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href) }, 60000);
+  };
+  var shareOne = function (blob, name) {
+    if (mobile() && navigator.share && navigator.canShare && typeof File === "function") {
+      var f = null; try { f = new File([blob], name, {type: blob.type || (/\.png$/i.test(name) ? "image/png" : "application/pdf")}) } catch (x) {}
+      if (f && navigator.canShare({files: [f]})) return navigator.share({files: [f], title: name}).catch(function (x) { if (!(x && x.name === "AbortError")) saveOne(blob, name) });
+    }
+    saveOne(blob, name); return Promise.resolve();
+  };
+  var o = document.createElement("div"); o.id = "dlres"; o.dir = L === "en" ? "ltr" : "rtl";
+  o.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,42,82,.5);display:flex;align-items:center;justify-content:center;padding:18px";
+  o.innerHTML = '<div style="background:var(--card,#fff);color:var(--fg,#0f2a52);border-top:4px solid var(--yl,#d8bb74);border-radius:14px;max-width:380px;width:100%;box-sizing:border-box;padding:22px 20px 16px;text-align:center;box-shadow:0 16px 44px rgba(15,42,82,.3)"><h3 style="margin:0 0 6px;color:var(--ac,#143a7b);font-size:19px">' + esc(T[0]) + '</h3><p style="margin:0 0 16px;font-size:14px;color:var(--mut,#51627f)">' + esc(T[1]) + '</p><div id="dlb"></div><button type="button" id="dlx" style="width:100%;min-height:42px;margin-top:6px;border:0;background:transparent;color:var(--mut,#51627f);font-size:14px">' + esc(T[2]) + '</button></div>';
+  document.body.appendChild(o);
+  var box = o.querySelector("#dlb");
+  items.forEach(function (it) {
+    var bt = document.createElement("button"); bt.type = "button";
+    bt.style.cssText = "width:100%;min-height:48px;margin-bottom:10px;border-radius:10px;background:var(--ac,#143a7b);color:var(--yl,#d8bb74);border:1px solid var(--ac,#143a7b);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px";
+    bt.innerHTML = "<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14'/></svg><span>" + (/\.png$/i.test(it.name) ? "PNG" : "PDF") + "</span>";
+    bt.onclick = function () { try { shareOne(it.blob, it.name) } catch (x) {} };
+    box.appendChild(bt);
+  });
+  var xb = o.querySelector("#dlx"), xt = 0;
+  xb.onclick = function () {
+    if (!xb.dataset.arm) { xb.dataset.arm = 1; var h = xb.textContent; xb.textContent = T[3]; xb.style.color = "#b00020"; xb.style.fontWeight = "700"; xt = setTimeout(function () { if (xb.isConnected) { delete xb.dataset.arm; xb.textContent = h; xb.style.color = ""; xb.style.fontWeight = "" } }, 3000); return }
+    clearTimeout(xt); o.remove();
+  };
+  return o;
+};
+
 /* ---------- splash (first visit intro / switching systems) ---------- */
 function splash(out, intro) {
   var t = T(), rtl = lang() !== "en", el = document.createElement("div");
@@ -443,7 +485,7 @@ function dlDecorate(o) {
   o.classList.add("sa-dl");
   [].forEach.call(o.querySelectorAll("#dlb button"), function (b) {
     var s = b.textContent || "";
-    var k = /pptx|powerpoint/i.test(s) ? "pptx" : /docx|word/i.test(s) ? "docx" : /pdf/i.test(s) ? "pdf" : "";
+    var k = /pptx|powerpoint/i.test(s) ? "pptx" : /docx|word/i.test(s) ? "docx" : /pdf/i.test(s) ? "pdf" : /png/i.test(s) ? "png" : "";
     if (k) { b.classList.add("sa-" + k); b.setAttribute("data-ft", k.toUpperCase()) }
   });
 }
@@ -541,6 +583,7 @@ function buyDecorate(o) {
    percentage smoothly between the real steps, and stays open between the PDF and the Word file. */
 var DLS = null, DLN = 0;
 function dlFiles() {
+  if (APP === "cv" || APP === "poster") return ["PDF"];
   var two = APP === "report" ? Array.isArray(window.__dlc) : true;
   return APP === "report" ? (two ? ["PDF", "Word"] : null) : ["PDF", "PowerPoint"];
 }
