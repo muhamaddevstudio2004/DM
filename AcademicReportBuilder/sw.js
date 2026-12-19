@@ -1,9 +1,10 @@
-/* Studio Academic — service worker (V4.7)
+/* Studio Academic — service worker (V4.8)
    Makes the app open fast and work without internet, without ever showing an old version:
    - the page itself: always asked from the server first; the saved copy is used only when the
      internet is off or very slow;
    - studio.js, studio-report/seminar/poster/cv/admin.js and .css (?v=…): kept after the first visit (a new version has a new address, so it is fetched fresh);
-   - codes.js (codes, prices, admin): always asked from the server first; the saved copy only offline;
+   - codes.js (?v=…): the saved copy of the same version opens at once and is refreshed in the background;
+     a new version (new ?v=) is asked from the server first, and an older copy is used only offline;
    - the PDF libraries and the fonts: kept after the first download;
    - everything else (Supabase, image search, AI, any upload or POST): never touched. */
 "use strict";
@@ -68,6 +69,32 @@ function swr(req, name) {
   });
 }
 
+/* codes.js: the same version opens at once from the saved copy (refreshed in the background for next time);
+   a version not saved yet comes from the server, and the last saved copy is used only when the server does not answer */
+function codesJs(req, key) {
+  return match(CORE, req).then(function (c) {
+    var net = fetch(req).then(function (r) {
+      if (okRes(r)) {
+        var a = r.clone(), b = r.clone();
+        caches.open(CORE).then(function (cache) {
+          return cache.keys().then(function (ks) {
+            var u = new URL(req.url);
+            return Promise.all(ks.map(function (k) { var x = new URL(k.url); if (x.pathname === u.pathname && x.search && x.search !== u.search) return cache.delete(k); }));
+          }).then(function () { return Promise.all([cache.put(req, a), cache.put(key, b)]); });
+        }).catch(function () {});
+      }
+      return r;
+    });
+    if (c) { net.catch(function () {}); return c; }
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      function finish(r) { if (!done) { done = true; clearTimeout(t); resolve(r); } }
+      var t = setTimeout(function () { match(CORE, key).then(function (o) { if (o) finish(o); }); }, 3500);
+      net.then(finish, function (err) { match(CORE, key).then(function (o) { if (o) finish(o); else if (!done) { done = true; clearTimeout(t); reject(err); } }); });
+    });
+  });
+}
+
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
@@ -75,12 +102,12 @@ self.addEventListener("fetch", function (e) {
   try { u = new URL(req.url); } catch (x) { return; }
   if (u.origin === self.location.origin) {
     if (req.mode === "navigate") {
-      e.respondWith(netFirst(req, CORE, new Request(u.origin + u.pathname), 4000));
+      e.respondWith(netFirst(req, CORE, new Request(u.origin + u.pathname), 2500));
       return;
     }
     var p = u.pathname;
     if (/\/studio(-report|-seminar|-poster|-cv|-admin)?\.(js|css)$/.test(p) && /[?&]v=/.test(u.search)) { e.respondWith(cacheFirst(req, CORE, true)); return; }
-    if (/\/codes\.js$/.test(p)) { e.respondWith(netFirst(req, CORE, new Request(u.origin + p), 3500)); return; }
+    if (/\/codes\.js$/.test(p)) { e.respondWith(codesJs(req, new Request(u.origin + p))); return; }
     if (/\/(manifest\.json|icon[^\/]*\.png|apple-touch-icon[^\/]*\.png)$/.test(p)) { e.respondWith(swr(req, CORE)); return; }
     return;
   }
