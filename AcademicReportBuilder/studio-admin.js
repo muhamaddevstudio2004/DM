@@ -319,8 +319,7 @@ function open(o) {
         "<p style='margin:8px 2px 0;font-size:12px;color:var(--mut)'>ماوەکە لە کاتی دروستکردنەوە دەست پێدەکات.</p>";
     }
     h += "</section>";
-    h += "<section class='card'><label class='fl'>٣. بۆ کام سیستەم؟</label><div class='qk' style='margin-top:0'>" + [["report", "ڕاپۆرت + CV"], ["seminar", "سیمینار"], ["poster", "پۆستەر"]].map(function (a) { return "<button class='chip" + (CF.apps.indexOf(a[0]) >= 0 ? " on" : "") + "' data-a='app' data-v='" + a[0] + "'>" + a[1] + "</button>" }).join("") + "</div>" +
-      "<label class='fl'>ناو (ئارەزوومەندانە)</label><input class='ti' id='tt' type='text' dir='auto' maxlength='60' placeholder='بۆ نموونە: ناوی کڕیار' value='" + X(CF.t) + "'></section>";
+    h += "<section class='card'><label class='fl'>٣. ناو (ئارەزوومەندانە)</label><input class='ti' id='tt' type='text' dir='auto' maxlength='60' placeholder='بۆ نموونە: ناوی کڕیار' value='" + X(CF.t) + "'></section>";
     h += "<div class='sum'>" + ic("keys", 20) + "<span id='sum'>" + X(sum) + "</span></div><button class='pb' data-a='mk' id='mkb'>" + ic("plus", 20) + "دروستکردنی کۆد</button>";
     return h;
   };
@@ -354,7 +353,7 @@ function open(o) {
     var dn = [c.r30 ? "ڕاپۆرت " + N(c.r30) : "", c.s30 ? "سیمینار " + N(c.s30) : "", c.p30 ? "پۆستەر " + N(c.p30) : ""].filter(Boolean).join(" · ");
     var b = "<div class='cbig k-" + s.k + "'><span class='pill'>" + X(s.t) + "</span><div class='cv mono'>" + X(fc(c.code)) + "</div>" + (nameOf(c) ? "<div class='nm'>" + X(nameOf(c)) + "</div>" : "") + "</div>" +
       "<div class='two' style='margin:10px 0'><button class='sb2' data-a='cp' data-v='" + X(c.code) + "'>" + ic("copy", 18) + "کۆپی</button><button class='sb2' data-a='wa1' data-v='" + X(c.code) + "'>" + ic("wa", 18) + "واتساپ</button></div>" +
-      "<section class='card'>" + kv("جۆر", X(kindL(c))) + kv("سیستەم", X(apps)) + kv("دروستکراوە", "<bdi>" + X(ft(c.created_at)) + "</bdi>") +
+      "<section class='card'>" + kv("جۆر", X(kindL(c))) + (["report", "seminar", "poster"].every(function (a) { return (c.apps || []).indexOf(a) >= 0 }) ? "" : kv("سیستەم", X(apps))) + kv("دروستکراوە", "<bdi>" + X(ft(c.created_at)) + "</bdi>") +
       (c.kind === "single" ? kv("بەکارهێنراوە", c.used_at ? "<bdi>" + X(ft(c.used_at)) + "</bdi>" : "نەخێر") : c.kind === "multi" ? kv("داگرتن", N(c.uses || 0) + " لە " + N(c.max_uses || 1) + " · " + N(Math.max(0, (c.max_uses || 1) - (c.uses || 0))) + " ماوە") + "<div class='br' style='margin:2px 0 8px'><i style='width:" + Math.min(100, Math.round((c.uses || 0) / (c.max_uses || 1) * 100)) + "%'></i></div>" : kv("چالاککرا", c.activated_at ? "<bdi>" + X(ft(c.activated_at)) + "</bdi>" : "")) +
       kv(s.k === "ex" ? "بەسەرچوو لە" : "تەواو دەبێت", c.expires_at ? "<bdi>" + X(ft(c.expires_at)) + "</bdi>" + (s.k === "ok" ? " · " + X(left(c.expires_at)) : "") : "") +
       (c.kind === "timed" || c.kind === "shop" ? kv("ئامێر", N(c.devices || 0) + " لە " + N(c.max_devices || 1)) : "") + kv("داگرتن (٣٠ ڕۆژ)", X(dn)) + kv("کۆی داگرتن", c.uses ? N(c.uses) : "") + kv("دوایین داگرتن", c.last_use ? X(ago(c.last_use)) : "") + "</section>" +
@@ -375,13 +374,12 @@ function open(o) {
   /* ---------- create ---------- */
   var doMake = function () {
     var b = root.getElementById("mkb"); if (!b || b.disabled) return;
-    if (!CF.apps.length) { toast(AE.apps, true); return }
     var n = Math.max(1, Math.min(50, Math.round(+CF.n) || 1)), once = CF.type === "once", multi = CF.type === "multi", tm = !once && !multi;
     var hrs = tm && CF.unit === "h" ? Math.max(1, Math.round(+CF.amt) || 1) : null, days = tm ? (hrs ? Math.ceil(hrs / 24) : Math.round(daysOf())) : 365;
     if (tm && days > 3650) { toast("ماوەکە زۆر درێژە (زۆرترین ١٠ ساڵ).", true); return }
     b.disabled = true; b.innerHTML = ic("ref", 20) + "دروستدەکرێت…";
     LS.s("sa-adm-cf", JSON.stringify({type: CF.type, unit: CF.unit, amt: CF.amt, dev: CF.dev, uses: CF.uses, apps: CF.apps}));
-    var body = {p_pw: pw, p_kind: once ? "single" : multi ? "multi" : "timed", p_apps: CF.apps.slice(), p_count: n, p_days: days, p_max_devices: tm ? Math.max(1, Math.min(50, Math.round(+CF.dev) || 1)) : 1, p_title: String(CF.t || "").trim()};
+    var body = {p_pw: pw, p_kind: once ? "single" : multi ? "multi" : "timed", p_apps: ["report", "seminar", "poster"], p_count: n, p_days: days, p_max_devices: tm ? Math.max(1, Math.min(50, Math.round(+CF.dev) || 1)) : 1, p_title: String(CF.t || "").trim()};
     if (hrs) body.p_hours = hrs;
     if (multi) body.p_max_uses = Math.max(1, Math.min(100000, Math.round(+CF.uses) || 1));
     rpc("admin_make", body).then(function (x) {
