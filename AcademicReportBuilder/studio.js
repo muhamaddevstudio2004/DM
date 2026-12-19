@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "3.7"};
+var SA = window.SA = {v: "3.8"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
@@ -145,11 +145,11 @@ function ic(n, c) { return "<svg class='sa-i" + (c ? " " + c : "") + "' viewBox=
 
 /* ---------- what each system holds right now ---------- */
 function stepOf() {
-  try { var L = (window.__wzLast && __wzLast()) || {c: "sections"}, c = innerWidth >= 760 && L.c == "dl" ? "appearance" : L.c; return {sections: 0, appearance: 1, dl: 2}[c] || 0 } catch (x) { return 0 }
+  try { var L = (window.__wzLast && __wzLast()) || {c: "sections"}, c = innerWidth >= (APP === "poster" ? 900 : 760) && L.c == "dl" ? "appearance" : L.c; return {sections: 0, appearance: 1, dl: 2}[c] || 0 } catch (x) { return 0 }
 }
 function metaNow() {
   try {
-    if (APP === "poster") return {has: typeof hasPoster === "function" ? !!hasPoster() : false, t: String((S.info && S.info.title) || "").trim(), k: -1, n: (S.sections || []).length, ts: Date.now()};
+    if (APP === "poster") return {has: typeof hasPoster === "function" ? !!hasPoster() : false, t: String((S.info && S.info.title) || "").trim(), k: stepOf(), n: (S.sections || []).length, ts: Date.now()};
     var has = typeof reportHasContent === "function" ? !!reportHasContent() : false;
     return {has: has, t: String((S.info && S.info.title) || "").trim(), k: stepOf(), n: (S.pages || []).length, ts: Date.now()};
   } catch (x) { return null }
