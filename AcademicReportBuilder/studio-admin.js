@@ -1,7 +1,7 @@
 /*! Studio Academic — Admin panel 3.0 (its own file: loaded only when the panel is opened). DevMuhamad.com
    The only admin panel. One colour, one style: Dashboard (which system is downloaded most, the last downloads, warnings),
    the codes (devices, activity, phone and note, payments), a simple "Create codes" (once, several times or for a time),
-   and Settings (payments, app errors, server status, auto-lock, password).
+   and Settings (payments, app errors, server status, security, backup, auto-lock, password).
    It talks to the same Supabase through codes.js (rpc). */
 (function () {
 "use strict";
@@ -60,7 +60,8 @@ var ICP = {
   srch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', out: '<path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   old: '<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>', up: '<path d="m6 15 6-6 6 6"/>', rst: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', shop: '<path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6"/>',
   cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', bug: '<path d="M8 2l1.9 1.9M16 2l-1.9 1.9M9 7.1V6a3 3 0 0 1 6 0v1.1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6zM12 20v-9M6.5 13H3M21 13h-3.5M6 17l-3 2M18 17l3 2M6 9 3 7M18 9l3-2"/>',
-  srv: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>', all: '<path d="M4 6h16M4 12h16M4 18h16"/>'
+  srv: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>', all: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  shield: '<path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m9 12 2 2 4-4"/>', db: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'
 };
 var ic = function (n, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICP[n] + '</svg>' };
 var SYSIC = {report: "doc", seminar: "slide", poster: "poster", cv: "cv"};
@@ -184,7 +185,7 @@ function open(o) {
   var bump = function () { clearTimeout(idle); if (pw && LOCK > 0) idle = setTimeout(close, LOCK * 6e4) };
   document.addEventListener("keydown", key);
   ["click", "input", "keydown", "touchstart"].forEach(function (n) { root.addEventListener(n, bump, true) });
-  var AE = {bad: "پاسۆردەکە هەڵەیە.", limit: "هەوڵی زۆر درا. کەمێک چاوەڕێ بکە.", net: "پەیوەندی بە ئینتەرنێتەوە نییە.", cfg: "سیستەمەکە ڕێکنەخراوە.", sql: "فایلی SQL لە Supabase جێبەجێ نەکراوە.", amount: "بڕی پارەکە دروست نییە.", apps: "لانیکەم یەک سیستەم هەڵبژێرە.", short: "پاسۆرد دەبێت لانیکەم ٦ پیت بێت.", missing: "کۆدەکە نەدۆزرایەوە."};
+  var AE = {bad: "پاسۆردەکە هەڵەیە.", limit: "هەوڵی زۆر درا. کەمێک چاوەڕێ بکە.", net: "پەیوەندی بە ئینتەرنێتەوە نییە.", cfg: "سیستەمەکە ڕێکنەخراوە.", sql: "فایلی SQL لە Supabase جێبەجێ نەکراوە.", amount: "بڕی پارەکە دروست نییە.", apps: "لانیکەم یەک سیستەم هەڵبژێرە.", short: "پاسۆرد دەبێت لانیکەم ٨ پیت بێت.", missing: "کۆدەکە نەدۆزرایەوە."};
   var aerr = function (x) { return AE[x && x.error] || (x && x.error) || AE.net };
   var copy = function (t) {
     return (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { return true }, function () {
@@ -353,9 +354,11 @@ function open(o) {
     var ks = kaState();
     return (ks ? "<section class='card'><div class='stt q-" + ks.k + "'><i></i><div><b>" + X(ks.t) + "</b><small>" + (KA.last ? "دوایین پشکنین: " + X(ago(KA.last)) + " · " : "") + N(KA.runs_7d || 0) + " پشکنین لە ٧ ڕۆژدا</small></div>" + ic("srv", 20) + "</div></section>" : "") +
       "<section class='card'><div class='ch'><h4>داخستنی خۆکار</h4><small>کاتێک دەستت لێ نادەیت</small></div><div class='seg'>" + [[0, "هەرگیز"], [5, "٥ خولەک"], [15, "١٥ خولەک"], [30, "٣٠ خولەک"]].map(function (v) { return "<button class='" + (LOCK === v[0] ? "on" : "") + "' data-a='lock' data-v='" + v[0] + "'>" + v[1] + "</button>" }).join("") + "</div></section>" +
-      "<section class='card'><div class='ch'><h4>گۆڕینی پاسۆرد</h4></div><div class='pw'><input id='npw' type='password' dir='ltr' autocomplete='new-password' placeholder='پاسۆردی نوێ (لانیکەم ٦ پیت)' style='text-align:center'></div><button class='sb2' style='margin-top:10px' data-a='spw'>" + ic("lock", 18) + "گۆڕین</button></section>" +
+      "<section class='card'><div class='ch'><h4>گۆڕینی پاسۆرد</h4></div><div class='pw'><input id='npw' type='password' dir='ltr' autocomplete='new-password' placeholder='پاسۆردی نوێ (لانیکەم ٨ پیت)' style='text-align:center'></div><button class='sb2' style='margin-top:10px' data-a='spw'>" + ic("lock", 18) + "گۆڕین</button></section>" +
       "<div class='st'><button class='srow' data-a='pays'><i>" + ic("cash", 20) + "</i><div><b>پارەدانەکان</b><small>" + (REV && REV.month ? "ئەم مانگە: " + X(sumTxtM(REV.month)) : "هەموو پارەدانە تۆمارکراوەکان") + "</small></div>" + ic("back", 18) + "</button>" +
       "<button class='srow' data-a='errs'><i>" + ic("bug", 20) + "</i><div><b>هەڵەکانی بەرنامە</b><small>" + (ERR ? (ERR.length ? "دوایین: " + X(ago(ERR[0].at)) : "هیچ هەڵەیەک نییە ✓") : "…") + "</small></div>" + (ERR && ERR.length ? "<span class='cnt'>" + N(ERR.length) + "</span>" : "") + ic("back", 18) + "</button>" +
+      "<button class='srow' data-a='sec'><i>" + ic("shield", 20) + "</i><div><b>سەلامەتی</b><small>هەوڵە هەڵەکانی چوونەژوورەوە و پاراستن</small></div>" + ic("back", 18) + "</button>" +
+      "<button class='srow' data-a='bk'><i>" + ic("db", 20) + "</i><div><b>داگرتنی باکئەپ</b><small>" + (LS.g("adm-bk", "") ? "دوایین باکئەپ: " + X(ago(new Date(+LS.g("adm-bk", "")).toISOString())) : "هەموو کۆد، ئامێر و پارەدانەکان وەک فایل") + "</small></div>" + ic("back", 18) + "</button>" +
       "<button class='srow' data-a='out'><i>" + ic("out", 20) + "</i><div><b>دەرچوون</b><small>پەنێلەکە دادەخرێت</small></div>" + ic("back", 18) + "</button></div>";
   };
   var render = function () {
@@ -472,6 +475,41 @@ function open(o) {
       "</div><div class='two' style='margin-top:12px'><button class='sb2' data-a='cpea'>" + ic("copy", 18) + "کۆپی هەمووی</button><button class='sb2 dg' data-a='errclr'>" + ic("trash", 18) + "سڕینەوە</button></div>" : "<div class='empty'>هیچ هەڵەیەک تۆمار نەکراوە ✓</div>"));
     return s;
   };
+  var secSheet = function () {
+    var s = sheet("سەلامەتی", "<div id='scb'><div class='ld'>بار دەکرێت…</div></div>");
+    rpc("admin_security", {p_pw: pw}).then(function (x) {
+      var el = s.querySelector("#scb"); if (!el) return;
+      if (!x || !x.ok) { el.innerHTML = "<div class='empty'>" + X(aerr(x)) + "</div>"; return }
+      var f24 = +x.fails24 || 0, f1 = +x.fails1h || 0, weak = x.pw_cost != null && +x.pw_cost < 10, top = Array.isArray(x.top) ? x.top : [];
+      var k = f1 >= 20 ? "bad" : f24 > 0 || weak ? "wn" : "ok";
+      var t = f1 >= 20 ? "هەوڵی زۆر بۆ چوونەژوورەوە لەم کاتژمێرەدا" : f24 > 0 ? N(f24) + " هەوڵی هەڵە لە ٢٤ کاتژمێردا" : "هیچ هەوڵێکی هەڵە نییە ✓";
+      var row = function (icn, b, sm) { return "<div class='dv'><i>" + ic(icn, 18) + "</i><div><b>" + b + "</b>" + (sm ? "<small>" + sm + "</small>" : "") + "</div></div>" };
+      el.innerHTML = "<section class='card'><div class='stt q-" + k + "'><i></i><div><b>" + X(t) + "</b><small>" + (x.last ? "دوایین هەوڵی هەڵە: " + X(ago(x.last)) : "تا ئێستا هیچ هەوڵێکی هەڵە تۆمار نەکراوە") + "</small></div>" + ic("shield", 20) + "</div></section>" +
+        "<div class='mt sec'><div><span>پاسۆردی هەڵە</span><b>" + N(f24) + "</b></div><div><span>ژمارەی IP</span><b>" + N(+x.ips24 || 0) + "</b></div><div><span>کۆدی هەڵە</span><b>" + N(+x.codes24 || 0) + "</b></div></div>" +
+        (top.length ? "<section class='card sec'><div class='ch'><h4>ئەو IP یانەی هەوڵیان دا</h4><small>٢٤ کاتژمێر</small></div>" + top.map(function (z) { return row("warn", "<span dir='ltr'>" + X(z.ip) + "</span>", N(+z.n || 0) + " هەوڵ · " + X(ago(z.last))) }).join("") + "</section>" : "") +
+        (weak ? "<button class='al' style='margin-top:10px' data-a='pwgo'><i>" + ic("lock", 19) + "</i><div><b>پاسۆردەکەت نوێ بکەرەوە</b><small>پاسۆردێکی نوێ (لانیکەم ٨ پیت) بە پاراستنی بەهێزتر هەڵدەگیرێت</small></div>" + ic("back", 18) + "</button>" : "") +
+        "<section class='card sec'><div class='ch'><h4>پاراستنەکان</h4></div>" +
+        row("lock", "٦ هەوڵ لە ١٠ خولەکدا", "بۆ هەر IP یەک، پاشان دادەخرێت") +
+        row("lock", "٢٠ هەوڵ لە ڕۆژێکدا", "بۆ هەر IP یەک") +
+        row("shield", "٦٠ هەوڵ لە کاتژمێرێکدا", "بۆ هەموو IP یەکان پێکەوە · ئێستا " + N(f1) + "/" + N(+x.cap1h || 60)) +
+        row("keys", "پاسۆرد بە bcrypt پارێزراوە", x.pw_cost != null ? "بەهێزی: " + N(+x.pw_cost) + (weak ? " (پێشنیار: ١٠)" : " ✓") : "") +
+        row("db", "داتابەیس داخراوە", "تەنها لە ڕێگەی فەنکشنە پارێزراوەکانەوە") + "</section>";
+    }, function () { var el = s.querySelector("#scb"); if (el) el.innerHTML = "<div class='empty'>" + X(AE.net) + "</div>" });
+  };
+  var bkBusy = false;
+  var doBackup = function () {
+    if (bkBusy) return; bkBusy = true; toast("باکئەپ ئامادە دەکرێت…");
+    rpc("admin_backup", {p_pw: pw}).then(function (x) {
+      bkBusy = false;
+      if (!x || !x.ok) { toast(aerr(x), true); return }
+      var d = new Date(), p2 = function (n) { return (n < 10 ? "0" : "") + n };
+      var name = "studio-academic-backup-" + d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + "-" + p2(d.getHours()) + p2(d.getMinutes()) + ".json";
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(x, null, 1)], {type: "application/json"})); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href) }, 60000);
+      LS.s("adm-bk", String(Date.now())); render.keep = true; render();
+      toast("باکئەپ داگیرا ✓ · " + N((x.codes || []).length) + " کۆد");
+    }, function () { bkBusy = false; toast(AE.net, true) });
+  };
   var errTxt = function (e) { return [e.msg, e.src, e.stack, "app: " + (e.app || "") + " v" + (e.ver || ""), "device: " + (e.device || ""), "at: " + ft(e.at)].filter(Boolean).join("\n") };
   var sure = function (title, label, run, note) {
     var s = sheet(title, "<p style='margin:0 2px 14px;color:var(--mut);font-size:13.5px'>" + X(note || "ئەم کردارە ناگەڕێتەوە.") + "</p><div class='two'><button class='pb' style='background:var(--bad);box-shadow:none' data-a='yes'>" + X(label) + "</button><button class='sb2' data-a='shx'>پاشگەزبوونەوە</button></div>");
@@ -545,6 +583,9 @@ function open(o) {
       case "pdel": withCode(function (l) { sure("ئەم پارەدانە بسڕدرێتەوە؟", "سڕینەوە", function () { rpc("admin_pay_delete", {p_pw: pw, p_id: +v}).then(function (x) { PAY = null; delete DET[l]; return after(x, "سڕایەوە ✓") }).then(function (k) { if (k) codeSheet(l) }) }, "ماوەی کۆدەکە کەم ناکرێتەوە؛ ئەگەر پێویست بوو بە «−١ ڕۆژ» کەمی بکەرەوە.") }); break;
       case "pays": paysSheet(); break;
       case "errs": errSheet(); break;
+      case "sec": secSheet(); break;
+      case "bk": doBackup(); break;
+      case "pwgo": { var s3 = b.closest(".sh"); if (s3) s3.remove(); tab = "set"; render(); var n3 = root.getElementById("npw"); if (n3) { n3.focus(); n3.scrollIntoView({block: "center"}) } break }
       case "cpe": { var e1 = (ERR || [])[+v]; if (e1) doCopy(errTxt(e1), "هەڵەکە کۆپی کرا ✓"); break }
       case "cpea": if (ERR && ERR.length) doCopy(ERR.map(errTxt).join("\n\n———\n\n"), N(ERR.length) + " هەڵە کۆپی کرا ✓"); break;
       case "errclr": { var se = b.closest(".sh"); sure("هەموو هەڵەکان بسڕدرێنەوە؟", "سڕینەوە", function () { rpc("admin_errors_clear", {p_pw: pw}).then(function (x) { if (x && x.ok) { if (se) se.remove(); ERR = []; render.keep = true; render(); toast("سڕانەوە ✓") } else toast(aerr(x), true) }) }); break }
@@ -558,7 +599,7 @@ function open(o) {
         s.querySelector("[data-a=rnok]").addEventListener("click", function (e2) { e2.stopPropagation(); var t = inp.value.trim(); s.remove(); rpc("admin_set_title", {p_pw: pw, p_code: l, p_group: "", p_title: t}).then(function (x) { return after(x, "هەڵگیرا ✓") }).then(function (k) { if (k) codeSheet(l) }) });
       }); break;
       case "lock": LOCK = +v; LS.s("adm-lock", String(LOCK)); bump(); render(); toast("هەڵگیرا ✓"); break;
-      case "spw": { var np = root.getElementById("npw"), val = np ? np.value : ""; if (val.length < 6) { toast(AE.short, true); break } rpc("admin_set_password", {p_pw: pw, p_new: val}).then(function (x) { if (x && x.ok) { pw = val; np.value = ""; toast("پاسۆرد گۆڕدرا ✓") } else toast(aerr(x), true) }); break }
+      case "spw": { var np = root.getElementById("npw"), val = np ? np.value : ""; if (val.length < 8) { toast(AE.short, true); break } rpc("admin_set_password", {p_pw: pw, p_new: val}).then(function (x) { if (x && x.ok) { pw = val; np.value = ""; toast("پاسۆرد گۆڕدرا ✓") } else toast(aerr(x), true) }); break }
       case "out": pw = ""; close(); break;
       case "eye": { var pi = root.getElementById("pw"); if (pi) pi.type = pi.type === "password" ? "text" : "password"; break }
     }
@@ -582,5 +623,5 @@ function open(o) {
   };
   render();
 }
-window.SA_ADMIN = {open: open, v: "3.0"};
+window.SA_ADMIN = {open: open, v: "3.1"};
 })();
