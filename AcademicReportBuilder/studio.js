@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "4.6"};
+var SA = window.SA = {v: "4.7"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
@@ -369,6 +369,7 @@ function render() {
   var code = !!(window.ACodes && ACodes.shopActive && !ACodes.shopActive());
   var LN = [["en", "English", "EN"], ["ckb", "کوردی", "کو"], ["ar", "العربية", "ع"]], cur = LN.filter(function (x) { return x[0] === L })[0] || LN[0];
   var badge = ""; try { badge = window.ACodes && ACodes.homeBadge ? ACodes.homeBadge() : "" } catch (x) {}
+  var mu = ""; try { mu = window.ACodes && ACodes.multiCard ? ACodes.multiCard() : "" } catch (x) {}
   if (!render.n) { render.n = 1; home.classList.add("sa-anim"); setTimeout(function () { home.classList.remove("sa-anim") }, 1400) }
   home.dir = L === "en" ? "ltr" : "rtl"; home.lang = L === "ckb" ? "ckb" : L;
   home.innerHTML =
@@ -377,7 +378,7 @@ function render() {
         "<span class='sa-lang'><button type='button' class='sa-pill' data-sa='lang' aria-haspopup='true' aria-expanded='" + langOpen + "' aria-label='" + esc(t.lang) + "'>" + ic("globe") + "<span>" + cur[2] + "</span></button>" +
           "<span class='sa-menu' role='group' aria-label='" + esc(t.lang) + "'" + (langOpen ? "" : " hidden") + "><small class='sa-mh'>" + esc(t.lang) + "</small>" + LN.map(function (x) { return "<button type='button' data-sa='ui:" + x[0] + "' class='" + (x[0] === L ? "on" : "") + "'><span class='sa-lb'>" + x[2] + "</span><span class='sa-ln'>" + x[1] + "</span>" + (x[0] === L ? ic("check") : "") + "</button>" }).join("") + "</span></span>" +
         "<button type='button' class='sa-pill sa-q' data-sa='help' aria-label='" + esc(t.help) + "' title='" + esc(t.help) + "'>" + ic("help") + "</button></div>" +
-      "<div class='sa-hi'><small>" + esc(greet) + "</small><h1>" + esc(t.hi) + "</h1><p>" + esc(t.sub) + "</p></div>" +
+      "<div class='sa-hi'><small>" + esc(greet) + "</small><h1>" + esc(t.hi) + "</h1><p>" + esc(t.sub) + "</p></div>" + mu +
     "</div></header>" +
     "<main class='sa-in sa-body'>" +
       "<section class='sa-create'><h2>" + ic("plus") + esc(t.create) + "</h2><div class='sa-tiles'>" + tile("report") + tile("seminar") + tile("poster") + tile("cv") + "</div></section>" +
