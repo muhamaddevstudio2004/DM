@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "5.2"};
+var SA = window.SA = {v: "5.3"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
