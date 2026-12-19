@@ -1,7 +1,8 @@
-/*! Studio Academic — Admin panel 2.0 (its own file: loaded only when the panel is opened). DevMuhamad.com
-   One colour, one style. Dashboard (which system is downloaded most, the last downloads), the codes, and a simple
-   "Create codes": how many, then either "once" or "for a time" (hours, days, months or years).
-   It talks to the same Supabase through codes.js (ACodes.rpc); the old panel stays reachable from Settings. */
+/*! Studio Academic — Admin panel 3.0 (its own file: loaded only when the panel is opened). DevMuhamad.com
+   The only admin panel. One colour, one style: Dashboard (which system is downloaded most, the last downloads, warnings),
+   the codes (devices, activity, phone and note, payments), a simple "Create codes" (once, several times or for a time),
+   and Settings (payments, app errors, server status, auto-lock, password).
+   It talks to the same Supabase through codes.js (rpc). */
 (function () {
 "use strict";
 if (window.SA_ADMIN) return;
@@ -57,7 +58,9 @@ var ICP = {
   pause: '<path d="M8 5v14M16 5v14"/>', play: '<path d="M7 5v14l12-7z"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', once: '<path d="M20 6 9 17l-5-5"/>',
   srch: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', out: '<path d="M15 4h4v16h-4M10 17l5-5-5-5M15 12H3"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-  old: '<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>', up: '<path d="m6 15 6-6 6 6"/>', rst: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', shop: '<path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6"/>'
+  old: '<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>', up: '<path d="m6 15 6-6 6 6"/>', rst: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', shop: '<path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M9 20v-6h6v6"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', bug: '<path d="M8 2l1.9 1.9M16 2l-1.9 1.9M9 7.1V6a3 3 0 0 1 6 0v1.1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6zM12 20v-9M6.5 13H3M21 13h-3.5M6 17l-3 2M18 17l3 2M6 9 3 7M18 9l3-2"/>',
+  srv: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>', all: '<path d="M4 6h16M4 12h16M4 18h16"/>'
 };
 var ic = function (n, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICP[n] + '</svg>' };
 var SYSIC = {report: "doc", seminar: "slide", poster: "poster", cv: "cv"};
@@ -144,21 +147,34 @@ var CSS = ':host{all:initial}\n' +
 '.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--acs)}.seg button{flex:1;min-height:40px;border-radius:11px;font-weight:800;font-size:13px;color:var(--ac)}.seg button.on{background:var(--ac);color:#fff}\n' +
 '.chart{display:flex;align-items:flex-end;gap:3px;height:120px;direction:ltr;padding-top:8px}.chart div{flex:1;display:flex;flex-direction:column-reverse;gap:1px;height:100%}.chart i{display:block;border-radius:3px;min-height:0}\n' +
 '.lgd{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mut);margin-top:10px}.lgd span{display:inline-flex;align-items:center;gap:5px}.lgd i{width:10px;height:10px;border-radius:3px;display:inline-block}\n' +
-'.cax{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px;direction:ltr}\n';
+'.cax{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px;direction:ltr}\n' +
+/* warnings, details, payments, errors */
+'.al{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:18px;background:var(--wnb);border:1px solid #f3d9b1;color:var(--wn);text-align:right}.al.bad{background:var(--badb);border-color:#f3c7c7;color:var(--bad)}.al i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.7);font-style:normal}.al div{flex:1;min-width:0}.al b{display:block;font-size:14px;font-weight:800}.al small{display:block;font-size:12px;opacity:.85}\n' +
+'.sec{margin-top:10px}.sec .ch{margin-bottom:8px}.dv{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.dv:last-child{border:0}.dv i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--acs);color:var(--ac);font-style:normal}.dv div{flex:1;min-width:0}.dv b{display:block;font-size:13.5px;font-weight:800}.dv small{display:block;font-size:11.5px;color:var(--mut)}\n' +
+'.on1{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-inline-start:6px;vertical-align:1px}\n' +
+'.mini{display:flex;align-items:center;gap:6px}.mini button{width:36px;height:36px;border-radius:11px;background:var(--acs);color:var(--ac);font-size:18px;font-weight:800}.mini b{min-width:54px;text-align:center;font-size:14px}\n' +
+'.xbtn{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--bad);background:var(--badb)}\n' +
+'.ld{color:var(--mut);font-size:13px;text-align:center;padding:12px}\n' +
+'.ta{width:100%;min-height:90px;border:1.5px solid var(--bd);border-radius:16px;padding:12px 14px;font:inherit;font-size:15px;outline:0;background:var(--card);resize:vertical}.ta:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}\n' +
+'.mt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mt div{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;text-align:right}.mt span{display:block;font-size:12px;color:var(--mut);font-weight:700}.mt b{display:block;font-size:15px;font-weight:900;margin-top:2px;line-height:1.35}\n' +
+'.bars{display:flex;align-items:flex-end;gap:8px;height:90px;direction:ltr;margin-top:10px}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}.bars i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--ac2),var(--ac));min-height:3px}.bars i.t{background:linear-gradient(180deg,#e7c877,var(--g))}.bars small{font-size:10.5px;color:var(--mut)}\n' +
+'.erx{display:block;width:100%;text-align:right;padding:11px 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd)}.erx b{display:block;font-size:13px;font-weight:800;color:var(--bad);direction:ltr;text-align:left;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.erx small{display:block;font-size:11.5px;color:var(--mut);margin-top:4px}\n' +
+'.stt{display:flex;align-items:center;gap:12px}.stt i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 5px var(--okb)}.stt.q-bad i{background:var(--bad);box-shadow:0 0 0 5px var(--badb)}.stt.q-wn i{background:var(--wn);box-shadow:0 0 0 5px var(--wnb)}.stt div{flex:1}.stt b{display:block;font-size:14.5px}.stt small{display:block;font-size:12px;color:var(--mut)}\n' +
+'.cnt{flex:none;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}\n';
 /* one colour: the systems are told apart by shades of it */
 var SHADE = {report: "#1e3a8a", seminar: "#3b5bdb", poster: "#7c95e8", cv: "#d6b25e"};
 
 function open(o) {
   o = o || {};
   if (document.getElementById("sa-admin")) return;
-  var rpc = o.rpc, classic = o.classic;
+  var rpc = o.rpc;
   var host = document.createElement("div"); host.id = "sa-admin";
   var root = host.attachShadow ? host.attachShadow({mode: "open"}) : host;
   root.innerHTML = "<style>" + CSS + "</style><div id='w'><div class='app' id='app'></div><div class='toast' id='toast'></div></div>";
   document.body.appendChild(host);
   try { document.documentElement.classList.add("ov-lock") } catch (x) {}
   var W = root.getElementById("w"), A = root.getElementById("app"), TO = root.getElementById("toast");
-  var pw = "", R = [], REV = null, DAILY = null, LOG = [], tab = "dash", q = "", flt = "all", lim = 40, busy = false, upd = null, made = null, tk = 0, idle = 0, toT = 0;
+  var pw = "", R = [], REV = null, DAILY = null, LOG = [], ERR = null, KA = null, PAY = null, DET = {}, tab = "dash", q = "", flt = "all", lim = 40, busy = false, upd = null, made = null, tk = 0, idle = 0, toT = 0;
   var CF = {n: 1, type: "once", amt: 1, unit: "d", dev: 1, uses: 10, apps: ["report", "seminar", "poster"], t: ""};
   try { var sv = JSON.parse(LS.g("sa-adm-cf", "null")); if (sv && typeof sv === "object") { ["type", "unit"].forEach(function (k) { if (typeof sv[k] === "string") CF[k] = sv[k] }); ["amt", "dev", "uses"].forEach(function (k) { if (+sv[k] > 0) CF[k] = +sv[k] }); if (Array.isArray(sv.apps) && sv.apps.length) CF.apps = sv.apps.filter(function (a) { return AN[a] && a !== "cv" }) } } catch (x) {}
   var LOCK = +LS.g("adm-lock", "5");
@@ -168,7 +184,7 @@ function open(o) {
   var bump = function () { clearTimeout(idle); if (pw && LOCK > 0) idle = setTimeout(close, LOCK * 6e4) };
   document.addEventListener("keydown", key);
   ["click", "input", "keydown", "touchstart"].forEach(function (n) { root.addEventListener(n, bump, true) });
-  var AE = {bad: "پاسۆردەکە هەڵەیە.", limit: "هەوڵی زۆر درا. کەمێک چاوەڕێ بکە.", net: "پەیوەندی بە ئینتەرنێتەوە نییە.", cfg: "سیستەمەکە ڕێکنەخراوە.", sql: "فایلی SQL لە Supabase جێبەجێ نەکراوە.", apps: "لانیکەم یەک سیستەم هەڵبژێرە.", short: "پاسۆرد دەبێت لانیکەم ٦ پیت بێت.", missing: "کۆدەکە نەدۆزرایەوە."};
+  var AE = {bad: "پاسۆردەکە هەڵەیە.", limit: "هەوڵی زۆر درا. کەمێک چاوەڕێ بکە.", net: "پەیوەندی بە ئینتەرنێتەوە نییە.", cfg: "سیستەمەکە ڕێکنەخراوە.", sql: "فایلی SQL لە Supabase جێبەجێ نەکراوە.", amount: "بڕی پارەکە دروست نییە.", apps: "لانیکەم یەک سیستەم هەڵبژێرە.", short: "پاسۆرد دەبێت لانیکەم ٦ پیت بێت.", missing: "کۆدەکە نەدۆزرایەوە."};
   var aerr = function (x) { return AE[x && x.error] || (x && x.error) || AE.net };
   var copy = function (t) {
     return (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { return true }, function () {
@@ -181,7 +197,10 @@ function open(o) {
     var how = c ? (c.kind === "single" ? "بۆ یەکجار داگرتن" : c.kind === "multi" ? "بۆ " + N(c.max_uses || 1) + " جار داگرتن" : c.kind === "timed" ? "بۆ ماوەی " + (c.hours ? N(c.hours) + " کاتژمێر" : dur(c.days)) + (c.expires_at ? " (تا " + ft(c.expires_at) + ")" : "") : "پەراوگە") : "";
     return "سڵاو 👋\nکۆدی داگرتنی ستۆدیۆی ئەکادیمی:\n" + codes.map(fc).join("\n") + (how ? "\n" + how : "") + "\n\n" + site;
   };
-  var wa = function (t) { try { window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank") } catch (x) {} };
+  var waNum = function (p) { var d = String(p || "").replace(/[^0-9]/g, ""); if (d.indexOf("00") === 0) d = d.slice(2); if (d.charAt(0) === "0") d = "964" + d.slice(1); return d.length >= 10 && d.length <= 15 ? d : "" };
+  var wa = function (t, ph) { try { window.open("https://wa.me/" + waNum(ph) + "?text=" + encodeURIComponent(t), "_blank") } catch (x) {} };
+  var mon = function (a, cur) { return N(Number(a || 0).toLocaleString("en-US")) + (cur === "USD" ? " $" : " دینار") };
+  var sumTxtM = function (o) { if (!o || typeof o !== "object") return N(0); var k = Object.keys(o).filter(function (c) { return +o[c] }); return k.length ? k.map(function (c) { return mon(o[c], c) }).join(" · ") : N(0) };
 
   /* ---------- data ---------- */
   var dlOnly = function (l) { return l && l.ok && Array.isArray(l.items) ? l.items.filter(function (e) { return !e.action || e.action === "download" }) : [] };
@@ -189,9 +208,13 @@ function open(o) {
     return rpc("admin_list", {p_pw: pw}).then(function (x) {
       if (!x || !x.ok) { toast(aerr(x), true); return false }
       R = x.items || []; REV = x.rev || null; DAILY = Array.isArray(x.daily) ? x.daily : null;
-      return rpc("admin_log", {p_pw: pw}).then(function (l) { LOG = dlOnly(l); upd = new Date(); return true });
+      return Promise.all([rpc("admin_log", {p_pw: pw}).then(function (l) { LOG = dlOnly(l) }), loadErr(), loadKA()]).then(function () { upd = new Date(); return true });
     });
   };
+  var loadErr = function () { return rpc("admin_errors", {p_pw: pw}).then(function (x) { ERR = x && x.ok && Array.isArray(x.items) ? x.items.filter(function (e) { return !(e && e.msg === "ping" && e.src === "check") }) : null }, function () {}) };
+  var loadKA = function () { return rpc("keepalive_status", {p_pw: pw}).then(function (x) { KA = x && x.ok ? x : null }, function () {}) };
+  var loadPay = function () { return rpc("admin_payments", {p_pw: pw}).then(function (x) { PAY = x && x.ok ? x : {err: aerr(x)} }, function () { PAY = {err: AE.net} }) };
+  var kaState = function () { if (!KA) return null; var h = KA.hours; if (h == null) return {k: "bad", t: "سێرڤەر هێشتا هیچ پشکنینێکی نییە"}; if (h > 48) return {k: "bad", t: "سێرڤەر " + N(h) + " کاتژمێرە نەپشکنراوە"}; if (h > 30) return {k: "wn", t: "دوایین پشکنین " + N(h) + " کاتژمێر لەمەوبەر"}; return {k: "ok", t: "سێرڤەر باشە"} };
   var refresh = function () {
     if (busy) return; busy = true; var b = root.getElementById("rf"); if (b) b.classList.add("sp");
     load().then(function () { busy = false; render() }, function () { busy = false; render(); toast(AE.net, true) });
@@ -245,7 +268,10 @@ function open(o) {
     var soon = R.filter(function (c) { var s = st(c); return s.k === "ok" && s.soon && c.kind !== "single" }).length;
     var used30 = R.filter(function (c) { return c.kind === "single" && c.used_at && Date.now() - new Date(c.used_at) < 30 * 864e5 }).length;
     var money = REV && REV.month ? Object.keys(REV.month).map(function (k) { return N(Number(REV.month[k]).toLocaleString("en-US")) + " " + (k === "IQD" ? "دینار" : k) }).join(" · ") : "";
-    var h = "<section class='card hero'><div class='hl'>دابەزاندن لە ٣٠ ڕۆژی ڕابردوو</div><div class='big'>" + N(S.total) + "</div><div class='hs'>ئەمڕۆ: " + N(S.today) + (upd ? " · نوێکرایەوە " + X(ago(upd)) : "") + "</div>" +
+    var h = "", ks = kaState();
+    if (ERR && ERR.length) h += "<button class='al bad' data-a='errs'><i>" + ic("bug", 19) + "</i><div><b>" + N(ERR.length) + " هەڵە لە بەرنامەکە تۆمارکراوە</b><small>دوایین: " + X(ago(ERR[0].at)) + " · دەست لێ بدە بۆ بینین</small></div>" + ic("back", 18) + "</button>";
+    if (ks && ks.k !== "ok") h += "<button class='al" + (ks.k === "bad" ? " bad" : "") + "' data-a='tab' data-v='set'><i>" + ic("srv", 19) + "</i><div><b>" + X(ks.t) + "</b><small>بۆ وردەکاری بڕۆ ڕێکخستن</small></div>" + ic("back", 18) + "</button>";
+    h += "<section class='card hero'><div class='hl'>دابەزاندن لە ٣٠ ڕۆژی ڕابردوو</div><div class='big'>" + N(S.total) + "</div><div class='hs'>ئەمڕۆ: " + N(S.today) + (upd ? " · نوێکرایەوە " + X(ago(upd)) : "") + "</div>" +
       (S.days.length ? "<div class='spark'>" + S.days.map(function (z, i) { return "<i" + (i === S.days.length - 1 ? " class='t'" : "") + " style='height:" + Math.max(4, Math.round(z.t / dm * 100)) + "%' title='" + X(fd(z.d)) + ": " + z.t + "'></i>" }).join("") + "</div>" : "") + "</section>";
     h += "<section class='card'><div class='ch'><h4>کام سیستەم زیاتر داگیراوە؟</h4><button class='lnk' data-a='last' data-v='all'>دوایین ١٠</button></div><div class='sl'>" +
       rank.map(function (a, i) {
@@ -271,7 +297,7 @@ function open(o) {
     var s = st(c);
     if (flt === "once" && c.kind !== "single") return false; if (flt === "multi" && c.kind !== "multi") return false; if (flt === "time" && c.kind !== "timed") return false; if (flt === "shop" && c.kind !== "shop") return false;
     if (["ok", "us", "ex", "pa"].indexOf(flt) >= 0 && s.k !== flt) return false;
-    if (q) { var t = (String(c.code) + " " + fc(c.code) + " " + nameOf(c)).toLowerCase(); if (t.indexOf(q.toLowerCase().replace(/\s+/g, "")) < 0 && t.indexOf(q.toLowerCase()) < 0) return false }
+    if (q) { var t = (String(c.code) + " " + fc(c.code) + " " + nameOf(c) + " " + (c.phone || "") + " " + (c.note || "")).toLowerCase(); if (t.indexOf(q.toLowerCase().replace(/\s+/g, "")) < 0 && t.indexOf(q.toLowerCase()) < 0) return false }
     return true;
   };
   var codes = function () {
@@ -324,9 +350,12 @@ function open(o) {
     return h;
   };
   var settings = function () {
-    return "<section class='card'><div class='ch'><h4>داخستنی خۆکار</h4><small>کاتێک دەستت لێ نادەیت</small></div><div class='seg'>" + [[0, "هەرگیز"], [5, "٥ خولەک"], [15, "١٥ خولەک"], [30, "٣٠ خولەک"]].map(function (v) { return "<button class='" + (LOCK === v[0] ? "on" : "") + "' data-a='lock' data-v='" + v[0] + "'>" + v[1] + "</button>" }).join("") + "</div></section>" +
+    var ks = kaState();
+    return (ks ? "<section class='card'><div class='stt q-" + ks.k + "'><i></i><div><b>" + X(ks.t) + "</b><small>" + (KA.last ? "دوایین پشکنین: " + X(ago(KA.last)) + " · " : "") + N(KA.runs_7d || 0) + " پشکنین لە ٧ ڕۆژدا</small></div>" + ic("srv", 20) + "</div></section>" : "") +
+      "<section class='card'><div class='ch'><h4>داخستنی خۆکار</h4><small>کاتێک دەستت لێ نادەیت</small></div><div class='seg'>" + [[0, "هەرگیز"], [5, "٥ خولەک"], [15, "١٥ خولەک"], [30, "٣٠ خولەک"]].map(function (v) { return "<button class='" + (LOCK === v[0] ? "on" : "") + "' data-a='lock' data-v='" + v[0] + "'>" + v[1] + "</button>" }).join("") + "</div></section>" +
       "<section class='card'><div class='ch'><h4>گۆڕینی پاسۆرد</h4></div><div class='pw'><input id='npw' type='password' dir='ltr' autocomplete='new-password' placeholder='پاسۆردی نوێ (لانیکەم ٦ پیت)' style='text-align:center'></div><button class='sb2' style='margin-top:10px' data-a='spw'>" + ic("lock", 18) + "گۆڕین</button></section>" +
-      "<div class='st'><button class='srow' data-a='classic'><i>" + ic("old", 20) + "</i><div><b>پەنێلی کۆن</b><small>پارەدان، نوێکردنەوەی پەراوگەکان، پشکنینی سیستەم و هەڵەکان</small></div>" + ic("back", 18) + "</button>" +
+      "<div class='st'><button class='srow' data-a='pays'><i>" + ic("cash", 20) + "</i><div><b>پارەدانەکان</b><small>" + (REV && REV.month ? "ئەم مانگە: " + X(sumTxtM(REV.month)) : "هەموو پارەدانە تۆمارکراوەکان") + "</small></div>" + ic("back", 18) + "</button>" +
+      "<button class='srow' data-a='errs'><i>" + ic("bug", 20) + "</i><div><b>هەڵەکانی بەرنامە</b><small>" + (ERR ? (ERR.length ? "دوایین: " + X(ago(ERR[0].at)) : "هیچ هەڵەیەک نییە ✓") : "…") + "</small></div>" + (ERR && ERR.length ? "<span class='cnt'>" + N(ERR.length) + "</span>" : "") + ic("back", 18) + "</button>" +
       "<button class='srow' data-a='out'><i>" + ic("out", 20) + "</i><div><b>دەرچوون</b><small>پەنێلەکە دادەخرێت</small></div>" + ic("back", 18) + "</button></div>";
   };
   var render = function () {
@@ -346,26 +375,106 @@ function open(o) {
     var L = LOG.filter(function (ev) { return a === "all" || sysOf(ev) === a }).slice(0, 10);
     sheet(a === "all" ? "دوایین ١٠ داگرتن" : "دوایین ١٠ داگرتنی " + AN[a], L.length ? "<div class='ev'>" + L.map(evRow).join("") + "</div>" : "<div class='empty'>هێشتا هیچ داگرتنێک نییە.</div>");
   };
+  var tmd = function (c) { return c.kind === "timed" || c.kind === "shop" };
   var codeSheet = function (l) {
     var c = byCode(l); if (!c) { toast("ئەم کۆدە نەدۆزرایەوە", true); return }
-    var s = st(c), apps = (c.apps || []).map(function (a) { return a === "report" ? "ڕاپۆرت + CV" : AN[a] || a }).join("، ");
+    var s = st(c), allA = ["report", "seminar", "poster"].every(function (a) { return (c.apps || []).indexOf(a) >= 0 });
+    var apps = (c.apps || []).map(function (a) { return a === "report" ? "ڕاپۆرت + CV" : AN[a] || a }).join("، ");
     var kv = function (k, v) { return v ? "<div class='kv'><span>" + k + "</span><b>" + v + "</b></div>" : "" };
     var dn = [c.r30 ? "ڕاپۆرت " + N(c.r30) : "", c.s30 ? "سیمینار " + N(c.s30) : "", c.p30 ? "پۆستەر " + N(c.p30) : ""].filter(Boolean).join(" · ");
     var b = "<div class='cbig k-" + s.k + "'><span class='pill'>" + X(s.t) + "</span><div class='cv mono'>" + X(fc(c.code)) + "</div>" + (nameOf(c) ? "<div class='nm'>" + X(nameOf(c)) + "</div>" : "") + "</div>" +
-      "<div class='two' style='margin:10px 0'><button class='sb2' data-a='cp' data-v='" + X(c.code) + "'>" + ic("copy", 18) + "کۆپی</button><button class='sb2' data-a='wa1' data-v='" + X(c.code) + "'>" + ic("wa", 18) + "واتساپ</button></div>" +
-      "<section class='card'>" + kv("جۆر", X(kindL(c))) + (["report", "seminar", "poster"].every(function (a) { return (c.apps || []).indexOf(a) >= 0 }) ? "" : kv("سیستەم", X(apps))) + kv("دروستکراوە", "<bdi>" + X(ft(c.created_at)) + "</bdi>") +
+      "<div class='two' style='margin:10px 0'><button class='sb2' data-a='cp' data-v='" + X(c.code) + "'>" + ic("copy", 18) + "کۆپی</button><button class='sb2' data-a='wa1' data-v='" + X(c.code) + "'>" + ic("wa", 18) + (waNum(c.phone) ? "ناردن بۆ کڕیار" : "واتساپ") + "</button></div>" +
+      "<section class='card'>" + kv("جۆر", X(kindL(c))) + (allA ? "" : kv("سیستەم", X(apps))) + kv("دروستکراوە", "<bdi>" + X(ft(c.created_at)) + "</bdi>") +
       (c.kind === "single" ? kv("بەکارهێنراوە", c.used_at ? "<bdi>" + X(ft(c.used_at)) + "</bdi>" : "نەخێر") : c.kind === "multi" ? kv("داگرتن", N(c.uses || 0) + " لە " + N(c.max_uses || 1) + " · " + N(Math.max(0, (c.max_uses || 1) - (c.uses || 0))) + " ماوە") + "<div class='br' style='margin:2px 0 8px'><i style='width:" + Math.min(100, Math.round((c.uses || 0) / (c.max_uses || 1) * 100)) + "%'></i></div>" : kv("چالاککرا", c.activated_at ? "<bdi>" + X(ft(c.activated_at)) + "</bdi>" : "")) +
       kv(s.k === "ex" ? "بەسەرچوو لە" : "تەواو دەبێت", c.expires_at ? "<bdi>" + X(ft(c.expires_at)) + "</bdi>" + (s.k === "ok" ? " · " + X(left(c.expires_at)) : "") : "") +
-      (c.kind === "timed" || c.kind === "shop" ? kv("ئامێر", N(c.devices || 0) + " لە " + N(c.max_devices || 1)) : "") + kv("داگرتن (٣٠ ڕۆژ)", X(dn)) + kv("کۆی داگرتن", c.uses ? N(c.uses) : "") + kv("دوایین داگرتن", c.last_use ? X(ago(c.last_use)) : "") + "</section>" +
-      "<div class='acts' style='margin-top:10px'>" +
+      kv("داگرتن (٣٠ ڕۆژ)", X(dn)) + kv("کۆی داگرتن", c.uses ? N(c.uses) : "") + kv("دوایین داگرتن", c.last_use ? X(ago(c.last_use)) : "") +
+      kv("ژمارەی مۆبایل", c.phone ? "<bdi dir='ltr'>" + X(c.phone) + "</bdi>" : "") + kv("تێبینی", c.note ? X(c.note) : "") + kv("دوایین پارەدان", c.last_paid ? X(ago(c.last_paid)) : "") + "</section>";
+    if (tmd(c)) b += "<section class='card sec'><div class='ch'><h4>ماوە</h4><small>" + (c.expires_at ? X(left(c.expires_at)) : c.kind === "shop" && !c.activated_at ? N(c.days || 0) + " ڕۆژ دوای چالاککردن" : "") + "</small></div><div class='chips'>" +
+      [[-1, "−١", "ڕۆژ"], [1, "+١", "ڕۆژ"], [7, "+١", "هەفتە"], [30, "+١", "مانگ"], [365, "+١", "ساڵ"]].map(function (e) { return "<button class='chip' data-a='ext' data-v='" + e[0] + "'><bdi dir='ltr'>" + e[1] + "</bdi> " + e[2] + "</button>" }).join("") + "</div></section>";
+    b += "<div id='det'><div class='ld'>وردەکاری بار دەکرێت…</div></div>";
+    b += "<div class='acts' style='margin-top:10px'>" +
       (c.revoked ? "<button class='sb2' data-a='rev' data-v='0'>" + ic("play", 18) + "چالاککردنەوە</button>" : "<button class='sb2' data-a='rev' data-v='1'>" + ic("pause", 18) + "ڕاگرتن</button>") +
       "<button class='sb2' data-a='ren'>" + ic("edit", 18) + "ناو</button>" +
-      (c.kind === "timed" || c.kind === "shop" ? "<button class='sb2' data-a='ext' data-v='1'>+" + N(1) + " ڕۆژ</button><button class='sb2' data-a='ext' data-v='30'>+" + N(30) + " ڕۆژ</button><button class='sb2' data-a='rst'>" + ic("rst", 18) + "سڕینەوەی ئامێرەکان</button>" : "") +
+      "<button class='sb2' data-a='info'>" + ic("ph", 18) + "مۆبایل و تێبینی</button>" +
+      (tmd(c) ? "<button class='sb2' data-a='pay'>" + ic("cash", 18) + "تۆمارکردنی پارە</button>" : "") +
+      (allA ? "" : "<button class='sb2' data-a='alla'>" + ic("all", 18) + "بۆ هەموو سیستەمەکان</button>") +
       "<button class='sb2 dg' data-a='del'>" + ic("trash", 18) + "سڕینەوە</button></div>";
     var sh = sheet("کۆد", b); sh.dataset.code = c.code;
+    var fill = function () { var d = DET[c.code], el = sh.querySelector("#det"); if (el && d) el.innerHTML = detHtml(byCode(c.code) || c, d) };
+    if (DET[c.code]) fill();
+    rpc("admin_code_detail", {p_pw: pw, p_code: c.code}).then(function (x) { if (x && x.ok) { DET[c.code] = x; if (sh.isConnected) fill() } else if (!DET[c.code]) { var el = sh.querySelector("#det"); if (el) el.innerHTML = "" } }, function () { var el = sh.querySelector("#det"); if (el && !DET[c.code]) el.innerHTML = "" });
   };
-  var sure = function (title, label, run) {
-    var s = sheet(title, "<p style='margin:0 2px 14px;color:var(--mut);font-size:13.5px'>ئەم کردارە ناگەڕێتەوە.</p><div class='two'><button class='pb' style='background:var(--bad);box-shadow:none' data-a='yes'>" + X(label) + "</button><button class='sb2' data-a='shx'>پاشگەزبوونەوە</button></div>");
+  /* devices, the code's own activity and its payments (admin_code_detail) */
+  var detHtml = function (c, d) {
+    var h = "", dv = Array.isArray(d.devices) ? d.devices : [], lg = Array.isArray(d.log) ? d.log : [], py = Array.isArray(d.payments) ? d.payments : [];
+    if (tmd(c) || dv.length) {
+      h += "<section class='card sec'><div class='ch'><h4>ئامێرەکان</h4>" + (tmd(c) ? "<span class='mini'><button data-a='mdv' data-v='-1' aria-label='کەمکردن'>−</button><b>" + N(dv.length) + " / " + N(c.max_devices || 1) + "</b><button data-a='mdv' data-v='1' aria-label='زیادکردن'>+</button></span>" : "<small>" + N(dv.length) + "</small>") + "</div>" +
+        (dv.length ? dv.map(function (z) { var o = devOf(z.info); return "<div class='dv'><i>" + ic(o.k, 18) + "</i><div><b>" + X(o.t) + (z.active ? "<span class='on1' title='چالاک'></span>" : "") + "</b><small>یەکەمجار " + X(fd(z.created_at)) + (z.last_seen ? " · دوایین جار " + X(ago(z.last_seen)) : "") + "</small></div></div>" }).join("") : "<div class='empty' style='padding:14px'>هێشتا لەسەر هیچ ئامێرێک بەکارنەهاتووە.</div>") +
+        (dv.length && tmd(c) ? "<button class='sb2' style='margin-top:10px' data-a='rst'>" + ic("rst", 18) + "سڕینەوەی ئامێرەکان</button>" : "") + "</section>";
+    }
+    var ev = lg.filter(function (e) { return e.action === "download" || e.action === "activate" }).slice(0, 8);
+    if (ev.length) h += "<section class='card sec'><div class='ch'><h4>دوایین چالاکی</h4><small>" + N(lg.length) + "</small></div>" + ev.map(function (e) { var a = sysOf(e), o = devOf(e.info); return "<div class='dv'><i>" + ic(e.action === "activate" ? "bolt" : SYSIC[a] || "dl", 18) + "</i><div><b>" + (e.action === "activate" ? "چالاککردن" : "داگرتنی " + X(AN[a] || a)) + "</b><small>" + X(o.t) + "</small></div><small style='color:var(--mut);font-size:11.5px'>" + X(ago(e.at)) + "</small></div>" }).join("") + "</section>";
+    if (py.length) h += "<section class='card sec'><div class='ch'><h4>پارەدانەکان</h4><small>" + N(py.length) + "</small></div>" + py.map(function (z) { return "<div class='dv'><i>" + ic("cash", 18) + "</i><div><b>" + X(mon(z.amount, z.currency)) + (z.days ? " · +" + X(dur(z.days)) : "") + "</b><small>" + X(fd(z.paid_at)) + (z.note ? " · " + X(z.note) : "") + "</small></div><button class='xbtn' data-a='pdel' data-v='" + X(z.id) + "' aria-label='سڕینەوە'>" + ic("trash", 16) + "</button></div>" }).join("") + "</section>";
+    return h;
+  };
+  var infoSheet = function (l, c) {
+    var s = sheet("مۆبایل و تێبینی", "<label class='fl'>ژمارەی مۆبایلی کڕیار</label><input class='ti' id='iph' type='tel' dir='ltr' inputmode='tel' maxlength='20' placeholder='0750 123 4567' value='" + X(c && c.phone || "") + "' style='text-align:left'>" +
+      "<p style='margin:6px 2px 0;font-size:12px;color:var(--mut)'>دوگمەی واتساپ ڕاستەوخۆ بۆ ئەم ژمارەیە دەنێرێت.</p><label class='fl'>تێبینی</label><textarea class='ta' id='int' maxlength='300' dir='auto' placeholder='بۆ نموونە: پارەی داوە، قوتابیی قۆناغی ٤…'>" + X(c && c.note || "") + "</textarea><button class='pb' style='margin-top:12px' data-a='iok'>پاشەکەوتکردن</button>");
+    s.querySelector("[data-a=iok]").addEventListener("click", function (e2) {
+      e2.stopPropagation(); var ph = s.querySelector("#iph").value.trim(), nt = s.querySelector("#int").value.trim();
+      if (ph && !waNum(ph)) { toast("ژمارەکە تەواو نییە", true); return }
+      s.remove(); rpc("admin_set_info", {p_pw: pw, p_code: l, p_phone: ph, p_note: nt}).then(function (x) { return after(x, "هەڵگیرا ✓") }).then(function (k) { if (k) codeSheet(l) });
+    });
+  };
+  var paySheet = function (l, c) {
+    var cur = LS.g("adm-cur", "IQD") === "USD" ? "USD" : "IQD", days = 30, last = LS.g("adm-amt-" + cur, "");
+    var D = [[0, "بێ زیادکردن"], [30, "١ مانگ"], [90, "٣ مانگ"], [180, "٦ مانگ"], [365, "١ ساڵ"]];
+    var s = sheet("تۆمارکردنی پارە", "<div class='cbig' style='padding:12px'><div class='nm'>" + X(nameOf(c) || fc(l)) + "</div>" + (c.expires_at ? "<small style='color:var(--mut)'>ئێستا تا " + X(fd(c.expires_at)) + "</small>" : "") + "</div>" +
+      "<label class='fl'>بڕی پارە</label><div class='dr'><div class='un' style='grid-template-columns:1fr 1fr' id='pcu'><button data-c='IQD'>دینار</button><button data-c='USD'>$</button></div><input id='pam' type='number' inputmode='decimal' min='0' step='any' value='" + X(last) + "' placeholder='0'></div>" +
+      "<label class='fl'>ماوە زیاد بکرێت</label><div class='chips' id='pdy'>" + D.map(function (d) { return "<button class='chip' data-d='" + d[0] + "'>" + d[1] + "</button>" }).join("") + "</div>" +
+      "<label class='fl'>تێبینی (ئارەزوومەندانە)</label><input class='ti' id='pnt' type='text' dir='auto' maxlength='200'><p class='msg' id='per' style='margin-top:8px'></p><button class='pb' data-a='pok'>" + ic("cash", 20) + "تۆمارکردن</button>");
+    var paint = function () {
+      s.querySelectorAll("#pcu button").forEach(function (x) { x.className = x.getAttribute("data-c") === cur ? "on" : "" });
+      s.querySelectorAll("#pdy button").forEach(function (x) { x.className = "chip" + (+x.getAttribute("data-d") === days ? " on" : "") });
+    };
+    paint();
+    s.querySelector("#pcu").addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; e.stopPropagation(); cur = x.getAttribute("data-c"); var a = s.querySelector("#pam"); if (!a.value) a.value = LS.g("adm-amt-" + cur, ""); paint() });
+    s.querySelector("#pdy").addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; e.stopPropagation(); days = +x.getAttribute("data-d"); paint() });
+    setTimeout(function () { var a = s.querySelector("#pam"); if (a) a.focus() }, 60);
+    s.querySelector("[data-a=pok]").addEventListener("click", function (e2) {
+      e2.stopPropagation(); var a = parseFloat(s.querySelector("#pam").value), er = s.querySelector("#per"), bt = e2.currentTarget;
+      if (!(a >= 0)) { er.textContent = AE.amount; return }
+      bt.disabled = true; er.textContent = "";
+      rpc("admin_pay", {p_pw: pw, p_code: l, p_amount: a, p_days: days, p_note: s.querySelector("#pnt").value.trim(), p_currency: cur}).then(function (x) {
+        bt.disabled = false; if (!x || !x.ok) { er.textContent = aerr(x); return }
+        LS.s("adm-cur", cur); LS.s("adm-amt-" + cur, String(a)); s.remove(); PAY = null; delete DET[l];
+        after(x, "پارەکە تۆمارکرا ✓").then(function (k) { if (k) codeSheet(l) });
+      }, function () { bt.disabled = false; er.textContent = AE.net });
+    });
+  };
+  var paysSheet = function () {
+    var s = sheet("پارەدانەکان", "<div id='pyb'><div class='ld'>بار دەکرێت…</div></div>");
+    var fill = function () {
+      var el = s.querySelector("#pyb"); if (!el) return;
+      if (!PAY || PAY.err) { el.innerHTML = "<div class='empty'>" + X(PAY && PAY.err || AE.net) + "</div>"; return }
+      var it = PAY.items || [], ms = PAY.months || [], tot = function (o) { var v = 0; if (o) Object.keys(o).forEach(function (k) { v += k === "USD" ? (+o[k] || 0) * 1500 : (+o[k] || 0) }); return v }, mx = Math.max(1, Math.max.apply(null, ms.map(function (m) { return tot(m.sum) }).concat([1])));
+      el.innerHTML = "<div class='mt'><div><span>ئەم مانگە</span><b>" + X(sumTxtM(PAY.month)) + "</b></div><div><span>مانگی پێشوو</span><b>" + X(sumTxtM(PAY.last)) + "</b></div><div><span>هەمووی</span><b>" + X(sumTxtM(PAY.all)) + "</b></div></div>" +
+        (ms.length ? "<section class='card sec'><div class='ch'><h4>٦ مانگی دوایی</h4></div><div class='bars'>" + ms.map(function (m, i) { return "<div title='" + X(sumTxtM(m.sum)) + "'><i" + (i === ms.length - 1 ? " class='t'" : "") + " style='height:" + Math.max(3, Math.round(tot(m.sum) / mx * 100)) + "%'></i><small>" + X(String(m.m).slice(5)) + "</small></div>" }).join("") + "</div></section>" : "") +
+        "<section class='card sec'><div class='ch'><h4>هەموو پارەدانەکان</h4><small>" + N(it.length) + "</small></div>" +
+        (it.length ? it.map(function (z) { return "<div class='dv'><i>" + ic("cash", 18) + "</i><div><b>" + X(mon(z.amount, z.currency)) + " · " + X(z.title || fc(z.code)) + "</b><small>" + X(fd(z.paid_at)) + (z.days ? " · +" + X(dur(z.days)) : "") + (z.note ? " · " + X(z.note) : "") + "</small></div><button class='ib' data-a='code' data-v='" + X(z.code) + "' aria-label='کۆدەکە'>" + ic("next", 16) + "</button></div>" }).join("") : "<div class='empty'>هێشتا هیچ پارەدانێک تۆمار نەکراوە. لە ناو کۆدێکی ماوەدار «تۆمارکردنی پارە» دابگرە.</div>") + "</section>";
+    };
+    if (PAY) fill(); loadPay().then(fill);
+  };
+  var errSheet = function () {
+    var L = ERR || [];
+    var s = sheet("هەڵەکانی بەرنامە", (L.length ? "<p style='margin:0 2px 10px;font-size:12.5px;color:var(--mut)'>ئەمانە ئەو هەڵانەن کە لە مۆبایلی بەکارهێنەران ڕوویانداوە. دەست لە هەر یەکێک بدە بۆ کۆپیکردنی.</p><div class='ev'>" +
+      L.slice(0, 100).map(function (e, i) { return "<button class='erx' data-a='cpe' data-v='" + i + "'><b>" + X(e.msg || "?") + "</b><small>" + X([AN[e.app] || e.app, e.ver ? "v" + e.ver : "", e.src, devOf(e.device).t, ago(e.at)].filter(Boolean).join(" · ")) + "</small></button>" }).join("") +
+      "</div><div class='two' style='margin-top:12px'><button class='sb2' data-a='cpea'>" + ic("copy", 18) + "کۆپی هەمووی</button><button class='sb2 dg' data-a='errclr'>" + ic("trash", 18) + "سڕینەوە</button></div>" : "<div class='empty'>هیچ هەڵەیەک تۆمار نەکراوە ✓</div>"));
+    return s;
+  };
+  var errTxt = function (e) { return [e.msg, e.src, e.stack, "app: " + (e.app || "") + " v" + (e.ver || ""), "device: " + (e.device || ""), "at: " + ft(e.at)].filter(Boolean).join("\n") };
+  var sure = function (title, label, run, note) {
+    var s = sheet(title, "<p style='margin:0 2px 14px;color:var(--mut);font-size:13.5px'>" + X(note || "ئەم کردارە ناگەڕێتەوە.") + "</p><div class='two'><button class='pb' style='background:var(--bad);box-shadow:none' data-a='yes'>" + X(label) + "</button><button class='sb2' data-a='shx'>پاشگەزبوونەوە</button></div>");
     s.querySelector("[data-a=yes]").addEventListener("click", function (ev) { ev.stopPropagation(); s.remove(); run() });
   };
   var after = function (x, okMsg) { if (!x || !x.ok) { toast(aerr(x), true); return Promise.resolve(false) } return load().then(function () { render.keep = true; render(); toast(okMsg); return true }) };
@@ -428,9 +537,19 @@ function open(o) {
       case "cp": doCopy(fc(v)); break;
       case "cpall": if (made) doCopy(made.codes.map(fc).join("\n"), N(made.codes.length) + " کۆد کۆپی کرا ✓"); break;
       case "waall": if (made) wa(waMsg(made.codes, byCode(made.codes[0]))); break;
-      case "wa1": wa(waMsg([v], byCode(v))); break;
+      case "wa1": { var cw = byCode(v); wa(waMsg([v], cw), cw && cw.phone); break }
+      case "info": withCode(function (l, c) { infoSheet(l, c) }); break;
+      case "pay": withCode(function (l, c) { if (c) paySheet(l, c) }); break;
+      case "alla": withCode(function (l) { rpc("admin_set_apps", {p_pw: pw, p_code: l, p_apps: ["report", "seminar", "poster"]}).then(function (x) { return after(x, "ئێستا بۆ هەموو سیستەمەکانە ✓") }).then(function (k) { if (k) codeSheet(l) }) }); break;
+      case "mdv": withCode(function (l, c) { if (!c) return; var nn = Math.max(1, Math.min(50, (c.max_devices || 1) + (+v))); if (nn === c.max_devices) { codeSheet(l); return } rpc("admin_set_max_devices", {p_pw: pw, p_code: l, p_n: nn}).then(function (x) { return after(x, N(nn) + " ئامێر ✓") }).then(function (k) { if (k) codeSheet(l) }) }); break;
+      case "pdel": withCode(function (l) { sure("ئەم پارەدانە بسڕدرێتەوە؟", "سڕینەوە", function () { rpc("admin_pay_delete", {p_pw: pw, p_id: +v}).then(function (x) { PAY = null; delete DET[l]; return after(x, "سڕایەوە ✓") }).then(function (k) { if (k) codeSheet(l) }) }, "ماوەی کۆدەکە کەم ناکرێتەوە؛ ئەگەر پێویست بوو بە «−١ ڕۆژ» کەمی بکەرەوە.") }); break;
+      case "pays": paysSheet(); break;
+      case "errs": errSheet(); break;
+      case "cpe": { var e1 = (ERR || [])[+v]; if (e1) doCopy(errTxt(e1), "هەڵەکە کۆپی کرا ✓"); break }
+      case "cpea": if (ERR && ERR.length) doCopy(ERR.map(errTxt).join("\n\n———\n\n"), N(ERR.length) + " هەڵە کۆپی کرا ✓"); break;
+      case "errclr": { var se = b.closest(".sh"); sure("هەموو هەڵەکان بسڕدرێنەوە؟", "سڕینەوە", function () { rpc("admin_errors_clear", {p_pw: pw}).then(function (x) { if (x && x.ok) { if (se) se.remove(); ERR = []; render.keep = true; render(); toast("سڕانەوە ✓") } else toast(aerr(x), true) }) }); break }
       case "rev": withCode(function (l) { rpc("admin_set_revoked", {p_pw: pw, p_codes: [l], p_revoked: v === "1"}).then(function (x) { return after(x, v === "1" ? "ڕاگیرا ✓" : "چالاک کرایەوە ✓") }).then(function (k) { if (k) codeSheet(l) }) }); break;
-      case "ext": withCode(function (l) { rpc("admin_extend", {p_pw: pw, p_code: l, p_days: +v}).then(function (x) { return after(x, "+" + N(v) + " ڕۆژ ✓") }).then(function (k) { if (k) codeSheet(l) }) }); break;
+      case "ext": withCode(function (l) { rpc("admin_extend", {p_pw: pw, p_code: l, p_days: +v}).then(function (x) { return after(x, (+v > 0 ? "+" : "−") + N(Math.abs(+v)) + " ڕۆژ ✓") }).then(function (k) { if (k) codeSheet(l) }) }); break;
       case "rst": withCode(function (l) { sure("ئامێرەکانی ئەم کۆدە بسڕدرێنەوە؟", "سڕینەوە", function () { rpc("admin_reset_devices", {p_pw: pw, p_code: l}).then(function (x) { return after(x, "ئامێرەکان سڕانەوە ✓") }).then(function (k) { if (k) codeSheet(l) }) }) }); break;
       case "del": withCode(function (l) { sure("ئەم کۆدە بسڕدرێتەوە؟", "سڕینەوە", function () { rpc("admin_delete", {p_pw: pw, p_codes: [l]}).then(function (x) { if (made) made.codes = made.codes.filter(function (z) { return z !== l }); return after(x, "سڕایەوە ✓") }) }) }); break;
       case "ren": withCode(function (l, c) {
@@ -440,7 +559,6 @@ function open(o) {
       }); break;
       case "lock": LOCK = +v; LS.s("adm-lock", String(LOCK)); bump(); render(); toast("هەڵگیرا ✓"); break;
       case "spw": { var np = root.getElementById("npw"), val = np ? np.value : ""; if (val.length < 6) { toast(AE.short, true); break } rpc("admin_set_password", {p_pw: pw, p_new: val}).then(function (x) { if (x && x.ok) { pw = val; np.value = ""; toast("پاسۆرد گۆڕدرا ✓") } else toast(aerr(x), true) }); break }
-      case "classic": close(); if (typeof classic === "function") setTimeout(classic, 50); break;
       case "out": pw = ""; close(); break;
       case "eye": { var pi = root.getElementById("pw"); if (pi) pi.type = pi.type === "password" ? "text" : "password"; break }
     }
@@ -456,7 +574,7 @@ function open(o) {
         wait = false; go.disabled = false; msg.style.color = "";
         if (!x || !x.ok) { msg.textContent = aerr(x); return }
         pw = p; R = x.items || []; REV = x.rev || null; DAILY = Array.isArray(x.daily) ? x.daily : null;
-        rpc("admin_log", {p_pw: pw}).then(function (l) { LOG = dlOnly(l); upd = new Date(); bump(); render() }, function () { upd = new Date(); render() });
+        Promise.all([rpc("admin_log", {p_pw: pw}).then(function (l) { LOG = dlOnly(l) }, function () {}), loadErr(), loadKA()]).then(function () { upd = new Date(); bump(); render() });
         tk = setInterval(function () { var ae = root.activeElement; if (!root.querySelector(".sh") && !(ae && /INPUT|TEXTAREA/.test(ae.tagName)) && tab !== "make") load().then(function () { render.keep = true; render() }) }, 6e4);
       }, function () { wait = false; go.disabled = false; msg.textContent = AE.net });
     };
@@ -464,5 +582,5 @@ function open(o) {
   };
   render();
 }
-window.SA_ADMIN = {open: open, v: "2.1"};
+window.SA_ADMIN = {open: open, v: "3.0"};
 })();
