@@ -1,8 +1,8 @@
-/* Studio Academic — service worker (V3.2)
+/* Studio Academic — service worker (V3.6)
    Makes the app open fast and work without internet, without ever showing an old version:
    - the page itself: always asked from the server first; the saved copy is used only when the
      internet is off or very slow;
-   - studio.js?v=… and studio.css?v=…: kept after the first visit (a new version has a new address, so it is fetched fresh);
+   - studio.js, studio-report/seminar.js and .css (?v=…): kept after the first visit (a new version has a new address, so it is fetched fresh);
    - codes.js (codes, prices, admin): always asked from the server first; the saved copy only offline;
    - the PDF libraries and the fonts: kept after the first download;
    - everything else (Supabase, image search, AI, any upload or POST): never touched. */
@@ -47,7 +47,7 @@ function cacheFirst(req, name, cleanSame) {
         caches.open(name).then(function (cache) {
           return cache.put(req, cp).then(function () {
             if (!cleanSame) return;
-            /* only the newest studio.js / studio.css is kept */
+            /* only the newest copy of each studio file is kept */
             var u = new URL(req.url);
             return cache.keys().then(function (ks) {
               return Promise.all(ks.map(function (k) { var x = new URL(k.url); if (x.pathname === u.pathname && x.search !== u.search) return cache.delete(k); }));
@@ -79,7 +79,7 @@ self.addEventListener("fetch", function (e) {
       return;
     }
     var p = u.pathname;
-    if (/\/studio\.(js|css)$/.test(p) && /[?&]v=/.test(u.search)) { e.respondWith(cacheFirst(req, CORE, true)); return; }
+    if (/\/studio(-report|-seminar)?\.(js|css)$/.test(p) && /[?&]v=/.test(u.search)) { e.respondWith(cacheFirst(req, CORE, true)); return; }
     if (/\/codes\.js$/.test(p)) { e.respondWith(netFirst(req, CORE, new Request(u.origin + p), 3500)); return; }
     if (/\/(manifest\.json|icon[^\/]*\.png|apple-touch-icon[^\/]*\.png)$/.test(p)) { e.respondWith(swr(req, CORE)); return; }
     return;
