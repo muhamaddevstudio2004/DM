@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "3.6"};
+var SA = window.SA = {v: "3.7"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
@@ -59,15 +59,16 @@ var LS = {
   s: function (k, v) { try { localStorage.setItem(k, v) } catch (x) {} },
   r: function (k) { try { localStorage.removeItem(k) } catch (x) {} }
 };
-var KEYS = {report: "academic-report-builder-v1", seminar: "academic-seminar-builder-v1"};
-var UIK = {report: "rb-ui-lang", seminar: "sb-ui-lang"};
+var KEYS = {report: "academic-report-builder-v1", seminar: "academic-seminar-builder-v1", poster: "academic-poster-builder-v1"};
+var UIK = {report: "rb-ui-lang", seminar: "sb-ui-lang", poster: "pb-ui-lang"};
+var SYS = ["report", "seminar", "poster"];
 var Q = (function () { try { return new URLSearchParams(location.search) } catch (x) { return {get: function () { return null }} } })();
 var APP = (function () {
   var a = Q.get("app");
-  if (a !== "report" && a !== "seminar") a = LS.g("sa-app", "report");
-  return a === "seminar" ? "seminar" : "report";
+  if (SYS.indexOf(a) < 0) a = LS.g("sa-app", "report");
+  return SYS.indexOf(a) < 0 ? "report" : a;
 })();
-var OTHER = APP === "report" ? "seminar" : "report";
+var OTHERS = SYS.filter(function (k) { return k !== APP });
 var DO = Q.get("do");
 SA.app = APP;
 LS.s("sa-app", APP);
@@ -76,8 +77,8 @@ LS.s("sa-app", APP);
 (function () {
   var ok = function (v) { return v === "en" || v === "ckb" || v === "ar" };
   var l = LS.g("sa-ui-lang", "");
-  if (!ok(l)) { var a = LS.g(UIK[APP], ""), b = LS.g(UIK[OTHER], ""); l = ok(a) ? a : ok(b) ? b : "" }
-  if (ok(l)) { LS.s("sa-ui-lang", l); LS.s(UIK.report, l); LS.s(UIK.seminar, l) }
+  if (!ok(l)) { [APP].concat(OTHERS).some(function (k) { var a = LS.g(UIK[k], ""); if (ok(a)) { l = a; return true } }) }
+  if (ok(l)) { LS.s("sa-ui-lang", l); SYS.forEach(function (k) { LS.s(UIK[k], l) }) }
 })();
 function lang() {
   try { if (typeof UIL === "string") return UIL } catch (x) {}
@@ -91,34 +92,34 @@ function lang() {
 /* ---------- words ---------- */
 var W = {
   en: {brand: "Studio Academic", morn: "Good morning", noon: "Good afternoon", eve: "Good evening",
-    hi: "What are you making today?", sub: "Academic reports and seminars — written, designed and ready to print.",
-    create: "Create", report: "Report", seminar: "Seminar", 
-    rtip: "AI, lab report or paste", stip: "AI or paste text", cont: "Continue", untitled: "Untitled",
+    hi: "What are you making today?", sub: "Academic reports, seminars and posters — written, designed and ready to print.",
+    create: "Create", report: "Report", seminar: "Seminar", poster: "Poster",
+    rtip: "AI, lab report or paste", stip: "AI or paste text", ptip: "AI or paste text — one page, ready to print", cont: "Continue", untitled: "Untitled",
     step: "Step {k} of 3", steps: ["Content", "Design", "Download"], pages: "{n} pages", slides: "{n} slides",
     more: "More ways to start", write: "Write it myself", writeSub: "Open the editor and type your own content", open: "Open saved file", openSub: "PDF · Word · PowerPoint",
     x2r: "Make slides from this report", x2s: "Make a report from this seminar",
     code: "Free to make. You need a code to download.", dev: "Developed by", lang: "Interface language", help: "How to use",
-    intro: "Academic reports and seminars, ready in minutes", chips: ["AI writing", "Reports", "Seminars"],
+    intro: "Academic reports, seminars and posters, ready in minutes", chips: ["AI writing", "Reports", "Seminars", "Posters"],
     load: ["Loading fonts", "Preparing editor", "Ready"], opening: "Opening…"},
   ckb: {brand: "ستۆدیۆی ئەکادیمی", morn: "بەیانیت باش", noon: "ڕۆژت باش", eve: "ئێوارەت باش",
-    hi: "ئەمڕۆ چی دروست دەکەیت؟", sub: "ڕاپۆرت و سیمیناری ئەکادیمی؛ نووسراو، دیزاینکراو و ئامادەی چاپ.",
-    create: "دروستکردن", report: "ڕاپۆرت", seminar: "سیمینار", 
-    rtip: "لاب ڕاپۆرت، لکاندن یان AI", stip: "لکاندنی دەق یان AI", cont: "بەردەوامبوون", untitled: "بێ ناونیشان",
+    hi: "ئەمڕۆ چی دروست دەکەیت؟", sub: "ڕاپۆرت، سیمینار و پۆستەری ئەکادیمی؛ نووسراو، دیزاینکراو و ئامادەی چاپ.",
+    create: "دروستکردن", report: "ڕاپۆرت", seminar: "سیمینار", poster: "پۆستەر",
+    rtip: "لاب ڕاپۆرت، لکاندن یان AI", stip: "لکاندنی دەق یان AI", ptip: "لکاندنی دەق یان AI — یەک لاپەڕە، ئامادەی چاپ", cont: "بەردەوامبوون", untitled: "بێ ناونیشان",
     step: "هەنگاوی {k} لە 3", steps: ["ناوەڕۆک", "دیزاین", "داگرتن"], pages: "{n} لاپەڕە", slides: "{n} سلاید",
     more: "ڕێگاکانی تری دەستپێکردن", write: "خۆم دەینووسم", writeSub: "دەستکاریکەر بکەرەوە و ناوەڕۆکی خۆت بنووسە", open: "کردنەوەی فایلی پاشەکەوتکراو", openSub: "PDF · Word · PowerPoint",
     x2r: "سلاید لەم ڕاپۆرتە دروست بکە", x2s: "ڕاپۆرت لەم سیمینارە دروست بکە",
     code: "دروستکردن بەخۆڕاییە. بۆ داگرتن کۆدت پێویستە.", dev: "پەرەپێدراوە لەلایەن", lang: "زمانی ڕووکار", help: "چۆن بەکاری بهێنم؟",
-    intro: "ڕاپۆرت و سیمیناری ئەکادیمی، ئامادە لە چەند خولەکێکدا", chips: ["نووسینی AI", "ڕاپۆرت", "سیمینار"],
+    intro: "ڕاپۆرت، سیمینار و پۆستەری ئەکادیمی، ئامادە لە چەند خولەکێکدا", chips: ["نووسینی AI", "ڕاپۆرت", "سیمینار", "پۆستەر"],
     load: ["بارکردنی فۆنتەکان", "ئامادەکردنی دەستکاریکەر", "ئامادەیە"], opening: "دەکرێتەوە…"},
   ar: {brand: "الاستوديو الأكاديمي", morn: "صباح الخير", noon: "مساء الخير", eve: "مساء الخير",
-    hi: "ماذا ستُنشئ اليوم؟", sub: "تقارير وسمنارات أكاديمية؛ مكتوبة ومصممة وجاهزة للطباعة.",
-    create: "إنشاء", report: "تقرير", seminar: "سمنار", 
-    rtip: "ذكاء اصطناعي أو تقرير مختبر أو لصق", stip: "ذكاء اصطناعي أو لصق نص", cont: "متابعة", untitled: "بدون عنوان",
+    hi: "ماذا ستُنشئ اليوم؟", sub: "تقارير وسمنارات وملصقات أكاديمية؛ مكتوبة ومصممة وجاهزة للطباعة.",
+    create: "إنشاء", report: "تقرير", seminar: "سمنار", poster: "ملصق",
+    rtip: "ذكاء اصطناعي أو تقرير مختبر أو لصق", stip: "ذكاء اصطناعي أو لصق نص", ptip: "ذكاء اصطناعي أو لصق نص — صفحة واحدة جاهزة للطباعة", cont: "متابعة", untitled: "بدون عنوان",
     step: "الخطوة {k} من 3", steps: ["المحتوى", "التصميم", "التنزيل"], pages: "{n} صفحات", slides: "{n} شرائح",
     more: "طرق أخرى للبدء", write: "سأكتبه بنفسي", writeSub: "افتح المحرر واكتب المحتوى بنفسك", open: "فتح ملف محفوظ", openSub: "PDF · Word · PowerPoint",
     x2r: "أنشئ شرائح من هذا التقرير", x2s: "أنشئ تقريراً من هذا السمنار",
     code: "الإنشاء مجاني. تحتاج إلى رمز للتنزيل.", dev: "تطوير", lang: "لغة الواجهة", help: "كيفية الاستخدام",
-    intro: "تقارير وسمنارات أكاديمية جاهزة في دقائق", chips: ["كتابة بالذكاء الاصطناعي", "تقارير", "سمنارات"],
+    intro: "تقارير وسمنارات وملصقات أكاديمية جاهزة في دقائق", chips: ["كتابة بالذكاء الاصطناعي", "تقارير", "سمنارات", "ملصقات"],
     load: ["تحميل الخطوط", "تجهيز المحرر", "جاهز"], opening: "جارٍ الفتح…"}
 };
 function T() { return W[lang()] || W.en }
@@ -137,7 +138,8 @@ var IP = {
   swap: "M4 8h13l-3.5-3.5M20 16H7l3.5 3.5",
   lock: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z",
   spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16v4M17 18h4",
-  check: "M5 12.5l4.2 4.2L19 7"
+  check: "M5 12.5l4.2 4.2L19 7",
+  poster: "M6 3h12v18H6zM9 6.5h6M9 9.5h6M9 13h2.5v4H9zM13.5 13H15M13.5 15.5H15"
 };
 function ic(n, c) { return "<svg class='sa-i" + (c ? " " + c : "") + "' viewBox='0 0 24 24' aria-hidden='true'><path d='" + IP[n] + "'/></svg>" }
 
@@ -147,16 +149,19 @@ function stepOf() {
 }
 function metaNow() {
   try {
+    if (APP === "poster") return {has: typeof hasPoster === "function" ? !!hasPoster() : false, t: String((S.info && S.info.title) || "").trim(), k: -1, n: (S.sections || []).length, ts: Date.now()};
     var has = typeof reportHasContent === "function" ? !!reportHasContent() : false;
     return {has: has, t: String((S.info && S.info.title) || "").trim(), k: stepOf(), n: (S.pages || []).length, ts: Date.now()};
   } catch (x) { return null }
 }
 function saveMeta() { var m = metaNow(); if (m) LS.s("sa-meta-" + APP, JSON.stringify(m)) }
-function metaOther() {
-  try { var m = JSON.parse(LS.g("sa-meta-" + OTHER, "null")); if (m && typeof m === "object") return m } catch (x) {}
+function metaOther(k) {
+  try { var m = JSON.parse(LS.g("sa-meta-" + k, "null")); if (m && typeof m === "object") return m } catch (x) {}
   try { /* opened before the Studio: read the saved work itself */
-    var d = JSON.parse(LS.g(KEYS[OTHER], "null")); if (!d || !d.info) return null;
-    var t = String(d.info.title || "").trim(); return {has: !!t, t: t, k: -1, n: (d.pages || []).length, ts: 0};
+    var d = JSON.parse(LS.g(KEYS[k], "null")); if (!d || !d.info) return null;
+    var t = String(d.info.title || "").trim();
+    if (k === "poster") return {has: !!(d.ready && !d.demo && Array.isArray(d.sections) && d.sections.length), t: t, k: -1, n: (d.sections || []).length, ts: 0};
+    return {has: !!t, t: t, k: -1, n: (d.pages || []).length, ts: 0};
   } catch (x) { return null }
 }
 
@@ -196,8 +201,8 @@ function kindOf(buf, name) {
     if (s.indexOf("docProps/seminar.bin") >= 0) return "seminar";
     if (s.indexOf("docProps/report.bin") >= 0) return "report";
   } else if (pdf) {
-    var a = s.lastIndexOf("SBLD1:"), b = s.lastIndexOf("RBLD1:");
-    if (a > b) return "seminar"; if (b > a) return "report";
+    var a = s.lastIndexOf("SBLD1:"), b = s.lastIndexOf("RBLD1:"), c = s.lastIndexOf("PBLD1:");
+    if (c > a && c > b) return "poster"; if (a > b) return "seminar"; if (b > a) return "report";
   }
   if (/\.pptx?$/.test(n)) return "seminar";
   if (/\.docx?$/.test(n)) return "report";
@@ -217,6 +222,12 @@ function tap(attrs, inEd) {
   host.appendChild(b); b.click(); if (b.isConnected) b.remove();
 }
 function run(a, f) {
+  if (APP === "poster") {   /* the Poster has no steps: its editor opens directly */
+    if (a === "create") { try { openUR() } catch (x) {} }
+    else if (a === "write" || a === "cont") { try { act("edit") } catch (x) {} }
+    else if (a === "open" && f) feed(f);
+    return;
+  }
   if (a === "create") { try { openUR() } catch (x) {} }
   else if (a === "write") tap({"data-a": "go", "data-v": "pages"}, true);
   else if (a === "cont") tap({"data-wz": "cont"});
@@ -251,7 +262,7 @@ function splash(out, intro) {
     "<span class='sp-mk'>" + CAP + "</span></div>";
   if (intro) {
     h += "<h1>" + esc(t.brand) + "</h1><div class='sp-ln'></div><div class='sp-s'>" + esc(t.intro) + "</div><div class='sp-ch'>";
-    t.chips.forEach(function (c, i) { h += "<span style='animation-delay:" + (1.45 + i * .18) + "s'>" + ic(["spark", "doc", "slide"][i]) + esc(c) + "</span>" });
+    t.chips.forEach(function (c, i) { h += "<span style='animation-delay:" + (1.45 + i * .18) + "s'>" + ic(["spark", "doc", "slide", "poster"][i]) + esc(c) + "</span>" });
     h += "</div></div><div class='sp-pb'><div class='sp-tr'><div class='sp-fl'></div></div><div class='sp-st'>" + esc(t.load[0]) + "</div></div><div class='sp-v'>v" + SA.v + "</div>";
   } else h += "<div class='sp-q'>" + esc(t.opening) + "</div></div>";
   el.innerHTML = h;
@@ -274,21 +285,24 @@ function splash(out, intro) {
 
 /* ---------- Home ---------- */
 var home = null, langOpen = false;
+/* the Poster's own page uses the class "poster", so the Home marks the Poster's cards with "sa-po" */
+function kc(k) { return k === "poster" ? "sa-po" : k }
 function tile(k) {
-  var t = T(), r = k === "report";
+  var t = T(), r = k === "report", p = k === "poster";
   var art = r
     ? "<span class='sa-art'><i class='pg b'></i><i class='pg f'><u></u><s></s><s></s><s class='sh'></s><s></s></i></span>"
+    : p ? "<span class='sa-art'><i class='po b'></i><i class='po f'><u></u><span class='po-c'><span><s></s><s></s><s class='sh'></s></span><span><b></b><s></s><s class='sh'></s></span></span><em></em></i></span>"
     : "<span class='sa-art'><i class='sl b'></i><i class='sl f'><u></u><s></s><s class='sh'></s><em><b></b><b></b><b></b></em></i></span>";
-  return "<button type='button' class='sa-tile " + k + "' data-sa='" + k + ":create'><i class='sa-sh'></i>" +
+  return "<button type='button' class='sa-tile " + kc(k) + "' data-sa='" + k + ":create'><i class='sa-sh'></i>" +
     art +
-    "<span class='sa-tt'><b>" + esc(t[k]) + "</b><small><bdi dir='ltr'>" + (r ? "PDF · Word" : "PDF · PowerPoint") + "</bdi></small><em>" + esc(r ? t.rtip : t.stip) + "</em></span>" +
+    "<span class='sa-tt'><b>" + esc(t[k]) + "</b><small><bdi dir='ltr'>" + (r ? "PDF · Word" : p ? "PDF · PNG" : "PDF · PowerPoint") + "</bdi></small><em>" + esc(r ? t.rtip : p ? t.ptip : t.stip) + "</em></span>" +
     "<span class='sa-go'><span>" + esc(t.create) + "</span>" + ic("next") + "</span></button>";
 }
 function card(k, m, live) {
   var t = T(), r = k === "report", n = m.n || 0;
   var bar = m.k >= 0 ? "<span class='sa-bar'>" + [0, 1, 2].map(function (i) { return "<i" + (i <= m.k ? " class='on'" : "") + "></i>" }).join("") + "</span><span class='sa-st'>" + esc(t.step.replace("{k}", m.k + 1)) + " · " + esc(t.steps[m.k]) + "</span>" : "";
-  return "<div class='sa-cw'><button type='button' class='sa-card " + k + "' " + (live ? "data-wz='cont'" : "data-sa='" + k + ":cont'") + ">" +
-    "<span class='sa-ci'>" + ic(r ? "doc" : "slide") + "</span><span class='sa-ct'><small>" + esc(t[k]) + "</small><b dir='auto'>" + esc(m.t || t.untitled) + "</b><span class='sa-pr'>" + bar + "</span></span>" +
+  return "<div class='sa-cw'><button type='button' class='sa-card " + kc(k) + "' " + (live && k !== "poster" ? "data-wz='cont'" : "data-sa='" + k + ":cont'") + ">" +
+    "<span class='sa-ci'>" + ic(r ? "doc" : k === "poster" ? "poster" : "slide") + "</span><span class='sa-ct'><small>" + esc(t[k]) + "</small><b dir='auto'>" + esc(m.t || t.untitled) + "</b><span class='sa-pr'>" + bar + "</span></span>" +
     "<span class='sa-ch'>" + ic("next") + "</span></button>" +
     "</div>";
 }
@@ -296,9 +310,9 @@ function render() {
   if (!home) { home = document.createElement("div"); home.id = "sa-home"; document.body.appendChild(home); bind() }
   var t = T(), L = lang(), hr = new Date().getHours();
   var greet = hr < 12 ? t.morn : hr < 17 ? t.noon : t.eve;
-  var mine = metaNow(), oth = metaOther(), cards = "";
+  var mine = metaNow(), cards = "";
   if (mine && mine.has) cards += card(APP, mine, true);
-  if (oth && oth.has) cards += card(OTHER, oth, false);
+  OTHERS.forEach(function (k) { var o = metaOther(k); if (o && o.has) cards += card(k, o, false) });
   var code = !!(window.ACodes && ACodes.shopActive && !ACodes.shopActive());
   var LN = [["en", "English", "EN"], ["ckb", "کوردی", "کو"], ["ar", "العربية", "ع"]], cur = LN.filter(function (x) { return x[0] === L })[0] || LN[0];
   var badge = ""; try { badge = window.ACodes && ACodes.homeBadge ? ACodes.homeBadge() : "" } catch (x) {}
@@ -313,12 +327,13 @@ function render() {
       "<div class='sa-hi'><small>" + esc(greet) + "</small><h1>" + esc(t.hi) + "</h1><p>" + esc(t.sub) + "</p></div>" +
     "</div></header>" +
     "<main class='sa-in sa-body'>" +
-      "<section class='sa-create'><h2>" + ic("plus") + esc(t.create) + "</h2><div class='sa-tiles'>" + tile("report") + tile("seminar") + "</div></section>" +
+      "<section class='sa-create'><h2>" + ic("plus") + esc(t.create) + "</h2><div class='sa-tiles'>" + tile("report") + tile("seminar") + tile("poster") + "</div></section>" +
       (cards ? "<section class='sa-sec'><h2>" + esc(t.cont) + "</h2>" + cards + "</section>" : "") +
       "<section class='sa-sec'><h2>" + esc(t.more) + "</h2><div class='sa-list'>" +
         "<div class='sa-row sa-wr'><div class='sa-wh'><span class='sa-ri'>" + ic("pen") + "</span><span class='sa-rt'><b>" + esc(t.write) + "</b><small>" + esc(t.writeSub) + "</small></span></div><div class='sa-wbs'>" +
           "<button type='button' class='sa-wb report' data-sa='report:write'><span class='sa-wi'>" + ic("doc") + "</span><span class='sa-wl'>" + esc(t.report) + "</span>" + ic("next", "sa-wa") + "</button>" +
-          "<button type='button' class='sa-wb seminar' data-sa='seminar:write'><span class='sa-wi'>" + ic("slide") + "</span><span class='sa-wl'>" + esc(t.seminar) + "</span>" + ic("next", "sa-wa") + "</button></div></div>" +
+          "<button type='button' class='sa-wb seminar' data-sa='seminar:write'><span class='sa-wi'>" + ic("slide") + "</span><span class='sa-wl'>" + esc(t.seminar) + "</span>" + ic("next", "sa-wa") + "</button>" +
+          "<button type='button' class='sa-wb sa-po' data-sa='poster:write'><span class='sa-wi'>" + ic("poster") + "</span><span class='sa-wl'>" + esc(t.poster) + "</span>" + ic("next", "sa-wa") + "</button></div></div>" +
         "<button type='button' class='sa-row' data-sa='open'><span class='sa-ri'>" + ic("upl") + "</span><span class='sa-rt'><b>" + esc(t.open) + "</b><small>" + esc(t.openSub) + "</small></span><span class='sa-ch'>" + ic("next") + "</span></button>" +
       "</div></section>" +
       (badge ? "<div class='sa-badge'>" + badge + "</div>" : "") +
@@ -338,7 +353,7 @@ function bind() {
     if (p[0] === "ui") { langOpen = false; try { setUI(p[1]) } catch (x) { LS.s("sa-ui-lang", p[1]); render() } return }
     if (v === "help") { try { openHelp() } catch (x) {} return }
     if (v === "open") { var inp = home.querySelector("#sa-file"); if (inp) inp.click(); return }
-    if (p[0] === "report" || p[0] === "seminar") go(p[0], p[1]);
+    if (SYS.indexOf(p[0]) >= 0) go(p[0], p[1]);
   });
   home.addEventListener("change", function (ev) {
     var inp = ev.target; if (inp.id !== "sa-file") return;
@@ -351,11 +366,11 @@ SA.render = render;
 
 /* ---------- modern Create (while the AI writes), Download and Find images ---------- */
 var GW = {
-  en: {r: "Creating your report", s: "Creating your seminar", hint: "Keep this page open until it is ready.",
+  en: {r: "Creating your report", s: "Creating your seminar", p: "Creating your poster", hint: "Keep this page open until it is ready.",
     st: ["Planning the sections…", "Writing the introduction…", "Writing the main content…", "Adding tables and examples…", "Checking the language…", "Almost ready…"]},
-  ckb: {r: "ڕاپۆرتەکەت دروست دەکرێت", s: "سیمینارەکەت دروست دەکرێت", hint: "تکایە ئەم پەڕەیە دامەخە تا ئامادە دەبێت.",
+  ckb: {r: "ڕاپۆرتەکەت دروست دەکرێت", s: "سیمینارەکەت دروست دەکرێت", p: "پۆستەرەکەت دروست دەکرێت", hint: "تکایە ئەم پەڕەیە دامەخە تا ئامادە دەبێت.",
     st: ["بەشەکان ڕێک دەخرێن…", "پێشەکی دەنووسرێت…", "ناوەڕۆکی سەرەکی دەنووسرێت…", "خشتە و نموونە زیاد دەکرێن…", "زمانەکە پشکنین دەکرێت…", "خەریکە ئامادە دەبێت…"]},
-  ar: {r: "جارٍ إنشاء تقريرك", s: "جارٍ إنشاء السمينار", hint: "يرجى إبقاء هذه الصفحة مفتوحة حتى يصبح جاهزاً.",
+  ar: {r: "جارٍ إنشاء تقريرك", s: "جارٍ إنشاء السمينار", p: "جارٍ إنشاء الملصق", hint: "يرجى إبقاء هذه الصفحة مفتوحة حتى يصبح جاهزاً.",
     st: ["تنظيم الأقسام…", "كتابة المقدمة…", "كتابة المحتوى الرئيسي…", "إضافة الجداول والأمثلة…", "مراجعة اللغة…", "أوشك على الانتهاء…"]}
 };
 var SVG_SPARK = "<svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M12 2.5l1.9 5.1 5.1 1.9-5.1 1.9L12 16.5l-1.9-5.1L5 9.5l5.1-1.9z'/><path d='M18.5 14l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z' opacity='.75'/></svg>";
@@ -371,7 +386,7 @@ function genOn() {
   var L = lang(), w = GW[L] || GW.en, el = document.createElement("div");
   el.id = "sa-gen"; el.dir = L === "en" ? "ltr" : "rtl"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
   el.innerHTML = "<div class='g-card'><div class='g-orb'><i class='g-glow'></i><i class='g-ring'></i><i class='g-ring2'></i><span class='g-core'>" + SVG_SPARK + "</span></div>" +
-    "<h3>" + esc(APP === "report" ? w.r : w.s) + "</h3><p class='g-step'><span>" + esc(w.st[0]) + "</span></p>" +
+    "<h3>" + esc(APP === "report" ? w.r : APP === "poster" ? w.p : w.s) + "</h3><p class='g-step'><span>" + esc(w.st[0]) + "</span></p>" +
     "<div class='g-dots'>" + w.st.map(function (_, i) { return "<b" + (i ? "" : " class='on'") + "></b>" }).join("") + "</div>" +
     "<div class='g-bar'><i></i></div><div class='g-meta'><span>" + esc(w.hint) + "</span><span class='g-time'>0:00</span></div></div>";
   document.body.appendChild(el);
@@ -778,7 +793,7 @@ SA.head = function () {
 /* ---------- start: the system itself, then the Home on top of it ---------- */
 SA.body = function () {
   var A = APPS[APP], d = document;
-  if (APP === "seminar") { var x = d.getElementById("bdocx"); if (x) x.remove() }
+  if (APP !== "report") { var x = d.getElementById("bdocx"); if (x) x.remove() }
   var first = false, force = /[?&]intro(=|&|$)/.test(location.search || "");
   if ((!navigator.webdriver || force) && (force || !LS.g("sa-intro", ""))) { LS.s("sa-intro", "1"); first = true }
   if (first) splash(false, true);
@@ -796,7 +811,7 @@ function hook() {
   /* the language is shared by both systems */
   if (typeof window.setUI === "function") {
     var su = window.setUI;
-    window.setUI = function (l) { LS.s("sa-ui-lang", l); LS.s(UIK[OTHER], l); var r = su.apply(this, arguments); try { if (view === "home") render() } catch (x) {} return r };
+    window.setUI = function (l) { LS.s("sa-ui-lang", l); OTHERS.forEach(function (k) { LS.s(UIK[k], l) }); var r = su.apply(this, arguments); try { if (view === "home") render() } catch (x) {} return r };
   }
   /* the bar above the editor: Studio mark + the kind of work; tap it to go Home */
   if (typeof window.statics === "function") {
@@ -807,13 +822,13 @@ function hook() {
   var lg = document.getElementById("lg");
   if (lg) {
     lg.setAttribute("role", "button"); lg.tabIndex = 0;
-    var toHome = function () { try { if (view !== "home") { view = "home"; contentTab = "info"; curP = -1; renderEd(); window.scrollTo(0, 0) } } catch (x) {} };
+    var toHome = function () { try { if (view !== "home") { if (APP === "poster") { view = "home"; CTAB = "info"; CUR = -1; window.render() } else { view = "home"; contentTab = "info"; curP = -1; renderEd() } window.scrollTo(0, 0) } } catch (x) {} };
     lg.addEventListener("click", toHome);
     lg.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toHome() } });
   }
   addEventListener("pagehide", saveMeta);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveMeta() });
-  try { if (view === "home") renderEd() } catch (x) {}
+  try { if (view === "home") { if (APP === "poster") window.render(); else renderEd() } } catch (x) {}
   try { polish() } catch (x) {}
 }
 function brand() {

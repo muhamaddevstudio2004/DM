@@ -1,5 +1,5 @@
 /* Studio Academic — Report styles. Each part starts with a marker line  /*@@sa:name@@*\/  that studio.js reads: do not remove or rename the markers.
-   common = Home and the parts both systems share; adm = admin panel; the rest = this system. */
+   common = Home and the parts all systems share; adm = admin panel; the rest = this system. */
 /*@@sa:common@@*/
 /* ================= Studio Academic: Home, splash ================= */
 #sa-home{--n0:#0a1a3a;--n1:#143a7b;--n2:#2a5bb0;--g0:#f3dfa6;--g1:#d8bb74;--g2:#b8923a;--ink:#0f1d36;--mu:#5d6b84;--ln:#e2e7f0;--bg:#f4f6fa;--r:#143a7b;--rl:#eaf0fb;--rb:#d5e0f3;--s:#4b3869;--sl:#f1ecf8;--sb:#e2d8ef;
@@ -797,6 +797,37 @@ html[data-sapp] body #dlg .sb-note svg{flex:none;width:15px;height:15px;margin-t
 html[data-sapp] body #dlg .sb-t small.sb-sv{color:#8a6414}
 /* V3.2 speed: each Live page/slide is laid out on its own (same look, less work after every change) */
 #doc>.page,#doc>.slide{contain:layout}
+
+/* ---- V3.7: the Poster on the Home: a wide card under the Report and the Seminar, in the Poster's teal ---- */
+#sa-home{--p:#2f6b73;--pl:#e9f4f5;--pb:#cde3e5}
+#sa-home .sa-tile.sa-po{grid-column:1/-1;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:1fr auto;column-gap:14px;align-items:center;min-height:0;
+ background:radial-gradient(120% 90% at 100% 0%,rgba(120,198,204,.5) 0%,transparent 55%),linear-gradient(165deg,#3d7f88 0%,#1c434a 100%);
+ box-shadow:0 16px 30px -16px rgba(22,58,64,.95),0 2px 4px rgba(22,58,64,.2),inset 0 1px 0 rgba(255,255,255,.2)}
+#sa-home .sa-tile.sa-po .sa-art{grid-row:1/3;height:118px;margin:0}
+#sa-home .sa-tile.sa-po .sa-tt{margin-top:0;align-self:end}
+#sa-home .sa-tile.sa-po .sa-go{margin-top:10px}
+#sa-home .sa-tile.sa-po:active .sa-go{color:var(--p)}
+#sa-home.sa-anim .sa-tile.sa-po .sa-sh{animation-delay:.74s}
+@media(hover:hover){#sa-home .sa-tile.sa-po:hover{box-shadow:0 22px 36px -16px rgba(22,58,64,.95)}#sa-home .sa-tile.sa-po:hover .sa-go{color:var(--p)}}
+/* small drawing of a poster: a tall sheet with a title band, two columns and a gold footer */
+#sa-home .po{width:66px;height:90px}
+#sa-home .po.b{top:10px;inset-inline-start:30px;transform:rotate(8deg);background:#d7eaec}
+#sa-home .po.f{top:16px;inset-inline-start:6px;padding:0;overflow:hidden;animation:saBob 4.5s 1.4s ease-in-out infinite}
+#sa-home .po u{width:100%;height:20px;margin:0;border-radius:0;background:linear-gradient(135deg,#3d7f88,var(--p));border-bottom:2px solid var(--g1)}
+#sa-home .po .po-c{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px 6px 0}
+#sa-home .po .po-c span{display:block}
+#sa-home .po .po-c s{height:3px;margin-top:4px}
+#sa-home .po .po-c s:first-child{margin-top:0}
+#sa-home .po .po-c b{display:block;width:16px;height:16px;margin:0 auto 2px;border-radius:50%;border:3px solid var(--g1);border-inline-end-color:var(--p)}
+#sa-home .po em{position:absolute;left:6px;right:6px;bottom:6px;height:5px;border-radius:3px;background:var(--g1)}
+@media(min-width:700px){#sa-home .sa-tile.sa-po{grid-template-columns:150px minmax(0,1fr);min-height:0}#sa-home .sa-tile.sa-po .sa-art{height:130px;margin:0}}
+/* continue card and "write it myself" for the Poster */
+#sa-home .sa-card.sa-po .sa-ci{background:var(--p)}
+#sa-home .sa-card.sa-po .sa-ct small{color:var(--p)}
+#sa-home .sa-wb.sa-po{grid-column:1/-1;color:var(--p);background:linear-gradient(180deg,#fff 0%,#f1f8f9 100%);border-color:var(--pb);box-shadow:0 4px 0 var(--pb),0 10px 18px -12px rgba(47,107,115,.55)}
+#sa-home .sa-wb.sa-po:active{box-shadow:0 0 0 var(--pb),0 4px 8px -6px rgba(47,107,115,.5)}
+@media(hover:hover){#sa-home .sa-wb.sa-po:hover{border-color:var(--p)}}
+#sa-home .sa-wb.sa-po .sa-wi{background:linear-gradient(150deg,#4d929b,var(--p))}
 
 /*@@sa:adm@@*/
 /* Studio Academic: a softer, more modern look for the admin panel (light mode only; dark mode is left as it is) */
