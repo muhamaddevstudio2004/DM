@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "5.5"};
+var SA = window.SA = {v: "5.6"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
@@ -88,6 +88,15 @@ function lang() {
   var n = (navigator.language || "").toLowerCase();
   return n.indexOf("ar") === 0 ? "ar" : (n.indexOf("ckb") === 0 || n.indexOf("ku") === 0) ? "ckb" : "en";
 }
+
+/* v5.6: the interface font of Kurdish and Arabic (Noto Sans Arabic) is asked for at once when the interface is Kurdish
+   or Arabic, and quietly after the page has opened when it is English, so switching language never waits for a font */
+(function () {
+  var dir = "/AcademicReportBuilder/fonts/", files = ["NotoSansArabic-arabic.woff2?v=1", "NotoSansArabic-latin.woff2?v=1"];
+  function pre() { try { files.forEach(function (f) { var l = document.createElement("link"); l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = "anonymous"; l.href = dir + f; document.head.appendChild(l) }) } catch (x) {} }
+  function warm() { try { if (document.fonts && document.fonts.load) ["400", "700"].forEach(function (w) { document.fonts.load(w + ' 16px "Noto Sans Arabic"', "\u06A9\u0648\u0631\u062F\u06CC Ab").catch(function () {}) }) } catch (x) {} }
+  try { if (lang() !== "en") pre(); else window.addEventListener("load", function () { setTimeout(warm, 1200) }) } catch (x) {}
+})();
 
 /* ---------- words ---------- */
 var W = {
@@ -361,7 +370,8 @@ function render() {
   var LN = [["en", "English", "EN"], ["ckb", "کوردی", "کو"], ["ar", "العربية", "ع"]], cur = LN.filter(function (x) { return x[0] === L })[0] || LN[0];
   var badge = ""; try { badge = window.ACodes && ACodes.homeBadge ? ACodes.homeBadge() : "" } catch (x) {}
   var mu = ""; try { mu = window.ACodes && ACodes.multiCard ? ACodes.multiCard() : "" } catch (x) {}
-  if (!render.n) { render.n = 1; home.classList.add("sa-anim"); setTimeout(function () { home.classList.remove("sa-anim") }, 1400) }
+  /* v5.6: no entrance animation, so the cards and their pictures are there at once */
+  if (!render.n) render.n = 1;
   home.dir = L === "en" ? "ltr" : "rtl"; home.lang = L === "ckb" ? "ckb" : L;
   home.innerHTML =
     "<header class='sa-hero'><div class='sa-in'>" +
