@@ -69,7 +69,7 @@ function toast(m,ms){let t=document.getElementById("abt");if(!t){t=document.crea
 
 /* ---- code dialog ---- */
 async function redeemAll(c){
- const r=await rpc("redeem",{p_code:c,p_app:APP,p_device:DID,p_info:devOf()});
+ const r=await rpc("redeem",{p_code:c,p_app:APP,p_device:DID,p_info:devOf()+(KIND==="cv"?"|cv":"")});
  /* codes sold before the merge still work: they are checked in the old project */
  if(LEG&&(r.error==="sql"||r.r==="invalid")){try{const v=await call(LEG.url,LEG.key,"redeem_any",{p_code:c});if(v==="ok"){try{call(LEG.url,LEG.key,"log_code_use",{p_code:c,p_device:devOf()}).catch(()=>{})}catch(x){}return{r:"ok",legacy:1}}if(r.error&&typeof v==="string")return{r:v}}catch(x){}}
  if(r.error)return{r:r.error==="sql"?"cfg":r.error};return r}
@@ -120,7 +120,7 @@ A.gate=async function(action){
  const sh=shopGet();
  if(sh&&(sh.apps||[]).includes(APP)){
   A._busy=true;toast(TL().checking);
-  let r;try{r=await rpc("shop_use",{p_token:sh.t,p_app:APP,p_device:DID,p_info:devOf()})}finally{A._busy=false;toast("")}
+  let r;try{r=await rpc("shop_use",{p_token:sh.t,p_app:APP,p_device:DID,p_info:devOf()+(KIND==="cv"?"|cv":"")})}finally{A._busy=false;toast("")}
   if(r.r==="ok"){shopSet(Object.assign(sh,{title:r.title||sh.title,exp:r.expires_at,apps:r.apps||sh.apps,ok:Date.now(),st:"ok"}));try{ON()}catch(x){}return action()}
   /* no internet for a moment: an active subscription that was checked in the last 24 hours keeps working */
   if(r.error==="net"&&sh.st==="ok"&&sh.exp&&new Date(sh.exp)>Date.now()&&Date.now()-(sh.ok||0)<864e5)return action();
@@ -181,7 +181,7 @@ A.init=function(o){o=o||{};KIND=["report","seminar","poster","cv"].includes(o.ap
  try{if("serviceWorker" in navigator&&document.querySelector('link[rel="manifest"]')&&(location.protocol==="https:"||location.hostname==="localhost"))
   {const rg=()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});if(document.readyState==="complete")rg();else addEventListener("load",rg,{once:true})}}catch(x){}
  /* admin panel: tap the footer three times */
- let taps=0,tm=0;document.addEventListener("click",ev=>{const t=ev.target;if(!t.closest||!t.closest(".ftr")||t.closest("a"))return;taps++;clearTimeout(tm);tm=setTimeout(()=>{taps=0},700);if(taps>=3){taps=0;clearTimeout(tm);openAdmin()}},true);
+ let taps=0,tm=0;document.addEventListener("click",ev=>{const t=ev.target;if(!t.closest||!t.closest(".ftr")||t.closest("a"))return;taps++;clearTimeout(tm);tm=setTimeout(()=>{taps=0},700);if(taps>=3){taps=0;clearTimeout(tm);openNewAdmin()}},true);
  setTimeout(()=>{A.refresh()},700);
  const wm=()=>setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>{try{window.ARender&&ARender.warm()}catch(x){}})},1200);
  if(document.readyState==="complete")wm();else addEventListener("load",wm,{once:true})};
@@ -840,4 +840,11 @@ const login=()=>{
  ok.onclick=go2;inp.onkeydown=ev=>{if(ev.key==="Enter")go2()};setTimeout(()=>inp.focus(),50)};
 login()}
 A.openAdmin=openAdmin;
+/* V4.3: the new admin panel lives in its own file (studio-admin.js), loaded only when it is opened; the old panel stays as a fallback and in its Settings */
+function openNewAdmin(){
+ const go=()=>{try{window.SA_ADMIN.open({rpc,classic:openAdmin})}catch(x){openAdmin()}};
+ if(window.SA_ADMIN){go();return}
+ const v=(window.SA&&SA.v)||"1",s=document.createElement("script");s.src="/AcademicReportBuilder/studio-admin.js?v="+encodeURIComponent(v);
+ s.onload=()=>{window.SA_ADMIN?go():openAdmin()};s.onerror=()=>{s.remove();openAdmin()};document.head.appendChild(s)}
+A.openNewAdmin=openNewAdmin;
 })();
