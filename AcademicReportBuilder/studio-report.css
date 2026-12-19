@@ -829,6 +829,38 @@ html[data-sapp] body #dlg .sb-t small.sb-sv{color:#8a6414}
 @media(hover:hover){#sa-home .sa-wb.sa-po:hover{border-color:var(--p)}}
 #sa-home .sa-wb.sa-po .sa-wi{background:linear-gradient(150deg,#4d929b,var(--p))}
 
+/* ---- V4.1: the CV on the Home: a wide card under the Poster, in the CV's burgundy ---- */
+#sa-home{--cv:#842D42;--cvl:#f8ecef;--cvb:#e9cdd4}
+#sa-home .sa-tile.sa-cv{grid-column:1/-1;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:1fr auto;column-gap:14px;align-items:center;min-height:0;
+ background:radial-gradient(120% 90% at 100% 0%,rgba(214,140,160,.45) 0%,transparent 55%),linear-gradient(165deg,#9a3a52 0%,#4a1424 100%);
+ box-shadow:0 16px 30px -16px rgba(74,20,36,.95),0 2px 4px rgba(74,20,36,.2),inset 0 1px 0 rgba(255,255,255,.2)}
+#sa-home .sa-tile.sa-cv .sa-art{grid-row:1/3;height:118px;margin:0}
+#sa-home .sa-tile.sa-cv .sa-tt{margin-top:0;align-self:end}
+#sa-home .sa-tile.sa-cv .sa-go{margin-top:10px}
+#sa-home .sa-tile.sa-cv:active .sa-go{color:var(--cv)}
+#sa-home.sa-anim .sa-tile.sa-cv .sa-sh{animation-delay:.86s}
+@media(hover:hover){#sa-home .sa-tile.sa-cv:hover{box-shadow:0 22px 36px -16px rgba(74,20,36,.95)}#sa-home .sa-tile.sa-cv:hover .sa-go{color:var(--cv)}}
+/* small drawing of a CV: an A4 sheet with a photo, a name and lines */
+#sa-home .cvp{width:66px;height:90px}
+#sa-home .cvp.b{top:10px;inset-inline-start:30px;transform:rotate(8deg);background:#f0dde2}
+#sa-home .cvp.f{top:16px;inset-inline-start:6px;padding:8px 7px 0;overflow:hidden;animation:saBob 4.5s 1.4s ease-in-out infinite}
+#sa-home .cvp .cv-hd{display:flex;align-items:center;gap:5px;margin:0 0 5px}
+#sa-home .cvp .cv-hd b{flex:none;width:15px;height:15px;border-radius:50%;background:linear-gradient(150deg,#c27a8c,var(--cv))}
+#sa-home .cvp .cv-hd span{flex:1;min-width:0}
+#sa-home .cvp .cv-hd s{height:3px;margin-top:3px}
+#sa-home .cvp .cv-hd s:first-child{margin-top:0;height:4px;background:var(--cv)}
+#sa-home .cvp u{display:block;width:100%;height:2px;margin:4px 0 3px;border-radius:2px;background:var(--cv)}
+#sa-home .cvp>s{height:2.5px;margin-top:3px}
+@media(min-width:700px){#sa-home .sa-tile.sa-cv{grid-template-columns:150px minmax(0,1fr);min-height:0}#sa-home .sa-tile.sa-cv .sa-art{height:130px;margin:0}}
+/* continue card and "write it myself" for the CV */
+#sa-home .sa-card.sa-cv .sa-ci{background:var(--cv)}
+#sa-home .sa-card.sa-cv .sa-ct small{color:var(--cv)}
+#sa-home .sa-wb.sa-po,#sa-home .sa-wb.sa-cv{grid-column:auto}
+#sa-home .sa-wb.sa-cv{color:var(--cv);background:linear-gradient(180deg,#fff 0%,#fbf3f5 100%);border-color:var(--cvb);box-shadow:0 4px 0 var(--cvb),0 10px 18px -12px rgba(132,45,66,.55)}
+#sa-home .sa-wb.sa-cv:active{box-shadow:0 0 0 var(--cvb),0 4px 8px -6px rgba(132,45,66,.5)}
+@media(hover:hover){#sa-home .sa-wb.sa-cv:hover{border-color:var(--cv)}}
+#sa-home .sa-wb.sa-cv .sa-wi{background:linear-gradient(150deg,#a94d63,var(--cv))}
+
 /*@@sa:adm@@*/
 /* Studio Academic: a softer, more modern look for the admin panel (light mode only; dark mode is left as it is) */
 @keyframes aIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

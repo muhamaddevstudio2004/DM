@@ -5,7 +5,7 @@ var APPS = {};
 /* ================= Studio Academic: one home for the Report and Seminar systems =================
    One system runs per page (they share names such as S, view, renderEd), so choosing the other kind
    reopens the page with ?app=… — the home, the choice and the hand-over all live here. */
-var SA = window.SA = {v: "4.0"};
+var SA = window.SA = {v: "4.1"};
 SA.def = function (k, o) { APPS[k] = o };
 
 /* all the CSS lives in studio-report.css / studio-seminar.css (sections marked  /*@@sa:name@@*\/ ). It is read once and handed out as <style> text,
@@ -59,9 +59,9 @@ var LS = {
   s: function (k, v) { try { localStorage.setItem(k, v) } catch (x) {} },
   r: function (k) { try { localStorage.removeItem(k) } catch (x) {} }
 };
-var KEYS = {report: "academic-report-builder-v1", seminar: "academic-seminar-builder-v1", poster: "academic-poster-builder-v1"};
-var UIK = {report: "rb-ui-lang", seminar: "sb-ui-lang", poster: "pb-ui-lang"};
-var SYS = ["report", "seminar", "poster"];
+var KEYS = {report: "academic-report-builder-v1", seminar: "academic-seminar-builder-v1", poster: "academic-poster-builder-v1", cv: "acvb2"};
+var UIK = {report: "rb-ui-lang", seminar: "sb-ui-lang", poster: "pb-ui-lang", cv: "cv-ui-lang"};
+var SYS = ["report", "seminar", "poster", "cv"];
 var Q = (function () { try { return new URLSearchParams(location.search) } catch (x) { return {get: function () { return null }} } })();
 var APP = (function () {
   var a = Q.get("app");
@@ -92,8 +92,8 @@ function lang() {
 /* ---------- words ---------- */
 var W = {
   en: {brand: "Studio Academic", morn: "Good morning", noon: "Good afternoon", eve: "Good evening",
-    hi: "What are you making today?", sub: "Academic reports, seminars and posters — written, designed and ready to print.",
-    create: "Create", report: "Report", seminar: "Seminar", poster: "Poster",
+    hi: "What are you making today?", sub: "Academic reports, seminars, posters and CVs — written, designed and ready to print.",
+    create: "Create", report: "Report", seminar: "Seminar", poster: "Poster", cv: "CV", ctip: "One A4 page, ready to send for jobs",
     rtip: "AI, lab report or paste", stip: "AI or paste text", ptip: "AI or paste text — one page, ready to print", cont: "Continue", untitled: "Untitled",
     step: "Step {k} of 3", steps: ["Content", "Design", "Download"], pages: "{n} pages", slides: "{n} slides",
     more: "More ways to start", write: "Write it myself", writeSub: "Open the editor and type your own content", open: "Open saved file", openSub: "PDF · Word · PowerPoint",
@@ -102,8 +102,8 @@ var W = {
     intro: "Academic reports, seminars and posters, ready in minutes", chips: ["AI writing", "Reports", "Seminars", "Posters"],
     load: ["Loading fonts", "Preparing editor", "Ready"], opening: "Opening…"},
   ckb: {brand: "ستۆدیۆی ئەکادیمی", morn: "بەیانیت باش", noon: "ڕۆژت باش", eve: "ئێوارەت باش",
-    hi: "ئەمڕۆ چی دروست دەکەیت؟", sub: "ڕاپۆرت، سیمینار و پۆستەری ئەکادیمی؛ نووسراو، دیزاینکراو و ئامادەی چاپ.",
-    create: "دروستکردن", report: "ڕاپۆرت", seminar: "سیمینار", poster: "پۆستەر",
+    hi: "ئەمڕۆ چی دروست دەکەیت؟", sub: "ڕاپۆرت، سیمینار، پۆستەر و CVـی ئەکادیمی؛ نووسراو، دیزاینکراو و ئامادەی چاپ.",
+    create: "دروستکردن", report: "ڕاپۆرت", seminar: "سیمینار", poster: "پۆستەر", cv: "CV", ctip: "یەک لاپەڕەی A4، ئامادە بۆ ناردن بۆ کار",
     rtip: "لاب ڕاپۆرت، لکاندن یان AI", stip: "لکاندنی دەق یان AI", ptip: "لکاندنی دەق یان AI — یەک لاپەڕە، ئامادەی چاپ", cont: "بەردەوامبوون", untitled: "بێ ناونیشان",
     step: "هەنگاوی {k} لە 3", steps: ["ناوەڕۆک", "دیزاین", "داگرتن"], pages: "{n} لاپەڕە", slides: "{n} سلاید",
     more: "ڕێگاکانی تری دەستپێکردن", write: "خۆم دەینووسم", writeSub: "دەستکاریکەر بکەرەوە و ناوەڕۆکی خۆت بنووسە", open: "کردنەوەی فایلی پاشەکەوتکراو", openSub: "PDF · Word · PowerPoint",
@@ -112,8 +112,8 @@ var W = {
     intro: "ڕاپۆرت، سیمینار و پۆستەری ئەکادیمی، ئامادە لە چەند خولەکێکدا", chips: ["نووسینی AI", "ڕاپۆرت", "سیمینار", "پۆستەر"],
     load: ["بارکردنی فۆنتەکان", "ئامادەکردنی دەستکاریکەر", "ئامادەیە"], opening: "دەکرێتەوە…"},
   ar: {brand: "الاستوديو الأكاديمي", morn: "صباح الخير", noon: "مساء الخير", eve: "مساء الخير",
-    hi: "ماذا ستُنشئ اليوم؟", sub: "تقارير وسمنارات وملصقات أكاديمية؛ مكتوبة ومصممة وجاهزة للطباعة.",
-    create: "إنشاء", report: "تقرير", seminar: "سمنار", poster: "ملصق",
+    hi: "ماذا ستُنشئ اليوم؟", sub: "تقارير وسمنارات وملصقات وسير ذاتية أكاديمية؛ مكتوبة ومصممة وجاهزة للطباعة.",
+    create: "إنشاء", report: "تقرير", seminar: "سمنار", poster: "ملصق", cv: "سيرة ذاتية", ctip: "صفحة A4 واحدة جاهزة للإرسال إلى العمل",
     rtip: "ذكاء اصطناعي أو تقرير مختبر أو لصق", stip: "ذكاء اصطناعي أو لصق نص", ptip: "ذكاء اصطناعي أو لصق نص — صفحة واحدة جاهزة للطباعة", cont: "متابعة", untitled: "بدون عنوان",
     step: "الخطوة {k} من 3", steps: ["المحتوى", "التصميم", "التنزيل"], pages: "{n} صفحات", slides: "{n} شرائح",
     more: "طرق أخرى للبدء", write: "سأكتبه بنفسي", writeSub: "افتح المحرر واكتب المحتوى بنفسك", open: "فتح ملف محفوظ", openSub: "PDF · Word · PowerPoint",
@@ -139,17 +139,19 @@ var IP = {
   lock: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z",
   spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16v4M17 18h4",
   check: "M5 12.5l4.2 4.2L19 7",
-  poster: "M6 3h12v18H6zM9 6.5h6M9 9.5h6M9 13h2.5v4H9zM13.5 13H15M13.5 15.5H15"
+  poster: "M6 3h12v18H6zM9 6.5h6M9 9.5h6M9 13h2.5v4H9zM13.5 13H15M13.5 15.5H15",
+  cv: "M5 3h14v18H5zM9.5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 13.5c.5-1.4 1.4-2 2.5-2s2 .6 2.5 2M14 7h3M14 10h3M8 16.5h9M8 19h6"
 };
 function ic(n, c) { return "<svg class='sa-i" + (c ? " " + c : "") + "' viewBox='0 0 24 24' aria-hidden='true'><path d='" + IP[n] + "'/></svg>" }
 
 /* ---------- what each system holds right now ---------- */
 function stepOf() {
-  try { var L = (window.__wzLast && __wzLast()) || {c: "sections"}, c = innerWidth >= (APP === "poster" ? 900 : 760) && L.c == "dl" ? "appearance" : L.c; return {sections: 0, appearance: 1, dl: 2}[c] || 0 } catch (x) { return 0 }
+  try { var L = (window.__wzLast && __wzLast()) || {c: "sections"}, c = innerWidth >= (APP === "poster" || APP === "cv" ? 900 : 760) && L.c == "dl" ? "appearance" : L.c; return {sections: 0, appearance: 1, dl: 2}[c] || 0 } catch (x) { return 0 }
 }
 function metaNow() {
   try {
     if (APP === "poster") return {has: typeof hasPoster === "function" ? !!hasPoster() : false, t: String((S.info && S.info.title) || "").trim(), k: stepOf(), n: (S.sections || []).length, ts: Date.now()};
+    if (APP === "cv") { var cd = S.data[S.cl] || S.data.en; return {has: typeof hasCV === "function" ? !!hasCV() : false, t: String(cd.name || "").trim(), k: stepOf(), n: (cd.sections || []).filter(function (x) { return x.show !== false }).length, ts: Date.now()} }
     var has = typeof reportHasContent === "function" ? !!reportHasContent() : false;
     return {has: has, t: String((S.info && S.info.title) || "").trim(), k: stepOf(), n: (S.pages || []).length, ts: Date.now()};
   } catch (x) { return null }
@@ -158,7 +160,9 @@ function saveMeta() { var m = metaNow(); if (m) LS.s("sa-meta-" + APP, JSON.stri
 function metaOther(k) {
   try { var m = JSON.parse(LS.g("sa-meta-" + k, "null")); if (m && typeof m === "object") return m } catch (x) {}
   try { /* opened before the Studio: read the saved work itself */
-    var d = JSON.parse(LS.g(KEYS[k], "null")); if (!d || !d.info) return null;
+    var d = JSON.parse(LS.g(KEYS[k], "null"));
+    if (k === "cv") { if (!d || !d.data) return null; var c = d.data[d.cl] || d.data.en || {}, nm = String(c.name || "").trim(); return {has: !d.banner || !!(nm && nm !== "Your Full Name" && nm !== "ناوی تەواوی تۆ"), t: nm, k: -1, n: (c.sections || []).length, ts: 0} }
+    if (!d || !d.info) return null;
     var t = String(d.info.title || "").trim();
     if (k === "poster") return {has: !!(d.ready && !d.demo && Array.isArray(d.sections) && d.sections.length), t: t, k: -1, n: (d.sections || []).length, ts: 0};
     return {has: !!t, t: t, k: -1, n: (d.pages || []).length, ts: 0};
@@ -204,8 +208,10 @@ function kindOf(buf, name) {
     /* a saved draft (its mark sits at the start of the file): a Poster draft opens in the Poster, a Report / Seminar draft never in the Poster */
     var hd = s.slice(0, 400);
     if (hd.indexOf("APDRF1:") >= 0) return "poster";
-    if (hd.indexOf("ABDRF1:") >= 0) return APP === "poster" ? "report" : null;
-    var a = s.lastIndexOf("SBLD1:"), b = s.lastIndexOf("RBLD1:"), c = s.lastIndexOf("PBLD1:");
+    if (hd.indexOf("ACDRF1:") >= 0) return "cv";
+    if (hd.indexOf("ABDRF1:") >= 0) return APP === "poster" || APP === "cv" ? "report" : null;
+    var a = s.lastIndexOf("SBLD1:"), b = s.lastIndexOf("RBLD1:"), c = s.lastIndexOf("PBLD1:"), v = s.lastIndexOf("CBLD1:");
+    if (v > a && v > b && v > c) return "cv";
     if (c > a && c > b) return "poster"; if (a > b) return "seminar"; if (b > a) return "report";
   }
   if (/\.pptx?$/.test(n)) return "seminar";
@@ -226,8 +232,8 @@ function tap(attrs, inEd) {
   host.appendChild(b); b.click(); if (b.isConnected) b.remove();
 }
 function run(a, f) {
-  if (APP === "poster") {   /* the Poster has no steps: its editor opens directly */
-    if (a === "create") { try { openUR() } catch (x) {} }
+  if (APP === "poster" || APP === "cv") {   /* the Poster and the CV: the editor opens directly (the CV has no AI: Create opens its editor) */
+    if (a === "create") { try { if (APP === "cv") act("edit"); else openUR() } catch (x) {} }
     else if (a === "write" || a === "cont") { try { act("edit") } catch (x) {} }
     else if (a === "open" && f) feed(f);
     return;
@@ -290,23 +296,24 @@ function splash(out, intro) {
 /* ---------- Home ---------- */
 var home = null, langOpen = false;
 /* the Poster's own page uses the class "poster", so the Home marks the Poster's cards with "sa-po" */
-function kc(k) { return k === "poster" ? "sa-po" : k }
+function kc(k) { return k === "poster" ? "sa-po" : k === "cv" ? "sa-cv" : k }
 function tile(k) {
-  var t = T(), r = k === "report", p = k === "poster";
-  var art = r
+  var t = T(), r = k === "report", p = k === "poster", cv = k === "cv";
+  var art = cv ? "<span class='sa-art'><i class='cvp b'></i><i class='cvp f'><span class='cv-hd'><b></b><span><s></s><s class='sh'></s></span></span><u></u><s></s><s></s><s class='sh'></s><u></u><s></s><s class='sh'></s></i></span>"
+    : r
     ? "<span class='sa-art'><i class='pg b'></i><i class='pg f'><u></u><s></s><s></s><s class='sh'></s><s></s></i></span>"
     : p ? "<span class='sa-art'><i class='po b'></i><i class='po f'><u></u><span class='po-c'><span><s></s><s></s><s class='sh'></s></span><span><b></b><s></s><s class='sh'></s></span></span><em></em></i></span>"
     : "<span class='sa-art'><i class='sl b'></i><i class='sl f'><u></u><s></s><s class='sh'></s><em><b></b><b></b><b></b></em></i></span>";
   return "<button type='button' class='sa-tile " + kc(k) + "' data-sa='" + k + ":create'><i class='sa-sh'></i>" +
     art +
-    "<span class='sa-tt'><b>" + esc(t[k]) + "</b><small><bdi dir='ltr'>" + (r ? "PDF · Word" : p ? "PDF · PNG" : "PDF · PowerPoint") + "</bdi></small><em>" + esc(r ? t.rtip : p ? t.ptip : t.stip) + "</em></span>" +
+    "<span class='sa-tt'><b>" + esc(t[k]) + "</b><small><bdi dir='ltr'>" + (r ? "PDF · Word" : p ? "PDF · PNG" : cv ? "PDF · A4" : "PDF · PowerPoint") + "</bdi></small><em>" + esc(r ? t.rtip : p ? t.ptip : cv ? t.ctip : t.stip) + "</em></span>" +
     "<span class='sa-go'><span>" + esc(t.create) + "</span>" + ic("next") + "</span></button>";
 }
 function card(k, m, live) {
   var t = T(), r = k === "report", n = m.n || 0;
   var bar = m.k >= 0 ? "<span class='sa-bar'>" + [0, 1, 2].map(function (i) { return "<i" + (i <= m.k ? " class='on'" : "") + "></i>" }).join("") + "</span><span class='sa-st'>" + esc(t.step.replace("{k}", m.k + 1)) + " · " + esc(t.steps[m.k]) + "</span>" : "";
-  return "<div class='sa-cw'><button type='button' class='sa-card " + kc(k) + "' " + (live && k !== "poster" ? "data-wz='cont'" : "data-sa='" + k + ":cont'") + ">" +
-    "<span class='sa-ci'>" + ic(r ? "doc" : k === "poster" ? "poster" : "slide") + "</span><span class='sa-ct'><small>" + esc(t[k]) + "</small><b dir='auto'>" + esc(m.t || t.untitled) + "</b><span class='sa-pr'>" + bar + "</span></span>" +
+  return "<div class='sa-cw'><button type='button' class='sa-card " + kc(k) + "' " + (live && k !== "poster" && k !== "cv" ? "data-wz='cont'" : "data-sa='" + k + ":cont'") + ">" +
+    "<span class='sa-ci'>" + ic(r ? "doc" : k === "poster" ? "poster" : k === "cv" ? "cv" : "slide") + "</span><span class='sa-ct'><small>" + esc(t[k]) + "</small><b dir='auto'>" + esc(m.t || t.untitled) + "</b><span class='sa-pr'>" + bar + "</span></span>" +
     "<span class='sa-ch'>" + ic("next") + "</span></button>" +
     "</div>";
 }
@@ -331,13 +338,14 @@ function render() {
       "<div class='sa-hi'><small>" + esc(greet) + "</small><h1>" + esc(t.hi) + "</h1><p>" + esc(t.sub) + "</p></div>" +
     "</div></header>" +
     "<main class='sa-in sa-body'>" +
-      "<section class='sa-create'><h2>" + ic("plus") + esc(t.create) + "</h2><div class='sa-tiles'>" + tile("report") + tile("seminar") + tile("poster") + "</div></section>" +
+      "<section class='sa-create'><h2>" + ic("plus") + esc(t.create) + "</h2><div class='sa-tiles'>" + tile("report") + tile("seminar") + tile("poster") + tile("cv") + "</div></section>" +
       (cards ? "<section class='sa-sec'><h2>" + esc(t.cont) + "</h2>" + cards + "</section>" : "") +
       "<section class='sa-sec'><h2>" + esc(t.more) + "</h2><div class='sa-list'>" +
         "<div class='sa-row sa-wr'><div class='sa-wh'><span class='sa-ri'>" + ic("pen") + "</span><span class='sa-rt'><b>" + esc(t.write) + "</b><small>" + esc(t.writeSub) + "</small></span></div><div class='sa-wbs'>" +
           "<button type='button' class='sa-wb report' data-sa='report:write'><span class='sa-wi'>" + ic("doc") + "</span><span class='sa-wl'>" + esc(t.report) + "</span>" + ic("next", "sa-wa") + "</button>" +
           "<button type='button' class='sa-wb seminar' data-sa='seminar:write'><span class='sa-wi'>" + ic("slide") + "</span><span class='sa-wl'>" + esc(t.seminar) + "</span>" + ic("next", "sa-wa") + "</button>" +
-          "<button type='button' class='sa-wb sa-po' data-sa='poster:write'><span class='sa-wi'>" + ic("poster") + "</span><span class='sa-wl'>" + esc(t.poster) + "</span>" + ic("next", "sa-wa") + "</button></div></div>" +
+          "<button type='button' class='sa-wb sa-po' data-sa='poster:write'><span class='sa-wi'>" + ic("poster") + "</span><span class='sa-wl'>" + esc(t.poster) + "</span>" + ic("next", "sa-wa") + "</button>" +
+          "<button type='button' class='sa-wb sa-cv' data-sa='cv:write'><span class='sa-wi'>" + ic("cv") + "</span><span class='sa-wl'>" + esc(t.cv) + "</span>" + ic("next", "sa-wa") + "</button></div></div>" +
         "<button type='button' class='sa-row' data-sa='open'><span class='sa-ri'>" + ic("upl") + "</span><span class='sa-rt'><b>" + esc(t.open) + "</b><small>" + esc(t.openSub) + "</small></span><span class='sa-ch'>" + ic("next") + "</span></button>" +
       "</div></section>" +
       (badge ? "<div class='sa-badge'>" + badge + "</div>" : "") +
@@ -476,9 +484,9 @@ var BUY = [
   {k: "m", days: 30, p: 100000}
 ];
 var BT = {
-  en: {h: "No code? Buy one", c1: "1 code", c10: "10 codes", cm: "Monthly", s1: "For one download", s10: "Only 2,500 per code", t10: "You save 25,000 IQD", sm: "Unlimited downloads for 30 days", bm: "Unlimited", b10: "Save 50%", tm: "Best value above 20 downloads", cur: "IQD", wa: "Buy on WhatsApp", note: "These prices change every year and are not fixed.", app: {report: "Report", seminar: "Seminar"}, msg: "Hello, I would like to buy: {p} ({a})."},
-  ckb: {h: "کۆدت نییە؟ کۆد بکڕە", c1: "1 کۆد", c10: "10 کۆد", cm: "مانگانە", s1: "بۆ یەک داونڵۆند", s10: "هەر کۆدێک تەنها 2,500 دینار", t10: "25,000 دینار پاشەکەوت دەکەیت", sm: "داونڵۆندی بێ سنوور بۆ 30 ڕۆژ", bm: "بێ سنوور", b10: "50% پاشەکەوت", tm: "هەرزانترینە بۆ زیاتر لە 20 داونڵۆند", cur: "دینار", wa: "کڕین لە واتسئەپ", note: "ئەم نرخانە ساڵانە گۆڕانکارییان بەسەردا دێت و ستاندارد نین.", app: {report: "ڕاپۆرت", seminar: "سیمینار"}, msg: "سڵاو، دەمەوێت ئەمە بکڕم: {p} ({a})."},
-  ar: {h: "ليس لديك رمز؟ اشترِ رمزًا", c1: "رمز واحد", c10: "10 رموز", cm: "شهري", s1: "لتنزيل واحد", s10: "2,500 د.ع فقط لكل رمز", t10: "توفّر 25,000 د.ع", sm: "تنزيلات غير محدودة لمدة 30 يومًا", bm: "غير محدود", b10: "وفّر 50%", tm: "الأوفر لأكثر من 20 تنزيلًا", cur: "د.ع", wa: "الشراء عبر واتساب", note: "هذه الأسعار تتغير سنويًا وليست ثابتة.", app: {report: "تقرير", seminar: "سمنار"}, msg: "مرحبًا، أريد شراء: {p} ({a})."}
+  en: {h: "No code? Buy one", c1: "1 code", c10: "10 codes", cm: "Monthly", s1: "For one download", s10: "Only 2,500 per code", t10: "You save 25,000 IQD", sm: "Unlimited downloads for 30 days", bm: "Unlimited", b10: "Save 50%", tm: "Best value above 20 downloads", cur: "IQD", wa: "Buy on WhatsApp", note: "These prices change every year and are not fixed.", app: {report: "Report", seminar: "Seminar", cv: "CV"}, msg: "Hello, I would like to buy: {p} ({a})."},
+  ckb: {h: "کۆدت نییە؟ کۆد بکڕە", c1: "1 کۆد", c10: "10 کۆد", cm: "مانگانە", s1: "بۆ یەک داونڵۆند", s10: "هەر کۆدێک تەنها 2,500 دینار", t10: "25,000 دینار پاشەکەوت دەکەیت", sm: "داونڵۆندی بێ سنوور بۆ 30 ڕۆژ", bm: "بێ سنوور", b10: "50% پاشەکەوت", tm: "هەرزانترینە بۆ زیاتر لە 20 داونڵۆند", cur: "دینار", wa: "کڕین لە واتسئەپ", note: "ئەم نرخانە ساڵانە گۆڕانکارییان بەسەردا دێت و ستاندارد نین.", app: {report: "ڕاپۆرت", seminar: "سیمینار", cv: "CV"}, msg: "سڵاو، دەمەوێت ئەمە بکڕم: {p} ({a})."},
+  ar: {h: "ليس لديك رمز؟ اشترِ رمزًا", c1: "رمز واحد", c10: "10 رموز", cm: "شهري", s1: "لتنزيل واحد", s10: "2,500 د.ع فقط لكل رمز", t10: "توفّر 25,000 د.ع", sm: "تنزيلات غير محدودة لمدة 30 يومًا", bm: "غير محدود", b10: "وفّر 50%", tm: "الأوفر لأكثر من 20 تنزيلًا", cur: "د.ع", wa: "الشراء عبر واتساب", note: "هذه الأسعار تتغير سنويًا وليست ثابتة.", app: {report: "تقرير", seminar: "سمنار", cv: "سيرة ذاتية"}, msg: "مرحبًا، أريد شراء: {p} ({a})."}
 };
 function btx() { var L = "en"; try { L = lang() } catch (x) {} return BT[L] || BT.en }
 function buyMoney(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",") }
@@ -826,13 +834,13 @@ function hook() {
   var lg = document.getElementById("lg");
   if (lg) {
     lg.setAttribute("role", "button"); lg.tabIndex = 0;
-    var toHome = function () { try { if (view !== "home") { if (APP === "poster") { view = "home"; CTAB = "info"; CUR = -1; window.render() } else { view = "home"; contentTab = "info"; curP = -1; renderEd() } window.scrollTo(0, 0) } } catch (x) {} };
+    var toHome = function () { try { if (view !== "home") { if (APP === "poster" || APP === "cv") { view = "home"; CTAB = "info"; CUR = -1; window.render() } else { view = "home"; contentTab = "info"; curP = -1; renderEd() } window.scrollTo(0, 0) } } catch (x) {} };
     lg.addEventListener("click", toHome);
     lg.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toHome() } });
   }
   addEventListener("pagehide", saveMeta);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveMeta() });
-  try { if (view === "home") { if (APP === "poster") window.render(); else renderEd() } } catch (x) {}
+  try { if (view === "home") { if (APP === "poster" || APP === "cv") window.render(); else renderEd() } } catch (x) {}
   try { polish() } catch (x) {}
 }
 function brand() {

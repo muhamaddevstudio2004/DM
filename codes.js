@@ -1,6 +1,7 @@
 /* =====================================================================
    Academic Builder — shared download codes, print-shop mode and admin panel
    Used by report.html, seminar.html and poster.html (one Supabase for all).
+   V4.1: the CV uses the Report's codes (the server sees "report"; only the words on the code card say CV).
    ===================================================================== */
 (function(){
 "use strict";
@@ -12,7 +13,7 @@ const CFG={
  ai:true   /* built-in AI generation on? turn off with false if you have not deployed the ai-generate function */
 };
 const A=window.ACodes={};
-let APP="report",LEG=null,VER="",LANG=()=>"en",ON=()=>{};
+let APP="report",KIND="report",LEG=null,VER="",LANG=()=>"en",ON=()=>{};
 const X=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(x){return d}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}},r:k=>{try{localStorage.removeItem(k)}catch(x){}}};
 const cfgOk=()=>CFG.url.indexOf("YOUR_")!==0&&CFG.key.indexOf("YOUR_")!==0;
@@ -35,13 +36,13 @@ const fdate=iso=>{const d=new Date(iso);return isNaN(d)?"":d.getFullYear()+"/"+S
 
 /* ---- texts (English / Kurdish / Arabic) ---- */
 const TX={
- en:{inst:"Install as an app",instD:"Opens faster, full screen, from your home screen.",instIos:"In Safari tap Share ⬆ then “Add to Home Screen”.",instB:"Install",t:"Download code",dr:"You need a code to download the report. The watermark is not in the downloaded file.",ds:"You need a code to download the seminar. The watermark is not in the downloaded file.",dp:"You need a code to download the poster.",shopHint:"Print shop? Enter your monthly code once. It then works on this device for the whole month without a code.",ph:"Enter code",ok:"Confirm",wa:"Get a code on WhatsApp",x:"Close",chk:"Checking…",
+ en:{inst:"Install as an app",instD:"Opens faster, full screen, from your home screen.",instIos:"In Safari tap Share ⬆ then “Add to Home Screen”.",instB:"Install",t:"Download code",dr:"You need a code to download the report. The watermark is not in the downloaded file.",ds:"You need a code to download the seminar. The watermark is not in the downloaded file.",dp:"You need a code to download the poster.",dc:"You need a code to download your CV. The watermark is not in the downloaded file.",shopHint:"Print shop? Enter your monthly code once. It then works on this device for the whole month without a code.",ph:"Enter code",ok:"Confirm",wa:"Get a code on WhatsApp",x:"Close",chk:"Checking…",
   invalid:"Invalid code.",used:"This code was already used.",expired:"This code has expired.",paused:"This code is paused. Please contact us.",wrong_report:"This code works only in the Seminar system.",wrong_seminar:"This code works only in the Report system.",wrong_poster:"This code does not work in the Poster system.",devices:"This code is already active on the maximum number of devices.",limit:"Too many attempts. Please wait a moment and try again.",net:"No internet connection. Please try again.",cfg:"The system is not configured.",
   msg:"Hello, I would like to get a download code.",shop:"Print shop",act:"Print shop activated ✓ until {d}",left:"{k} days left",lastDay:"Last day",soon:"Your subscription ends in {k} day(s).",ended:"Your print-shop subscription has ended.",pausedB:"Your print-shop subscription is paused.",renew:"Renew on WhatsApp",renewMsg:"Hello, I would like to renew the print-shop subscription: {n}",out:"Sign out",sure:"Sure? Tap again",otherApp:"This subscription is not for this system.",checking:"Checking subscription…"},
- ckb:{inst:"وەک ئەپ دایبمەزرێنە",instD:"خێراتر دەکرێتەوە، پڕ بە شاشە، ڕاستەوخۆ لە شاشەی سەرەکی.",instIos:"لە Safari دوگمەی Share ⬆ دابگرە، پاشان «Add to Home Screen».",instB:"دامەزراندن",t:"کۆدی دابەزاندن",dr:"بۆ دابەزاندنی ڕاپۆرتەکە کۆدێکت پێویستە. watermark لە فایلی دابەزێنراودا نابێت.",ds:"بۆ دابەزاندنی سیمینارەکە کۆدێکت پێویستە. watermark لە فایلی دابەزێنراودا نابێت.",dp:"بۆ دابەزاندنی پۆستەرەکە کۆدێکت پێویستە.",shopHint:"پەراوگەیت؟ کۆدی مانگانەکەت تەنها یەکجار بنووسە، دواتر بۆ هەموو ماوەی بەشداربوونەکەت لەسەر ئەم ئامێرە بێ کۆد دادەبەزێنیت.",ph:"کۆد بنووسە",ok:"دڵنیاکردنەوە",wa:"وەرگرتنی کۆد لە واتساپ",x:"داخستن",chk:"پشکنین…",
+ ckb:{inst:"وەک ئەپ دایبمەزرێنە",instD:"خێراتر دەکرێتەوە، پڕ بە شاشە، ڕاستەوخۆ لە شاشەی سەرەکی.",instIos:"لە Safari دوگمەی Share ⬆ دابگرە، پاشان «Add to Home Screen».",instB:"دامەزراندن",t:"کۆدی دابەزاندن",dr:"بۆ دابەزاندنی ڕاپۆرتەکە کۆدێکت پێویستە. watermark لە فایلی دابەزێنراودا نابێت.",ds:"بۆ دابەزاندنی سیمینارەکە کۆدێکت پێویستە. watermark لە فایلی دابەزێنراودا نابێت.",dp:"بۆ دابەزاندنی پۆستەرەکە کۆدێکت پێویستە.",dc:"بۆ دابەزاندنی CVـیەکە کۆدێکت پێویستە. watermark لە فایلی دابەزێنراودا نابێت.",shopHint:"پەراوگەیت؟ کۆدی مانگانەکەت تەنها یەکجار بنووسە، دواتر بۆ هەموو ماوەی بەشداربوونەکەت لەسەر ئەم ئامێرە بێ کۆد دادەبەزێنیت.",ph:"کۆد بنووسە",ok:"دڵنیاکردنەوە",wa:"وەرگرتنی کۆد لە واتساپ",x:"داخستن",chk:"پشکنین…",
   invalid:"کۆدەکە هەڵەیە.",used:"ئەم کۆدە پێشتر بەکارهێنراوە.",expired:"ئەم کۆدە بەسەرچووە.",paused:"ئەم کۆدە ڕاگیراوە. پەیوەندیمان پێوە بکە.",wrong_report:"ئەم کۆدە تەنها لە سیستەمی سیمینار کار دەکات.",wrong_seminar:"ئەم کۆدە تەنها لە سیستەمی ڕاپۆرت کار دەکات.",wrong_poster:"ئەم کۆدە لە سیستەمی پۆستەر کار ناکات.",devices:"ئەم کۆدە لەسەر زۆرترین ژمارەی ئامێری ڕێگەپێدراو چالاک کراوە.",limit:"هەوڵی زۆر درا. کەمێک چاوەڕێ بکە و دووبارە هەوڵ بدەوە.",net:"پەیوەندی بە ئینتەرنێتەوە نییە. دووبارە هەوڵ بدەوە.",cfg:"سیستەمەکە ڕێکنەخراوە.",
   msg:"سڵاو، دەمەوێت کۆدی دابەزاندن وەربگرم.",shop:"پەراوگە",act:"پەراوگە چالاک کرا ✓ تا {d}",left:"{k} ڕۆژ ماوە",lastDay:"دوایین ڕۆژە",soon:"بەشداربوونەکەت {k} ڕۆژی تر تەواو دەبێت.",ended:"بەشداربوونی پەراوگەکەت تەواو بووە.",pausedB:"بەشداربوونی پەراوگەکەت ڕاگیراوە.",renew:"نوێکردنەوە بە واتساپ",renewMsg:"سڵاو، دەمەوێت بەشداربوونی پەراوگە نوێ بکەمەوە: {n}",out:"دەرچوون",sure:"دڵنیایت؟ دووبارە دابگرە",otherApp:"ئەم بەشداربوونە بۆ ئەم سیستەمە نییە.",checking:"پشکنینی بەشداربوون…"},
- ar:{inst:"ثبّته كتطبيق",instD:"يفتح أسرع وبملء الشاشة من الشاشة الرئيسية.",instIos:"في Safari اضغط مشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية».",instB:"تثبيت",t:"رمز التحميل",dr:"تحتاج إلى رمز لتحميل التقرير. العلامة المائية لا تكون في الملف الذي يتم تنزيله.",ds:"تحتاج إلى رمز لتحميل السمنار. العلامة المائية لا تكون في الملف الذي يتم تنزيله.",dp:"تحتاج إلى رمز لتحميل البوستر.",shopHint:"مكتبة طباعة؟ أدخل رمزك الشهري مرة واحدة فقط، وبعدها تحمّل على هذا الجهاز طوال مدة الاشتراك بدون رمز.",ph:"اكتب الرمز",ok:"تأكيد",wa:"الحصول على الرمز عبر واتساب",x:"إغلاق",chk:"جارٍ التحقق…",
+ ar:{inst:"ثبّته كتطبيق",instD:"يفتح أسرع وبملء الشاشة من الشاشة الرئيسية.",instIos:"في Safari اضغط مشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية».",instB:"تثبيت",t:"رمز التحميل",dr:"تحتاج إلى رمز لتحميل التقرير. العلامة المائية لا تكون في الملف الذي يتم تنزيله.",ds:"تحتاج إلى رمز لتحميل السمنار. العلامة المائية لا تكون في الملف الذي يتم تنزيله.",dp:"تحتاج إلى رمز لتحميل البوستر.",dc:"تحتاج إلى رمز لتحميل سيرتك الذاتية. العلامة المائية لا تكون في الملف الذي يتم تنزيله.",shopHint:"مكتبة طباعة؟ أدخل رمزك الشهري مرة واحدة فقط، وبعدها تحمّل على هذا الجهاز طوال مدة الاشتراك بدون رمز.",ph:"اكتب الرمز",ok:"تأكيد",wa:"الحصول على الرمز عبر واتساب",x:"إغلاق",chk:"جارٍ التحقق…",
   invalid:"الرمز غير صحيح.",used:"تم استخدام هذا الرمز من قبل.",expired:"انتهت صلاحية هذا الرمز.",paused:"هذا الرمز موقوف. تواصل معنا.",wrong_report:"هذا الرمز يعمل في نظام السمنار فقط.",wrong_seminar:"هذا الرمز يعمل في نظام التقرير فقط.",wrong_poster:"هذا الرمز لا يعمل في نظام البوستر.",devices:"هذا الرمز مفعّل على الحد الأقصى من الأجهزة.",limit:"محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.",net:"لا يوجد اتصال بالإنترنت. أعد المحاولة.",cfg:"النظام غير مُعدّ.",
   msg:"مرحباً، أريد الحصول على رمز التحميل.",shop:"مكتبة",act:"تم تفعيل المكتبة ✓ حتى {d}",left:"متبقٍ {k} يوم",lastDay:"اليوم الأخير",soon:"ينتهي اشتراكك بعد {k} يوم.",ended:"انتهى اشتراك المكتبة.",pausedB:"اشتراك المكتبة موقوف.",renew:"التجديد عبر واتساب",renewMsg:"مرحباً، أريد تجديد اشتراك المكتبة: {n}",out:"خروج",sure:"متأكد؟ اضغط مرة أخرى",otherApp:"هذا الاشتراك ليس لهذا النظام.",checking:"جارٍ التحقق من الاشتراك…"}};
 const TL=()=>TX[LANG()]||TX.en;
@@ -93,7 +94,7 @@ function dialog(action,pre){
  #dlg #dlgx{background:transparent;border:0;color:var(--mut,#51627f);font-weight:500;font-size:14px;min-height:40px;margin-top:4px}
  </style>
  <div class="dc" role="dialog" aria-modal="true">
- <h3>${X(L.t)}</h3><div class="rule"></div><p class="d">${X(APP==="seminar"?L.ds:APP==="poster"?(L.dp||L.dr):L.dr)}</p><p class="sh">${svg("shop")}<span>${X(L.shopHint)}</span></p>
+ <h3>${X(L.t)}</h3><div class="rule"></div><p class="d">${X(KIND==="cv"?(L.dc||L.dr):APP==="seminar"?L.ds:APP==="poster"?(L.dp||L.dr):L.dr)}</p><p class="sh">${svg("shop")}<span>${X(L.shopHint)}</span></p>
  <input id="dlgc" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${X(L.ph)}">
  <p id="dlge" style="min-height:20px;margin:8px 0 6px;color:#b00020;font-size:13px;text-align:center">${X(pre||"")}</p>
  <button id="dlgok" class="btn" type="button">${X(L.ok)}</button>
@@ -175,7 +176,7 @@ function errs(){
  const flush=()=>{while(window.__errq.length){const o=window.__errq.shift(),k=o.w+"|"+o.m;if(seen.has(k)||n>=12)continue;seen.add(k);n++;rpc("log_app_error",{p_msg:o.m,p_where:o.w,p_stack:o.st,p_device:devOf(),p_ver:VER,p_url:String(location.pathname||"").slice(0,120),p_app:APP})}};
  window.__onerr=flush;flush()}
 
-A.init=function(o){o=o||{};APP=["report","seminar","poster"].includes(o.app)?o.app:"report";LEG=o.legacy||null;VER=o.ver||"";if(o.lang)LANG=o.lang;if(o.onChange)ON=o.onChange;
+A.init=function(o){o=o||{};KIND=["report","seminar","poster","cv"].includes(o.app)?o.app:"report";APP=KIND==="cv"?"report":KIND;LEG=o.legacy||null;VER=o.ver||"";if(o.lang)LANG=o.lang;if(o.onChange)ON=o.onChange;
  css();errs();
  try{if("serviceWorker" in navigator&&document.querySelector('link[rel="manifest"]')&&(location.protocol==="https:"||location.hostname==="localhost"))
   {const rg=()=>navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});if(document.readyState==="complete")rg();else addEventListener("load",rg,{once:true})}}catch(x){}
