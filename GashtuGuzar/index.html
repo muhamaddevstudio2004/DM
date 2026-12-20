@@ -357,6 +357,30 @@ textarea.in{height:auto;padding:10px 14px;font-size:15px;resize:none}
 .srch>.ic{position:absolute;inset-inline-start:14px;top:14px;color:var(--muted)}
 .srch .in{padding-inline-start:44px}
 .note-txt{color:var(--muted);font-size:13px;margin:0}
+.kv .wide{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+.linkbtn{display:block;margin:10px auto 0;padding:8px 14px;font-size:14px;font-weight:500;color:var(--accent-ink)}
+.pbox .price-chips{grid-template-columns:repeat(5,1fr)}
+.bform[data-open="1"] [data-f=days],.bform[data-open="1"] [data-f=sum],.bform[data-open="1"] .pricebtn{display:none}
+.bform[data-open="1"] .paidbtn{width:100%;flex-direction:row;min-height:48px;gap:8px;font-size:14px}
+.rcpt{background:var(--surface);border:1px dashed var(--line2);border-radius:var(--r-lg);padding:18px 16px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.rc-t{font-size:15px;font-weight:700}
+.rc-n{font-size:13px;color:var(--muted)}
+.rc-p{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:6px 0}
+.rc-p small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.rc-l{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:8px}
+.rc-s{font-size:13px;font-weight:700;color:var(--ok);margin-top:4px}
+#printarea{display:none}
+@media print{
+  @page{size:58mm auto;margin:2mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body>*:not(#printarea){display:none!important}
+  #printarea{display:block;width:54mm;color:#000}
+  #printarea *{color:#000!important;background:none!important}
+  #printarea .rcpt{border:0;padding:0;gap:4px}
+  #printarea .rc-l{border-top:1px dashed #000}
+  #printarea .rc-p{font-size:26px}
+  #printarea .cut{border-top:1px dashed #000;margin:8mm 0}
+}
 .mlabel{font-size:12px;font-weight:600;color:var(--muted);margin:4px 4px -8px}
 </style>
 
@@ -404,7 +428,7 @@ ckb:{app:'هاوینەهەوار',owner:'خاوەن',staff:'کارمەند',pinW
  confirmSeed:'داتای نموونە؟',seedText:'داتای ئێستا دەگۆڕدرێت.',yes:'بەڵێ',confirmWipe:'سڕینەوەی هەموو داتا؟',wipeText:'هەموو حەجزەکان دەسڕدرێنەوە و ناگەڕێنەوە.',yesWipe:'بەڵێ، هەمووی بسڕەوە',loaded:'بارکرا',
  language:'زمان',theme:'ڕووکار',auto:'خۆکار',light:'ڕووناک',dark:'تاریک',textSize:'قەبارەی نووسین',normal:'ئاسایی',large:'گەورە',
  good:'باش',caution:'ئاگاداربە',custNote:'تێبینی لەسەر کڕیار',whatsapp:'واتسئاپ',call:'پەیوەندی',editBooking:'گۆڕینی حەجز',
- markDirty:'پێویستی بە پاککردنەوەیە',cleanedBtn:'پاک کرا',past:'پێشوو',bookHere:'حەجز',menu:'مینیو',close:'داخستن',
+ rcpt:'وەصڵ',rcptNo:'وەصڵ {0}',print:'چاپکردن',optPhone:'ژمارەی تەلەفۆن (ئارەزوومەندانە)',sched:'حەجزی داهاتوو',quick:'وەصڵی خێرا',since:'لە',discount:'داشکاندن',done:'تەواو',guestCopy:'نوسخەی میوان',ownerCopy:'نوسخەی خاوەن',noPhone:'بێ ژمارە',longStay:'کەپری {0} · {1} ماوەتەوە',waQ:'سڵاو،\nوەصڵی {0} · هاوینەهەوار\nکەپر: {1}\nنرخ: {2} د.ع\nبەروار: {3}\nسوپاس بۆ سەردانت.',markDirty:'پێویستی بە پاککردنەوەیە',cleanedBtn:'پاک کرا',past:'پێشوو',bookHere:'حەجز',menu:'مینیو',close:'داخستن',
  waMsg:'سڵاو،\nحەجزەکەت لە هاوینەهەوار پشتڕاستکرایەوە.\n\nکەپر: {0} · {1}\nهاتن: {2}\nدەرچوون: {3}\nنرخ: {4} د.ع\n\nبە خێربێیت.',
  days:['یەکشەممە','دووشەممە','سێشەممە','چوارشەممە','پێنجشەممە','هەینی','شەممە']},
 ar:{app:'هاوينه هه وار',owner:'المالك',staff:'الموظف',pinWrong:'الرمز غير صحيح',
@@ -429,7 +453,7 @@ ar:{app:'هاوينه هه وار',owner:'المالك',staff:'الموظف',pin
  confirmSeed:'بيانات تجريبية؟',seedText:'سيتم استبدال البيانات الحالية.',yes:'نعم',confirmWipe:'حذف كل البيانات؟',wipeText:'سيتم حذف كل الحجوزات نهائياً.',yesWipe:'نعم، احذف الكل',loaded:'تم التحميل',
  language:'اللغة',theme:'المظهر',auto:'تلقائي',light:'فاتح',dark:'داكن',textSize:'حجم الخط',normal:'عادي',large:'كبير',
  good:'جيد',caution:'انتباه',custNote:'ملاحظة عن الزبون',whatsapp:'واتساب',call:'اتصال',editBooking:'تعديل الحجز',
- markDirty:'يحتاج تنظيف',cleanedBtn:'تم التنظيف',past:'سابق',bookHere:'حجز',menu:'القائمة',close:'إغلاق',
+ rcpt:'وصل',rcptNo:'وصل {0}',print:'طباعة',optPhone:'رقم الهاتف (اختياري)',sched:'حجز لوقت لاحق',quick:'وصل سريع',since:'منذ',discount:'الخصومات',done:'تم',guestCopy:'نسخة الضيف',ownerCopy:'نسخة المالك',noPhone:'بدون رقم',longStay:'كوخ {0} · {1} منذ الدخول',waQ:'مرحباً،\nوصل {0} · هاوينه هه وار\nالكوخ: {1}\nالسعر: {2} د.ع\nالتاريخ: {3}\nشكراً لزيارتكم.',markDirty:'يحتاج تنظيف',cleanedBtn:'تم التنظيف',past:'سابق',bookHere:'حجز',menu:'القائمة',close:'إغلاق',
  waMsg:'مرحباً،\nتم تأكيد حجزك في هاوينه هه وار.\n\nالكوخ: {0} · {1}\nالدخول: {2}\nالخروج: {3}\nالسعر: {4} د.ع\n\nأهلاً وسهلاً.',
  days:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']},
 en:{app:'Hawinahawar',owner:'Owner',staff:'Staff',pinWrong:'Wrong PIN',
@@ -454,7 +478,7 @@ en:{app:'Hawinahawar',owner:'Owner',staff:'Staff',pinWrong:'Wrong PIN',
  confirmSeed:'Load sample data?',seedText:'Current data will be replaced.',yes:'Yes',confirmWipe:'Delete all data?',wipeText:'All bookings will be deleted for good.',yesWipe:'Yes, delete all',loaded:'Loaded',
  language:'Language',theme:'Appearance',auto:'Auto',light:'Light',dark:'Dark',textSize:'Text size',normal:'Normal',large:'Large',
  good:'Good',caution:'Caution',custNote:'Note about guest',whatsapp:'WhatsApp',call:'Call',editBooking:'Edit booking',
- markDirty:'Needs cleaning',cleanedBtn:'Cleaned',past:'Past',bookHere:'Book',menu:'Menu',close:'Close',
+ rcpt:'Receipt',rcptNo:'Receipt {0}',print:'Print',optPhone:'Phone (optional)',sched:'Book for later',quick:'Quick receipt',since:'Since',discount:'Discounts',done:'Done',guestCopy:'Guest copy',ownerCopy:'Owner copy',noPhone:'No phone',longStay:'Hut {0} · {1} so far',waQ:'Hello,\nReceipt {0} · Hawinahawar\nHut: {1}\nPrice: {2} IQD\nDate: {3}\nThank you for visiting.',markDirty:'Needs cleaning',cleanedBtn:'Cleaned',past:'Past',bookHere:'Book',menu:'Menu',close:'Close',
  waMsg:'Hello,\nYour booking at Hawinahawar is confirmed.\n\nHut: {0} · {1}\nCheck-in: {2}\nCheck-out: {3}\nPrice: {4} IQD\n\nSee you soon.',
  days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']}
 };
@@ -522,12 +546,13 @@ const ICONS={
  moon:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
  wa:'<path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-3.9-1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 01-1.8-1.8l.8-1-1-2z"/>',
  text:'<path d="M4 7V5h10v2M9 5v14M7 19h4M14 13v-2h6v2M17 11v8M15.5 19h3"/>',
+ print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',
  back:'<path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9.5l-5 5M12 9.5l5 5"/>'
 };
 const ic=(n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
 /* ================= data ================= */
-function freshDb(){return{v:2,cabins:Array.from({length:30},(_,i)=>({n:i+1,type:i<15?'family':'youth',dirty:false})),bookings:[],pins:{owner:'1111',staff:'2222'},prices:{family:30000,youth:30000,weekend:5000},customers:{},seq:1}}
+function freshDb(){return{v:2,cabins:Array.from({length:30},(_,i)=>({n:i+1,type:i<15?'family':'youth',dirty:false})),bookings:[],pins:{owner:'1111',staff:'2222'},prices:{family:30000,youth:30000,weekend:0},customers:{},seq:1}}
 function migrate(d){
   if(!d.prices)d.prices={family:d.defaultPrice||30000,youth:d.defaultPrice||30000,weekend:0};
   if(!d.customers)d.customers={};
@@ -542,9 +567,9 @@ function seedDb(){
   const add=(cabin,i,o,x={})=>{if(d.bookings.some(b=>b.status!=='cancelled'&&b.cabin===cabin&&i<b.out&&o>b.in))return;d.bookings.push({id:d.seq++,cabin,phone:pick(phones),price:pick(prices),in:i,out:o,notes:'',status:'confirmed',created:i-HOUR,processed:o<=now,paid:true,...x})};
   const t0=sod(now);
   add(3,now-20*HOUR,now+40*MIN,{phone:phones[0],price:30000});
-  add(9,now-5*HOUR,now+3*HOUR,{phone:phones[1],price:30000,paid:false});
+  add(9,now-5*HOUR,addDays(sod(now-5*HOUR),1)+12*HOUR,{phone:'',price:30000,open:true});
   add(12,now-2*HOUR,now+22*HOUR,{phone:phones[2],price:35000,notes:'ئاگرخۆشکەر دەوێت'});
-  add(17,now-3*HOUR,now+20*HOUR,{phone:phones[3],price:25000});
+  add(17,now-3*HOUR,addDays(sod(now-3*HOUR),1)+12*HOUR,{phone:'',price:25000,open:true});
   add(22,now-26*HOUR,now+90*MIN,{phone:phones[4],price:30000});
   add(28,now-HOUR,now+23*HOUR,{phone:phones[0],price:25000});
   add(5,now+5*HOUR,now+29*HOUR,{phone:phones[5],price:30000,paid:false});
@@ -579,6 +604,9 @@ const conflict=(cabin,i,o,ignore)=>db.bookings.find(b=>live(b)&&b.id!==ignore&&b
 const pill=k=>`<span class="pill ${k}">${t(k)}</span>`;
 const cb=(n,x='')=>`<span class="cb ${cab(n)?.type||''} ${x}">${n}</span>`;
 const defOut=i=>addDays(sod(i),1)+12*HOUR;
+const quickPrice=ty=>+db.prices[ty]||+db.prices.family||30000;
+const who=b=>b.phone?esc(b.phone):t('rcptNo',b.id);
+const stayTxt=b=>b.open?left((bState(b)==='active'?Date.now():b.out)-b.in):nightsTxt(nightsOf(b.in,b.out));
 const sum=L=>L.reduce((a,b)=>a+b.price,0);
 const okT=f=>!isNaN(f.inMs)&&!isNaN(f.outMs)&&f.outMs>f.inMs;
 const warnBox=m=>`<div class="alertbox">${ic('alert',20)}<span>${m}</span></div>`;
@@ -592,13 +620,13 @@ const dayWin=k=>{const a=addDays(sod(Date.now()),k);return[a+14*HOUR,addDays(a,1
 function dayStatus(c,k){if(!k)return cabStatus(c);const[a,z]=dayWin(k);return db.bookings.some(b=>live(b)&&b.cabin===c.n&&a<b.out&&z>b.in)?'busy':'free'}
 function sweep(){
   let ch=false;const x=Date.now();
-  for(const b of db.bookings){if(live(b)&&!b.processed&&b.out<=x){b.processed=true;ch=true;const c=cab(b.cabin);if(c&&!curB(c.n,x))c.dirty=true}}
+  for(const b of db.bookings){if(live(b)&&!b.processed&&b.out<=x){if(b.open){b.out=x+3*HOUR;ch=true;continue}b.processed=true;ch=true;const c=cab(b.cabin);if(c&&!curB(c.n,x))c.dirty=true}}
   if(ch)persist(db);return ch;
 }
 function mutate(fn){db=load();fn(db);persist(db);render();refreshSheet()}
-function custInfo(phone,ignoreId){const L=db.bookings.filter(b=>b.phone===phone&&b.id!==ignoreId).sort((a,b)=>b.in-a.in);const v=L.filter(live);return{all:L,visits:v,spent:sum(v)}}
-function allPhones(){const seen=new Set(),L=[];db.bookings.slice().sort((a,b)=>b.created-a.created).forEach(b=>{if(!seen.has(b.phone)){seen.add(b.phone);L.push(b.phone)}});return L}
-const waLink=b=>`https://wa.me/${intlPhone(b.phone)}?text=${encodeURIComponent(t('waMsg',b.cabin,t(cab(b.cabin).type),fmtDT(b.in),fmtDT(b.out),fmt(b.price)))}`;
+function custInfo(phone,ignoreId){if(!phone)return{all:[],visits:[],spent:0};const L=db.bookings.filter(b=>b.phone===phone&&b.id!==ignoreId).sort((a,b)=>b.in-a.in);const v=L.filter(live);return{all:L,visits:v,spent:sum(v)}}
+function allPhones(){const seen=new Set(),L=[];db.bookings.slice().sort((a,b)=>b.created-a.created).forEach(b=>{if(b.phone&&!seen.has(b.phone)){seen.add(b.phone);L.push(b.phone)}});return L}
+const waLink=b=>!b.phone?'':b.open?`https://wa.me/${intlPhone(b.phone)}?text=${encodeURIComponent(t('waQ',b.id,b.cabin,fmt(b.price),fmtDT(b.in)))}`:`https://wa.me/${intlPhone(b.phone)}?text=${encodeURIComponent(t('waMsg',b.cabin,t(cab(b.cabin).type),fmtDT(b.in),fmtDT(b.out),fmt(b.price)))}`;
 
 /* ================= toast, dialog, pop ================= */
 function toast(msg,o={}){
@@ -650,7 +678,7 @@ function home(){
   const last=own
     ?`<div class="stat"><b>${fmt(ti)}<small>${t('iqd')}</small></b><span><i class="d coin"></i>${t('incomeToday')}${pct!=null?` <em class="trend ${pct>=0?'up':'down'}">${pct>=0?'▲':'▼'} ${Math.abs(pct)}%</em>`:''}</span></div>`
     :`<div class="stat"><b>${outs.filter(b=>b.out<d1).length}</b><span><i class="d coin"></i>${t('outsToday')}</span></div>`;
-  const rowP=(b,sub,right,act)=>`<div class="row2 ${act.soon?'soon':''}"><button class="row" data-act="detail" data-id="${b.id}">${cb(b.cabin)}<div class="rm"><b dir="ltr">${esc(b.phone)}</b><small>${sub}</small></div>${right}</button>${act.html}</div>`;
+  const rowP=(b,sub,right,act)=>`<div class="row2 ${act.soon?'soon':''}"><button class="row" data-act="detail" data-id="${b.id}">${cb(b.cabin)}<div class="rm"><b dir="ltr">${who(b)}</b><small>${sub}</small></div>${right}</button>${act.html}</div>`;
   return `
   <section class="hero">
     <div class="hero-row"><div class="big">${free}<span>/ 30</span></div><div class="lbl">${t('free')}<small>${t('occupancy')} ${Math.round(busy/30*100)}%</small></div></div>
@@ -668,9 +696,9 @@ function home(){
   ${dirty.length?`<div class="sec-h"><h2>${ic('broom',20)}${t('clean')}</h2><span>${dirty.length}</span></div>
   <div class="list">${dirty.map(c=>`<div class="row2"><button class="row" data-act="cabin" data-n="${c.n}">${cb(c.n)}<div class="rm"><b>${t('hutN',c.n)}</b><small>${t(c.type)}</small></div></button><button class="rowact clean" data-act="clean" data-n="${c.n}">${ic('check',22)}${t('cleanBtn')}</button></div>`).join('')}</div>`:''}
   ${arr.length?`<div class="sec-h"><h2>${ic('clock',20)}${t('arrivals')}</h2><span>${arr.length}</span></div>
-  <div class="list">${arr.map(b=>`<button class="row" data-act="detail" data-id="${b.id}">${cb(b.cabin)}<div class="rm"><b dir="ltr">${esc(b.phone)}</b><small>${whenLabel(b.in)}</small></div><span class="left">${left(b.in-x)}</span></button>`).join('')}</div>`:''}
+  <div class="list">${arr.map(b=>`<button class="row" data-act="detail" data-id="${b.id}">${cb(b.cabin)}<div class="rm"><b dir="ltr">${who(b)}</b><small>${whenLabel(b.in)}</small></div><span class="left">${left(b.in-x)}</span></button>`).join('')}</div>`:''}
   <div class="sec-h"><h2>${ic('out',20)}${t('departures')}</h2><span>${outs.length}</span></div>
-  <div class="list">${outs.length?outs.map(b=>{const soon=b.out-x<=HOUR;return rowP(b,`${whenLabel(b.out)} · <span class="left ${soon?'soon':''}">${left(b.out-x)}</span>`,'',{soon,html:`<button class="rowact" data-act="co" data-id="${b.id}">${ic('out',22)}${t('outBtn')}</button>`})}).join(''):`<div class="empty">${ic('check',26)}${t('noneBusy')}</div>`}</div>`;
+  <div class="list">${outs.length?outs.map(b=>{const soon=b.open?x-b.in>30*HOUR:b.out-x<=HOUR,sub=b.open?`${t('since')} ${fmtT(b.in)} · <span class="left ${soon?'soon':''}">${left(x-b.in)}</span>`:`${whenLabel(b.out)} · <span class="left ${soon?'soon':''}">${left(b.out-x)}</span>`;return rowP(b,sub,'',{soon,html:`<button class="rowact" data-act="co" data-id="${b.id}">${ic('out',22)}${t('outBtn')}</button>`})}).join(''):`<div class="empty">${ic('check',26)}${t('noneBusy')}</div>`}</div>`;
 }
 
 /* ================= huts ================= */
@@ -683,7 +711,7 @@ function cabinsView(){
   const grp=type=>{const L=st.filter(v=>v[0].type===type),fr=L.filter(v=>v[1]==='free').length;
     return `<section class="grp"><div class="gh"><span class="ghi ${type}">${ic(type==='family'?'home':'cabin',18)}</span>${t(type)}<span class="ghn">${ltr(L[0][0].n+'–'+L[L.length-1][0].n)}</span><em>${t('nFree',fr)}</em></div><div class="grid">${L.map(([c,s])=>{
       const b=k?null:curB(c.n),has=!k&&db.bookings.some(v=>live(v)&&v.cabin===c.n&&v.in>x);
-      const sub=b?(b.out-x<DAY?fmtT(b.out):fmtD(b.out)):s==='clean'?ic('broom',14):'';
+      const sub=b?(b.open?fmtT(b.in):b.out-x<DAY?fmtT(b.out):fmtD(b.out)):s==='clean'?ic('broom',14):'';
       return `<button class="tile ${s} ${f!=='all'&&f!==s?'dim':''}" data-act="cabin" data-n="${c.n}" aria-label="${t('hutN',c.n)} ${t(s)}"><b>${c.n}</b><small>${sub}</small>${has?'<i class="dot"></i>':''}</button>`}).join('')}</div></section>`};
   return `<div class="daystrip">${days}</div>
   <div class="filters">${chip('all',30)}${chip('free',cnt('free'))}${chip('busy',cnt('busy'))}${k?'':chip('clean',cnt('clean'))}</div>
@@ -691,7 +719,7 @@ function cabinsView(){
 }
 
 /* ================= history ================= */
-const rowB=b=>`<button class="row" data-act="detail" data-id="${b.id}">${cb(b.cabin)}<div class="rm"><b dir="ltr">${esc(b.phone)}</b><small>${ltr(fmtDT(b.in))} ${AR()} ${ltr(fmtDT(b.out))}</small></div><div class="rr"><b>${fmt(b.price)}</b>${live(b)&&!isPaid(b)?pill('unpaid'):pill(bState(b))}</div></button>`;
+const rowB=b=>`<button class="row" data-act="detail" data-id="${b.id}">${cb(b.cabin)}<div class="rm"><b dir="ltr">${who(b)}</b><small>${b.open&&bState(b)==='active'?`${ltr(fmtDT(b.in))} · ${left(Date.now()-b.in)}`:`${ltr(fmtDT(b.in))} ${AR()} ${ltr(fmtDT(b.out))}`}</small></div><div class="rr"><b>${fmt(b.price)}</b>${live(b)&&!isPaid(b)?pill('unpaid'):pill(bState(b))}</div></button>`;
 function histFilter(){
   const q=nd(ui.q.trim());let L=db.bookings.slice().sort((a,b)=>b.in-a.in);
   if(q){if(/^\d{1,2}$/.test(q))L=L.filter(b=>b.cabin===+q);else{const p=normPhone(q);L=L.filter(b=>b.phone.includes(p))}}
@@ -734,8 +762,9 @@ function finView(){
   const mx=Math.max(1,...days.map(v=>v.v));
   const per=(k,l)=>`<button data-act="range" data-v="${k}" aria-pressed="${ui.range===k}"><b>${fmt(sum(inR(from[k])))}</b><span>${t(l)}</span></button>`;
   const share=v=>total?Math.round(v/total*100):0;
+  const disc=L.reduce((a,b)=>{const ty=cab(b.cabin).type;return a+Math.max(0,(b.open?quickPrice(ty):priceFor(ty,b.in,b.out))-b.price)},0);
   return `<div class="per">${per('day','today')}${per('week','week')}${per('month','month')}</div>
-  <div class="card"><div class="kv"><div><span>${t('income')} (${t('iqd')})</span><b>${fmt(total)}</b></div><div><span>${t('bookings')}</span><b>${L.length}</b></div><div><span>${t('avg')}</span><b>${fmt(avg)}</b></div><div><span>${t('occupancy')}</span><b>${occ}%</b></div><div><span>${t('paid')}</span><b>${fmt(total-owed)}</b></div><div><span>${t('owed')}</span><b class="${owed?'owe':''}">${fmt(owed)}</b></div></div></div>
+  <div class="card"><div class="kv"><div><span>${t('income')} (${t('iqd')})</span><b>${fmt(total)}</b></div><div><span>${t('bookings')}</span><b>${L.length}</b></div><div><span>${t('avg')}</span><b>${fmt(avg)}</b></div><div><span>${t('occupancy')}</span><b>${occ}%</b></div><div><span>${t('paid')}</span><b>${fmt(total-owed)}</b></div><div><span>${t('owed')}</span><b class="${owed?'owe':''}">${fmt(owed)}</b></div><div class="wide"><span>${t('discount')}</span><b>${fmt(disc)}</b></div></div></div>
   <div class="card"><div class="sec-h"><h2>${t('byType')}</h2></div><div class="split">
     <div class="sr"><div><span>${t('youth')} · ${yth.length}</span><span dir="ltr">${fmt(sum(yth))}</span></div><div class="meter y"><i style="width:${share(sum(yth))}%"></i></div></div>
     <div class="sr"><div><span>${t('family')} · ${fam.length}</span><span dir="ltr">${fmt(sum(fam))}</span></div><div class="meter"><i style="width:${share(sum(fam))}%"></i></div></div></div></div>
@@ -770,6 +799,7 @@ function sheetHtml(){
   if(!sheet)return'';
   if(sheet.type==='cabin')return cabinSheet(sheet.n);
   if(sheet.type==='detail'){const b=db.bookings.find(v=>v.id===sheet.id);return b?detailSheet(b):''}
+  if(sheet.type==='receipt'){const b=db.bookings.find(v=>v.id===sheet.id);return b?receiptSheet(b,sheet.isNew):''}
   if(sheet.type==='menu')return menuHtml();
   if(sheet.type==='settings')return settingsHtml();
   return sheet.html||'';
@@ -786,16 +816,20 @@ function refreshSheet(){
   if(sheet.type==='detail'&&!db.bookings.some(b=>b.id===sheet.id))return closeSheet();
   paint();
 }
+const rcptCore=(b,label)=>{const ty=cab(b.cabin)?.type,showOut=!(b.open&&bState(b)!=='done');
+  return `<div class="rcpt"><div class="rc-t">${t('app')}</div><div class="rc-n">${t('rcptNo',b.id)}${label?' · '+label:''}</div><div class="rc-p"><span dir="ltr">${fmt(b.price)}</span> <small>${t('iqd')}</small></div><div class="rc-l"><span>${t('hutN',b.cabin)}</span><span>${t(ty)}</span></div><div class="rc-l"><span>${t('checkIn')}</span><span dir="ltr">${fmtDT(b.in)}</span></div>${showOut?`<div class="rc-l"><span>${t('checkOut')}</span><span dir="ltr">${fmtDT(b.out)}</span></div>`:''}<div class="rc-s">${t(isPaid(b)?'paid':'unpaid')}</div></div>`};
+const receiptSheet=(b,isNew)=>`<div class="sh-head"><div><h2>${t('rcpt')}</h2></div>${closeBtn()}</div>${rcptCore(b)}
+  <div class="acts"><button class="btn primary full" data-act="print" data-id="${b.id}">${ic('print',20)}${t('print')}</button>${b.phone?`<a class="btn" href="${esc(waLink(b))}" target="_blank" rel="noopener">${ic('wa',18)}${t('whatsapp')}</a>`:''}<button class="btn ghost ${b.phone?'':'full'}" data-act="close">${t('done')}</button>${isNew?`<button class="btn danger full" data-act="rundo" data-id="${b.id}">${ic('trash',18)}${t('del')}</button>`:''}</div>`;
 function bookingCard(b){
   const s=bState(b),x=Date.now(),ci=custInfo(b.phone,b.id),cu=db.customers[b.phone]||{},acts=[];
   if(s==='active')acts.push(`<button class="btn sm primary full" data-act="co" data-id="${b.id}">${ic('out',20)}${t('checkOut')}</button>`);
+  acts.push(`<button class="btn sm ghost" data-act="receipt" data-id="${b.id}">${ic('list',18)}${t('rcpt')}</button>`);
   acts.push(`<button class="btn sm ghost" data-act="edit" data-id="${b.id}">${ic('edit',18)}${t('edit')}</button>`);
   if(s==='active'||s==='upcoming')acts.push(`<button class="btn sm danger" data-act="cancel" data-id="${b.id}">${ic('x',18)}${t('cancel')}</button>`);
-  if(ui.role==='owner')acts.push(`<button class="btn sm danger ${acts.length%2?'':'full'}" data-act="del" data-id="${b.id}">${ic('trash',18)}${t('del')}</button>`);
-  return `<div class="card bk"><div class="l1"><span class="ph">${esc(b.phone)}</span><a class="call wa" href="${esc(waLink(b))}" target="_blank" rel="noopener" aria-label="${t('whatsapp')}">${ic('wa',20)}</a><a class="call" href="tel:${esc(b.phone)}" aria-label="${t('call')}">${ic('phone',20)}</a></div>
+  if(ui.role==='owner')acts.push(`<button class="btn sm danger ${acts.filter(a=>!a.includes(' full')).length%2?'':'full'}" data-act="del" data-id="${b.id}">${ic('trash',18)}${t('del')}</button>`);
+  return `<div class="card bk"><div class="l1"><span class="ph">${b.phone?esc(b.phone):t('rcptNo',b.id)}</span>${b.phone?`<a class="call wa" href="${esc(waLink(b))}" target="_blank" rel="noopener" aria-label="${t('whatsapp')}">${ic('wa',20)}</a><a class="call" href="tel:${esc(b.phone)}" aria-label="${t('call')}">${ic('phone',20)}</a>`:''}</div>
   <div class="l1"><span class="price">${fmt(b.price)} <small>${t('iqd')}</small></span>${live(b)?`<button class="pill ${isPaid(b)?'paid':'unpaid'}" data-act="pay" data-id="${b.id}">${ic(isPaid(b)?'check':'wallet',14)}${t(isPaid(b)?'paid':'unpaid')}</button>`:''}${pill(s)}</div>
-  <div class="meta">${ic('clock',15)}${ltr(fmtDT(b.in))} ${AR()} ${ltr(fmtDT(b.out))} · ${nightsTxt(nightsOf(b.in,b.out))}</div>
-  ${s==='active'?`<div class="meta"><span class="left ${b.out-x<=HOUR?'soon':''}">${t('checkOut')} · ${left(b.out-x)}</span></div>`:''}
+  <div class="meta">${ic('clock',15)}${b.open&&s==='active'?`${t('since')} ${ltr(fmtDT(b.in))}`:`${ltr(fmtDT(b.in))} ${AR()} ${ltr(fmtDT(b.out))}`} · ${stayTxt(b)}</div>
   ${ci.visits.length||cu.flag||cu.note?`<div class="meta">${ic(cu.flag==='warn'?'alert':cu.flag==='good'?'star':'user',15)}${ci.visits.length?t('otherVisits',ci.visits.length):''}${cu.note?' · '+esc(cu.note):''}</div>`:''}
   ${b.notes?`<div class="meta">${ic('edit',15)}${esc(b.notes)}</div>`:''}
   <div class="acts">${acts.join('')}</div></div>`;
@@ -840,14 +874,15 @@ function formHtml(b,pre){
   const i=b?b.in:(day?addDays(sod(x),day)+14*HOUR:Math.floor(x/MIN)*MIN),out=b?b.out:defOut(i);
   const cabin=b?b.cabin:(pre&&pre.cabin)||0,type=cabin?cab(cabin).type:'';
   const ds=b?`data-ptouched="1" data-paid-touched="1" data-paid="${isPaid(b)?'1':''}" data-ttouched="1"`:'';
-  return `<div class="bform form" data-id="${b?b.id:''}" data-cabin="${cabin||''}" data-type="${type}" data-fixed="${cabin?1:''}" ${ds}>
+  const open=!b&&!day;
+  return `<div class="bform form" data-id="${b?b.id:''}" data-cabin="${cabin||''}" data-type="${type}" data-fixed="${cabin?1:''}" data-open="${open?1:''}" ${ds}>
     <div class="types" data-f="types"></div>
     <div class="fixed" data-f="fixed"></div>
-    <input class="in ltr big" data-f="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="07XX XXX XXXX" aria-label="${t('phone')}" value="${b?esc(b.phone):''}">
+    <div class="pbox" data-f="pbox" hidden><div class="price-chips" data-f="chips"></div><input class="in ltr" data-f="price" inputmode="numeric" autocomplete="off" value="${b?b.price:''}" aria-label="${t('price')}"></div>
+    <div class="payrow"><button type="button" class="pricebtn" data-act="ptoggle" data-f="pbtn" aria-label="${t('price')}"></button><button type="button" class="paidbtn" data-act="fpaid" data-f="paid"></button></div>
+    <input class="in ltr" data-f="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="${t('optPhone')}" aria-label="${t('phone')}" value="${b?esc(b.phone):''}">
     <div class="sug" data-f="sug"></div>
     <div data-f="cust"></div>
-    <div class="payrow"><button type="button" class="pricebtn" data-act="ptoggle" data-f="pbtn" aria-label="${t('price')}"></button><button type="button" class="paidbtn" data-act="fpaid" data-f="paid"></button></div>
-    <div class="pbox" data-f="pbox" hidden><div class="price-chips" data-f="chips"></div><input class="in ltr" data-f="price" inputmode="numeric" autocomplete="off" value="${b?b.price:''}" aria-label="${t('price')}"></div>
     <div class="days" data-f="days"></div>
     <div class="sum" data-f="sum"></div>
     <div class="morebox" data-f="more" ${b?'':'hidden'}>
@@ -857,7 +892,7 @@ function formHtml(b,pre){
       <textarea class="in" data-f="notes" rows="2" maxlength="200" placeholder="${t('notes')}" aria-label="${t('notes')}">${b?esc(b.notes):''}</textarea>
     </div>
     <div data-f="warn"></div><div data-f="msg" role="alert"></div>
-    <div class="savebar"><button type="button" class="btn primary" data-act="save">${ic('check',22)}${b?t('save'):t('book')}</button></div>
+    <div class="savebar"><button type="button" class="btn primary" data-act="save"></button>${b?'':`<button type="button" class="linkbtn" data-act="sched" data-f="sched"></button>`}</div>
   </div>`;
 }
 function openBooking(o={}){
@@ -866,13 +901,13 @@ function openBooking(o={}){
   openSheet({type:'form',html:`<div class="sh-head"><div><h2>${t('editBooking')}</h2></div>${closeBtn()}</div>`+formHtml(b)});
   updateHints($('#sheet .bform'));
 }
-const readForm=r=>({cabin:+(r.dataset.cabin||0),phone:normPhone(F(r,'phone').value),priceRaw:nd(F(r,'price').value).replace(/[,\s]/g,''),inMs:new Date(F(r,'in').value).getTime(),outMs:new Date(F(r,'out').value).getTime(),notes:F(r,'notes').value.trim(),paid:r.dataset.paid==='1',id:+(r.dataset.id||0)||null});
+const readForm=r=>{const op=r.dataset.open==='1',now=Date.now();return{cabin:+(r.dataset.cabin||0),phone:normPhone(F(r,'phone').value),priceRaw:nd(F(r,'price').value).replace(/[,\s]/g,''),inMs:op?now:new Date(F(r,'in').value).getTime(),outMs:op?defOut(now):new Date(F(r,'out').value).getTime(),notes:F(r,'notes').value.trim(),paid:r.dataset.paid==='1',id:+(r.dataset.id||0)||null,open:op}};
 const lastBooking=(ph,id)=>custInfo(ph,id).visits[0]||null;
 function conflictMsg(f){const c=conflict(f.cabin,f.inMs,f.outMs,f.id);return c?t('conflict',f.cabin,`${ltr(fmtDT(c.in))} ${AR()} ${ltr(fmtDT(c.out))}`):''}
 function validate(f,r){
   if(!r.dataset.type&&!f.cabin)return t('errType');
   if(!cab(f.cabin))return t('errNoFree',t(r.dataset.type));
-  if(!phoneOk(f.phone))return t('errPhone');
+  if(f.phone&&!phoneOk(f.phone))return t('errPhone');
   if(!/^\d{1,9}$/.test(f.priceRaw))return t('errPrice');
   if(!okT(f))return t('errTime');
   if(f.notes.length>200)return t('errNote');
@@ -880,7 +915,7 @@ function validate(f,r){
 }
 function updateHints(r){
   if(!r)return;
-  const own=ui.role==='owner',x=Date.now(),isNew=!r.dataset.id;
+  const own=ui.role==='owner',x=Date.now(),isNew=!r.dataset.id,open=r.dataset.open==='1';
   let f=readForm(r);
   /* a returning guest: pre-select the type and nightly price they had last time */
   const last=phoneOk(f.phone)?lastBooking(f.phone,f.id):null;
@@ -897,11 +932,11 @@ function updateHints(r){
     if(!cur||cab(cur).type!==ty||(okT(f)&&conflict(cur,f.inMs,f.outMs,f.id)))r.dataset.cabin=pickCab(ty,f.inMs,f.outMs,f.id)||''}
   const useRec=!!(r.dataset.recog&&r.dataset.recnight&&r.dataset.rectype===ty);
   if(!r.dataset.ptouched&&okT(f)){
-    F(r,'price').value=useRec?+r.dataset.recnight*nightsOf(f.inMs,f.outMs):priceFor(ty||(+db.prices.youth<=+db.prices.family?'youth':'family'),f.inMs,f.outMs);
+    const tt=ty||(+db.prices.youth<=+db.prices.family?'youth':'family');F(r,'price').value=useRec?+r.dataset.recnight*(open?1:nightsOf(f.inMs,f.outMs)):open?quickPrice(tt):priceFor(tt,f.inMs,f.outMs);
   }
   if(!r.dataset.paidTouched&&okT(f))r.dataset.paid=dayOff(f.inMs)<=0?'1':'';
   f=readForm(r);
-  const ok=okT(f),p=+f.priceRaw,n=ok?nightsOf(f.inMs,f.outMs):1;
+  const ok=okT(f),p=+f.priceRaw,n=ok&&!open?nightsOf(f.inMs,f.outMs):1;
   F(r,'types').innerHTML=['youth','family'].map(k=>{const fr=ok?freeCount(k,f.inMs,f.outMs,f.id):0;
     return `<button type="button" class="tbtn ${fr?'':'zero'}" data-act="ptype" data-v="${k}" aria-pressed="${ty===k}"><b>${t(k)}</b><small>${fr?t('nFree',fr):t('full')}</small></button>`}).join('');
   F(r,'fixed').innerHTML=r.dataset.fixed&&f.cabin?`<button type="button" class="chip on" data-act="unfix">${ic('cabin',16)}${t('hutN',f.cabin)}${ic('x',16)}</button>`:'';
@@ -911,10 +946,9 @@ function updateHints(r){
   const ci=phoneOk(f.phone)?custInfo(f.phone,f.id):null,v=ci?ci.visits:[],cu=db.customers[f.phone]||{};
   F(r,'cust').innerHTML=!ci?'':`<div class="cust ${v.length?'':'new'} ${cu.flag||''}">${ic(cu.flag==='warn'?'alert':cu.flag==='good'?'star':v.length?'user':'plus',18)}<span>${v.length?t('visits',v.length)+(own?' · '+fmt(ci.spent):'')+(cu.note?' · '+esc(cu.note):''):t('newCust')}</span>${useRec&&!r.dataset.ptouched?`<em>${t('asLast')}</em>`:''}</div>`;
   F(r,'pbtn').innerHTML=`<b>${/^\d{1,9}$/.test(f.priceRaw)?fmt(p):'—'}</b><span>${t('iqd')}</span>${n>1?`<em>${nightsTxt(n)}</em>`:''}`;
-  const auto=ok&&ty?priceFor(ty,f.inMs,f.outMs):0;
-  const list=[...new Set([20000,25000,30000,35000,40000,auto].filter(Boolean))].sort((a,b)=>a-b).slice(-6);
-  F(r,'chips').innerHTML=list.map(v2=>`<button type="button" data-act="setp" data-v="${v2}" aria-pressed="${v2===p}">${fmt(v2)}</button>`).join('');
-  F(r,'pbox').hidden=r.dataset.pexp!=='1';
+  F(r,'chips').innerHTML=[20000,25000,30000,40000,50000].map(v2=>`<button type="button" data-act="setp" data-v="${v2}" aria-pressed="${v2===p}">${v2/1000}k</button>`).join('');
+  F(r,'pbox').hidden=!(open||r.dataset.pexp==='1');
+  if(open)F(r,'more').hidden=true;
   F(r,'paid').className='paidbtn'+(f.paid?'':' no');
   F(r,'paid').innerHTML=`${ic(f.paid?'check':'wallet',22)}${t(f.paid?'paid':'unpaid')}`;
   const sel=ok?dayOff(f.inMs):-9;
@@ -923,7 +957,9 @@ function updateHints(r){
   const cm=ok&&f.cabin?conflictMsg(f):(ok&&ty?t('errNoFree',t(ty)):'');
   F(r,'warn').innerHTML=cm?warnBox(cm):'';
   F(r,'msg').innerHTML='';
-  r.querySelector('[data-act=save]').classList.toggle('off',!(f.cabin&&phoneOk(f.phone)&&ok&&!cm));
+  const sv=r.querySelector('[data-act=save]');sv.classList.toggle('off',!(f.cabin&&(!f.phone||phoneOk(f.phone))&&/^\d{1,9}$/.test(f.priceRaw)&&ok&&!cm));
+  sv.innerHTML=ic(open?'list':'check',22)+(isNew?(open?t('rcpt'):t('book')):t('save'));
+  const sb=r.querySelector('[data-act=sched]');if(sb)sb.textContent=open?t('sched'):t('quick');
 }
 function saveBooking(r){
   const f=readForm(r),err=validate(f,r);
@@ -932,21 +968,20 @@ function saveBooking(r){
   if(inSheet)closeSheet();
   mutate(d=>{
     const now=Date.now();
-    if(f.id){const b=d.bookings.find(v=>v.id===f.id);if(!b)return;Object.assign(b,{cabin:f.cabin,phone:f.phone,price,in:f.inMs,out:f.outMs,notes:f.notes,paid:f.paid,processed:f.outMs<=now})}
-    else{id=d.seq++;d.bookings.push({id,cabin:f.cabin,phone:f.phone,price,in:f.inMs,out:f.outMs,notes:f.notes,status:'confirmed',created:now,processed:f.outMs<=now,paid:f.paid})}
+    if(f.id){const b=d.bookings.find(v=>v.id===f.id);if(!b)return;if(b.open&&f.outMs!==b.out)b.open=false;Object.assign(b,{cabin:f.cabin,phone:f.phone,price,in:f.inMs,out:f.outMs,notes:f.notes,paid:f.paid,processed:f.outMs<=now&&!b.open})}
+    else{id=d.seq++;d.bookings.push({id,cabin:f.cabin,phone:f.phone,price,in:f.inMs,out:f.outMs,notes:f.notes,status:'confirmed',created:now,processed:f.outMs<=now,paid:f.paid,open:f.open})}
     if(f.inMs<=now&&f.outMs>now)d.cabins.find(c=>c.n===f.cabin).dirty=false;
   });
   buzz(20);
   const b=db.bookings.find(v=>v.id===id);
-  if(!f.id){pop();if(!inSheet)render(true);
-    toast(t('booked',f.cabin),{wa:b&&waLink(b),undo:()=>mutate(d=>{d.bookings=d.bookings.filter(v=>v.id!==id)})})}
+  if(!f.id){if(!inSheet)render(true);openSheet({type:'receipt',id,isNew:true})}
   else toast(t('saved'),{wa:b&&waLink(b)});
 }
-
 /* ================= alerts + sync ================= */
 function checkSoon(){
   if(!ui.role)return;const x=Date.now();
-  db.bookings.filter(b=>live(b)&&b.in<=x&&b.out>x&&b.out-x<=HOUR&&!notified.has(b.id)).forEach(b=>{notified.add(b.id);toast(t('soonOut',b.cabin,left(b.out-x)),{warn:1})});
+  db.bookings.filter(b=>live(b)&&!b.open&&b.in<=x&&b.out>x&&b.out-x<=HOUR&&!notified.has(b.id)).forEach(b=>{notified.add(b.id);toast(t('soonOut',b.cabin,left(b.out-x)),{warn:1})});
+  db.bookings.filter(b=>live(b)&&b.open&&b.in<=x&&x-b.in>30*HOUR&&!notified.has('L'+b.id)).forEach(b=>{notified.add('L'+b.id);toast(t('longStay',b.cabin,left(x-b.in)),{warn:1})});
 }
 const typing=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a)};
 setInterval(()=>{if(!ui.role)return;const ch=sweep();checkSoon();if(!typing()||ui.tab==='book')render();if(ch)refreshSheet()},20000);
@@ -998,6 +1033,17 @@ const H={
   more(el){const r=formOf(el),m=F(r,'more');m.hidden=!m.hidden;updateHints(r)},
   nights(el){const r=formOf(el),i=new Date(F(r,'in').value).getTime();if(isNaN(i))return;F(r,'out').value=toLocal(addDays(sod(i),+el.dataset.v)+12*HOUR);updateHints(r)},
   save(el){saveBooking(formOf(el))},
+  sched(el){const r=formOf(el);
+    if(r.dataset.open==='1'){r.dataset.open='';const n=Math.floor(Date.now()/MIN)*MIN;F(r,'in').value=toLocal(n);F(r,'out').value=toLocal(defOut(n))}
+    else{r.dataset.open='1';F(r,'more').hidden=true}
+    updateHints(r)},
+  receipt(el){openSheet({type:'receipt',id:+el.dataset.id})},
+  rundo(el){const id=+el.dataset.id;closeSheet();mutate(d=>{d.bookings=d.bookings.filter(v=>v.id!==id)});toast(t('deletedT'))},
+  print(el){const b=db.bookings.find(v=>v.id===+el.dataset.id);if(!b)return;
+    const old=$('#printarea');old&&old.remove();const pa=document.createElement('div');pa.id='printarea';
+    pa.innerHTML=rcptCore(b,t('guestCopy'))+'<div class="cut"></div>'+rcptCore(b,t('ownerCopy'));document.body.appendChild(pa);
+    const done=()=>{pa.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+    try{window.print()}catch(e){done()}},
   dok(){dlgDone(true)},dno(){dlgDone(false)},
   co(el){const b=db.bookings.find(v=>v.id===+el.dataset.id);if(!b)return;
     const old={out:b.out,processed:b.processed,dirty:cab(b.cabin).dirty};
@@ -1007,11 +1053,11 @@ const H={
     mutate(d=>{d.bookings.find(y=>y.id===b.id).paid=!was});buzz(10);
     undoWith(was?t('unpaid'):t('paidT'),null,d=>{const v=d.bookings.find(y=>y.id===b.id);if(v)v.paid=was})},
   async cancel(el){const b=db.bookings.find(v=>v.id===+el.dataset.id);if(!b)return;
-    if(!await ask(t('confirmCancel'),`${t('hutN',b.cabin)} · ${esc(b.phone)}`,t('yesCancel')))return;
+    if(!await ask(t('confirmCancel'),`${t('hutN',b.cabin)} · ${who(b)}`,t('yesCancel')))return;
     mutate(d=>{d.bookings.find(y=>y.id===b.id).status='cancelled'});
     undoWith(t('cancelledT'),()=>conflict(b.cabin,b.in,b.out,b.id),d=>{const v=d.bookings.find(y=>y.id===b.id);if(v)v.status='confirmed'})},
   async del(el){const b=db.bookings.find(v=>v.id===+el.dataset.id);if(!b)return;
-    if(!await ask(t('confirmDel'),`${t('hutN',b.cabin)} · ${esc(b.phone)}`,t('yesDel')))return;
+    if(!await ask(t('confirmDel'),`${t('hutN',b.cabin)} · ${who(b)}`,t('yesDel')))return;
     const copy={...b};closeSheet();mutate(d=>{d.bookings=d.bookings.filter(y=>y.id!==b.id)});
     undoWith(t('deletedT'),()=>live(copy)&&conflict(copy.cabin,copy.in,copy.out,copy.id),d=>{if(!d.bookings.some(y=>y.id===copy.id))d.bookings.push(copy)})},
   clean(el){const n=+el.dataset.n;mutate(d=>{d.cabins.find(c=>c.n===n).dirty=false});buzz(10);
