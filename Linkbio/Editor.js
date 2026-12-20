@@ -1,0 +1,523 @@
+/* Linkbio — live editor. Loaded by app.js only after login.
+   There is no separate edit form: the owner taps things on the page itself,
+   and every change saves on its own. Uses globals from app.js
+   (sb, S, $, el, icon, toast, renderBio, safeUrl, hex, ICONS, THEMES, TPL, tplOf, pubUrl, msg, fmtT ...). */
+
+/* ---------- small helpers ---------- */
+let PREV=false,svT=0,lookT=0,edKeys=false;
+const LOOK=['theme_id','background_color','button_color','text_color','avatar_shape','button_style'];
+const NICE={instagram:'Instagram',tiktok:'TikTok',whatsapp:'WhatsApp',snapchat:'Snapchat',facebook:'Facebook',youtube:'YouTube',x:'X',telegram:'Telegram',github:'GitHub',linkedin:'LinkedIn',email:'Email me',phone:'Call me',website:'My website'};
+const lic=n=>{const i=document.createElement('i');i.dataset.lucide=n;return i};
+const btn=(cls,text,ic)=>{const b=el('button',cls);b.type='button';if(ic)b.append(lic(ic));if(text)b.append(el('span','',text));return b};
+const paintIcons=()=>queueMicrotask(()=>lucide.createIcons());
+
+/* Turn whatever the owner typed into a real link: "instagram.com/me", "me@mail.com", "+964 750 ..." */
+function smartUrl(raw){
+  let v=String(raw||'').trim();if(!v)return null;
+  if(/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(v))v='mailto:'+v;
+  else if(/^\+?[\d\s().-]{7,}$/.test(v))v='tel:'+v.replace(/[\s().-]/g,'');
+  else if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;
+  const u=safeUrl(v);if(!u)return null;
+  if(/^https?:/.test(u)){try{if(!new URL(u).hostname.includes('.'))return null}catch{return null}}
+  return u}
+function guessIcon(u){
+  try{const x=new URL(u);if(x.protocol==='mailto:')return'email';if(x.protocol==='tel:')return'phone';
+    const h=x.hostname.replace(/^(www|m|mobile)\./,'');
+    const M=[['instagram.com','instagram'],['tiktok.com','tiktok'],['wa.me','whatsapp'],['whatsapp.com','whatsapp'],['snapchat.com','snapchat'],['facebook.com','facebook'],['fb.com','facebook'],['youtube.com','youtube'],['youtu.be','youtube'],['x.com','x'],['twitter.com','x'],['t.me','telegram'],['telegram.me','telegram'],['github.com','github'],['linkedin.com','linkedin']];
+    const f=M.find(([d])=>h===d||h.endsWith('.'+d));return f?f[1]:'website'}catch{return'link'}}
+
+/* "Saving… / Saved" pill at the top. Returns true when the change reached the database. */
+async function save(p){
+  const s=$('#lv-sv');if(s){clearTimeout(svT);s.className='lv-sv on';s.textContent='Saving…'}
+  let ok=false;
+  try{const r=await p;const bad=Array.isArray(r)?r.find(x=>x&&x.error):r;ok=!(bad&&bad.error)}catch{ok=false}
+  if(s){if(ok){s.textContent='Saved';s.classList.add('ok');svT=setTimeout(()=>s.className='lv-sv',1300)}else s.className='lv-sv'}
+  if(!ok)toast('Could not save. Check your internet and try again.');
+  return ok}
+const upd=v=>save(sb.from('profiles').update(v).eq('id',S.p.id));
+
+/* ---------- bottom sheet ---------- */
+function openSheet(title,opt){
+  opt=opt||{};
+  const box=$('#sheet');box.replaceChildren();box.className=opt.lite?'lite':'';
+  const c=el('div','card'),h=el('div','lv-sh'),x=btn('lv-x','', 'x');
+  x.setAttribute('aria-label','Close');h.append(el('h2','',title),x);c.append(h);
+  c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',title);
+  const close=()=>{if(opt.onClose)opt.onClose();box.replaceChildren();box.className=''};
+  x.onclick=close;box.onclick=e=>{if(e.target===box)close()};
+  box.append(c);paintIcons();
+  return{c,close}}
+function onKeys(e){
+  if(e.key!=='Escape')return;
+  if($('.crop'))return;
+  const box=$('#sheet');if(!box||!box.childElementCount)return;
+  if(box.querySelector('button:disabled,input:disabled'))return;
+  box.replaceChildren();box.className=''}
+const lab=t=>el('label','',t);
+function seg(opts,cur,fn){
+  const w=el('div','lv-seg');
+  opts.forEach(([k,t])=>{const b=btn(k===cur?'on':'',t);b.onclick=()=>{w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(k)};w.append(b)});
+  return w}
+function sw(on){const i=el('input','lv-sw');i.type='checkbox';i.checked=!!on;return i}
+
+/* ---------- render ---------- */
+function preview(){
+  const P=S.p,d={...P,links:PREV?S.links.filter(x=>x.is_active!==false):S.links};
+  renderBio($('#pv'),d,PREV?null:ED);
+  document.documentElement.style.background=hex(P.background_color,'#ffffff');
+  const st=$('#lv-st');if(st){st.classList.toggle('on',!!P.is_published);st.querySelector('span').textContent=P.is_published?'Online':'Offline'}
+}
+
+/* ---------- start ---------- */
+async function startEditor(user){
+  const[p,l]=await Promise.all([sb.from('profiles').select('*').eq('id',user.id).maybeSingle(),sb.from('links').select('*').eq('user_id',user.id).order('position')]);
+  if(p.error||!p.data)return msg('Could not load your page','Please refresh or log in again.');
+  S={p:p.data,links:l.data||[],soc:[]};PREV=false;
+  /* brand-new account: add a few example links so the page is not empty */
+  const P=S.p;let seeded=false;try{seeded=localStorage.getItem('seeded:'+user.id)==='1'}catch{}
+  if(!seeded&&!S.links.length&&!P.bio&&!P.avatar_url&&(P.display_name||'').toLowerCase()===String(P.username).toLowerCase()){
+    const ex=[['Message me on WhatsApp','https://wa.me/9647500000000','whatsapp'],['Instagram','https://instagram.com/yourname','instagram'],['TikTok','https://tiktok.com/@yourname','tiktok'],['Snapchat','https://snapchat.com/add/yourname','snapchat']].map((x,i)=>({user_id:user.id,title:x[0],url:x[1],icon:x[2],position:i}));
+    const li=await sb.from('links').insert(ex).select();if(!li.error)S.links=(li.data||[]).sort((a,b)=>a.position-b.position)}
+  try{localStorage.setItem('seeded:'+user.id,'1')}catch{}
+
+  app.innerHTML=`<div class="lv">
+  <header class="lv-top"><button class="lv-pill lv-g" id="lv-st" type="button" aria-label="Page online or offline"><i class="lv-dot"></i><span></span></button>
+   <span class="lv-sv" id="lv-sv" role="status" aria-live="polite"></span>
+   <button class="lv-ic lv-g" id="lv-set" type="button" aria-label="Settings"><i data-lucide="settings"></i></button></header>
+  <div id="pv"></div>
+  <p class="lv-tip lv-g" id="lv-tip" hidden>Tap anything on your page to change it</p>
+  <nav class="lv-dock lv-g" aria-label="Editor">
+   <button type="button" id="lv-add" class="pri"><i data-lucide="plus"></i><span>Add</span></button>
+   <button type="button" id="lv-des"><i data-lucide="palette"></i><span>Design</span></button>
+   <button type="button" id="lv-pre"><i data-lucide="eye"></i><span>Preview</span></button>
+   <button type="button" id="lv-shr"><i data-lucide="share"></i><span>Share</span></button></nav>
+  <div id="sheet"></div>
+  <input type="file" id="av" hidden accept="image/jpeg,image/png,image/webp"><input type="file" id="cv" hidden accept="image/jpeg,image/png,image/webp">
+  </div>`;
+  $('#av').onchange=e=>uploadAvatar(e,'avatar');$('#cv').onchange=e=>uploadAvatar(e,'cover');
+  $('#lv-st').onclick=togglePublish;$('#lv-set').onclick=settingsSheet;
+  $('#lv-add').onclick=addSheet;$('#lv-des').onclick=designSheet;$('#lv-pre').onclick=togglePreview;$('#lv-shr').onclick=shareSheet;
+  new MutationObserver(()=>document.documentElement.classList.toggle('lv-lock',!!$('#sheet')?.childElementCount)).observe($('#sheet'),{childList:true});
+  if(!edKeys){edKeys=true;document.addEventListener('keydown',onKeys)}
+  preview();lucide.createIcons();
+  let tip=false;try{tip=localStorage.getItem('lvtip')==='1'}catch{}
+  if(!tip){const t=$('#lv-tip');t.hidden=false;setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.hidden=true,400)},4200);try{localStorage.setItem('lvtip','1')}catch{}}
+}
+
+/* what happens when the owner taps something on the page */
+const ED={
+  avatar:()=>$('#av').click(),
+  cover:()=>S.p.cover_url?coverSheet():$('#cv').click(),
+  text:async(k,v)=>{const old=S.p[k]||'';if(old===v)return;S.p[k]=v||null;if(!await upd({[k]:v||null})){S.p[k]=old||null;preview()}},
+  link:l=>linkSheet(l),
+  addLink:()=>linkSheet(null),
+  map:()=>mapSheet(),
+  promo:n=>promoSheet(n),
+  music:()=>musicSheet()
+};
+
+function togglePreview(){
+  PREV=!PREV;const b=$('#lv-pre');
+  $('.lv').classList.toggle('pvm',PREV);b.replaceChildren(lic(PREV?'pencil':'eye'),el('span','',PREV?'Edit':'Preview'));
+  scrollTo(0,0);preview();lucide.createIcons()}
+
+async function togglePublish(){
+  const v=!S.p.is_published;S.p.is_published=v;preview();
+  if(await upd({is_published:v}))toast(v?'Your page is online':'Your page is offline');
+  else{S.p.is_published=!v;preview()}}
+
+/* ---------- cover ---------- */
+function coverSheet(){
+  const{c,close}=openSheet('Cover photo'),l=el('div','lv-list');
+  const ch=btn('lv-li','Change photo','image'),rm=btn('lv-li bad','Remove photo','trash-2');
+  ch.onclick=()=>{close();$('#cv').click()};
+  rm.onclick=async()=>{const old=S.p.cover_url;S.p.cover_url=null;close();preview();if(!await upd({cover_url:null})){S.p.cover_url=old;preview()}};
+  l.append(ch,rm);c.append(l)}
+
+/* ---------- add ---------- */
+function addSheet(){
+  const{c,close}=openSheet('Add to your page'),g=el('div','lv-tiles');
+  const P=S.p,full=S.links.length>=15,slot=!P.promo1_img?1:!P.promo2_img?2:0;
+  const T=[['link','Link','#635bff',()=>full?toast('You can have up to 15 links'):linkSheet(null)],
+    ['image','Photo card','#ec4899',()=>slot?promoSheet(slot):(toast('Both photo cards are used. Tap one to change it.'),close())],
+    ['map-pin','Map','#16a34a',()=>mapSheet()],
+    ['music','Music','#f59e0b',()=>musicSheet()],
+    ['user-round','Profile photo','#0ea5e9',()=>{close();$('#av').click()}],
+    ['panorama','Cover photo','#8b5cf6',()=>{close();$('#cv').click()}]];
+  T.forEach(([ic,t,col,fn])=>{const b=btn('lv-tile'),i=el('span','lv-ti');i.style.background=col;i.append(lic(ic));b.append(i,el('span','',t));b.onclick=fn;g.append(b)});
+  c.append(g)}
+
+/* ---------- links ---------- */
+function linkSheet(l){
+  const isNew=!l;l=l||{title:'',url:'',icon:'link',is_active:true};
+  const{c,close}=openSheet(isNew?'Add link':'Edit link');
+  const u=el('input'),t=el('input'),er=el('p','err'),ics=el('div','lv-icons'),show=sw(l.is_active!==false);
+  u.value=l.url.replace(/^mailto:/,'').replace(/^tel:/,'');u.placeholder='instagram.com/yourname, email or phone';u.inputMode='url';
+  u.autocapitalize='none';u.autocomplete='off';u.spellcheck=false;u.maxLength=500;
+  t.value=l.title||'';t.placeholder='Title on your page';t.maxLength=80;
+  let ic=l.icon||'link',icTouched=!isNew,tTouched=!isNew&&!!l.title;
+  const mark=()=>ics.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===ic));
+  Object.keys(ICONS).forEach(k=>{const b=btn('lv-ico');b.dataset.k=k;b.setAttribute('aria-label',k);b.append(icon(k));b.onclick=()=>{ic=k;icTouched=true;mark()};ics.append(b)});
+  mark();
+  u.oninput=()=>{er.textContent='';const x=smartUrl(u.value);if(!x)return;const g=guessIcon(x);
+    if(!icTouched){ic=g;mark();const on=ics.querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
+    if(!tTouched)t.value=NICE[g]||''};
+  t.oninput=()=>{tTouched=!!t.value.trim();er.textContent=''};
+  const shw=el('label','lv-row');shw.append(el('span','','Show on my page'),show);
+  c.append(lab('Link'),u,lab('Title'),t,lab('Icon'),ics,shw);
+  if(!isNew){
+    const mv=el('div','lv-mv'),up=btn('btn','Move up','arrow-up'),dn=btn('btn','Move down','arrow-down');
+    const st=()=>{const i=S.links.indexOf(l);up.disabled=i<=0;dn.disabled=i<0||i>=S.links.length-1};
+    up.onclick=async()=>{await moveLink(l,-1);st()};dn.onclick=async()=>{await moveLink(l,1);st()};st();mv.append(up,dn);c.append(mv)}
+  const row=el('div','lv-acts'),sv=btn('btn pri',isNew?'Add link':'Save');row.append(sv);
+  if(!isNew){const dl=btn('btn bad','Delete','trash-2');let armed=0;
+    dl.onclick=async()=>{
+      if(!armed){armed=setTimeout(()=>{armed=0;dl.lastChild.textContent='Delete'},3000);dl.lastChild.textContent='Tap again to delete';return}
+      clearTimeout(armed);dl.disabled=sv.disabled=true;
+      if(await save(sb.from('links').delete().eq('id',l.id))){S.links=S.links.filter(x=>x!==l);close();preview();toast('Link deleted')}
+      else dl.disabled=sv.disabled=false};
+    row.prepend(dl)}
+  c.append(er,row);
+  sv.onclick=async()=>{
+    const url=smartUrl(u.value),title=t.value.trim();
+    if(!url){er.textContent='Enter a correct link, for example instagram.com/yourname';u.focus();return}
+    if(!title){er.textContent='Write a title for this link';t.focus();return}
+    const v={title:title.slice(0,80),url,icon:ic,is_active:show.checked};sv.disabled=true;
+    if(isNew){
+      if(S.links.length>=15){sv.disabled=false;return er.textContent='You can have up to 15 links'}
+      let row2=null;const ok=await save(sb.from('links').insert({...v,user_id:S.p.id,position:S.links.length}).select().single().then(r=>{row2=r.data;return r}));
+      sv.disabled=false;if(!ok||!row2)return;S.links.push(row2)}
+    else{const ok=await save(sb.from('links').update(v).eq('id',l.id));sv.disabled=false;if(!ok)return;Object.assign(l,v)}
+    close();preview()};
+  if(isNew&&matchMedia('(hover:hover)').matches)setTimeout(()=>u.focus(),50)}
+async function moveLink(l,d){
+  const i=S.links.indexOf(l),j=i+d;if(i<0||j<0||j>=S.links.length)return;
+  [S.links[i],S.links[j]]=[S.links[j],S.links[i]];preview();
+  const ch=S.links.map((x,n)=>x.position!==n?(x.position=n,sb.from('links').update({position:n}).eq('id',x.id)):null).filter(Boolean);
+  if(ch.length)await save(Promise.all(ch))}
+
+/* ---------- design: changes show at once and save by themselves ---------- */
+function look(v){
+  Object.assign(S.p,v);preview();
+  clearTimeout(lookT);lookT=setTimeout(()=>{const o={};LOOK.forEach(k=>o[k]=S.p[k]);upd(o)},450)}
+function designSheet(){
+  let sync=()=>{};
+  const{c}=openSheet('Design',{lite:true,onClose:()=>{}});
+  const P=S.p;
+  /* templates */
+  const tp=el('div');
+  Object.keys(TPL).forEach(k=>{const t=TPL[k],b=el('button','tpl-c m-'+k);b.type='button';b.dataset.k=k;
+    b.innerHTML='<div class="mini"><div class="ms"></div><div class="mb">'+t.badge+'</div><i></i><i></i><i></i></div><div class="tt"><b></b><span class="d"></span></div><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg></span>';
+    b.querySelector('b').append(t.name);if(t.tag!=='')b.querySelector('b').append(el('span','pill-p',t.tag||'Premium'));b.querySelector('.d').textContent=t.desc;
+    b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded'});sync();redrawSeg()};
+    tp.append(b)});
+  /* quick colors */
+  const ch=el('div','chips');
+  Object.keys(THEMES).forEach(k=>{const t=THEMES[k],b=el('button','chip'),pv=el('div','pv'),a=el('span','a'),bb=el('span','b'),nx=el('div','nmx'),ck=el('span','ck');b.type='button';b.dataset.k=k;
+    pv.style.background=t[0];a.style.background=t[2];bb.style.background=t[1];pv.append(a,bb);
+    ck.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>';
+    nx.append(el('span','',k[0].toUpperCase()+k.slice(1)),ck);b.append(pv,nx);
+    b.onclick=()=>{look({theme_id:k,background_color:t[0],button_color:t[1],text_color:t[2]});sync()};ch.append(b)});
+  /* own colors: move the picker and the page follows live */
+  const cc=el('div','lv-cols');
+  [['background_color','Background','#ffffff'],['button_color','Buttons','#111111'],['text_color','Text','#111111']].forEach(([k,t,dflt])=>{
+    const w=el('label','lv-col'),i=el('input');i.type='color';i.value=hex(P[k],dflt);i.dataset.k=k;
+    const cssVar={background_color:'--bg',button_color:'--bt',text_color:'--tx'}[k];
+    i.oninput=()=>{const r=$('#pv');r.style.setProperty(cssVar,i.value);if(k==='button_color')r.style.setProperty('--glow',i.value)};
+    i.onchange=()=>{look({[k]:i.value,theme_id:'custom'});sync()};
+    w.append(i,el('span','',t));cc.append(w)});
+  /* shapes */
+  const sg=el('div');
+  const redrawSeg=()=>{sg.replaceChildren(lab('Button shape'),
+      seg([['rounded','Rounded'],['pill','Pill'],['square','Square'],['outline','Outline']],P.button_style||'rounded',k=>look({button_style:k})),
+      lab('Photo shape'),
+      seg([['round','Circle'],['rounded','Rounded'],['square','Square']],P.avatar_shape||'rounded',k=>look({avatar_shape:k})))};
+  redrawSeg();
+  sync=()=>{const tk=tplOf(P);
+    tp.querySelectorAll('.tpl-c').forEach(b=>b.classList.toggle('on',b.dataset.k===tk));
+    ch.querySelectorAll('.chip').forEach(b=>{const t=THEMES[b.dataset.k];b.classList.toggle('on',String(P.background_color).toLowerCase()===t[0]&&String(P.button_color).toLowerCase()===t[1]&&String(P.text_color).toLowerCase()===t[2])});
+    cc.querySelectorAll('input').forEach(i=>i.value=hex(P[i.dataset.k],i.value))};
+  sync();
+  c.append(el('p','lv-cap','Templates'),tp,el('p','lv-cap','Colors'),ch,cc,el('p','lv-cap','Style'),sg)}
+
+/* ---------- share ---------- */
+function shareSheet(){
+  const{c}=openSheet('Share your page'),P=S.p;
+  const url=el('div','lv-url'),cp=btn('btn','Copy','copy'),on=sw(P.is_published),r=el('label','lv-row');
+  url.append(el('span','',pubUrl()),cp);
+  cp.onclick=()=>navigator.clipboard.writeText(pubUrl()).then(()=>toast('Link copied'),()=>toast('Copy failed'));
+  r.append(el('span','','Page is online'),on);
+  const note=el('p','lv-note',P.is_published?'Anyone with the link can see your page.':'Your page is offline. Turn it on so people can see it.');
+  on.onchange=async()=>{await togglePublish();on.checked=!!S.p.is_published;note.textContent=S.p.is_published?'Anyone with the link can see your page.':'Your page is offline. Turn it on so people can see it.'};
+  c.append(url,r,note);
+  if(navigator.share){const s=btn('btn pri','Share…','share');s.style.width='100%';
+    s.onclick=()=>{if(!S.p.is_published)return toast('Turn your page online first');navigator.share({title:P.display_name||P.username,url:pubUrl()}).catch(()=>{})};c.append(s)}
+  const o=el('a','lv-open','Open my page');o.href=pubUrl();o.target='_blank';o.rel='noopener';c.append(o)}
+
+/* ---------- settings ---------- */
+function settingsSheet(){
+  const{c,close}=openSheet('Settings'),P=S.p;
+  const un=el('input'),er=el('p','err'),sv=btn('btn pri','Save username');
+  un.value=P.username;un.maxLength=30;un.autocapitalize='none';un.autocomplete='off';un.spellcheck=false;
+  const vw=el('div','lv-row');vw.append(el('span','','Total views'),el('b','',(Number(P.view_count)||0).toLocaleString('en-US')));
+  sv.onclick=async()=>{
+    const v=un.value.trim();er.textContent='';
+    if(v===P.username)return close();
+    if(!/^[A-Za-z0-9]{3,30}$/.test(v))return er.textContent='Use 3 to 30 letters or numbers. No spaces.';
+    sv.disabled=true;
+    try{
+      if(v.toLowerCase()!==P.username.toLowerCase()){
+        const{data:free}=await sb.rpc('username_available',{uname:v});
+        if(!free)return er.textContent='This username is already taken.';
+        /* the login name is part of the account email, so change both together */
+        const{data:au,error:ae}=await sb.auth.updateUser({email:em(v)});
+        if(ae||!au||!au.user||au.user.email!==em(v))return er.textContent='Could not change the username right now. Try again later.';
+        const{error}=await sb.from('profiles').update({username:v}).eq('id',P.id);
+        if(error){await sb.auth.updateUser({email:em(P.username)});return er.textContent=error.code==='23505'?'This username is already taken.':'Could not save. Try again.'}
+      }else{
+        const{error}=await sb.from('profiles').update({username:v}).eq('id',P.id);if(error)return er.textContent='Could not save. Try again.'}
+      P.username=v;toast('Username saved. Log in with "'+v+'" from now on.');close();preview()
+    }catch{er.textContent='No connection. Please try again.'}
+    finally{sv.disabled=false}};
+  const out=btn('btn bad','Log out','log-out');out.style.width='100%';out.onclick=()=>{close();sb.auth.signOut()};
+  const hint=el('p','lv-note','Your link: ');hint.append(el('b','',location.host+location.pathname+'#'+P.username));
+  c.append(lab('Username'),un,hint,er,sv,vw,out,el('p','lv-ft','Made by DevMuhamad.com'))}
+
+/* ---------- photos, map, photo cards and music (unchanged logic) ---------- */
+async function cropImage(file,ratio,outW,radius){
+  let bmp;try{bmp=await createImageBitmap(file)}catch{throw new Error('Could not read this image')}
+  return new Promise(res=>{
+    const w=Math.min(340,innerWidth-64),h=Math.round(w/ratio),dpr=window.devicePixelRatio||1;
+    const base=Math.max(w/bmp.width,h/bmp.height);let z=1,ox=(w-bmp.width*base)/2,oy=(h-bmp.height*base)/2;
+    const sc=()=>base*z,cl=()=>{ox=Math.min(0,Math.max(w-bmp.width*sc(),ox));oy=Math.min(0,Math.max(h-bmp.height*sc(),oy))};
+    const ov=el('div','crop'),bx=el('div','cbx'),vp=el('div','cvp'),cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+    cv.width=w*dpr;cv.height=h*dpr;cv.style.width=vp.style.width=w+'px';cv.style.height=vp.style.height=h+'px';vp.style.borderRadius=radius;
+    ctx.imageSmoothingQuality='high';
+    const draw=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.drawImage(bmp,ox,oy,bmp.width*sc(),bmp.height*sc())};
+    cl();draw();vp.append(cv);
+    let drag=null;
+    cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId)};
+    cv.onpointermove=e=>{if(!drag)return;ox=drag.ox+e.clientX-drag.x;oy=drag.oy+e.clientY-drag.y;cl();draw()};
+    cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+    const zr=document.createElement('input');zr.type='range';zr.min='1';zr.max='4';zr.step='0.01';zr.value='1';zr.setAttribute('aria-label','Zoom');
+    zr.oninput=()=>{const o=sc(),cx=(w/2-ox)/o,cy=(h/2-oy)/o;z=+zr.value;ox=w/2-cx*sc();oy=h/2-cy*sc();cl();draw()};
+    const ok=el('button','btn pri','Use photo'),no=el('button','btn','Cancel'),row=el('div','row');ok.type='button';no.type='button';
+    const done=v=>{ov.remove();res(v)};
+    no.onclick=()=>done(null);
+    ok.onclick=()=>{const k=outW/w,o=document.createElement('canvas');o.width=outW;o.height=Math.round(outW/ratio);
+      const c2=o.getContext('2d');c2.imageSmoothingQuality='high';c2.drawImage(bmp,ox*k,oy*k,bmp.width*sc()*k,bmp.height*sc()*k);done(o)};
+    row.append(no,ok);
+    const zl=el('label','','Zoom');
+    bx.append(el('h2','','Move and zoom'),el('p','','Drag the photo to choose what shows.'),vp,zl,zr,row);ov.append(bx);document.body.append(ov);
+  });
+}
+async function uploadAvatar(e,kind){
+  kind=kind==='cover'?'cover':'avatar';const col=kind==='cover'?'cover_url':'avatar_url';
+  const f=e.target.files[0];if(!f)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('Use a JPG, PNG or WebP image');
+  if(f.size>2*1024*1024)return toast('Image must be under 2MB');
+  try{
+    const rad=kind==='cover'?'0':({round:'50%',rounded:'18px',square:'0'}[S.p.avatar_shape]||'50%');
+    const c=await cropImage(f,kind==='cover'?8/5:1,kind==='cover'?1200:512,rad);
+    if(!c){e.target.value='';return}
+    const tb=t=>new Promise(r=>c.toBlob(r,t,.85));
+    let blob=await tb('image/webp');if(!blob||blob.type!=='image/webp')blob=await tb('image/jpeg');
+    if(!blob)throw new Error('Could not process the image');
+    const path=S.p.id+'/'+kind+(blob.type==='image/webp'?'.webp':'.jpg');
+    const up=await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:blob.type,cacheControl:'3600'});
+    if(up.error)throw up.error;
+    const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+    const{error}=await sb.from('profiles').update({[col]:url}).eq('id',S.p.id);
+    if(error)throw error;S.p[col]=url;preview();toast('Picture updated');
+  }catch(err){toast('Upload failed: '+((err&&err.message)||'unknown error').slice(0,80))}
+  e.target.value='';
+}
+
+function mapSheet(){
+  const box=$('#sheet');box.replaceChildren();box.className='';
+  const P=S.p,c=el('div','card'),t=el('input'),a=el('input'),q=el('input'),er=el('div','err'),h=el('h2','','Map');
+  t.maxLength=60;t.placeholder='Visit us';t.value=P.map_title||'';
+  a.maxLength=120;a.placeholder='Street, city';a.value=P.map_address||'';
+  q.maxLength=400;q.placeholder='Address, coordinates or Google Maps link';q.value=P.map_query||'';
+  const lab=x=>el('label','',x),hint=el('div','','Paste a long Google Maps link, coordinates (36.19, 44.01) or a place name. Short links (maps.app.goo.gl) do not work.');
+  hint.style.cssText='font-size:12px;color:var(--mute);margin-top:4px';
+  const row=el('div','row'),sv=el('button','btn pri','Save'),rm=el('button','btn','Remove'),cl=el('button','btn','Close');
+  [sv,rm,cl].forEach(b=>b.type='button');row.style.marginTop='12px';row.append(sv,rm,cl);
+  const close=()=>box.replaceChildren();box.onclick=e=>{if(e.target===box)close()};cl.onclick=close;
+  const save=async v=>{const{error}=await sb.from('profiles').update(v).eq('id',P.id);
+    if(error)return er.textContent=error.code==='42703'?'Location columns are missing. Run the SQL setup in Supabase first.':'Could not save. Try again.';
+    Object.assign(P,v);close();preview();toast('Saved')};
+  sv.onclick=()=>{const v={map_title:t.value.trim()||null,map_address:a.value.trim()||null,map_query:q.value.trim()||null};
+    if(!v.map_address&&!v.map_query)return er.textContent='Enter an address, coordinates or a Google Maps link.';save(v)};
+  rm.onclick=()=>save({map_title:null,map_address:null,map_query:null});
+  c.append(h,lab('Title'),t,lab('Address to show'),a,lab('Place on map'),q,hint,er,row);box.append(c);
+}
+async function uploadPromo(n,f){
+  if(!f)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('Use a JPG, PNG or WebP image');
+  if(f.size>2*1024*1024)return toast('Image must be under 2MB');
+  try{
+    const c=await cropImage(f,1,800,'14px');if(!c)return;
+    const tb=t=>new Promise(r=>c.toBlob(r,t,.85));
+    let blob=await tb('image/webp');if(!blob||blob.type!=='image/webp')blob=await tb('image/jpeg');
+    if(!blob)throw new Error('Could not process the image');
+    const path=S.p.id+'/promo'+n+(blob.type==='image/webp'?'.webp':'.jpg');
+    const up=await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:blob.type,cacheControl:'3600'});
+    if(up.error)throw up.error;
+    const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now(),col='promo'+n+'_img';
+    const{error}=await sb.from('profiles').update({[col]:url}).eq('id',S.p.id);
+    if(error)throw error;S.p[col]=url;preview();toast('Image updated');
+  }catch(err){toast('Upload failed: '+((err&&err.message)||'unknown error').slice(0,80))}
+}
+function promoSheet(n){
+  const box=$('#sheet');box.replaceChildren();box.className='';
+  const P=S.p,ci='promo'+n+'_img',cu='promo'+n+'_url';
+  const c=el('div','card'),h=el('h2','','Photo '+n),fi=el('input'),u=el('input'),er=el('div','err');
+  fi.type='file';fi.accept='image/jpeg,image/png,image/webp';
+  u.placeholder='https://';u.value=P[cu]||'';u.maxLength=500;
+  const lab=x=>el('label','',x),row=el('div','row'),sv=el('button','btn pri','Save link'),rm=el('button','btn','Remove'),cl=el('button','btn','Close');
+  [sv,rm,cl].forEach(b=>b.type='button');row.style.marginTop='12px';row.append(sv,rm,cl);
+  const close=()=>box.replaceChildren();box.onclick=e=>{if(e.target===box)close()};cl.onclick=close;
+  fi.onchange=async()=>{await uploadPromo(n,fi.files[0]);fi.value=''};
+  const save=async v=>{const{error}=await sb.from('profiles').update(v).eq('id',P.id);
+    if(error)return er.textContent=error.code==='42703'?'Image card columns are missing. Run the SQL setup in Supabase first.':'Could not save. Try again.';
+    Object.assign(P,v);close();preview();toast('Saved')};
+  sv.onclick=()=>{const raw=u.value.trim(),url=raw?safeUrl(raw):null;
+    if(raw&&!url)return er.textContent='Write a correct link (start with https://)';save({[cu]:url})};
+  rm.onclick=()=>save({[ci]:null,[cu]:null});
+  c.append(h,lab('Photo (max 2MB)'),fi,lab('Link when tapped (optional)'),u,er,row);box.append(c);
+}
+function putAudio(path,file,ct,onp){
+  return sb.auth.getSession().then(({data:{session}})=>new Promise((res,rej)=>{
+    if(!session)return rej(new Error('Please sign in again'));
+    const x=new XMLHttpRequest();
+    x.open('POST',CFG.url+'/storage/v1/object/music/'+path.split('/').map(encodeURIComponent).join('/'));
+    x.setRequestHeader('Authorization','Bearer '+session.access_token);
+    x.setRequestHeader('apikey',CFG.key);
+    x.setRequestHeader('x-upsert','true');
+    x.setRequestHeader('Content-Type',ct);
+    x.setRequestHeader('Cache-Control','max-age=3600');
+    x.upload.onprogress=e=>{if(e.lengthComputable)onp(Math.round(e.loaded/e.total*100))};
+    x.onload=()=>{if(x.status>=200&&x.status<300)res();else{let m='Upload failed ('+x.status+')';try{m=JSON.parse(x.responseText).message||m}catch{}rej(new Error(m))}};
+    x.onerror=()=>rej(new Error('Network error'));
+    x.send(file);
+  }));
+}
+function loadLame(){return window.lamejs?Promise.resolve():new Promise((res,rej)=>{
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load the MP3 converter'));document.head.append(s)})}
+/* Takes the sound out of a video file and turns it into a small MP3 (< 9MB) */
+async function audioFromVideo(f,say){
+  if(f.size>200*1024*1024)throw new Error('Video is too large (max 200MB)');
+  say('Reading video...');
+  const buf=await f.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let ab;
+  try{ab=await new Promise((res,rej)=>{const pr=ac.decodeAudioData(buf,res,rej);if(pr&&pr.catch)pr.catch(()=>{})})}
+  catch{throw new Error('Could not read the sound of this video')}
+  finally{try{ac.close()}catch{}}
+  if(ab.duration>750)throw new Error('Video is too long (max 12 minutes)');
+  await loadLame();
+  const rates=[128,112,96,80,64,48],want=Math.floor(4.5*8192/ab.duration),kbps=rates.find(r=>r<=want)||48,ch=kbps>=96&&ab.numberOfChannels>1?2:1;
+  const enc=new lamejs.Mp3Encoder(ch,ab.sampleRate,kbps),L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L;
+  const n=L.length,B=1152*8,out=[],c16=x=>{x=Math.max(-1,Math.min(1,x));return x<0?x*32768:x*32767};
+  for(let i=0,k=0;i<n;i+=B,k++){
+    const e=Math.min(n,i+B),l=new Int16Array(e-i),r=ch===2?new Int16Array(e-i):null;
+    for(let j=i;j<e;j++){if(ch===2){l[j-i]=c16(L[j]);r[j-i]=c16(R[j])}else l[j-i]=c16((L[j]+R[j])/2)}
+    const d=ch===2?enc.encodeBuffer(l,r):enc.encodeBuffer(l);if(d.length)out.push(d);
+    if(k%30===0){say('Converting to MP3... '+Math.round(i/n*100)+'%');await new Promise(r=>setTimeout(r))}}
+  const fl=enc.flush();if(fl.length)out.push(fl);
+  const blob=new Blob(out,{type:'audio/mpeg'});
+  if(blob.size>5*1024*1024)throw new Error('The sound is too big, use a shorter video');
+  return blob}
+async function uploadMusic(f,say,prog){
+  const ext=(f.name.split('.').pop()||'').toLowerCase(),ct0={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg'}[ext],
+    isV=/^video\//.test(f.type)||['mp4','mov','m4v','webm','3gp','mkv'].includes(ext);
+  if(!isV&&!ct0){say('Choose a video or a song file (MP3, M4A, WAV)',1);return false}
+  if(!isV&&f.size>5*1024*1024){say('Audio must be under 5MB (yours is '+(f.size/1048576).toFixed(1)+'MB)',1);return false}
+  try{
+    let blob=f,ex=ext,ct=ct0;
+    if(isV){blob=await audioFromVideo(f,say);ex='mp3';ct='audio/mpeg';say('Uploading 0%... please wait')}
+    const path=S.p.id+'/track.'+ex;
+    await putAudio(path,blob,ct,prog);
+    const url=sb.storage.from('music').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+    const{error}=await sb.from('profiles').update({music_url:url}).eq('id',S.p.id);
+    if(error)throw error;S.p.music_url=url;preview();return true;
+  }catch(err){
+    const m=String((err&&err.message)||'unknown error');
+    say(/bucket not found/i.test(m)?'The "music" bucket does not exist. Run the SQL setup in Supabase first.':/row-level|policy|unauthorized|403/i.test(m)?'Not allowed to upload. Run the SQL policies in Supabase first.':/column/i.test(m)?'Music columns are missing. Run the SQL setup in Supabase first.':'Upload failed: '+m.slice(0,120),1);
+    return false;
+  }
+}
+async function uploadMusicCover(f){
+  if(!f)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('Use a JPG, PNG or WebP image');
+  if(f.size>2*1024*1024)return toast('Image must be under 2MB');
+  try{
+    const c=await cropImage(f,1,400,'14px');if(!c)return;
+    const tb=t=>new Promise(r=>c.toBlob(r,t,.85));
+    let blob=await tb('image/webp');if(!blob||blob.type!=='image/webp')blob=await tb('image/jpeg');
+    if(!blob)throw new Error('Could not process the image');
+    const path=S.p.id+'/musiccover'+(blob.type==='image/webp'?'.webp':'.jpg');
+    const up=await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:blob.type,cacheControl:'3600'});
+    if(up.error)throw up.error;
+    const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+    const{error}=await sb.from('profiles').update({music_cover:url}).eq('id',S.p.id);
+    if(error)throw error;S.p.music_cover=url;preview();toast('Cover updated');
+  }catch(err){toast('Upload failed: '+((err&&err.message)||'unknown error').slice(0,80))}
+}
+function musicSheet(){
+  const box=$('#sheet');box.replaceChildren();box.className='';
+  const P=S.p,mm=parseMusic(P.music_url||''),c=el('div','card'),h=el('h2','','Music'),t=el('input'),a=el('input'),fa=el('input'),yl=el('input'),yb=el('button','btn','Use link'),fc=el('input'),ts=el('input'),te=el('input'),er=el('div','err'),st=el('div','');
+  st.style.cssText='font-size:13px;margin-top:8px;color:var(--mute)';
+  t.maxLength=80;t.placeholder='Song title';t.value=P.music_title||'';
+  a.maxLength=80;a.placeholder='Artist';a.value=P.music_artist||'';
+  fa.type='file';fa.accept='audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.mp4,.mov';
+  fc.type='file';fc.accept='image/jpeg,image/png,image/webp';
+  yl.placeholder='https://youtube.com/watch?v=...';yl.maxLength=300;yb.type='button';
+  ts.placeholder='0:00';ts.value=fmtT(mm.s);te.placeholder='End of song';te.value=fmtT(mm.e);ts.maxLength=te.maxLength=8;
+  st.textContent=P.music_url?(ytId(mm.base)?'✓ A YouTube song is set.':'✓ A track is uploaded. Choose a file to replace it.'):'No track yet.';
+  const lab=x=>el('label','',x),row=el('div','row'),sv=el('button','btn pri','Save'),rm=el('button','btn','Remove'),cl=el('button','btn','Close');
+  [sv,rm,cl].forEach(b=>b.type='button');row.style.marginTop='12px';row.append(sv,rm,cl);
+  const yr=el('div','row');yr.append(yl,yb);
+  const tr=el('div','row'),d1=el('div'),d2=el('div');d1.append(lab('Start at (minutes:seconds)'),ts);d2.append(lab('Stop at (minutes:seconds)'),te);tr.append(d1,d2);
+  const hint=el('div','','Only the part between start and stop will play again and again. Leave stop empty to play to the end.');
+  hint.style.cssText='font-size:12px;color:var(--mute);margin-top:4px';
+  let busy=false;
+  const say=(m,bad)=>{er.textContent=bad?m:'';st.textContent=bad?'':m};
+  const setBusy=b=>{busy=b;[sv,rm,cl,fa,fc,yl,yb,ts,te].forEach(x=>x.disabled=b)};
+  const close=()=>box.replaceChildren();box.onclick=e=>{if(e.target===box&&!busy)close()};cl.onclick=close;
+  fa.onchange=async()=>{const f=fa.files[0];fa.value='';if(!f)return;
+    setBusy(true);say('Uploading 0%... please wait');
+    const ok=await uploadMusic(f,say,pc=>say('Uploading '+pc+'%... please wait'));
+    if(ok){ts.value='';te.value='';const up={};
+      if(!P.music_title){up.music_title=f.name.replace(/\.[^.]+$/,'').slice(0,80);t.value=up.music_title}
+      if(/ytimg\.com/.test(P.music_cover||''))up.music_cover=null;
+      if(Object.keys(up).length){const r=await sb.from('profiles').update(up).eq('id',P.id);if(!r.error){Object.assign(P,up);preview()}}
+      say('✓ Music uploaded: '+f.name)}
+    setBusy(false)};
+  yb.onclick=async()=>{
+    const raw=yl.value.trim(),id=ytId(raw);
+    if(!id)return say('Paste a valid YouTube link',1);
+    setBusy(true);say('Checking link...');
+    let info=null;
+    try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));
+      if(r.status===401||r.status===403||r.status===404){setBusy(false);return say('This video cannot be used (private, deleted or embedding is disabled). Try another link.',1)}
+      if(r.ok)info=await r.json()}catch{}
+    const s0=ytStart(raw),v={music_url:buildMusic('https://www.youtube.com/watch?v='+id,s0,0),music_cover:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'};
+    if(info){v.music_title=String(info.title||'').slice(0,80)||null;v.music_artist=String(info.author_name||'').replace(/ - Topic$/,'').slice(0,80)||null}
+    const{error}=await sb.from('profiles').update(v).eq('id',P.id);
+    setBusy(false);
+    if(error)return say(error.code==='42703'?'Music columns are missing. Run the SQL setup in Supabase first.':'Could not save. Try again.',1);
+    Object.assign(P,v);preview();t.value=P.music_title||'';a.value=P.music_artist||'';ts.value=fmtT(s0);te.value='';yl.value='';
+    say('✓ YouTube song added. Set start and stop below, then press Save.')};
+  fc.onchange=async()=>{const f=fc.files[0];fc.value='';if(!f)return;setBusy(true);await uploadMusicCover(f);setBusy(false)};
+  const save=async v=>{const{error}=await sb.from('profiles').update(v).eq('id',P.id);
+    if(error)return er.textContent=error.code==='42703'?'Music columns are missing. Run the SQL setup in Supabase first.':'Could not save. Try again.';
+    Object.assign(P,v);close();preview();toast('Saved')};
+  sv.onclick=()=>{const s=parseT(ts.value),e=parseT(te.value);
+    if(s===false||e===false)return er.textContent='Time must look like 1:25 or 85';
+    if(e!=null&&e<=(s||0))return er.textContent='Stop time must be after the start time';
+    const v={music_title:t.value.trim()||null,music_artist:a.value.trim()||null};
+    if(P.music_url)v.music_url=buildMusic(parseMusic(P.music_url).base,s,e);
+    save(v)};
+  rm.onclick=()=>save({music_url:null,music_title:null,music_artist:null,music_cover:null});
+  c.append(h,lab('Upload a song, or a video from your gallery (we take the sound from the video)'),fa,lab('Or paste a YouTube link'),yr,st,lab('Song photo (optional)'),fc,lab('Title'),t,lab('Artist'),a,tr,hint,er,row);box.append(c);
+}
