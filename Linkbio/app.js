@@ -191,7 +191,7 @@ function renderBio(root,d,ed){
 
 /* ---- Public page lock: viewport zoom, pinch, double-tap, selection ---- */
 const VP=document.querySelector('meta[name=viewport]'),isPub=()=>document.documentElement.classList.contains('pub');
-function setPub(on){if(!on)document.documentElement.style.background='';document.documentElement.classList.toggle('pub',on);VP.content=on?'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no':'width=device-width,initial-scale=1'}
+function setPub(on){if(!on)document.documentElement.style.background='';document.documentElement.classList.toggle('pub',on);VP.content=on?'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover':'width=device-width,initial-scale=1,viewport-fit=cover'}
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{if(isPub())e.preventDefault()},{passive:false}));
 document.addEventListener('touchmove',e=>{if(isPub()&&e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>{if(isPub())e.preventDefault()},{passive:false});
@@ -241,7 +241,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='2';
+const VER='3';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;

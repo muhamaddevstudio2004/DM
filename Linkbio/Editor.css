@@ -63,7 +63,9 @@ html.lv-lock,html.lv-lock body{overflow:hidden}
   -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
   box-shadow:0 -16px 44px -14px rgba(0,0,0,.4);animation:mup .32s cubic-bezier(.2,.9,.3,1)}
 #sheet.lite .card{max-height:62vh;max-height:62dvh}
-#sheet .card::before{content:"";display:block;width:38px;height:5px;margin:2px auto 10px;border-radius:3px;background:rgba(60,60,67,.28)}
+.lv-grab{height:22px;margin:-8px -18px 2px;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center}
+.lv-grab::before{content:"";width:38px;height:5px;border-radius:3px;background:rgba(60,60,67,.28)}
+.lv-sh,#sheet .card>h2{touch-action:none}
 @media(min-width:640px){#sheet:not(:empty){align-items:center;padding:20px}#sheet .card{border-radius:30px;border-bottom:1px solid rgba(255,255,255,.9)}
   #sheet.lite:not(:empty){justify-content:flex-end}#sheet.lite .card{max-width:400px;max-height:calc(100vh - 40px)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#sheet .card{background:#f8f8fc}}
@@ -138,8 +140,9 @@ html.lv-lock,html.lv-lock body{overflow:hidden}
 
 /* colour pickers */
 .lv-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-#sheet label.lv-col{display:flex;align-items:center;gap:8px;margin:0;padding:8px;border-radius:14px;background:rgba(255,255,255,.85);border:1px solid rgba(60,60,67,.1);color:#14142a;font-size:13px;cursor:pointer}
-.lv-col input{flex:none;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+#sheet label.lv-col{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;padding:12px 6px 10px;border-radius:16px;background:rgba(255,255,255,.85);border:1px solid rgba(60,60,67,.1);color:#14142a;font-size:13px;font-weight:600;text-align:center;cursor:pointer;min-width:0}
+#sheet label.lv-col span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-col input{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
 .lv-col input::-webkit-color-swatch-wrapper{padding:0}.lv-col input::-webkit-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:50%}
 .lv-col input::-moz-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:50%}
 
@@ -193,3 +196,20 @@ html.lv-lock,html.lv-lock body{overflow:hidden}
 .cbx input[type=range]{width:100%}.cbx label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 .cbx .row{margin-top:4px}
 #sheet .card>.btn{width:100%;margin-top:12px}
+
+/* ---- photo sheets ---- */
+.lv-avp{display:flex;justify-content:center;margin:2px 0 16px}
+.lv-avp .av{width:104px;height:104px;object-fit:cover;background:rgba(120,120,128,.18);box-shadow:0 12px 26px -12px rgba(0,0,0,.45);transition:border-radius .25s}
+.lv-avp .av.ph{display:grid;place-items:center;font-size:38px;font-weight:600;color:#52525b}
+.lv-cvp{margin:2px 0 14px;border-radius:18px;overflow:hidden;aspect-ratio:8/5;max-height:180px;background:rgba(120,120,128,.18)}
+.lv-cvp img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---- app feel ---- */
+.lv{touch-action:manipulation}
+.lv-top,.lv-dock,.lv-tip,.lv-tile,.lv-li,.lv-seg,.lv-row,.lv-grab,#sheet h2,#sheet label,.btn{-webkit-user-select:none;user-select:none}
+.lv .bio.ed img{-webkit-touch-callout:none;-webkit-user-drag:none}
+.lv-top::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .25s;
+  background:color-mix(in srgb,var(--pg,#fff) 70%,transparent);border-bottom:1px solid rgba(127,127,127,.2);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+.lv-top.sc::before{opacity:1}
+.lv-top{isolation:isolate}

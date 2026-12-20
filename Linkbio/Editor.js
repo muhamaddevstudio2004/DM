@@ -44,15 +44,15 @@ function openSheet(title,opt){
   x.setAttribute('aria-label','Close');h.append(el('h2','',title),x);c.append(h);
   c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',title);
   const close=()=>{if(opt.onClose)opt.onClose();box.replaceChildren();box.className=''};
-  x.onclick=close;box.onclick=e=>{if(e.target===box)close()};
+  x.onclick=close;box.onclick=e=>{if(e.target===box)close()};box._close=close;
   box.append(c);paintIcons();
   return{c,close}}
 function onKeys(e){
   if(e.key!=='Escape')return;
   if($('.crop'))return;
   const box=$('#sheet');if(!box||!box.childElementCount)return;
-  if(box.querySelector('button:disabled,input:disabled'))return;
-  box.replaceChildren();box.className=''}
+  if(box.querySelector('.btn.pri:disabled,input:disabled'))return;
+  closeSheet()}
 const lab=t=>el('label','',t);
 function seg(opts,cur,fn){
   const w=el('div','lv-seg');
@@ -60,11 +60,36 @@ function seg(opts,cur,fn){
   return w}
 function sw(on){const i=el('input','lv-sw');i.type='checkbox';i.checked=!!on;return i}
 
+/* ---------- feels like an app ---------- */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const tick=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch{}};
+function closeSheet(){const box=$('#sheet');if(!box||!box.childElementCount)return;
+  if(box.querySelector('.btn.pri:disabled,input:disabled'))return false;
+  if(box._close&&box.querySelector('.lv-sh'))box._close();else{box.replaceChildren();box.className=''}return true}
+/* drag a sheet down by its top to close it, like iOS */
+function sheetSwipe(box){
+  let sy=0,dy=0,card=null,on=false;
+  box.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('.lv-grab,.lv-sh,.card>h2');if(!g||e.target.closest('button,input,select,textarea'))return;
+    card=g.closest('.card');if(!card||card.scrollTop>4)return;
+    on=true;sy=e.clientY;dy=0;card.style.transition='none';try{card.setPointerCapture(e.pointerId)}catch{}});
+  box.addEventListener('pointermove',e=>{if(!on)return;dy=Math.max(0,e.clientY-sy);card.style.transform='translateY('+dy+'px)'});
+  const end=()=>{if(!on)return;on=false;card.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';
+    if(dy>90&&!box.querySelector('.btn.pri:disabled,input:disabled')){card.style.transform='translateY(110%)';setTimeout(closeSheet,200)}
+    else card.style.transform=''};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)}
+function appMode(){
+  VP.content='width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover';
+  if(!document.querySelector('link[rel=manifest]')){const m=document.createElement('link');m.rel='manifest';m.href=BASE+'app.webmanifest';document.head.append(m)}}
+
 /* ---------- render ---------- */
 function preview(){
   const P=S.p,d={...P,links:PREV?S.links.filter(x=>x.is_active!==false):S.links};
   renderBio($('#pv'),d,PREV?null:ED);
-  document.documentElement.style.background=hex(P.background_color,'#ffffff');
+  const bg=hex(P.background_color,'#ffffff');document.documentElement.style.background=bg;
+  const lv=$('.lv');if(lv)lv.style.setProperty('--pg',bg);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=bg;
   const st=$('#lv-st');if(st){st.classList.toggle('on',!!P.is_published);st.querySelector('span').textContent=P.is_published?'Online':'Offline'}
 }
 
@@ -97,7 +122,11 @@ async function startEditor(user){
   $('#av').onchange=e=>uploadAvatar(e,'avatar');$('#cv').onchange=e=>uploadAvatar(e,'cover');
   $('#lv-st').onclick=togglePublish;$('#lv-set').onclick=settingsSheet;
   $('#lv-add').onclick=addSheet;$('#lv-des').onclick=designSheet;$('#lv-pre').onclick=togglePreview;$('#lv-shr').onclick=shareSheet;
-  new MutationObserver(()=>document.documentElement.classList.toggle('lv-lock',!!$('#sheet')?.childElementCount)).observe($('#sheet'),{childList:true});
+  const box=$('#sheet');
+  new MutationObserver(()=>{const n=box.childElementCount;document.documentElement.classList.toggle('lv-lock',!!n);
+    const card=box.querySelector('.card');if(card&&!card.querySelector('.lv-grab')){card.prepend(el('div','lv-grab'));tick()}}).observe(box,{childList:true});
+  sheetSwipe(box);appMode();
+  const top=$('.lv-top');addEventListener('scroll',()=>top&&top.classList.toggle('sc',scrollY>12),{passive:true});
   if(!edKeys){edKeys=true;document.addEventListener('keydown',onKeys)}
   preview();lucide.createIcons();
   let tip=false;try{tip=localStorage.getItem('lvtip')==='1'}catch{}
@@ -106,7 +135,7 @@ async function startEditor(user){
 
 /* what happens when the owner taps something on the page */
 const ED={
-  avatar:()=>$('#av').click(),
+  avatar:()=>avatarSheet(),
   cover:()=>S.p.cover_url?coverSheet():$('#cv').click(),
   text:async(k,v)=>{const old=S.p[k]||'';if(old===v)return;S.p[k]=v||null;if(!await upd({[k]:v||null})){S.p[k]=old||null;preview()}},
   link:l=>linkSheet(l),
@@ -126,13 +155,36 @@ async function togglePublish(){
   if(await upd({is_published:v}))toast(v?'Your page is online':'Your page is offline');
   else{S.p.is_published=!v;preview()}}
 
-/* ---------- cover ---------- */
+/* ---------- profile photo and cover: change, move & zoom, shape, remove ---------- */
+async function recrop(kind){
+  const col=kind==='cover'?'cover_url':'avatar_url',u=S.p[col];if(!u)return;
+  let b;try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;b=await r.blob()}catch{return toast('Could not open the photo. Try again.')}
+  const f=new File([b],kind+'.'+(b.type==='image/png'?'png':b.type==='image/jpeg'?'jpg':'webp'),{type:b.type||'image/webp'});
+  uploadAvatar(null,kind,f)}
+async function dropPhoto(col,label){
+  const old=S.p[col];S.p[col]=null;preview();
+  if(await upd({[col]:null}))toast(label+' removed');else{S.p[col]=old;preview()}}
+function avatarSheet(){
+  const P=S.p,has=!!(P.avatar_url&&safeUrl(P.avatar_url));
+  const{c,close}=openSheet('Profile photo');
+  const pv=el('div','lv-avp'),sh=()=>['round','rounded','square'].includes(P.avatar_shape)?P.avatar_shape:'rounded';
+  let im;if(has){im=el('img','av '+sh());im.src=safeUrl(P.avatar_url);im.alt=''}
+  else{im=el('div','av ph '+sh(),((P.display_name||P.username||'?').trim()[0]||'?').toUpperCase())}
+  pv.append(im);c.append(pv);
+  c.append(seg([['round','Circle'],['rounded','Rounded'],['square','Square']],sh(),k=>{im.className=(has?'av ':'av ph ')+k;look({avatar_shape:k})}));
+  const l=el('div','lv-list');l.style.marginTop='14px';
+  const ch=btn('lv-li',has?'Change photo':'Add photo','image');ch.onclick=()=>{close();$('#av').click()};l.append(ch);
+  if(has){
+    const adj=btn('lv-li','Move and zoom','crop');adj.onclick=()=>{close();recrop('avatar')};
+    const rm=btn('lv-li bad','Remove photo','trash-2');rm.onclick=()=>{close();dropPhoto('avatar_url','Photo')};
+    l.append(adj,rm)}
+  c.append(l)}
 function coverSheet(){
   const{c,close}=openSheet('Cover photo'),l=el('div','lv-list');
-  const ch=btn('lv-li','Change photo','image'),rm=btn('lv-li bad','Remove photo','trash-2');
-  ch.onclick=()=>{close();$('#cv').click()};
-  rm.onclick=async()=>{const old=S.p.cover_url;S.p.cover_url=null;close();preview();if(!await upd({cover_url:null})){S.p.cover_url=old;preview()}};
-  l.append(ch,rm);c.append(l)}
+  const pv=el('div','lv-cvp'),im=el('img');im.src=safeUrl(S.p.cover_url)||'';im.alt='';pv.append(im);c.append(pv);
+  const ch=btn('lv-li','Change photo','image'),adj=btn('lv-li','Move and zoom','crop'),rm=btn('lv-li bad','Remove photo','trash-2');
+  ch.onclick=()=>{close();$('#cv').click()};adj.onclick=()=>{close();recrop('cover')};rm.onclick=()=>{close();dropPhoto('cover_url','Cover')};
+  l.append(ch,adj,rm);c.append(l)}
 
 /* ---------- add ---------- */
 function addSheet(){
@@ -164,7 +216,8 @@ function linkSheet(l){
     if(!tTouched)t.value=NICE[g]||''};
   t.oninput=()=>{tTouched=!!t.value.trim();er.textContent=''};
   const shw=el('label','lv-row');shw.append(el('span','','Show on my page'),show);
-  c.append(lab('Link'),u,lab('Title'),t,lab('Icon'),ics,shw);
+  c.append(lab('Link'),u,lab('Title'),t,lab('Icon'),ics,shw,lab('Shape of all links'),
+    seg([['rounded','Rounded'],['pill','Pill'],['square','Square'],['outline','Outline']],S.p.button_style||'rounded',k=>look({button_style:k})));
   if(!isNew){
     const mv=el('div','lv-mv'),up=btn('btn','Move up','arrow-up'),dn=btn('btn','Move down','arrow-down');
     const st=()=>{const i=S.links.indexOf(l);up.disabled=i<=0;dn.disabled=i<0||i>=S.links.length-1};
@@ -209,7 +262,7 @@ function designSheet(){
   Object.keys(TPL).forEach(k=>{const t=TPL[k],b=el('button','tpl-c m-'+k);b.type='button';b.dataset.k=k;
     b.innerHTML='<div class="mini"><div class="ms"></div><div class="mb">'+t.badge+'</div><i></i><i></i><i></i></div><div class="tt"><b></b><span class="d"></span></div><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg></span>';
     b.querySelector('b').append(t.name);if(t.tag!=='')b.querySelector('b').append(el('span','pill-p',t.tag||'Premium'));b.querySelector('.d').textContent=t.desc;
-    b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded'});sync();redrawSeg()};
+    b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded'});sync()};
     tp.append(b)});
   /* quick colors */
   const ch=el('div','chips');
@@ -226,19 +279,12 @@ function designSheet(){
     i.oninput=()=>{const r=$('#pv');r.style.setProperty(cssVar,i.value);if(k==='button_color')r.style.setProperty('--glow',i.value)};
     i.onchange=()=>{look({[k]:i.value,theme_id:'custom'});sync()};
     w.append(i,el('span','',t));cc.append(w)});
-  /* shapes */
-  const sg=el('div');
-  const redrawSeg=()=>{sg.replaceChildren(lab('Button shape'),
-      seg([['rounded','Rounded'],['pill','Pill'],['square','Square'],['outline','Outline']],P.button_style||'rounded',k=>look({button_style:k})),
-      lab('Photo shape'),
-      seg([['round','Circle'],['rounded','Rounded'],['square','Square']],P.avatar_shape||'rounded',k=>look({avatar_shape:k})))};
-  redrawSeg();
   sync=()=>{const tk=tplOf(P);
     tp.querySelectorAll('.tpl-c').forEach(b=>b.classList.toggle('on',b.dataset.k===tk));
     ch.querySelectorAll('.chip').forEach(b=>{const t=THEMES[b.dataset.k];b.classList.toggle('on',String(P.background_color).toLowerCase()===t[0]&&String(P.button_color).toLowerCase()===t[1]&&String(P.text_color).toLowerCase()===t[2])});
     cc.querySelectorAll('input').forEach(i=>i.value=hex(P[i.dataset.k],i.value))};
   sync();
-  c.append(el('p','lv-cap','Templates'),tp,el('p','lv-cap','Colors'),ch,cc,el('p','lv-cap','Style'),sg)}
+  c.append(el('p','lv-cap','Templates'),tp,el('p','lv-cap','Colors'),ch,el('p','lv-cap','Your own colors'),cc,el('p','lv-note','Tip: tap your photo to change its shape, and tap a link to change the shape of all links.'))}
 
 /* ---------- share ---------- */
 function shareSheet(){
@@ -281,7 +327,14 @@ function settingsSheet(){
     finally{sv.disabled=false}};
   const out=btn('btn bad','Log out','log-out');out.style.width='100%';out.onclick=()=>{close();sb.auth.signOut()};
   const hint=el('p','lv-note','Your link: ');hint.append(el('b','',location.host+location.pathname+'#'+P.username));
-  c.append(lab('Username'),un,hint,er,sv,vw,out,el('p','lv-ft','Made by DevMuhamad.com'))}
+  const parts=[lab('Username'),un,hint,er,sv,vw];
+  if(!standalone()&&(window.__bip||isIOS())){
+    const ins=el('div','lv-list');ins.style.marginTop='14px';const b=btn('lv-li','Add to Home Screen','smartphone');ins.append(b);
+    const how=el('p','lv-note');
+    b.onclick=async()=>{if(window.__bip){window.__bip.prompt();try{await window.__bip.userChoice}catch{}window.__bip=null;ins.remove()}
+      else how.textContent='On iPhone: tap the Share button in Safari, then "Add to Home Screen". The editor then opens like an app.'};
+    parts.push(ins,how)}
+  parts.push(out,el('p','lv-ft','Made by DevMuhamad.com'));c.append(...parts)}
 
 /* ---------- photos, map, photo cards and music (unchanged logic) ---------- */
 async function cropImage(file,ratio,outW,radius){
@@ -311,15 +364,15 @@ async function cropImage(file,ratio,outW,radius){
     bx.append(el('h2','','Move and zoom'),el('p','','Drag the photo to choose what shows.'),vp,zl,zr,row);ov.append(bx);document.body.append(ov);
   });
 }
-async function uploadAvatar(e,kind){
+async function uploadAvatar(e,kind,file){
   kind=kind==='cover'?'cover':'avatar';const col=kind==='cover'?'cover_url':'avatar_url';
-  const f=e.target.files[0];if(!f)return;
+  const f=file||(e&&e.target.files[0]);if(!f)return;
   if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('Use a JPG, PNG or WebP image');
   if(f.size>2*1024*1024)return toast('Image must be under 2MB');
   try{
     const rad=kind==='cover'?'0':({round:'50%',rounded:'18px',square:'0'}[S.p.avatar_shape]||'50%');
     const c=await cropImage(f,kind==='cover'?8/5:1,kind==='cover'?1200:512,rad);
-    if(!c){e.target.value='';return}
+    if(!c){if(e)e.target.value='';return}
     const tb=t=>new Promise(r=>c.toBlob(r,t,.85));
     let blob=await tb('image/webp');if(!blob||blob.type!=='image/webp')blob=await tb('image/jpeg');
     if(!blob)throw new Error('Could not process the image');
@@ -330,7 +383,7 @@ async function uploadAvatar(e,kind){
     const{error}=await sb.from('profiles').update({[col]:url}).eq('id',S.p.id);
     if(error)throw error;S.p[col]=url;preview();toast('Picture updated');
   }catch(err){toast('Upload failed: '+((err&&err.message)||'unknown error').slice(0,80))}
-  e.target.value='';
+  if(e)e.target.value='';
 }
 
 function mapSheet(){
