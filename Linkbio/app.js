@@ -46,7 +46,7 @@ function confirmOpen(root,u,title,color){
   document.addEventListener('keydown',kd);
   hd.dir='auto';
   hd.append(el('div','ht',title?'Open \u201c'+title+'\u201d?':'Open this link?'),el('div','hu',subOf(u)));
-  bx.append(hd,go);no.append(cb);sh.append(bx,no);m.append(sh);root.append(m);cb.focus();
+  bx.append(hd,go);no.append(cb);sh.append(bx,no);m.append(sh);root.append(m);sh.tabIndex=-1;sh.style.outline='none';sh.focus({preventScroll:true});
 }
 function renderBio(root,d,ed){
   if(window.__au){window.__au.pause();window.__au=null}
@@ -241,7 +241,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='3';
+const VER='4';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
