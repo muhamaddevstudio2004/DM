@@ -1,0 +1,94 @@
+/* Linkbio — Login + shared auth styles (iOS "liquid glass" look)
+   Loaded on demand by index.html. Register.css only adds the extras. */
+
+.au{
+  --ac:#635bff;--ac2:#4a41e6;--tx:#16162a;--mu:#6b7194;
+  --gl:rgba(255,255,255,.58);--gl-b:rgba(255,255,255,.78);
+  --fld:rgba(255,255,255,.5);--ln:rgba(60,60,110,.13);
+  --bad:#e5484d;--ok:#16a34a;
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;
+  padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px));
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",system-ui,sans-serif;
+  color:var(--tx);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+}
+.au *,.au *::before,.au *::after{box-sizing:border-box}
+
+/* ---- animated colour blobs behind the glass ---- */
+.au-bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(165deg,#e8ebff 0%,#f6f0ff 48%,#fff3e2 100%)}
+.au-bg i{position:absolute;border-radius:50%;filter:blur(64px);opacity:.8;animation:au-float 18s ease-in-out infinite;will-change:transform}
+.au-bg .b1{width:380px;height:380px;left:-130px;top:-90px;background:#8f88ff}
+.au-bg .b2{width:330px;height:330px;right:-120px;top:32%;background:#ffd88d;animation-delay:-6s}
+.au-bg .b3{width:350px;height:350px;left:8%;bottom:-150px;background:#80d8ff;animation-delay:-11s}
+@keyframes au-float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(24px,-30px,0) scale(1.08)}}
+
+/* ---- layout ---- */
+.au-wrap{width:100%;max-width:400px;min-width:0;text-align:center;animation:au-in .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes au-in{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.au-logo{width:76px;height:76px;margin:0 auto 20px;border-radius:24px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,#8179ff,#4a41e6);
+  box-shadow:0 16px 32px -12px rgba(74,65,230,.65),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(0,0,0,.14)}
+.au-logo svg{width:36px;height:36px}
+.au-h{margin:0 0 6px;font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-.025em;color:var(--tx)}
+.au-s{margin:0 0 26px;color:var(--mu);font-size:16px;line-height:1.45}
+
+/* ---- the glass card ---- */
+.au-card{padding:14px;border-radius:30px;text-align:start;background:var(--gl);border:1px solid var(--gl-b);
+  -webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 26px 60px -30px rgba(54,44,160,.5),0 2px 8px rgba(54,44,160,.06)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.au-card{background:rgba(255,255,255,.94)}}
+.au-card.shake{animation:au-shake .38s}
+@keyframes au-shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+/* ---- iOS style grouped fields ---- */
+.au-grp{border-radius:20px;background:var(--fld);border:1px solid var(--ln);overflow:hidden}
+.au-f{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:56px;transition:background .2s,box-shadow .2s}
+.au-f+.au-f{border-top:1px solid var(--ln)}
+.au-f:focus-within{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ac) 55%,transparent)}
+.au-i{flex:none;display:grid;color:var(--ac)}
+.au-i svg,.au-eye svg{width:20px;height:20px}
+.au .au-f input{flex:1;min-width:0;width:auto;margin:0;padding:16px 0;border:0;border-radius:0;outline:0;background:transparent;
+  font:inherit;font-size:17px;color:var(--tx);direction:ltr;-webkit-appearance:none;appearance:none}
+.au .au-f input::placeholder{color:var(--mu);opacity:.75}
+.au .au-f input:focus-visible{outline:0}
+.au-eye{flex:none;display:grid;margin-inline-end:-8px;padding:8px;border:0;border-radius:12px;background:transparent;color:var(--mu);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.au-eye:active{background:var(--ln)}
+.au-eye:focus-visible{outline:2px solid var(--ac);outline-offset:0}
+
+/* ---- messages ---- */
+.au-err{min-height:20px;margin:10px 8px 0;font-size:14px;line-height:1.4;color:var(--bad)}
+
+/* ---- primary button ---- */
+.au-btn{position:relative;display:block;width:100%;height:54px;margin-top:10px;padding:0;border:0;border-radius:18px;overflow:hidden;
+  font:inherit;font-size:17px;font-weight:600;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(180deg,#7f78ff,#5a52f0);
+  box-shadow:0 14px 26px -14px rgba(74,65,230,.9),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .15s,filter .15s,opacity .2s}
+.au-btn::after{content:"";position:absolute;inset:0 0 50%;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent);pointer-events:none}
+.au-btn:active{transform:scale(.98);filter:brightness(.96)}
+.au-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 45%,transparent);outline-offset:2px}
+.au-btn:disabled{cursor:default;opacity:.75}
+.au-sp{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;opacity:0;animation:au-spin .7s linear infinite}
+.au-btn.ld .au-bt{opacity:0}.au-btn.ld .au-sp{opacity:1}
+@keyframes au-spin{to{transform:rotate(360deg)}}
+
+/* ---- footer links ---- */
+.au-alt{margin:24px 0 0;color:var(--mu);font-size:15px}
+.au-alt a{color:var(--ac2);font-weight:600;text-decoration:none}
+.au-alt a:hover{text-decoration:underline}
+.au-ft{margin:18px 0 0;color:var(--mu);font-size:13px;opacity:.85}
+.au-ft a{color:var(--ac2);font-weight:600;text-decoration:none}
+.au a:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
+
+/* ---- dark mode ---- */
+@media (prefers-color-scheme:dark){
+  .au{--tx:#f2f3ff;--mu:#a3a8cc;--ac:#8a84ff;--ac2:#a5a0ff;--gl:rgba(30,30,56,.55);--gl-b:rgba(255,255,255,.15);--fld:rgba(255,255,255,.07);--ln:rgba(255,255,255,.12);--bad:#ff6b70;--ok:#4ade80}
+  .au-bg{background:linear-gradient(165deg,#0a0b1c,#15122c 50%,#1b1526)}
+  .au-bg i{opacity:.42}
+  .au-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 26px 60px -30px rgba(0,0,0,.85)}
+  .au-f:focus-within{background:rgba(255,255,255,.1)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.au-card{background:rgba(28,28,50,.96)}}
+}
+
+@media (max-width:380px){.au-h{font-size:28px}.au-logo{width:68px;height:68px;border-radius:22px}}
+@media (prefers-reduced-motion:reduce){.au *,.au *::before,.au *::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,17 @@
+/* Linkbio — Register page extras (the glass base lives in Login.css) */
+
+.au-hint{display:flex;align-items:center;gap:6px;min-height:20px;margin:10px 8px 0;font-size:13px;line-height:1.4;color:var(--mu)}
+.au-hint svg{width:15px;height:15px;flex:none}
+.au-hint.ok{color:var(--ok)}
+.au-hint.bad{color:var(--bad)}
+.au-hint.wait::before{content:"";width:12px;height:12px;flex:none;border:2px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:au-spin .7s linear infinite}
+
+/* password strength */
+.au-meter{display:flex;gap:6px;margin:12px 8px 0}
+.au-meter i{flex:1;height:5px;border-radius:3px;background:var(--ln);transition:background .25s}
+.au-meter[data-l="1"] i:nth-child(1){background:#ef4444}
+.au-meter[data-l="2"] i:nth-child(-n+2){background:#f59e0b}
+.au-meter[data-l="3"] i{background:#22c55e}
+.au-pl{min-height:18px;margin:6px 8px 0;font-size:13px;color:var(--mu)}
+
+.au-card .au-btn{margin-top:14px}
