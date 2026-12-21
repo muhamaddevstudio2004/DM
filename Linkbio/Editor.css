@@ -19,11 +19,13 @@ html.lv-lock #app{overflow:hidden}
 .lv-pill.on .lv-dot{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.28)}
 .lv-ic{width:40px;height:40px;margin-inline-start:auto;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
 .lv-ic svg{width:20px;height:20px}
-.lv-sv{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-6px);height:28px;padding:0 12px;border-radius:999px;
-  display:flex;align-items:center;font-size:13px;font-weight:600;color:#fff;background:rgba(20,20,40,.72);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.lv-sv{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-6px);height:30px;padding:0 13px 0 9px;gap:7px;border-radius:999px;
+  display:flex;align-items:center;font-size:13px;font-weight:600;color:#2a2a3a;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:0 6px 18px -10px rgba(20,20,50,.4);
+  opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.1);pointer-events:none}
+.lv-sv::before{content:"";width:13px;height:13px;flex:none;border-radius:50%;border:2px solid rgba(99,91,255,.22);border-top-color:#635bff;animation:s .8s linear infinite}
 .lv-sv.on{opacity:1;transform:translate(-50%,0)}
-.lv-sv.ok{background:rgba(22,163,74,.88)}
+.lv-sv.ok::before{width:16px;height:16px;border:0;animation:none;background:#34c759 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/10px no-repeat}
 
 /* ---- the page itself ---- */
 .lv .bio{padding-top:calc(68px + env(safe-area-inset-top,0px));padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
@@ -51,8 +53,6 @@ html.lv-lock #app{overflow:hidden}
 .lv-tip{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:14;margin:0;
   padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;transition:opacity .4s}
 .lv-tip[hidden]{display:none}.lv-tip.out{opacity:0}
-#toast{bottom:calc(100px + env(safe-area-inset-bottom,0px));border-radius:999px;background:rgba(20,20,40,.82);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-weight:600;font-size:14px;z-index:70}
 
 /* ---- bottom sheet ---- */
 #sheet:not(:empty){position:fixed;inset:0;z-index:30;touch-action:none;overscroll-behavior:none;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,25,.34);animation:mfade .2s ease}

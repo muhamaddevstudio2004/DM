@@ -28,11 +28,11 @@ function guessIcon(u){
 
 /* "Saving… / Saved" pill at the top. Returns true when the change reached the database. */
 async function save(p){
-  const s=$('#lv-sv');if(s){clearTimeout(svT);s.className='lv-sv on';s.textContent='Saving…'}
+  const s=$('#lv-sv');if(s){clearTimeout(svT);s.className='lv-sv on';s.textContent='Saving'}
   let ok=false;
   try{const r=await p;const bad=Array.isArray(r)?r.find(x=>x&&x.error):r;ok=!(bad&&bad.error)}catch{ok=false}
   if(s){if(ok){s.textContent='Saved';s.classList.add('ok');svT=setTimeout(()=>s.className='lv-sv',1300)}else s.className='lv-sv'}
-  if(!ok)toast('Could not save. Check your internet and try again.');
+  if(!ok)toast('Not saved yet. Check your internet and try again.','err');
   return ok}
 const upd=v=>save(sb.from('profiles').update(v).eq('id',S.p.id));
 
@@ -128,6 +128,7 @@ async function startEditor(user){
   sheetSwipe(box);appMode();
   if(!edKeys){edKeys=true;document.addEventListener('keydown',onKeys);
     app.addEventListener('scroll',()=>{const t=$('.lv-top');if(t)t.classList.toggle('sc',app.scrollTop>12)},{passive:true})}
+  document.documentElement.classList.add('lv-on');
   preview();lucide.createIcons();
   let tip=false;try{tip=localStorage.getItem('lvtip')==='1'}catch{}
   if(!tip){const t=$('#lv-tip');t.hidden=false;setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.hidden=true,400)},4200);try{localStorage.setItem('lvtip','1')}catch{}}
@@ -152,7 +153,7 @@ function togglePreview(){
 
 async function togglePublish(){
   const v=!S.p.is_published;S.p.is_published=v;preview();
-  if(await upd({is_published:v}))toast(v?'Your page is online':'Your page is offline');
+  if(await upd({is_published:v}))toast(v?'Your page is online':'Your page is offline — only you can see it',v?'ok':'info');
   else{S.p.is_published=!v;preview()}}
 
 /* ---------- profile photo and cover: change, move & zoom, shape, remove ---------- */
@@ -291,7 +292,7 @@ function shareSheet(){
   const{c}=openSheet('Share your page'),P=S.p;
   const url=el('div','lv-url'),cp=btn('btn','Copy','copy'),on=sw(P.is_published),r=el('label','lv-row');
   url.append(el('span','',pubUrl()),cp);
-  cp.onclick=()=>navigator.clipboard.writeText(pubUrl()).then(()=>toast('Link copied'),()=>toast('Copy failed'));
+  cp.onclick=()=>navigator.clipboard.writeText(pubUrl()).then(()=>toast('Link copied'),()=>toast('Could not copy. Hold the link to copy it.'));
   r.append(el('span','','Page is online'),on);
   const note=el('p','lv-note',P.is_published?'Anyone with the link can see your page.':'Your page is offline. Turn it on so people can see it.');
   on.onchange=async()=>{await togglePublish();on.checked=!!S.p.is_published;note.textContent=S.p.is_published?'Anyone with the link can see your page.':'Your page is offline. Turn it on so people can see it.'};
@@ -381,7 +382,7 @@ async function uploadAvatar(e,kind,file){
     if(up.error)throw up.error;
     const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
     const{error}=await sb.from('profiles').update({[col]:url}).eq('id',S.p.id);
-    if(error)throw error;S.p[col]=url;preview();toast('Picture updated');
+    if(error)throw error;S.p[col]=url;preview();toast('Photo updated');
   }catch(err){toast('Upload failed: '+((err&&err.message)||'unknown error').slice(0,80))}
   if(e)e.target.value='';
 }
@@ -400,7 +401,7 @@ async function uploadPromo(n,f){
     if(up.error)throw up.error;
     const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now(),col='promo'+n+'_img';
     const{error}=await sb.from('profiles').update({[col]:url}).eq('id',S.p.id);
-    if(error)throw error;S.p[col]=url;preview();toast('Image updated');
+    if(error)throw error;S.p[col]=url;preview();toast('Photo updated');
   }catch(err){toast('Upload failed: '+((err&&err.message)||'unknown error').slice(0,80))}
 }
 function putAudio(path,file,ct,onp){
@@ -476,7 +477,7 @@ async function uploadMusicCover(f){
     if(up.error)throw up.error;
     const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
     const{error}=await sb.from('profiles').update({music_cover:url}).eq('id',S.p.id);
-    if(error)throw error;S.p.music_cover=url;preview();toast('Cover updated');
+    if(error)throw error;S.p.music_cover=url;preview();toast('Song photo updated');
   }catch(err){toast('Upload failed: '+((err&&err.message)||'unknown error').slice(0,80))}
 }
 
