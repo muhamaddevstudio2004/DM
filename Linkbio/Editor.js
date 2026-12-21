@@ -272,6 +272,7 @@ async function moveLink(l,d){
 function look(v){
   Object.assign(S.p,v);preview();
   clearTimeout(lookT);lookT=setTimeout(()=>{const o={};LOOK.forEach(k=>o[k]=S.p[k]);upd(o)},450)}
+const LAYSVG={"list": "<svg viewBox=\"0 0 48 64\"><circle cx=\"9\" cy=\"10\" r=\"5\" fill=\"#4b4670\"/><rect x=\"5\" y=\"19\" width=\"22\" height=\"4\" rx=\"2\" fill=\"#4b4670\"/><rect x=\"5\" y=\"26\" width=\"30\" height=\"3\" rx=\"1.5\" fill=\"#8b86a8\"/><rect x=\"4\" y=\"36\" width=\"40\" height=\"7\" rx=\"3\" fill=\"#8b86a8\"/><rect x=\"4\" y=\"46\" width=\"40\" height=\"7\" rx=\"3\" fill=\"#8b86a8\"/></svg>", "center": "<svg viewBox=\"0 0 48 64\"><circle cx=\"24\" cy=\"11\" r=\"6\" fill=\"#4b4670\"/><rect x=\"14\" y=\"21\" width=\"20\" height=\"4\" rx=\"2\" fill=\"#4b4670\"/><rect x=\"10\" y=\"28\" width=\"28\" height=\"3\" rx=\"1.5\" fill=\"#8b86a8\"/><rect x=\"4\" y=\"37\" width=\"40\" height=\"8\" rx=\"4\" fill=\"#8b86a8\"/><circle cx=\"10\" cy=\"41\" r=\"2.6\" fill=\"#4b4670\"/><rect x=\"4\" y=\"48\" width=\"40\" height=\"8\" rx=\"4\" fill=\"#8b86a8\"/><circle cx=\"10\" cy=\"52\" r=\"2.6\" fill=\"#4b4670\"/></svg>", "editorial": "<svg viewBox=\"0 0 48 64\"><rect x=\"33\" y=\"5\" width=\"11\" height=\"11\" rx=\"2\" fill=\"#4b4670\"/><rect x=\"4\" y=\"9\" width=\"24\" height=\"6\" rx=\"2\" fill=\"#4b4670\"/><rect x=\"4\" y=\"19\" width=\"16\" height=\"6\" rx=\"2\" fill=\"#4b4670\"/><rect x=\"4\" y=\"30\" width=\"24\" height=\"2.5\" rx=\"1\" fill=\"#8b86a8\"/><rect x=\"4\" y=\"38\" width=\"40\" height=\"1.2\" fill=\"#8b86a8\"/><rect x=\"4\" y=\"43\" width=\"6\" height=\"2\" fill=\"#8b86a8\"/><rect x=\"14\" y=\"43\" width=\"18\" height=\"2.4\" rx=\"1\" fill=\"#4b4670\"/><rect x=\"4\" y=\"49\" width=\"40\" height=\"1.2\" fill=\"#8b86a8\"/><rect x=\"4\" y=\"54\" width=\"6\" height=\"2\" fill=\"#8b86a8\"/><rect x=\"14\" y=\"54\" width=\"18\" height=\"2.4\" rx=\"1\" fill=\"#4b4670\"/></svg>", "bento": "<svg viewBox=\"0 0 48 64\"><rect x=\"3\" y=\"3\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#8b86a8\"/><circle cx=\"11\" cy=\"28\" r=\"6\" fill=\"#4b4670\"/><rect x=\"21\" y=\"23\" width=\"20\" height=\"4\" rx=\"2\" fill=\"#4b4670\"/><rect x=\"21\" y=\"30\" width=\"15\" height=\"3\" rx=\"1.5\" fill=\"#8b86a8\"/><rect x=\"3\" y=\"40\" width=\"42\" height=\"12\" rx=\"5\" fill=\"#4b4670\"/><rect x=\"3\" y=\"55\" width=\"20\" height=\"7\" rx=\"3\" fill=\"#8b86a8\"/><rect x=\"25\" y=\"55\" width=\"20\" height=\"7\" rx=\"3\" fill=\"#8b86a8\"/></svg>"};
 function designSheet(){
   let sync=()=>{};
   const{c}=openSheet('Design',{lite:true,onClose:()=>{}});
@@ -290,8 +291,8 @@ function designSheet(){
     tp.append(b)});
   /* layout: how the links are arranged */
   const lg=el('div','lg');
-  [['list','List'],['tile','Tile'],['grid','Grid'],['bento','Bento']].forEach(([k,n])=>{const b=el('button','lo lo-'+k);b.type='button';b.dataset.k=k;b.setAttribute('aria-label',n);
-    b.innerHTML='<div class="lm"><i></i><i></i><i></i><i></i></div><span></span>';b.lastChild.textContent=n;
+  [['list','Classic'],['center','Centered'],['editorial','Editorial'],['bento','Bento']].forEach(([k,n])=>{const b=el('button','lo lo-'+k);b.type='button';b.dataset.k=k;b.setAttribute('aria-label',n);
+    b.innerHTML='<div class="lm">'+LAYSVG[k]+'</div><span></span>';b.lastChild.textContent=n;
     b.onclick=()=>{look({layout:k});sync()};lg.append(b)});
   const bs=seg([['rounded','Rounded'],['pill','Pill'],['square','Square'],['outline','Outline']],P.button_style||'rounded',k=>look({button_style:k}));
   /* quick colors: round swatches */

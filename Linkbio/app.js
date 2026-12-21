@@ -32,9 +32,9 @@ photographer:{name:'Photographer',bg:'#fafafa',bt:'#171717',tx:'#171717',shape:'
 teacher:{name:'Teacher',bg:'#f5f3ff',bt:'#7c3aed',tx:'#26204a',shape:'round',badge:BADGE_TC,cd:'#ffffff',ln:'#e2dcf7',ic:'#efeafd',sh:'0 1px 2px rgba(20,30,50,.05),0 10px 22px -16px rgba(20,40,80,.28)'},
 restaurant:{name:'Restaurant',bg:'#fbf5ec',bt:'#b45309',tx:'#3b2414',shape:'round',badge:BADGE_RS,cd:'#fffdf8',ln:'#ecdcc4',ic:'#f7ead7',sh:'0 1px 2px rgba(80,50,20,.06),0 10px 22px -16px rgba(120,70,20,.3)'},
 musician:{name:'Musician',bg:'#0b0b10',bt:'#fb7185',tx:'#f4f4f5',shape:'rounded',badge:BADGE_MU,cd:'#16161d',ln:'#2b2b36',ic:'#0b0b10',sh:'none'},
-elegant:{name:'Elegant',bg:'#f3ebe3',bt:'#9a7b4f',tx:'#4a3a24',shape:'round',badge:BADGE_EL,cd:'#faf5ef',ln:'#e8dccd',ic:'#fffaf4',sh:'0 1px 0 #fff inset,0 12px 24px -16px rgba(110,80,40,.38)',lay:'tile'},
-creator:{name:'Creator',bg:'#f6f1e9',bt:'#1f4d3a',tx:'#17261f',shape:'round',badge:BADGE_CR,cd:'#fffdf9',ln:'#e7dfd1',ic:'#eef3ee',sh:'0 1px 2px rgba(30,50,40,.05),0 14px 26px -18px rgba(30,70,50,.38)',lay:'tile'},
-corporate:{name:'Corporate',bg:'#f3f5f9',bt:'#1e3a8a',tx:'#0f172a',shape:'rounded',badge:BADGE_CO,cd:'#ffffff',ln:'#dbe1ee',ic:'#eaeefa',sh:'0 1px 2px rgba(15,23,42,.05),0 10px 22px -16px rgba(15,23,42,.3)',lay:'tile'},
+elegant:{name:'Elegant',bg:'#f3ebe3',bt:'#9a7b4f',tx:'#4a3a24',shape:'round',badge:BADGE_EL,cd:'#faf5ef',ln:'#e8dccd',ic:'#fffaf4',sh:'0 1px 0 #fff inset,0 12px 24px -16px rgba(110,80,40,.38)',lay:'center'},
+creator:{name:'Creator',bg:'#f6f1e9',bt:'#1f4d3a',tx:'#17261f',shape:'round',badge:BADGE_CR,cd:'#fffdf9',ln:'#e7dfd1',ic:'#eef3ee',sh:'0 1px 2px rgba(30,50,40,.05),0 14px 26px -18px rgba(30,70,50,.38)',lay:'center'},
+corporate:{name:'Corporate',bg:'#f3f5f9',bt:'#1e3a8a',tx:'#0f172a',shape:'rounded',badge:BADGE_CO,cd:'#ffffff',ln:'#dbe1ee',ic:'#eaeefa',sh:'0 1px 2px rgba(15,23,42,.05),0 10px 22px -16px rgba(15,23,42,.3)',lay:'center'},
 studio:{name:'Studio',bg:'#111111',bt:'#c6f432',tx:'#fafafa',shape:'square',badge:BADGE_SD,cd:'#1b1b1b',ln:'#2c2c2c',ic:'#111111',sh:'none'}};
 const tplOf=d=>{const b=String(d.background_color||'').toLowerCase(),c=String(d.button_color||'').toLowerCase();return Object.keys(TPL).find(k=>TPL[k].bg===b&&TPL[k].bt===c)||null};
 /* Messages: one calm glass banner. Kind is guessed from the words: ok (green), info (purple), err (soft amber). */
@@ -91,7 +91,7 @@ function renderBio(root,d,ed){
   const oldMus=root.querySelector(':scope>.in>.mus'),keepMus=!!(oldMus&&oldMus._k===musK);
   if(window.__au&&!keepMus){window.__au.pause();window.__au=null}
   const bg=hex(d.background_color,'#ffffff'),bt=hex(d.button_color,'#111111'),tx=hex(d.text_color,'#111111');
-  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;const lay=['list','tile','grid','bento'].includes(d.layout)?d.layout:'list';root.className='bio lay-'+lay+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=(tp?`--cd:${TPL[tp].cd};--ln:${TPL[tp].ln};--ic:${TPL[tp].ic};--sh:${TPL[tp].sh};`:'')+`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
+  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;const lay=['list','center','editorial','bento'].includes(d.layout)?d.layout:'list';root.className='bio lay-'+lay+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=(tp?`--cd:${TPL[tp].cd};--ln:${TPL[tp].ln};--ic:${TPL[tp].ic};--sh:${TPL[tp].sh};`:'')+`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
   const inn=el('div','in'),shape=['round','rounded','square'].includes(d.avatar_shape)?d.avatar_shape:'rounded';
   const cvu=d.cover_url&&safeUrl(d.cover_url);let cvEl=null;
   if(cvu||ed||tp){cvEl=el('div','cv'+(cvu||tp?'':' ph'));
@@ -300,7 +300,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='22';
+const VER='23';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
