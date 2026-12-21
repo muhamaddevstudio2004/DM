@@ -156,6 +156,7 @@ const ED={
   link:l=>linkSheet(l),
   addLink:()=>linkSheet(null),
   map:()=>mapSheet(),
+  video:()=>videoSheet(),
   promo:n=>promoSheet(n),
   music:()=>musicSheet()
 };
@@ -211,6 +212,7 @@ function addSheet(){
     ['image','Photo card','#ec4899',()=>slot?promoSheet(slot):(toast('Both photo cards are used. Tap one to change it.'),close())],
     ['map-pin','Map','#16a34a',()=>mapSheet()],
     ['music','Music','#f59e0b',()=>musicSheet()],
+    ['youtube','Video','#ef4444',()=>videoSheet()],
     ['user-round','Profile photo','#0ea5e9',()=>{close();$('#av').click()}],
     ['mountain','Cover photo','#8b5cf6',()=>{close();$('#cv').click()}]];
   T.forEach(([ic,t,col,fn])=>{const b=btn('lv-tile'),i=el('span','lv-ti');i.style.background=col;i.append(lic(ic));b.append(i,el('span','',t));b.onclick=fn;g.append(b)});
@@ -636,6 +638,25 @@ function mapSheet(){
   const acts=el('div','lv-acts');acts.append(rm,done);
   c.append(box,field('Find the place',q,warn),me,field('Title',t),field('Address to show (optional)',a),acts);
   show()}
+
+/* ---------- YouTube video ---------- */
+function videoSheet(){
+  const P=S.p,{c}=openSheet('Video',{onClose:flush});
+  const box=el('div','lv-mapv lv-vidv'),th=el('img'),empty=el('div','lv-mape');th.alt='';
+  empty.append(lic('youtube'),el('span','','Paste a YouTube link to see it here'));box.append(th,empty);
+  const u=inp('youtube.com/watch?v=… or youtu.be/…',P.video_url,300),t=inp('Title (optional)',P.video_title,80),warn=el('p','lv-note warn');
+  u.autocapitalize='none';u.inputMode='url';u.spellcheck=false;u.autocomplete='off';
+  const show=()=>{const id=ytId(u.value);empty.hidden=!!id;th.hidden=!id;if(id){const s='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';if(th.src!==s)th.src=s}
+    warn.textContent=u.value.trim()&&!id?'This is not a YouTube video link. Open the video, tap Share, then Copy link.':''};
+  u.oninput=()=>{show();const v=u.value.trim();if(!v||ytId(v))live({video_url:v||null})};
+  t.oninput=()=>live({video_title:t.value.trim()||null});
+  const rm=btn('btn bad','Remove video','trash-2'),done=btn('btn pri','Done');
+  rm.onclick=async()=>{Object.assign(S.p,{video_url:null,video_title:null});pend={};clearTimeout(pendT);
+    $('#sheet').replaceChildren();preview();if(await upd({video_url:null,video_title:null}))toast('Video removed')};
+  done.onclick=()=>$('#sheet')._close();
+  const acts=el('div','lv-acts');acts.append(rm,done);
+  c.append(box,field('YouTube link',u,warn),field('Title',t),el('p','lv-note','Works with normal videos and Shorts. The video plays right on your page.'),acts);
+  show();if(!P.video_url)setTimeout(()=>u.focus(),300)}
 
 /* ---------- photo cards ---------- */
 function promoSheet(n){

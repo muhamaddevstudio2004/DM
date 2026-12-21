@@ -296,6 +296,20 @@ html.pub .bio{min-height:100%;padding-bottom:28px}
 .bio.lay-minimal .pc.ph{aspect-ratio:auto;height:140px}
 .bio.lay-minimal .map,.bio.lay-minimal .mus{margin-top:12px;text-align:start;background:var(--sf);border:1px solid var(--ln);box-shadow:none}
 
+/* YouTube video: picture first, the player loads only when tapped */
+.bio .vid{margin-top:12px;padding:8px;border-radius:var(--rc);background:var(--sf);border:1px solid var(--ln);text-align:start}
+.bio.bs-outline .vid{background:transparent}
+.bio .vfr{position:relative;aspect-ratio:16/9;border-radius:var(--ri);overflow:hidden;background:#000}
+.bio .vid.short .vfr{aspect-ratio:9/16;width:min(100%,320px);margin:0 auto}
+.bio .vth{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.bio .vpl{position:absolute;left:50%;top:50%;translate:-50% -50%;width:66px;height:66px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;
+  color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 30px -10px rgba(0,0,0,.6);transition:transform .15s}
+.bio .vpl:active{transform:scale(.92)}
+.bio .vpl svg{width:30px;height:30px;margin-left:4px}
+.bio .vfr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bio .vtt{padding:10px 6px 4px;font-weight:600;font-size:15px;line-height:1.35;unicode-bidi:plaintext;overflow-wrap:anywhere}
+.ed .vid{cursor:pointer}.ed .vid .vth{cursor:pointer}
+
 /* ===== SPOTLIGHT: big shaped photo, side icon rail, two action buttons, featured card ===== */
 .bio.lay-spotlight{--rc:24px;--ri:18px}
 .bio.lay-spotlight .hdr{position:relative;display:flex;align-items:flex-start;gap:12px;margin:0 0 6px}
