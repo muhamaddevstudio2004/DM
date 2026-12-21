@@ -42,9 +42,14 @@
 
 /* ---- iOS style grouped fields ---- */
 .au-grp{border-radius:20px;background:var(--fld);border:1px solid var(--ln);overflow:hidden}
-.au-f{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:56px;transition:background .2s,box-shadow .2s}
+.au-f{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;padding:0 14px;min-height:56px}
+/* focus ring follows the rounded corners of the box */
+.au-f::after{content:"";position:absolute;z-index:-1;inset:4px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .2s;
+  background:rgba(255,255,255,.6);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 55%,transparent)}
+.au-f:first-child::after{border-top-left-radius:16px;border-top-right-radius:16px}
+.au-f:last-child::after{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+.au-f:focus-within::after{opacity:1}
 .au-f+.au-f{border-top:1px solid var(--ln)}
-.au-f:focus-within{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ac) 55%,transparent)}
 .au-i{flex:none;display:grid;color:var(--ac)}
 .au-i svg,.au-eye svg{width:20px;height:20px}
 .au .au-f input{flex:1;min-width:0;width:auto;margin:0;padding:16px 0;border:0;border-radius:0;outline:0;background:transparent;
@@ -86,7 +91,7 @@
   .au-bg{background:linear-gradient(165deg,#0a0b1c,#15122c 50%,#1b1526)}
   .au-bg i{opacity:.42}
   .au-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 26px 60px -30px rgba(0,0,0,.85)}
-  .au-f:focus-within{background:rgba(255,255,255,.1)}
+  .au-f::after{background:rgba(255,255,255,.08)}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.au-card{background:rgba(28,28,50,.96)}}
 }
 
