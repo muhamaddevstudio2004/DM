@@ -386,25 +386,6 @@ async function uploadAvatar(e,kind,file){
   if(e)e.target.value='';
 }
 
-function mapSheet(){
-  const box=$('#sheet');box.replaceChildren();box.className='';
-  const P=S.p,c=el('div','card'),t=el('input'),a=el('input'),q=el('input'),er=el('div','err'),h=el('h2','','Map');
-  t.maxLength=60;t.placeholder='Visit us';t.value=P.map_title||'';
-  a.maxLength=120;a.placeholder='Street, city';a.value=P.map_address||'';
-  q.maxLength=400;q.placeholder='Address, coordinates or Google Maps link';q.value=P.map_query||'';
-  const lab=x=>el('label','',x),hint=el('div','','Paste a long Google Maps link, coordinates (36.19, 44.01) or a place name. Short links (maps.app.goo.gl) do not work.');
-  hint.style.cssText='font-size:12px;color:var(--mute);margin-top:4px';
-  const row=el('div','row'),sv=el('button','btn pri','Save'),rm=el('button','btn','Remove'),cl=el('button','btn','Close');
-  [sv,rm,cl].forEach(b=>b.type='button');row.style.marginTop='12px';row.append(sv,rm,cl);
-  const close=()=>box.replaceChildren();box.onclick=e=>{if(e.target===box)close()};cl.onclick=close;
-  const save=async v=>{const{error}=await sb.from('profiles').update(v).eq('id',P.id);
-    if(error)return er.textContent=error.code==='42703'?'Location columns are missing. Run the SQL setup in Supabase first.':'Could not save. Try again.';
-    Object.assign(P,v);close();preview();toast('Saved')};
-  sv.onclick=()=>{const v={map_title:t.value.trim()||null,map_address:a.value.trim()||null,map_query:q.value.trim()||null};
-    if(!v.map_address&&!v.map_query)return er.textContent='Enter an address, coordinates or a Google Maps link.';save(v)};
-  rm.onclick=()=>save({map_title:null,map_address:null,map_query:null});
-  c.append(h,lab('Title'),t,lab('Address to show'),a,lab('Place on map'),q,hint,er,row);box.append(c);
-}
 async function uploadPromo(n,f){
   if(!f)return;
   if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('Use a JPG, PNG or WebP image');
@@ -421,24 +402,6 @@ async function uploadPromo(n,f){
     const{error}=await sb.from('profiles').update({[col]:url}).eq('id',S.p.id);
     if(error)throw error;S.p[col]=url;preview();toast('Image updated');
   }catch(err){toast('Upload failed: '+((err&&err.message)||'unknown error').slice(0,80))}
-}
-function promoSheet(n){
-  const box=$('#sheet');box.replaceChildren();box.className='';
-  const P=S.p,ci='promo'+n+'_img',cu='promo'+n+'_url';
-  const c=el('div','card'),h=el('h2','','Photo '+n),fi=el('input'),u=el('input'),er=el('div','err');
-  fi.type='file';fi.accept='image/jpeg,image/png,image/webp';
-  u.placeholder='https://';u.value=P[cu]||'';u.maxLength=500;
-  const lab=x=>el('label','',x),row=el('div','row'),sv=el('button','btn pri','Save link'),rm=el('button','btn','Remove'),cl=el('button','btn','Close');
-  [sv,rm,cl].forEach(b=>b.type='button');row.style.marginTop='12px';row.append(sv,rm,cl);
-  const close=()=>box.replaceChildren();box.onclick=e=>{if(e.target===box)close()};cl.onclick=close;
-  fi.onchange=async()=>{await uploadPromo(n,fi.files[0]);fi.value=''};
-  const save=async v=>{const{error}=await sb.from('profiles').update(v).eq('id',P.id);
-    if(error)return er.textContent=error.code==='42703'?'Image card columns are missing. Run the SQL setup in Supabase first.':'Could not save. Try again.';
-    Object.assign(P,v);close();preview();toast('Saved')};
-  sv.onclick=()=>{const raw=u.value.trim(),url=raw?safeUrl(raw):null;
-    if(raw&&!url)return er.textContent='Write a correct link (start with https://)';save({[cu]:url})};
-  rm.onclick=()=>save({[ci]:null,[cu]:null});
-  c.append(h,lab('Photo (max 2MB)'),fi,lab('Link when tapped (optional)'),u,er,row);box.append(c);
 }
 function putAudio(path,file,ct,onp){
   return sb.auth.getSession().then(({data:{session}})=>new Promise((res,rej)=>{
@@ -516,61 +479,210 @@ async function uploadMusicCover(f){
     if(error)throw error;S.p.music_cover=url;preview();toast('Cover updated');
   }catch(err){toast('Upload failed: '+((err&&err.message)||'unknown error').slice(0,80))}
 }
+
+/* ---------- live saving for the sheets below: the page changes at once, the database a moment later ---------- */
+let pend={},pendT=0,pvT=0;
+function live(v,ms){
+  Object.assign(S.p,v);Object.assign(pend,v);
+  clearTimeout(pvT);pvT=setTimeout(preview,180);
+  clearTimeout(pendT);pendT=setTimeout(flush,ms||700)}
+async function flush(){clearTimeout(pendT);const v=pend;pend={};if(Object.keys(v).length)return upd(v);return true}
+/* time typed by hand: 90, 1:30, 1.30, ١:٣٠ */
+function parseTime(v){
+  v=String(v||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[.,٫]/g,':');
+  if(!v)return null;let m;
+  if(/^\d+$/.test(v))return +v;
+  if(m=v.match(/^(\d+):(\d{1,2})$/))return +m[2]<60?+m[1]*60+ +m[2]:false;
+  if(m=v.match(/^(\d+):(\d{1,2}):(\d{1,2})$/))return +m[1]*3600+ +m[2]*60+ +m[3];
+  return false}
+const tm=x=>{x=Math.max(0,Math.round(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+const field=(label,inp,extra)=>{const w=el('div','lv-fd');w.append(lab(label),inp);if(extra)w.append(extra);return w};
+const inp=(ph,val,max)=>{const i=el('input');i.placeholder=ph;i.value=val||'';if(max)i.maxLength=max;return i};
+
+/* ---------- map ---------- */
+function mapSheet(){
+  const P=S.p,{c}=openSheet('Map',{onClose:flush});
+  const box=el('div','lv-mapv'),fr=document.createElement('iframe'),empty=el('div','lv-mape');
+  fr.loading='lazy';fr.title='Map preview';fr.referrerPolicy='no-referrer-when-downgrade';
+  empty.append(lic('map-pin'),el('span','','Type a place to see it here'));box.append(fr,empty);
+  const q=inp('Place name, address, coordinates or Google Maps link',P.map_query||P.map_address,400),
+    t=inp('Visit us',P.map_title,60),a=inp('Street, city',P.map_address,120),
+    warn=el('p','lv-note warn'),me=btn('btn','Use my location','locate-fixed');
+  q.autocapitalize='none';
+  let ft=0;
+  const show=()=>{const v=mapQ(q.value);empty.hidden=!!v;fr.hidden=!v;clearTimeout(ft);
+    if(v)ft=setTimeout(()=>{const u='https://www.google.com/maps?q='+encodeURIComponent(v)+'&hl=en&output=embed';if(fr.src!==u)fr.src=u},450)};
+  const shortLink=v=>/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(v);
+  q.oninput=()=>{const v=q.value.trim();
+    warn.textContent=shortLink(v)?'Short links cannot be read. Open the link, then copy the long link from the address bar, or type the place name.':'';
+    show();if(!shortLink(v))live({map_query:v||null})};
+  t.oninput=()=>live({map_title:t.value.trim()||null});
+  a.oninput=()=>live({map_address:a.value.trim()||null});
+  me.onclick=()=>{if(!navigator.geolocation)return toast('Location is not available on this device');
+    me.disabled=true;me.lastChild.textContent='Finding you…';
+    navigator.geolocation.getCurrentPosition(p=>{const v=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);
+      q.value=v;warn.textContent='';show();live({map_query:v});me.disabled=false;me.lastChild.textContent='Use my location'},
+      ()=>{me.disabled=false;me.lastChild.textContent='Use my location';toast('Could not get your location. Allow location and try again.')},{enableHighAccuracy:true,timeout:12000})};
+  me.classList.add('lv-wide');
+  const rm=btn('btn bad','Remove map','trash-2'),done=btn('btn pri','Done');
+  rm.onclick=async()=>{Object.assign(S.p,{map_title:null,map_address:null,map_query:null});pend={};clearTimeout(pendT);
+    $('#sheet').replaceChildren();preview();if(await upd({map_title:null,map_address:null,map_query:null}))toast('Map removed')};
+  done.onclick=()=>$('#sheet')._close();
+  const acts=el('div','lv-acts');acts.append(rm,done);
+  c.append(box,field('Find the place',q,warn),me,field('Title',t),field('Address to show (optional)',a),acts);
+  show()}
+
+/* ---------- photo cards ---------- */
+function promoSheet(n){
+  const P=S.p,ci='promo'+n+'_img',cu='promo'+n+'_url',{c,close}=openSheet('Photo card '+n,{onClose:flush});
+  const fi=el('input');fi.type='file';fi.accept='image/jpeg,image/png,image/webp';fi.hidden=true;
+  const pick=()=>fi.click();
+  fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(!f)return;const old=S.p[ci];await uploadPromo(n,f);if(S.p[ci]!==old)promoSheet(n)};
+  const img=P[ci]&&safeUrl(P[ci]);
+  if(img){
+    const pv=el('div','lv-sq'),im=el('img');im.src=img;im.alt='';pv.append(im);
+    const l=el('div','lv-list'),ch=btn('lv-li','Change photo','image'),adj=btn('lv-li','Move and zoom','crop'),rm=btn('lv-li bad','Remove card','trash-2');
+    ch.onclick=pick;
+    adj.onclick=async()=>{let b;try{const r=await fetch(img,{cache:'no-store'});if(!r.ok)throw 0;b=await r.blob()}catch{return toast('Could not open the photo. Try again.')}
+      await uploadPromo(n,new File([b],'card.webp',{type:b.type||'image/webp'}));promoSheet(n)};
+    rm.onclick=async()=>{close();const o={[ci]:S.p[ci],[cu]:S.p[cu]};Object.assign(S.p,{[ci]:null,[cu]:null});preview();
+      if(await upd({[ci]:null,[cu]:null}))toast('Card removed');else{Object.assign(S.p,o);preview()}};
+    l.append(ch,adj,rm);
+    const u=inp('instagram.com/yourname (optional)',(P[cu]||'').replace(/^mailto:|^tel:/,''),500),hint=el('p','lv-note');
+    u.inputMode='url';u.autocapitalize='none';u.spellcheck=false;
+    u.oninput=()=>{const v=u.value.trim();if(!v){hint.textContent='';return live({[cu]:null})}
+      const x=smartUrl(v);hint.textContent=x?'':'This does not look like a link yet.';hint.classList.toggle('warn',!x);if(x)live({[cu]:x})};
+    const done=btn('btn pri','Done');done.onclick=()=>$('#sheet')._close();done.classList.add('lv-wide');
+    c.append(pv,l,field('Open this link when tapped',u,hint),done,fi)}
+  else{
+    const t=btn('lv-drop');t.append(lic('image-plus'),el('b','','Choose a photo'),el('span','','JPG, PNG or WebP, up to 2 MB. You can move and zoom it next.'));t.onclick=pick;
+    c.append(t,fi)}}
+
+/* ---------- music ---------- */
 function musicSheet(){
-  const box=$('#sheet');box.replaceChildren();box.className='';
-  const P=S.p,mm=parseMusic(P.music_url||''),c=el('div','card'),h=el('h2','','Music'),t=el('input'),a=el('input'),fa=el('input'),yl=el('input'),yb=el('button','btn','Use link'),fc=el('input'),ts=el('input'),te=el('input'),er=el('div','err'),st=el('div','');
-  st.style.cssText='font-size:13px;margin-top:8px;color:var(--mute)';
-  t.maxLength=80;t.placeholder='Song title';t.value=P.music_title||'';
-  a.maxLength=80;a.placeholder='Artist';a.value=P.music_artist||'';
-  fa.type='file';fa.accept='audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.mp4,.mov';
-  fc.type='file';fc.accept='image/jpeg,image/png,image/webp';
-  yl.placeholder='https://youtube.com/watch?v=...';yl.maxLength=300;yb.type='button';
-  ts.placeholder='0:00';ts.value=fmtT(mm.s);te.placeholder='End of song';te.value=fmtT(mm.e);ts.maxLength=te.maxLength=8;
-  st.textContent=P.music_url?(ytId(mm.base)?'✓ A YouTube song is set.':'✓ A track is uploaded. Choose a file to replace it.'):'No track yet.';
-  const lab=x=>el('label','',x),row=el('div','row'),sv=el('button','btn pri','Save'),rm=el('button','btn','Remove'),cl=el('button','btn','Close');
-  [sv,rm,cl].forEach(b=>b.type='button');row.style.marginTop='12px';row.append(sv,rm,cl);
-  const yr=el('div','row');yr.append(yl,yb);
-  const tr=el('div','row'),d1=el('div'),d2=el('div');d1.append(lab('Start at (minutes:seconds)'),ts);d2.append(lab('Stop at (minutes:seconds)'),te);tr.append(d1,d2);
-  const hint=el('div','','Only the part between start and stop will play again and again. Leave stop empty to play to the end.');
-  hint.style.cssText='font-size:12px;color:var(--mute);margin-top:4px';
-  let busy=false;
-  const say=(m,bad)=>{er.textContent=bad?m:'';st.textContent=bad?'':m};
-  const setBusy=b=>{busy=b;[sv,rm,cl,fa,fc,yl,yb,ts,te].forEach(x=>x.disabled=b)};
-  const close=()=>box.replaceChildren();box.onclick=e=>{if(e.target===box&&!busy)close()};cl.onclick=close;
-  fa.onchange=async()=>{const f=fa.files[0];fa.value='';if(!f)return;
-    setBusy(true);say('Uploading 0%... please wait');
-    const ok=await uploadMusic(f,say,pc=>say('Uploading '+pc+'%... please wait'));
-    if(ok){ts.value='';te.value='';const up={};
-      if(!P.music_title){up.music_title=f.name.replace(/\.[^.]+$/,'').slice(0,80);t.value=up.music_title}
-      if(/ytimg\.com/.test(P.music_cover||''))up.music_cover=null;
-      if(Object.keys(up).length){const r=await sb.from('profiles').update(up).eq('id',P.id);if(!r.error){Object.assign(P,up);preview()}}
-      say('✓ Music uploaded: '+f.name)}
-    setBusy(false)};
-  yb.onclick=async()=>{
-    const raw=yl.value.trim(),id=ytId(raw);
-    if(!id)return say('Paste a valid YouTube link',1);
-    setBusy(true);say('Checking link...');
+  const P=S.p;let pa=null,paT=0,dur=NaN,durT=0;
+  const stopPrev=()=>{clearInterval(paT);if(pa){try{pa.pause()}catch{}}playB&&setPlay(false)};
+  const{c}=openSheet('Music',{onClose:()=>{stopPrev();clearInterval(durT);if(pa&&pa.src){pa.src=''}flush()}});
+  const cur=()=>parseMusic(S.p.music_url||'');
+  const has=()=>!!S.p.music_url;
+
+  /* --- now playing card --- */
+  const now=el('div','lv-now'),cv=el('button','lv-ncv'),nt=el('div','lv-ntx'),src=el('span','lv-chip');
+  cv.type='button';cv.setAttribute('aria-label','Song photo');
+  const cfi=el('input');cfi.type='file';cfi.accept='image/jpeg,image/png,image/webp';cfi.hidden=true;
+  cv.onclick=()=>cfi.click();cfi.onchange=async()=>{const f=cfi.files[0];cfi.value='';if(!f)return;await uploadMusicCover(f);drawNow()};
+  const drawNow=()=>{const m=cur(),u=safeUrl(S.p.music_cover||'');cv.replaceChildren();
+    if(u){const i=el('img');i.src=u;i.alt='';cv.append(i)}else cv.append(lic('music'));
+    nt.replaceChildren(el('b','',S.p.music_title||(has()?'Untitled song':'No song yet')),el('span','',S.p.music_artist||(has()?'Tap the photo to change it':'Upload a song or paste a YouTube link')));
+    src.textContent=!has()?'':ytId(m.base)?'YouTube':'Your file';src.hidden=!has();paintIcons()};
+  now.append(cv,nt,src);
+
+  /* --- source: upload or YouTube --- */
+  const panes=el('div'),up=el('div'),yt=el('div');
+  const drop=btn('lv-drop');drop.append(lic('upload'),el('b','','Choose a song or a video'),el('span','','MP3, M4A or WAV up to 5 MB. From a video we take only the sound.'));
+  const afi=el('input');afi.type='file';afi.accept='audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.mp4,.mov';afi.hidden=true;drop.onclick=()=>afi.click();
+  const bar=el('div','lv-prog'),barI=el('i');bar.append(barI);bar.hidden=true;
+  const msgU=el('p','lv-note');
+  const say=(m,bad)=>{msgU.textContent=m;msgU.classList.toggle('warn',!!bad)};
+  afi.onchange=async()=>{const f=afi.files[0];afi.value='';if(!f)return;stopPrev();
+    drop.disabled=true;bar.hidden=false;barI.style.width='0%';say('Getting ready…');
+    const ok=await uploadMusic(f,say,p=>{barI.style.width=p+'%';say('Uploading '+p+'%…')});
+    drop.disabled=false;bar.hidden=true;
+    if(ok){const v={};if(!S.p.music_title)v.music_title=f.name.replace(/\.[^.]+$/,'').slice(0,80);
+      if(/ytimg\.com/.test(S.p.music_cover||''))v.music_cover=null;if(Object.keys(v).length){Object.assign(S.p,v);await upd(v)}
+      say('✓ '+f.name+' is ready');ti.value=S.p.music_title||'';drawNow();loadTrack();preview()}};
+  up.append(drop,afi,bar,msgU);
+  const yl=inp('Paste a YouTube link','',300),msgY=el('p','lv-note');yl.inputMode='url';yl.autocapitalize='none';yl.spellcheck=false;
+  let ytT=0,lastId='';
+  yl.oninput=()=>{clearTimeout(ytT);const id=ytId(yl.value.trim());
+    if(!yl.value.trim()){msgY.textContent='';return}
+    if(!id){msgY.textContent='This is not a YouTube video link yet.';msgY.classList.add('warn');return}
+    msgY.classList.remove('warn');if(id===lastId)return;ytT=setTimeout(()=>useYT(id,yl.value.trim()),350)};
+  async function useYT(id,raw){
+    lastId=id;stopPrev();msgY.textContent='Checking the video…';
     let info=null;
     try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));
-      if(r.status===401||r.status===403||r.status===404){setBusy(false);return say('This video cannot be used (private, deleted or embedding is disabled). Try another link.',1)}
+      if(r.status===401||r.status===403||r.status===404){lastId='';msgY.textContent='This video cannot be played on other sites (private, removed or blocked). Try another one.';msgY.classList.add('warn');return}
       if(r.ok)info=await r.json()}catch{}
-    const s0=ytStart(raw),v={music_url:buildMusic('https://www.youtube.com/watch?v='+id,s0,0),music_cover:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'};
+    const v={music_url:buildMusic('https://www.youtube.com/watch?v='+id,ytStart(raw),0),music_cover:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'};
     if(info){v.music_title=String(info.title||'').slice(0,80)||null;v.music_artist=String(info.author_name||'').replace(/ - Topic$/,'').slice(0,80)||null}
-    const{error}=await sb.from('profiles').update(v).eq('id',P.id);
-    setBusy(false);
-    if(error)return say(error.code==='42703'?'Music columns are missing. Run the SQL setup in Supabase first.':'Could not save. Try again.',1);
-    Object.assign(P,v);preview();t.value=P.music_title||'';a.value=P.music_artist||'';ts.value=fmtT(s0);te.value='';yl.value='';
-    say('✓ YouTube song added. Set start and stop below, then press Save.')};
-  fc.onchange=async()=>{const f=fc.files[0];fc.value='';if(!f)return;setBusy(true);await uploadMusicCover(f);setBusy(false)};
-  const save=async v=>{const{error}=await sb.from('profiles').update(v).eq('id',P.id);
-    if(error)return er.textContent=error.code==='42703'?'Music columns are missing. Run the SQL setup in Supabase first.':'Could not save. Try again.';
-    Object.assign(P,v);close();preview();toast('Saved')};
-  sv.onclick=()=>{const s=parseT(ts.value),e=parseT(te.value);
-    if(s===false||e===false)return er.textContent='Time must look like 1:25 or 85';
-    if(e!=null&&e<=(s||0))return er.textContent='Stop time must be after the start time';
-    const v={music_title:t.value.trim()||null,music_artist:a.value.trim()||null};
-    if(P.music_url)v.music_url=buildMusic(parseMusic(P.music_url).base,s,e);
-    save(v)};
-  rm.onclick=()=>save({music_url:null,music_title:null,music_artist:null,music_cover:null});
-  c.append(h,lab('Upload a song, or a video from your gallery (we take the sound from the video)'),fa,lab('Or paste a YouTube link'),yr,st,lab('Song photo (optional)'),fc,lab('Title'),t,lab('Artist'),a,tr,hint,er,row);box.append(c);
-}
+    Object.assign(S.p,v);pend={};clearTimeout(pendT);
+    if(await upd(v)){msgY.textContent='✓ Added. Now choose the part that should play.';yl.value='';ti.value=S.p.music_title||'';ar.value=S.p.music_artist||'';drawNow();loadTrack();preview()}}
+  yt.append(yl,msgY);
+  const sw2=seg([['up','Upload'],['yt','YouTube']],ytId(cur().base)?'yt':'up',k=>{up.hidden=k!=='up';yt.hidden=k!=='yt'});
+  up.hidden=!!ytId(cur().base);yt.hidden=!up.hidden;panes.append(up,yt);
+
+  /* --- the part that plays: a timeline with two handles --- */
+  const part=el('div','lv-part'),tl=el('div','lv-tl'),fill=el('i','lv-tlf'),head=el('i','lv-tlh'),r1=el('input'),r2=el('input');
+  [r1,r2].forEach(r=>{r.type='range';r.min='0';r.step='1'});r1.setAttribute('aria-label','Start');r2.setAttribute('aria-label','Stop');
+  tl.append(fill,head,r1,r2);
+  const mk=(name)=>{const w=el('div','lv-tbox'),m=btn('lv-step','','minus'),v=el('input','lv-tv'),p=btn('lv-step','','plus');
+    v.inputMode='numeric';v.setAttribute('aria-label',name);m.setAttribute('aria-label',name+' 1 second earlier');p.setAttribute('aria-label',name+' 1 second later');
+    w.append(el('span','lv-tl2',name),m,v,p);return{w,m,v,p}};
+  const A=mk('Start'),B=mk('Stop'),boxes=el('div','lv-tboxes');boxes.append(A.w,B.w);
+  const playB=btn('btn lv-play','Play this part','play');playB.classList.add('lv-wide');
+  const lenN=el('p','lv-note');
+  part.append(el('p','lv-cap','Part that plays'),tl,boxes,playB,lenN);
+  let s=0,e=0; /* e=0 means "to the end" */
+  const endOf=()=>e||(isFinite(dur)?dur:0);
+  const paint=()=>{const D=isFinite(dur)&&dur>0?dur:Math.max(endOf(),s+1,60);
+    r1.max=r2.max=String(Math.ceil(D));r1.value=String(s);r2.value=String(Math.round(endOf()||D));
+    fill.style.left=(s/D*100)+'%';fill.style.right=(100-(endOf()||D)/D*100)+'%';
+    if(document.activeElement!==A.v)A.v.value=tm(s);
+    if(document.activeElement!==B.v)B.v.value=e?tm(e):(isFinite(dur)?tm(dur):'End');
+    tl.classList.toggle('nodur',!(isFinite(dur)&&dur>0));
+    const L=(endOf()||0)-s;lenN.textContent=isFinite(dur)&&dur>0?'Plays '+tm(L)+' of '+tm(dur)+', then starts again from '+tm(s)+'.':'Loading the song length…'};
+  const commit=()=>{const m=cur();if(!m.base)return;live({music_url:buildMusic(m.base,s,e)},800)};
+  const setS=v=>{const max=(endOf()||1e9)-1;s=Math.max(0,Math.min(Math.round(v),max));paint();commit();keepIn()};
+  const setE=v=>{v=Math.round(v);if(isFinite(dur)&&v>=Math.floor(dur))v=0;else v=Math.max(s+1,v);e=v;paint();commit();keepIn()};
+  r1.oninput=()=>{const v=+r1.value;if(v>=(endOf()||1e9)-1){r1.value=String(s);return}setS(v)};
+  r2.oninput=()=>{const v=+r2.value;if(v<=s+1){r2.value=String(Math.round(endOf()));return}setE(v)};
+  A.m.onclick=()=>setS(s-1);A.p.onclick=()=>setS(s+1);
+  B.m.onclick=()=>setE((endOf()||s+2)-1);B.p.onclick=()=>setE((endOf()||s)+1);
+  const typed=(box,fn)=>{box.v.onchange=()=>{const t=parseTime(box.v.value);if(t===false||t===null){paint();return toast('Write the time like 1:30')}fn(t)};
+    box.v.onkeydown=ev=>{if(ev.key==='Enter')box.v.blur()}};
+  typed(A,setS);typed(B,v=>v===0?(e=0,paint(),commit()):setE(v));
+
+  /* --- preview player inside the sheet --- */
+  const host=el('div','lv-ythost');
+  const setPlay=on=>{playB.replaceChildren(lic(on?'pause':'play'),el('span','',on?'Pause':'Play this part'));paintIcons();head.hidden=!on};
+  const keepIn=()=>{if(!pa||pa.paused)return;const t=pa.currentTime||0,E=endOf();if(t<s-.3||(E&&t>E))pa.currentTime=s};
+  function loadTrack(){
+    stopPrev();clearInterval(durT);if(pa&&pa.src)pa.src='';host.replaceChildren();pa=null;dur=NaN;
+    const m=cur();s=m.s||0;e=m.e||0;part.hidden=!m.base;paint();if(!m.base)return;
+    const id=ytId(m.base);
+    if(id){pa=ytAudio(host,id,s)}else{pa=new Audio();pa.preload='metadata';pa.src=m.base}
+    const got=()=>{const d=pa&&pa.duration;if(isFinite(d)&&d>0){dur=d;if(e&&e>=Math.floor(d))e=0;if(s>=d-1)s=0;clearInterval(durT);paint()}};
+    pa.onloadedmetadata=got;pa.ondurationchange=got;let k=0;durT=setInterval(()=>{got();if(++k>40)clearInterval(durT)},400)}
+  playB.onclick=()=>{if(!pa)return;
+    if(!pa.paused){stopPrev();return}
+    pa.currentTime=s;Promise.resolve(pa.play()).catch(()=>toast('Tap again to play'));setPlay(true);
+    clearInterval(paT);paT=setInterval(()=>{if(!pa||!$('#sheet .lv-part')){clearInterval(paT);return}
+      const t=pa.currentTime||0,E=endOf(),D=isFinite(dur)&&dur>0?dur:0;
+      if(D)head.style.left=(Math.min(t,D)/D*100)+'%';
+      if(E&&t>=E-.15)pa.currentTime=s;else if(t<s-.5)pa.currentTime=s;
+      if(pa.paused&&playB.textContent.includes('Pause'))setPlay(false)},150)};
+  head.hidden=true;
+
+  /* --- details --- */
+  const ti=inp('Song title',P.music_title,80),ar=inp('Artist',P.music_artist,80);
+  ti.oninput=()=>{live({music_title:ti.value.trim()||null});drawNow()};
+  ar.oninput=()=>{live({music_artist:ar.value.trim()||null});drawNow()};
+  const det=el('div','lv-two');det.append(field('Title',ti),field('Artist',ar));
+  const coverRow=el('div','lv-acts'),cch=btn('btn','Song photo','image'),crm=btn('btn','Remove photo','x');
+  cch.onclick=()=>cfi.click();crm.onclick=async()=>{const o=S.p.music_cover;S.p.music_cover=null;drawNow();preview();if(!await upd({music_cover:null})){S.p.music_cover=o;drawNow();preview()}};
+  coverRow.append(cch,crm);
+
+  const rm=btn('btn bad','Remove music','trash-2'),done=btn('btn pri','Done');let armed=0;
+  rm.onclick=async()=>{
+    if(!armed){armed=setTimeout(()=>{armed=0;rm.lastChild.textContent='Remove music'},3000);rm.lastChild.textContent='Tap again to remove';return}
+    clearTimeout(armed);stopPrev();pend={};clearTimeout(pendT);
+    const v={music_url:null,music_title:null,music_artist:null,music_cover:null};Object.assign(S.p,v);$('#sheet').replaceChildren();preview();
+    if(await upd(v))toast('Music removed')};
+  done.onclick=()=>$('#sheet')._close();
+  const acts=el('div','lv-acts');acts.append(rm,done);
+  const extra=el('div');extra.append(el('p','lv-cap','Details'),det,coverRow);
+  const showParts=()=>{const h=has();part.hidden=!h;extra.hidden=!h;rm.hidden=!h};
+  const _load=loadTrack;loadTrack=function(){_load();showParts()};
+  c.append(now,cfi,el('p','lv-cap','Song'),sw2,panes,part,host,extra,acts);
+  drawNow();loadTrack()}
