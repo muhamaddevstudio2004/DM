@@ -91,7 +91,7 @@ function renderBio(root,d,ed){
   const oldMus=root.querySelector(':scope>.in>.mus'),keepMus=!!(oldMus&&oldMus._k===musK);
   if(window.__au&&!keepMus){window.__au.pause();window.__au=null}
   const bg=hex(d.background_color,'#ffffff'),bt=hex(d.button_color,'#111111'),tx=hex(d.text_color,'#111111');
-  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;root.className='bio'+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp+(TPL[tp].lay?' lay-'+TPL[tp].lay:''):'');root.style.cssText=(tp?`--cd:${TPL[tp].cd};--ln:${TPL[tp].ln};--ic:${TPL[tp].ic};--sh:${TPL[tp].sh};`:'')+`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
+  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;const lay=['list','tile','grid','bento'].includes(d.layout)?d.layout:'list';root.className='bio lay-'+lay+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=(tp?`--cd:${TPL[tp].cd};--ln:${TPL[tp].ln};--ic:${TPL[tp].ic};--sh:${TPL[tp].sh};`:'')+`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
   const inn=el('div','in'),shape=['round','rounded','square'].includes(d.avatar_shape)?d.avatar_shape:'rounded';
   const cvu=d.cover_url&&safeUrl(d.cover_url);let cvEl=null;
   if(cvu||ed||tp){cvEl=el('div','cv'+(cvu||tp?'':' ph'));
@@ -120,6 +120,7 @@ function renderBio(root,d,ed){
   {const vw=el('div','vw');vw.append(el('b','',fmtViews(d.view_count)),el('span','','View'));inn.append(vw)}
 
   if((d.links||[]).length)inn.append(el('div','sec','Links'));
+  const lks=el('div','lks');
   (d.links||[]).forEach((l,i)=>{const u=safeUrl(l.url);if(!u&&!ed)return;
     const a=el('a','lk '+(['pill','rounded','square','outline'].includes(d.button_style)?d.button_style:'rounded'));
     const rtl=/^[^A-Za-z\u0590-\u08FF]*[\u0590-\u08FF]/.test(l.title||'');a.dir=rtl?'rtl':'ltr';
@@ -129,7 +130,8 @@ function renderBio(root,d,ed){
     const ic=el('span','ic');ic.append(icon(l.icon));
     const tx2=el('span','tx');tx2.append(el('span','t',l.title));const dsc=(l.description||'').trim(),subt=dsc||subOf(u||l.url);if(subt){const sp=el('span','s'+(dsc?' dsc':''),subt);if(dsc)sp.dir='auto';tx2.append(sp)}
     const ch=document.createElement('i');ch.dataset.lucide=ed?'pencil':rtl?'chevron-left':'chevron-right';ch.className='ch';
-    a.append(ic,tx2,ch);inn.append(a)});
+    a.append(ic,tx2,ch);lks.append(a)});
+  if(lks.children.length)inn.append(lks);
   if(ed&&ed.addLink&&(d.links||[]).length<15){const b=el('button','addl','Add link');b.type='button';b.onclick=ed.addLink;inn.append(b)}
   const pcs=[1,2].map(n=>({n,img:safeUrl(d['promo'+n+'_img']||''),url:safeUrl(d['promo'+n+'_url']||'')})).filter(x=>x.img||ed);
   if(pcs.length){
@@ -298,7 +300,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='20';
+const VER='22';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;

@@ -5,7 +5,7 @@
 
 /* ---------- small helpers ---------- */
 let PREV=false,svT=0,lookT=0,edKeys=false;
-const LOOK=['theme_id','background_color','button_color','text_color','avatar_shape','button_style'];
+const LOOK=['theme_id','background_color','button_color','text_color','avatar_shape','button_style','layout'];
 const NICE={instagram:'Instagram',tiktok:'TikTok',whatsapp:'WhatsApp',snapchat:'Snapchat',facebook:'Facebook',youtube:'YouTube',x:'X',telegram:'Telegram',github:'GitHub',linkedin:'LinkedIn',email:'Email me',phone:'Call me',website:'My website'};
 const lic=n=>{const i=document.createElement('i');i.dataset.lucide=n;return i};
 const btn=(cls,text,ic)=>{const b=el('button',cls);b.type='button';if(ic)b.append(lic(ic));if(text)b.append(el('span','',text));return b};
@@ -57,7 +57,7 @@ function onKeys(e){
 const lab=t=>el('label','',t);
 function seg(opts,cur,fn){
   const w=el('div','lv-seg');
-  opts.forEach(([k,t])=>{const b=btn(k===cur?'on':'',t);b.onclick=()=>{w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(k)};w.append(b)});
+  opts.forEach(([k,t])=>{const b=btn(k===cur?'on':'',t);b.dataset.k=k;b.onclick=()=>{w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(k)};w.append(b)});
   return w}
 function sw(on){const i=el('input','lv-sw');i.type='checkbox';i.checked=!!on;return i}
 
@@ -286,8 +286,14 @@ function designSheet(){
      q('.mav').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+g+'</svg>';
      q('.mini').style.background=t.bg;q('.mav').style.background=t.bt;q('.mnm').style.background=t.tx;
      b.querySelectorAll('.mini i').forEach(i=>{i.style.background=cd;i.style.border='1px solid '+ln})}
-    b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded'});sync()};
+    b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded',layout:t.lay||'list'});sync()};
     tp.append(b)});
+  /* layout: how the links are arranged */
+  const lg=el('div','lg');
+  [['list','List'],['tile','Tile'],['grid','Grid'],['bento','Bento']].forEach(([k,n])=>{const b=el('button','lo lo-'+k);b.type='button';b.dataset.k=k;b.setAttribute('aria-label',n);
+    b.innerHTML='<div class="lm"><i></i><i></i><i></i><i></i></div><span></span>';b.lastChild.textContent=n;
+    b.onclick=()=>{look({layout:k});sync()};lg.append(b)});
+  const bs=seg([['rounded','Rounded'],['pill','Pill'],['square','Square'],['outline','Outline']],P.button_style||'rounded',k=>look({button_style:k}));
   /* quick colors: round swatches */
   const ch=el('div','sws');
   Object.keys(THEMES).forEach(k=>{const t=THEMES[k],b=el('button','sw');b.type='button';b.dataset.k=k;b.setAttribute('aria-label',k);
@@ -302,11 +308,13 @@ function designSheet(){
     i.onchange=()=>{look({[k]:i.value,theme_id:'custom'});sync()};
     w.append(i,el('span','',t));cc.append(w)});
   sync=()=>{const tk=tplOf(P)||'default';
+    bs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===(P.button_style||'rounded')));
+    lg.querySelectorAll('.lo').forEach(b=>b.classList.toggle('on',b.dataset.k===(P.layout||'list')));
     tp.querySelectorAll('.tc').forEach(b=>b.classList.toggle('on',b.dataset.k===tk));
     ch.querySelectorAll('.sw').forEach(b=>{const t=THEMES[b.dataset.k];b.classList.toggle('on',String(P.background_color).toLowerCase()===t[0]&&String(P.button_color).toLowerCase()===t[1]&&String(P.text_color).toLowerCase()===t[2])});
     cc.querySelectorAll('input').forEach(i=>i.value=hex(P[i.dataset.k],i.value))};
   sync();
-  c.append(el('p','lv-cap','Style'),tp,el('p','lv-cap','Colors'),ch,el('p','lv-cap','Custom'),cc,el('p','lv-note','Tip: tap your photo to change its shape, and tap a link to change the shape of all links.'))}
+  c.append(el('p','lv-cap','Style'),tp,el('p','lv-cap','Layout'),lg,el('p','lv-cap','Buttons'),bs,el('p','lv-cap','Colors'),ch,el('p','lv-cap','Custom'),cc,el('p','lv-note','Tip: tap your photo to change its shape, and tap a link to change the shape of all links.'))}
 
 /* ---------- share ---------- */
 function shareSheet(){
