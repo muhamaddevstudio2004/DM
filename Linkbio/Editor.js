@@ -82,7 +82,7 @@ function sheetSwipe(box){
     else card.style.transform=''};
   box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)}
 function appMode(){
-  VP.content='width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover';
+  VP.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
   if(!document.querySelector('link[rel=manifest]')){const m=document.createElement('link');m.rel='manifest';m.href=BASE+'app.webmanifest';document.head.append(m)}}
 
 /* ---------- render ---------- */

@@ -172,7 +172,9 @@ html.lv-lock #app{overflow:hidden}
 .lv-cvp img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* ---- app feel ---- */
-.lv{touch-action:manipulation}
+.lv{touch-action:pan-x pan-y}
+/* no pinch or double-tap zoom in the editor, like an app */
+html.lv-on,html.lv-on body,html.lv-on #app{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .lv-top,.lv-dock,.lv-tip,.lv-tile,.lv-li,.lv-seg,.lv-row,.lv-grab,#sheet h2,#sheet label,.btn{-webkit-user-select:none;user-select:none}
 .lv .bio.ed img{-webkit-touch-callout:none;-webkit-user-drag:none}
 .lv-top::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .25s;
