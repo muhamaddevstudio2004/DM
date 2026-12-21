@@ -199,7 +199,7 @@ function addSheet(){
     ['map-pin','Map','#16a34a',()=>mapSheet()],
     ['music','Music','#f59e0b',()=>musicSheet()],
     ['user-round','Profile photo','#0ea5e9',()=>{close();$('#av').click()}],
-    ['panorama','Cover photo','#8b5cf6',()=>{close();$('#cv').click()}]];
+    ['mountain','Cover photo','#8b5cf6',()=>{close();$('#cv').click()}]];
   T.forEach(([ic,t,col,fn])=>{const b=btn('lv-tile'),i=el('span','lv-ti');i.style.background=col;i.append(lic(ic));b.append(i,el('span','',t));b.onclick=fn;g.append(b)});
   c.append(g)}
 
