@@ -317,6 +317,7 @@ function designSheet(){
     ch.querySelectorAll('.sw').forEach(b=>{const t=THEMES[b.dataset.k];b.classList.toggle('on',String(P.background_color).toLowerCase()===t[0]&&String(P.button_color).toLowerCase()===t[1]&&String(P.text_color).toLowerCase()===t[2])});
     cc.querySelectorAll('input').forEach(i=>i.value=hex(P[i.dataset.k],i.value))};
   sync();
+  requestAnimationFrame(()=>[tp,lg].forEach(r=>{const o=r.querySelector('.on');if(o)r.scrollLeft=Math.max(0,o.offsetLeft-r.clientWidth/2+o.offsetWidth/2)}));
   c.append(el('p','lv-cap','Style'),tp,el('p','lv-cap','Layout'),lg,el('p','lv-cap','Buttons'),bs,el('p','lv-cap','Colors'),ch,el('p','lv-cap','Custom'),cc,el('p','lv-note','Tip: tap your photo to change its shape, and tap a link to change the shape of all links.'))}
 
 /* ---------- share ---------- */
