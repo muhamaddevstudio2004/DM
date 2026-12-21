@@ -244,7 +244,7 @@ async function route(){
 addEventListener('hashchange',route);
 sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT')route()});
 
-const fmtViews=n=>{n=Number(n)||0;if(n<1000)return'1K+';
+const fmtViews=n=>{n=Number(n)||0;if(n<1000)return String(n);
   const f=(v,k)=>{const t=Math.floor(v*10)/10;return(t%1?t.toFixed(1):t+'')+k+(t%1?'':'+')};
   return(n>=1e6?f(n/1e6,'M'):f(n/1e3,'K'))};
 async function countView(u){
@@ -276,7 +276,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='12';
+const VER='13';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
