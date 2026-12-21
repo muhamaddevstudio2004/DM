@@ -224,6 +224,7 @@ function linkSheet(l){
   u.value=l.url.replace(/^mailto:/,'').replace(/^tel:/,'');u.placeholder='instagram.com/yourname, email or phone';u.inputMode='url';
   u.autocapitalize='none';u.autocomplete='off';u.spellcheck=false;u.maxLength=500;
   t.value=l.title||'';t.placeholder='Title on your page';t.maxLength=80;
+  const dsc=el('input');dsc.value=l.description||'';dsc.placeholder='A short line under the title';dsc.maxLength=90;dsc.autocomplete='off';
   let ic=l.icon||'link',icTouched=!isNew,tTouched=!isNew&&!!l.title;
   const mark=()=>ics.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===ic));
   Object.keys(ICONS).forEach(k=>{const b=btn('lv-ico');b.dataset.k=k;b.setAttribute('aria-label',k);b.append(icon(k));b.onclick=()=>{ic=k;icTouched=true;mark()};ics.append(b)});
@@ -233,7 +234,7 @@ function linkSheet(l){
     if(!tTouched)t.value=NICE[g]||''};
   t.oninput=()=>{tTouched=!!t.value.trim();er.textContent=''};
   const shw=el('label','lv-row');shw.append(el('span','','Show on my page'),show);
-  c.append(lab('Link'),u,lab('Title'),t,lab('Icon'),ics,shw,lab('Shape of all links'),
+  c.append(lab('Link'),u,lab('Title'),t,lab('Description (optional)'),dsc,lab('Icon'),ics,shw,lab('Shape of all links'),
     seg([['rounded','Rounded'],['pill','Pill'],['square','Square'],['outline','Outline']],S.p.button_style||'rounded',k=>look({button_style:k})));
   if(!isNew){
     const mv=el('div','lv-mv'),up=btn('btn','Move up','arrow-up'),dn=btn('btn','Move down','arrow-down');
@@ -253,7 +254,7 @@ function linkSheet(l){
     const url=smartUrl(u.value),title=t.value.trim();
     if(!url){er.textContent='Enter a correct link, for example instagram.com/yourname';u.focus();return}
     if(!title){er.textContent='Write a title for this link';t.focus();return}
-    const v={title:title.slice(0,80),url,icon:ic,is_active:show.checked};sv.disabled=true;
+    const v={title:title.slice(0,80),url,icon:ic,is_active:show.checked,description:dsc.value.trim().slice(0,90)||null};sv.disabled=true;
     if(isNew){
       if(S.links.length>=15){sv.disabled=false;return er.textContent='You can have up to 15 links'}
       let row2=null;const ok=await save(sb.from('links').insert({...v,user_id:S.p.id,position:S.links.length}).select().single().then(r=>{row2=r.data;return r}));

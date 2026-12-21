@@ -19,6 +19,10 @@ const BADGE_PH='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verif
 const BADGE_TC='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#7c3aed"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></g></svg>';
 const BADGE_RS='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#b45309"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></g></svg>';
 const BADGE_MU='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#fb7185"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#0b0b10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></g></svg>';
+const BADGE_EL='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#9a7b4f"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></g></svg>';
+const BADGE_CR='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1f4d3a"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 14.06 4 20"/><path d="M14 4l6 6-8 8-4.5-1.5L6 12z"/><path d="M12 2v2"/></g></svg>';
+const BADGE_CO='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#1e3a8a"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></g></svg>';
+const BADGE_SD='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#c6f432"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 7 7 .6-5.3 4.6 1.7 7L12 17.4 5.6 21.2l1.7-7L2 9.6 9 9z"/></g></svg>';
 const TPL={default:{name:'Default',bg:'#0a1124',bt:'#3b82f6',tx:'#e5e7eb',shape:'rounded',base:true,badge:BADGE_DEF},
 programmer:{name:'Programmer',bg:'#0d1117',bt:'#58a6ff',tx:'#e6edf3',shape:'rounded',badge:BADGE_PG,cd:'#161b22',ln:'#30363d',ic:'#0d1117',sh:'none'},
 nurse:{name:'Nurse',bg:'#f4f9f9',bt:'#0d9488',tx:'#0f2a2e',shape:'round',badge:BADGE_NS,cd:'#ffffff',ln:'#d6e8e7',ic:'#e8f5f4',sh:'0 1px 2px rgba(15,60,60,.05),0 10px 22px -16px rgba(15,90,90,.3)'},
@@ -27,7 +31,11 @@ business:{name:'Business',bg:'#0b0f14',bt:'#d4a24c',tx:'#f3f4f6',shape:'rounded'
 photographer:{name:'Photographer',bg:'#fafafa',bt:'#171717',tx:'#171717',shape:'square',badge:BADGE_PH,cd:'#ffffff',ln:'#e5e5e5',ic:'#f3f3f3',sh:'0 1px 2px rgba(0,0,0,.04)'},
 teacher:{name:'Teacher',bg:'#f5f3ff',bt:'#7c3aed',tx:'#26204a',shape:'round',badge:BADGE_TC,cd:'#ffffff',ln:'#e2dcf7',ic:'#efeafd',sh:'0 1px 2px rgba(20,30,50,.05),0 10px 22px -16px rgba(20,40,80,.28)'},
 restaurant:{name:'Restaurant',bg:'#fbf5ec',bt:'#b45309',tx:'#3b2414',shape:'round',badge:BADGE_RS,cd:'#fffdf8',ln:'#ecdcc4',ic:'#f7ead7',sh:'0 1px 2px rgba(80,50,20,.06),0 10px 22px -16px rgba(120,70,20,.3)'},
-musician:{name:'Musician',bg:'#0b0b10',bt:'#fb7185',tx:'#f4f4f5',shape:'rounded',badge:BADGE_MU,cd:'#16161d',ln:'#2b2b36',ic:'#0b0b10',sh:'none'}};
+musician:{name:'Musician',bg:'#0b0b10',bt:'#fb7185',tx:'#f4f4f5',shape:'rounded',badge:BADGE_MU,cd:'#16161d',ln:'#2b2b36',ic:'#0b0b10',sh:'none'},
+elegant:{name:'Elegant',bg:'#f3ebe3',bt:'#9a7b4f',tx:'#4a3a24',shape:'round',badge:BADGE_EL,cd:'#faf5ef',ln:'#e8dccd',ic:'#fffaf4',sh:'0 1px 0 #fff inset,0 12px 24px -16px rgba(110,80,40,.38)',lay:'tile'},
+creator:{name:'Creator',bg:'#f6f1e9',bt:'#1f4d3a',tx:'#17261f',shape:'round',badge:BADGE_CR,cd:'#fffdf9',ln:'#e7dfd1',ic:'#eef3ee',sh:'0 1px 2px rgba(30,50,40,.05),0 14px 26px -18px rgba(30,70,50,.38)',lay:'tile'},
+corporate:{name:'Corporate',bg:'#f3f5f9',bt:'#1e3a8a',tx:'#0f172a',shape:'rounded',badge:BADGE_CO,cd:'#ffffff',ln:'#dbe1ee',ic:'#eaeefa',sh:'0 1px 2px rgba(15,23,42,.05),0 10px 22px -16px rgba(15,23,42,.3)',lay:'tile'},
+studio:{name:'Studio',bg:'#111111',bt:'#c6f432',tx:'#fafafa',shape:'square',badge:BADGE_SD,cd:'#1b1b1b',ln:'#2c2c2c',ic:'#111111',sh:'none'}};
 const tplOf=d=>{const b=String(d.background_color||'').toLowerCase(),c=String(d.button_color||'').toLowerCase();return Object.keys(TPL).find(k=>TPL[k].bg===b&&TPL[k].bt===c)||null};
 /* Messages: one calm glass banner. Kind is guessed from the words: ok (green), info (purple), err (soft amber). */
 let toastT=0;
@@ -83,7 +91,7 @@ function renderBio(root,d,ed){
   const oldMus=root.querySelector(':scope>.in>.mus'),keepMus=!!(oldMus&&oldMus._k===musK);
   if(window.__au&&!keepMus){window.__au.pause();window.__au=null}
   const bg=hex(d.background_color,'#ffffff'),bt=hex(d.button_color,'#111111'),tx=hex(d.text_color,'#111111');
-  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;root.className='bio'+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=(tp?`--cd:${TPL[tp].cd};--ln:${TPL[tp].ln};--ic:${TPL[tp].ic};--sh:${TPL[tp].sh};`:'')+`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
+  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;root.className='bio'+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp+(TPL[tp].lay?' lay-'+TPL[tp].lay:''):'');root.style.cssText=(tp?`--cd:${TPL[tp].cd};--ln:${TPL[tp].ln};--ic:${TPL[tp].ic};--sh:${TPL[tp].sh};`:'')+`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
   const inn=el('div','in'),shape=['round','rounded','square'].includes(d.avatar_shape)?d.avatar_shape:'rounded';
   const cvu=d.cover_url&&safeUrl(d.cover_url);let cvEl=null;
   if(cvu||ed||tp){cvEl=el('div','cv'+(cvu||tp?'':' ph'));
@@ -119,7 +127,7 @@ function renderBio(root,d,ed){
     else{a.href=u;a.rel='noopener noreferrer';a.onclick=e=>{e.preventDefault();confirmOpen(root,u,l.title,BRAND[l.icon]||bt,l.id)}}
     a.style.setProperty('--i',i);if(BRAND[l.icon])a.style.setProperty('--b',BRAND[l.icon]);
     const ic=el('span','ic');ic.append(icon(l.icon));
-    const tx2=el('span','tx');tx2.append(el('span','t',l.title));const subt=subOf(u||l.url);if(subt)tx2.append(el('span','s',subt));
+    const tx2=el('span','tx');tx2.append(el('span','t',l.title));const dsc=(l.description||'').trim(),subt=dsc||subOf(u||l.url);if(subt){const sp=el('span','s'+(dsc?' dsc':''),subt);if(dsc)sp.dir='auto';tx2.append(sp)}
     const ch=document.createElement('i');ch.dataset.lucide=ed?'pencil':rtl?'chevron-left':'chevron-right';ch.className='ch';
     a.append(ic,tx2,ch);inn.append(a)});
   if(ed&&ed.addLink&&(d.links||[]).length<15){const b=el('button','addl','Add link');b.type='button';b.onclick=ed.addLink;inn.append(b)}
@@ -290,7 +298,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='18';
+const VER='19';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
