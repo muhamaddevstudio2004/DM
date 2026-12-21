@@ -287,7 +287,7 @@ function designSheet(){
      q('.mav').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+g+'</svg>';
      q('.mini').style.background=t.bg;q('.mav').style.background=t.bt;q('.mnm').style.background=t.tx;
      b.querySelectorAll('.mini i').forEach(i=>{i.style.background=cd;i.style.border='1px solid '+ln})}
-    b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded',layout:t.lay||'list'});sync()};
+    b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded'});sync()};
     tp.append(b)});
   /* layout: how the links are arranged */
   const lg=el('div','lg');

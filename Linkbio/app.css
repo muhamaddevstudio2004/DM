@@ -147,7 +147,7 @@ html{touch-action:manipulation}
 .mod{touch-action:none;overscroll-behavior:none}
 html.pub .bio{min-height:100%;padding-bottom:28px}
 /* ---- templates: clean, standard looks (no animation, no cartoons) ---- */
-.bio.tpl h1{font-weight:700;letter-spacing:-.02em}
+.bio.lay-list.tpl h1{font-weight:700;letter-spacing:-.02em}
 .bio.tpl .vw b{color:var(--bt)}
 .bio.tpl .lk,.bio.tpl .pc,.bio.tpl .map,.bio.tpl .mus{background:var(--cd);border:1px solid var(--ln);box-shadow:var(--sh)}
 .bio.tpl .lk.outline{background:transparent}
@@ -158,13 +158,13 @@ html.pub .bio{min-height:100%;padding-bottom:28px}
 .bio.tpl .sec::after{background:var(--ln)}
 .bio.tpl .av{box-shadow:0 0 0 1px var(--ln),0 10px 24px -12px rgba(0,0,0,.35)}
 /* Programmer: neutral dark, like a code editor */
-.bio.t-programmer .lk .s,.bio.t-programmer .vw{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.bio.t-programmer .lk .s{opacity:.55}
-.bio.t-programmer p{opacity:.72}
+.bio.lay-list.t-programmer .lk .s,.bio.lay-list.t-programmer .vw{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.bio.lay-list.t-programmer .lk .s{opacity:.55}
+.bio.lay-list.t-programmer p{opacity:.72}
 /* other looks (colors come from the template itself) */
-.bio.t-restaurant h1{font-family:Georgia,'Times New Roman',serif;font-weight:700}
-.bio.t-photographer h1{font-weight:600;letter-spacing:.01em}
-.bio.t-business h1,.bio.t-musician h1{letter-spacing:-.025em}
+.bio.lay-list.t-restaurant h1{font-family:Georgia,'Times New Roman',serif;font-weight:700}
+.bio.lay-list.t-photographer h1{font-weight:600;letter-spacing:.01em}
+.bio.lay-list.t-business h1,.bio.lay-list.t-musician h1{letter-spacing:-.025em}
 /* ---- page layouts: each one arranges the whole page ---- */
 .bio{--ic:color-mix(in srgb,var(--bt) 14%,var(--card));--ln:color-mix(in srgb,var(--bt) 24%,transparent);--sf:var(--cd,var(--card));
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--rc:22px;--ri:14px}
@@ -213,8 +213,8 @@ html.pub .bio{min-height:100%;padding-bottom:28px}
 .bio.lay-spotlight .acts>.lk .ic svg{width:18px;height:18px}
 .bio.lay-spotlight .acts>.lk .s{display:none}
 .bio.lay-spotlight .acts>.lk .t{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.bio.lay-spotlight .acts>.lk:first-child{background:color-mix(in srgb,var(--bt) 70%,#0b0b0d);border:0;color:#fff;box-shadow:0 14px 26px -16px var(--bt)}
-.bio.lay-spotlight .acts>.lk:first-child .ic,.bio.lay-spotlight .acts>.lk:first-child .t,.bio.lay-spotlight .acts>.lk:first-child .ch{color:#fff;opacity:1}
+.bio.lay-spotlight .acts>.lk:first-child{background:var(--bt);border:0;color:var(--onbt);box-shadow:0 14px 26px -16px var(--bt)}
+.bio.lay-spotlight .acts>.lk:first-child .ic,.bio.lay-spotlight .acts>.lk:first-child .t,.bio.lay-spotlight .acts>.lk:first-child .ch{color:var(--onbt);opacity:1}
 .bio.lay-spotlight .acts>.lk:nth-child(2){background:var(--sf);border:1px solid var(--ln)}
 .bio.lay-spotlight .acts>.lk:nth-child(2) .ic{color:var(--tx)}
 .bio.lay-spotlight .acts>.lk:nth-child(2) .ch{display:none}
@@ -330,10 +330,10 @@ html.pub .bio{min-height:100%;padding-bottom:28px}
 .bio.lay-boutique .sbar{display:flex;justify-content:center;gap:12px;width:fit-content;max-width:100%;margin:26px auto 0;padding:10px 14px;border-radius:20px;
   background:color-mix(in srgb,var(--tx) 7%,transparent);border:1px solid var(--ln)}
 .bio.lay-boutique .sbar .si{width:38px;height:38px;border-radius:50%;background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
-.bio.t-elegant h1,.bio.t-creator h1{font-family:Georgia,'Times New Roman',serif;font-weight:600}
-.bio.t-elegant .sec,.bio.t-creator .sec{letter-spacing:.2em}
-.bio.t-studio h1{letter-spacing:-.03em;font-weight:800}
-.bio.t-studio .lk .t{font-weight:700}
+.bio.lay-list.t-elegant h1,.bio.lay-list.t-creator h1{font-family:Georgia,'Times New Roman',serif;font-weight:600}
+.bio.lay-list.t-elegant .sec,.bio.lay-list.t-creator .sec{letter-spacing:.2em}
+.bio.lay-list.t-studio h1{letter-spacing:-.03em;font-weight:800}
+.bio.lay-list.t-studio .lk .t{font-weight:700}
 .bio.lk .s.dsc{font-family:inherit}
 /* Nurse: clean white and calm teal */
 .bio.t-nurse p{opacity:.78}
