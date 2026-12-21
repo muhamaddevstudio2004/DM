@@ -241,6 +241,49 @@ html.pub .bio{min-height:100%;padding-bottom:28px}
 .bio.lay-bento .lks>.lk:first-child .t{font-size:20px;color:var(--onbt);font-weight:700}
 .bio.lay-bento .lks>.lk:first-child .s{color:var(--onbt);opacity:.8;white-space:normal}
 .bio.lay-bento .lks>.lk:first-child .ch{box-sizing:content-box;width:16px;height:16px;padding:10px;border-radius:50%;background:var(--onbt);color:var(--bt);opacity:1}
+/* photos, map and music follow the layout and the button shape too */
+.bio{--rc:22px;--ri:14px}
+.bio .pc,.bio .map,.bio .mus{border-radius:var(--rc)}
+.bio .pc img,.bio .map .mp{border-radius:var(--ri)}
+.bio .mus .mcv{border-radius:calc(var(--ri) - 2px)}
+/* centered */
+.bio.lay-center{--rc:30px;--ri:22px}
+.bio.lay-center .map .mb2{text-align:center}
+.bio.lay-center .map .ad,.bio.lay-center .map .act{justify-content:center}
+.bio.lay-center .mus .mh{flex-direction:column;text-align:center;gap:10px}
+.bio.lay-center .mus .mtx{align-items:center;text-align:center}
+.bio.lay-center .mus .mcv{width:88px;height:88px;border-radius:var(--ri)}
+.bio.lay-center .mus .wv{display:none}
+/* editorial: flat, no boxes, thin lines */
+.bio.lay-editorial{--rc:0px;--ri:4px}
+.bio.lay-editorial .pc,.bio.lay-editorial .map,.bio.lay-editorial .mus{background:none;border:0;box-shadow:none}
+.bio.lay-editorial .pc{padding:0}
+.bio.lay-editorial .pair{gap:14px;margin-top:20px}
+.bio.lay-editorial .map{padding:0;margin-top:26px}
+.bio.lay-editorial .map .mb2{padding:14px 0 0}
+.bio.lay-editorial .map h3{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.bio.lay-editorial .map .act a{border-radius:0;background:none;border:0;border-top:1px solid var(--ln);padding:13px 2px;justify-content:space-between;color:var(--tx)}
+.bio.lay-editorial .map .mpri,.bio.lay-editorial .map .msec{background:none}
+.bio.lay-editorial .map .act{gap:14px}
+.bio.lay-editorial .mus{padding:16px 0;margin-top:26px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+/* bento: big rounded cards, music as the accent card */
+.bio.lay-bento{--rc:28px;--ri:20px}
+.bio.lay-bento .pair{gap:10px}
+.bio.lay-bento .pc{padding:0;overflow:hidden}
+.bio.lay-bento .pc img{border-radius:0}
+.bio.lay-bento .map{padding:0;overflow:hidden}
+.bio.lay-bento .map .mp{height:170px;border-radius:0}
+.bio.lay-bento .map .mb2{padding:14px 16px 16px}
+.bio.lay-bento .mus{--tx:var(--onbt);color:var(--onbt);border:0;background:linear-gradient(145deg,var(--bt),color-mix(in srgb,var(--bt) 62%,#000));box-shadow:0 18px 34px -22px var(--bt)}
+.bio.lay-bento .mus .mcv{background:rgba(255,255,255,.2);color:var(--onbt)}
+.bio.lay-bento .mus .mcv.ph{color:var(--onbt)}
+.bio.lay-editorial .pc.ph{border:2px dashed currentColor;border-radius:8px}
+/* button shape (Pill, Square, Outline) */
+.bio.bs-pill{--rc:34px;--ri:26px}
+.bio.bs-square{--rc:6px;--ri:3px}
+.bio.bs-square .map .act a{border-radius:6px}
+.bio.bs-outline .pc,.bio.bs-outline .map,.bio.bs-outline .mus{background:transparent}
+.bio.bs-outline.lay-bento .mus{background:transparent;--tx:inherit;color:var(--tx);border:1px solid var(--ln);box-shadow:none}
 .bio.t-elegant h1,.bio.t-creator h1{font-family:Georgia,'Times New Roman',serif;font-weight:600}
 .bio.t-elegant .sec,.bio.t-creator .sec{letter-spacing:.2em}
 .bio.t-studio h1{letter-spacing:-.03em;font-weight:800}
