@@ -274,19 +274,17 @@ function designSheet(){
   let sync=()=>{};
   const{c}=openSheet('Design',{lite:true,onClose:()=>{}});
   const P=S.p;
-  /* templates */
-  const tp=el('div');
-  Object.keys(TPL).forEach(k=>{const t=TPL[k],b=el('button','tpl-c m-'+k);b.type='button';b.dataset.k=k;
-    b.innerHTML='<div class="mini"><div class="ms"></div><div class="mb">'+t.badge+'</div><i></i><i></i><i></i></div><div class="tt"><b></b><span class="d"></span></div><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg></span>';
-    b.querySelector('b').append(t.name);if(t.tag!=='')b.querySelector('b').append(el('span','pill-p',t.tag||'Premium'));b.querySelector('.d').textContent=t.desc;
+  /* styles: three tall previews */
+  const tp=el('div','tg');
+  Object.keys(TPL).forEach(k=>{const t=TPL[k],b=el('button','tc m-'+k);b.type='button';b.dataset.k=k;b.setAttribute('aria-label',t.name);
+    b.innerHTML='<div class="mini"><span class="mav"></span><span class="mnm"></span><i></i><i></i><i></i></div><span class="tn"></span><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg></span>';
+    b.querySelector('.tn').textContent=t.name;
     b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded'});sync()};
     tp.append(b)});
-  /* quick colors */
-  const ch=el('div','chips');
-  Object.keys(THEMES).forEach(k=>{const t=THEMES[k],b=el('button','chip'),pv=el('div','pv'),a=el('span','a'),bb=el('span','b'),nx=el('div','nmx'),ck=el('span','ck');b.type='button';b.dataset.k=k;
-    pv.style.background=t[0];a.style.background=t[2];bb.style.background=t[1];pv.append(a,bb);
-    ck.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>';
-    nx.append(el('span','',k[0].toUpperCase()+k.slice(1)),ck);b.append(pv,nx);
+  /* quick colors: round swatches */
+  const ch=el('div','sws');
+  Object.keys(THEMES).forEach(k=>{const t=THEMES[k],b=el('button','sw');b.type='button';b.dataset.k=k;b.setAttribute('aria-label',k);
+    b.style.background=t[0];b.innerHTML='<i></i>';b.firstChild.style.background=t[1];
     b.onclick=()=>{look({theme_id:k,background_color:t[0],button_color:t[1],text_color:t[2]});sync()};ch.append(b)});
   /* own colors: move the picker and the page follows live */
   const cc=el('div','lv-cols');
@@ -297,11 +295,11 @@ function designSheet(){
     i.onchange=()=>{look({[k]:i.value,theme_id:'custom'});sync()};
     w.append(i,el('span','',t));cc.append(w)});
   sync=()=>{const tk=tplOf(P);
-    tp.querySelectorAll('.tpl-c').forEach(b=>b.classList.toggle('on',b.dataset.k===tk));
-    ch.querySelectorAll('.chip').forEach(b=>{const t=THEMES[b.dataset.k];b.classList.toggle('on',String(P.background_color).toLowerCase()===t[0]&&String(P.button_color).toLowerCase()===t[1]&&String(P.text_color).toLowerCase()===t[2])});
+    tp.querySelectorAll('.tc').forEach(b=>b.classList.toggle('on',b.dataset.k===tk));
+    ch.querySelectorAll('.sw').forEach(b=>{const t=THEMES[b.dataset.k];b.classList.toggle('on',String(P.background_color).toLowerCase()===t[0]&&String(P.button_color).toLowerCase()===t[1]&&String(P.text_color).toLowerCase()===t[2])});
     cc.querySelectorAll('input').forEach(i=>i.value=hex(P[i.dataset.k],i.value))};
   sync();
-  c.append(el('p','lv-cap','Templates'),tp,el('p','lv-cap','Colors'),ch,el('p','lv-cap','Your own colors'),cc,el('p','lv-note','Tip: tap your photo to change its shape, and tap a link to change the shape of all links.'))}
+  c.append(el('p','lv-cap','Style'),tp,el('p','lv-cap','Colors'),ch,el('p','lv-cap','Custom'),cc,el('p','lv-note','Tip: tap your photo to change its shape, and tap a link to change the shape of all links.'))}
 
 /* ---------- share ---------- */
 function shareSheet(){

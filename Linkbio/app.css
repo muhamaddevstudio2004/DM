@@ -146,60 +146,26 @@ html{touch-action:manipulation}
 #app::-webkit-scrollbar{display:none}
 .mod{touch-action:none;overscroll-behavior:none}
 html.pub .bio{min-height:100%;padding-bottom:28px}
-/* ---- templates: shared ---- */
-.bio.tpl{position:relative}
-.bio.tpl::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;z-index:3;background:var(--bar)}
-.bio.tpl .cv{z-index:1}
-.bio.tpl .cv svg{width:100%;height:100%;display:block}
-.bio.tpl .cv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,var(--bg),transparent)}
-.bio.tpl .in{position:relative;z-index:2}
-.bio.tpl h1{font-weight:800;letter-spacing:-.025em}
-.bio.tpl .vb{width:28px;height:28px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+/* ---- templates: clean, standard looks (no animation, no cartoons) ---- */
+.bio.tpl h1{font-weight:700;letter-spacing:-.02em}
 .bio.tpl .vw b{color:var(--bt)}
-.bio.tpl .sec::after{background:color-mix(in srgb,var(--bt) 28%,transparent)}
-@keyframes pgrid{from{background-position:0 0,0 0,0 0}to{background-position:0 0,16px 16px,16px 16px}}
-@keyframes pscan{0%,62%{transform:translateX(-150%) skewX(-20deg)}100%{transform:translateX(480%) skewX(-20deg)}}
-@keyframes pgtype{0%{transform:scaleX(0);opacity:1}8%{transform:scaleX(1)}86%{transform:scaleX(1);opacity:1}94%,100%{transform:scaleX(1);opacity:0}}
-@keyframes pgblink{50%{opacity:0}}
-@keyframes pgfloat{50%{transform:translateY(-8px)}}
-@keyframes pgmini{to{background-position:8px 8px,8px 8px}}
-.pg-l{transform-box:fill-box;transform-origin:left center;animation:pgtype 10s steps(16,end) infinite both}
-.pg-c{animation:pgblink 1s steps(2) infinite}
-.pg-f{animation:pgfloat 7s ease-in-out infinite}
-/* ---- template: Programmer (dark, animated card backgrounds) ---- */
-.bio.t-programmer{--bar:linear-gradient(90deg,#39d98a,#5ac8fa 50%,#a78bfa);background:radial-gradient(rgba(57,217,138,.08) 1px,transparent 1px) 0 0/22px 22px,radial-gradient(ellipse 100% 38% at 50% 100%,rgba(57,217,138,.10),transparent 70%),var(--bg)}
-.bio.t-programmer h1{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;letter-spacing:-.03em;font-size:26px}
-.bio.t-programmer p{opacity:.75}
-.bio.t-programmer .vw{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.bio.t-programmer .sec{color:var(--bt);opacity:.9;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:none;letter-spacing:.04em}
-.bio.t-programmer .sec::before{content:"// ";opacity:.7}
-.bio.t-programmer .av{box-shadow:0 0 0 2px var(--bt),0 0 0 6px rgba(57,217,138,.12),0 12px 28px -10px rgba(0,0,0,.7)}
-.bio.t-programmer .lk,.bio.t-programmer .pc,.bio.t-programmer .map,.bio.t-programmer .mus{background:linear-gradient(135deg,rgba(57,217,138,.08),rgba(90,200,250,.04)),linear-gradient(rgba(57,217,138,.08) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(57,217,138,.08) 1px,transparent 1px) 0 0/16px 16px,#0f151d;border:1px solid rgba(57,217,138,.24);border-radius:12px;box-shadow:0 10px 24px -16px rgba(0,0,0,.8);animation:pgrid 5s linear infinite}
-.bio.t-programmer .pc.ph{border:2px dashed currentColor}
-.bio.t-programmer .pc img{border-radius:8px}
-.bio.t-programmer .lk{overflow:hidden;padding:13px 14px;padding-inline-start:20px}
-.bio.t-programmer:not(.ed) .lk{animation:up .5s cubic-bezier(.2,.7,.2,1) backwards,pgrid 5s linear infinite;animation-delay:calc(var(--i,0)*70ms),0s}
-.bio.t-programmer .lk::before{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(90deg,transparent,rgba(57,217,138,.14),transparent);transform:translateX(-150%) skewX(-20deg);animation:pscan 6s ease-in-out infinite;animation-delay:calc(var(--i,0)*.7s);pointer-events:none}
-.bio.t-programmer .lk::after{background:var(--bt)}
-.bio.t-programmer .lk .t{color:var(--tx)}
-.bio.t-programmer .lk .s{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;opacity:.55}
-.bio.t-programmer .lk .ic{border-radius:8px;background:color-mix(in srgb,var(--b) 12%,#0f151d);border:1px solid color-mix(in srgb,var(--b) 32%,transparent)}
-/* ---- template: Nurse (light, soft round cards) ---- */
-.bio.t-nurse{--bar:linear-gradient(90deg,#0f8b8d,#7fd1cf 50%,#e5566d);--cd:#fff;--ln:color-mix(in srgb,var(--bt) 22%,transparent);background:radial-gradient(ellipse 110% 40% at 50% 100%,color-mix(in srgb,var(--bt) 12%,transparent),transparent 70%),var(--bg)}
-.bio.t-nurse p{opacity:.8}
-.bio.t-nurse .av{box-shadow:0 0 0 4px #fff,0 0 0 6px var(--bt),0 14px 30px -12px rgba(15,100,110,.45)}
-.bio.t-nurse .sec{color:color-mix(in srgb,var(--bt) 85%,#000);opacity:1}
-.bio.t-nurse .lk{padding:15px 16px;padding-inline-start:16px;background:var(--cd);border:1px solid var(--ln);border-radius:26px;box-shadow:0 10px 24px -16px rgba(15,100,110,.45)}
-.bio.t-nurse .lk::after{inset-inline-start:auto;inset-inline-end:14px;top:11px;bottom:auto;width:10px;height:10px;border-radius:0;opacity:.5;background:linear-gradient(#e5566d,#e5566d) center/100% 3px no-repeat,linear-gradient(#e5566d,#e5566d) center/3px 100% no-repeat}
-.bio.t-nurse .lk .t{color:var(--tx)}
-.bio.t-nurse .lk .ic{width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--bt) 10%,#fff);border:1px solid color-mix(in srgb,var(--bt) 28%,transparent)}
-.bio.t-nurse .pc{padding:8px;border-radius:28px;background:var(--cd);border:1px solid var(--ln)}
-.bio.t-nurse .pc img{border-radius:50%}
-.bio.t-nurse .pc.ph{border:2px dashed currentColor;border-radius:28px}
-.bio.t-nurse .map{padding:10px;border-radius:30px;background:var(--cd);border:1px solid var(--ln)}
-.bio.t-nurse .map .mp{border-radius:22px}
-.bio.t-nurse .mus{border-radius:30px;background:var(--cd);border:1px solid var(--ln)}
-.bio.t-nurse .mus .mcv{border-radius:50%}
+.bio.tpl .lk,.bio.tpl .pc,.bio.tpl .map,.bio.tpl .mus{background:var(--cd);border:1px solid var(--ln);box-shadow:var(--sh)}
+.bio.tpl .lk.outline{background:transparent}
+.bio.tpl .lk::after{display:none}
+.bio.tpl .lk{padding-inline-start:14px}
+.bio.tpl .lk .t{color:var(--tx)}
+.bio.tpl .lk .ic{background:var(--ic);border:1px solid var(--ln);color:var(--bt)}
+.bio.tpl .sec::after{background:var(--ln)}
+.bio.tpl .av{box-shadow:0 0 0 1px var(--ln),0 10px 24px -12px rgba(0,0,0,.35)}
+/* Programmer: neutral dark, like a code editor */
+.bio.t-programmer{--cd:#161b22;--ln:#30363d;--ic:#0d1117;--sh:none}
+.bio.t-programmer .lk .s,.bio.t-programmer .vw{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.bio.t-programmer .lk .s{opacity:.55}
+.bio.t-programmer p{opacity:.72}
+/* Nurse: clean white and calm teal */
+.bio.t-nurse{--cd:#fff;--ln:#d6e8e7;--ic:#e8f5f4;--sh:0 1px 2px rgba(15,60,60,.05),0 10px 22px -16px rgba(15,90,90,.3)}
+.bio.t-nurse p{opacity:.78}
+.bio.t-nurse .sec{color:color-mix(in srgb,var(--bt) 80%,#000);opacity:1}
 
 /* ---- messages: calm glass banner at the top ---- */
 #toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;top:calc(12px + env(safe-area-inset-top,0px));z-index:90;display:flex;align-items:center;gap:10px;
