@@ -282,7 +282,7 @@ function designSheet(){
     b.innerHTML='<div class="mini"><span class="mav"></span><span class="mnm"></span><i></i><i></i><i></i></div><span class="tn"></span><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg></span>';
     b.querySelector('.tn').textContent=t.name;
     {const cd=t.cd||'rgba(59,130,246,.14)',ln=t.ln||'rgba(59,130,246,.4)',q=x=>b.querySelector(x);
-     const gm=/<g [\s\S]*<\/g>/.exec(t.badge||''),g=gm?gm[0]:'<g transform="translate(5.2 5.2) scale(.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>';
+     const gm=/<g [\s\S]*<\/g>/.exec(t.badge||''),g=gm?gm[0]:'<g transform="translate(5.2 5.2) scale(.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></g>';
      q('.mav').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+g+'</svg>';
      q('.mini').style.background=t.bg;q('.mav').style.background=t.bt;q('.mnm').style.background=t.tx;
      b.querySelectorAll('.mini i').forEach(i=>{i.style.background=cd;i.style.border='1px solid '+ln})}
@@ -301,7 +301,7 @@ function designSheet(){
     i.oninput=()=>{const r=$('#pv');r.style.setProperty(cssVar,i.value);if(k==='button_color')r.style.setProperty('--glow',i.value)};
     i.onchange=()=>{look({[k]:i.value,theme_id:'custom'});sync()};
     w.append(i,el('span','',t));cc.append(w)});
-  sync=()=>{const tk=tplOf(P);
+  sync=()=>{const tk=tplOf(P)||'default';
     tp.querySelectorAll('.tc').forEach(b=>b.classList.toggle('on',b.dataset.k===tk));
     ch.querySelectorAll('.sw').forEach(b=>{const t=THEMES[b.dataset.k];b.classList.toggle('on',String(P.background_color).toLowerCase()===t[0]&&String(P.button_color).toLowerCase()===t[1]&&String(P.text_color).toLowerCase()===t[2])});
     cc.querySelectorAll('input').forEach(i=>i.value=hex(P[i.dataset.k],i.value))};

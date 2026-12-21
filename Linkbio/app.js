@@ -23,7 +23,7 @@ const BADGE_EL='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verif
 const BADGE_CR='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1f4d3a"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 14.06 4 20"/><path d="M14 4l6 6-8 8-4.5-1.5L6 12z"/><path d="M12 2v2"/></g></svg>';
 const BADGE_CO='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#1e3a8a"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></g></svg>';
 const BADGE_SD='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#c6f432"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 7 7 .6-5.3 4.6 1.7 7L12 17.4 5.6 21.2l1.7-7L2 9.6 9 9z"/></g></svg>';
-const TPL={default:{name:'Default',bg:'#0a1124',bt:'#3b82f6',tx:'#e5e7eb',shape:'rounded',base:true,badge:BADGE_DEF},
+const TPL={default:{name:'Person',bg:'#0a1124',bt:'#3b82f6',tx:'#e5e7eb',shape:'rounded',base:true,badge:BADGE_DEF},
 programmer:{name:'Programmer',bg:'#0d1117',bt:'#58a6ff',tx:'#e6edf3',shape:'rounded',badge:BADGE_PG,cd:'#161b22',ln:'#30363d',ic:'#0d1117',sh:'none'},
 nurse:{name:'Nurse',bg:'#f4f9f9',bt:'#0d9488',tx:'#0f2a2e',shape:'round',badge:BADGE_NS,cd:'#ffffff',ln:'#d6e8e7',ic:'#e8f5f4',sh:'0 1px 2px rgba(15,60,60,.05),0 10px 22px -16px rgba(15,90,90,.3)'},
 doctor:{name:'Doctor',bg:'#f5f8ff',bt:'#2563eb',tx:'#0f1f3d',shape:'rounded',badge:BADGE_DR,cd:'#ffffff',ln:'#d9e3f7',ic:'#e8effd',sh:'0 1px 2px rgba(20,30,50,.05),0 10px 22px -16px rgba(20,40,80,.28)'},
@@ -298,7 +298,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='19';
+const VER='20';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
