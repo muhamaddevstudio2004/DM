@@ -43,12 +43,13 @@ function subOf(u){
     if(['instagram.com','tiktok.com','t.me','x.com','twitter.com','snapchat.com','youtube.com','github.com'].includes(h)&&/^@?[\w.\-]{2,40}$/.test(seg))return '@'+seg.replace(/^@/,'');
     const t=h+(seg?'/'+seg:'');return t.length>32?t.slice(0,31)+'\u2026':t}catch{return''}}
 function confirmOpen(root,u,title,color){
-  const old=root.querySelector('.mod');if(old)old.remove();
+  const old=document.querySelector('.mod');if(old)old.remove();
   const m=el('div','mod'),sh=el('div','sh'),bx=el('div','bx'),hd=el('div','hd'),no=el('div','no'),
     cb=el('button','mb','Cancel'),go=el('button','mb go','Open');
   const kd=e=>{if(e.key==='Escape')close()};
   const close=()=>{m.remove();document.removeEventListener('keydown',kd)};
-  m.style.setProperty('--b',color);
+  /* lives outside the scrolling page so iPhone taps always land on the right button */
+  m.style.cssText=root.style.cssText;m.style.setProperty('--b',color);if(!root.classList.contains('dk'))m.classList.add('lt');
   m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Open this link?');
   cb.type='button';go.type='button';cb.onclick=close;
   go.onclick=()=>{close();if(/^(mailto:|tel:)/i.test(u))location.href=u;else window.open(u,'_blank','noopener,noreferrer')};
@@ -56,7 +57,7 @@ function confirmOpen(root,u,title,color){
   document.addEventListener('keydown',kd);
   hd.dir='auto';
   hd.append(el('div','ht',title?'Open \u201c'+title+'\u201d?':'Open this link?'),el('div','hu',subOf(u)));
-  bx.append(hd,go);no.append(cb);sh.append(bx,no);m.append(sh);root.append(m);sh.tabIndex=-1;sh.style.outline='none';sh.focus({preventScroll:true});
+  bx.append(hd,go);no.append(cb);sh.append(bx,no);m.append(sh);document.body.append(m);sh.tabIndex=-1;sh.style.outline='none';sh.focus({preventScroll:true});
 }
 function renderBio(root,d,ed){
   if(window.__au){window.__au.pause();window.__au=null}
@@ -211,7 +212,7 @@ document.addEventListener('keydown',e=>{if(isPub()&&(e.ctrlKey||e.metaKey)&&['+'
 /* ---- Router: #username = public page, empty hash = dashboard ---- */
 const loading=()=>app.replaceChildren(Object.assign(el('div','center'),{innerHTML:'<div class="spin"></div>'}));
 async function route(){
-  delete document.body.dataset.v;setPub(false);document.documentElement.classList.remove('lv-lock','lv-on');app.scrollTop=0;
+  delete document.body.dataset.v;setPub(false);document.documentElement.classList.remove('lv-lock','lv-on');document.querySelectorAll('#lv-ui,.mod').forEach(x=>x.remove());app.scrollTop=0;
   const u=decodeURIComponent(location.hash.slice(1)).trim();
   if(u==='/login'||u==='/register'){
     const{data:{session}}=await sb.auth.getSession();
@@ -251,7 +252,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='7';
+const VER='9';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;

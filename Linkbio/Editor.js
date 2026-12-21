@@ -89,7 +89,7 @@ function preview(){
   const P=S.p,d={...P,links:PREV?S.links.filter(x=>x.is_active!==false):S.links};
   renderBio($('#pv'),d,PREV?null:ED);
   const bg=hex(P.background_color,'#ffffff');document.documentElement.style.background=bg;
-  const lv=$('.lv');if(lv)lv.style.setProperty('--pg',bg);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=bg;
+  document.querySelectorAll('.lv').forEach(x=>x.style.setProperty('--pg',bg));const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=bg;
   const st=$('#lv-st');if(st){st.classList.toggle('on',!!P.is_published);st.querySelector('span').textContent=P.is_published?'Online':'Offline'}
 }
 
@@ -105,11 +105,13 @@ async function startEditor(user){
     const li=await sb.from('links').insert(ex).select();if(!li.error)S.links=(li.data||[]).sort((a,b)=>a.position-b.position)}
   try{localStorage.setItem('seeded:'+user.id,'1')}catch{}
 
-  app.innerHTML=`<div class="lv">
-  <header class="lv-top"><button class="lv-pill lv-g" id="lv-st" type="button" aria-label="Page online or offline"><i class="lv-dot"></i><span></span></button>
+  /* the page scrolls inside #app; the bars and sheets live outside it, so taps always hit them (iPhone bug) */
+  app.innerHTML='<div class="lv"><div id="pv"></div></div>';
+  let ui=document.getElementById('lv-ui');if(!ui){ui=el('div','lv lv-ui');ui.id='lv-ui';document.body.append(ui)}
+  ui.className='lv lv-ui';
+  ui.innerHTML=`<header class="lv-top"><button class="lv-pill lv-g" id="lv-st" type="button" aria-label="Page online or offline"><i class="lv-dot"></i><span></span></button>
    <span class="lv-sv" id="lv-sv" role="status" aria-live="polite"></span>
-   <button class="lv-ic lv-g" id="lv-set" type="button" aria-label="Settings"><i data-lucide="settings"></i></button></header>
-  <div id="pv"></div>
+   <button class="lv-ic lv-g" id="lv-set" type="button" aria-label="Settings and QR code"><i data-lucide="settings"></i></button></header>
   <p class="lv-tip lv-g" id="lv-tip" hidden>Tap anything on your page to change it</p>
   <nav class="lv-dock lv-g" aria-label="Editor">
    <button type="button" id="lv-add" class="pri"><i data-lucide="plus"></i><span>Add</span></button>
@@ -117,8 +119,7 @@ async function startEditor(user){
    <button type="button" id="lv-pre"><i data-lucide="eye"></i><span>Preview</span></button>
    <button type="button" id="lv-shr"><i data-lucide="share"></i><span>Share</span></button></nav>
   <div id="sheet"></div>
-  <input type="file" id="av" hidden accept="image/jpeg,image/png,image/webp"><input type="file" id="cv" hidden accept="image/jpeg,image/png,image/webp">
-  </div>`;
+  <input type="file" id="av" hidden accept="image/jpeg,image/png,image/webp"><input type="file" id="cv" hidden accept="image/jpeg,image/png,image/webp">`;
   $('#av').onchange=e=>uploadAvatar(e,'avatar');$('#cv').onchange=e=>uploadAvatar(e,'cover');
   $('#lv-st').onclick=togglePublish;$('#lv-set').onclick=settingsSheet;
   $('#lv-add').onclick=addSheet;$('#lv-des').onclick=designSheet;$('#lv-pre').onclick=togglePreview;$('#lv-shr').onclick=shareSheet;
@@ -148,7 +149,7 @@ const ED={
 
 function togglePreview(){
   PREV=!PREV;const b=$('#lv-pre');
-  $('.lv').classList.toggle('pvm',PREV);b.replaceChildren(lic(PREV?'pencil':'eye'),el('span','',PREV?'Edit':'Preview'));
+  $('#lv-ui').classList.toggle('pvm',PREV);b.replaceChildren(lic(PREV?'pencil':'eye'),el('span','',PREV?'Edit':'Preview'));
   app.scrollTop=0;preview();lucide.createIcons()}
 
 async function togglePublish(){
@@ -299,17 +300,78 @@ function shareSheet(){
   c.append(url,r,note);
   if(navigator.share){const s=btn('btn pri','Share…','share');s.style.width='100%';
     s.onclick=()=>{if(!S.p.is_published)return toast('Turn your page online first');navigator.share({title:P.display_name||P.username,url:pubUrl()}).catch(()=>{})};c.append(s)}
+  const qb=btn('btn','Show QR code','qr-code');qb.classList.add('lv-wide');qb.onclick=()=>settingsSheet();c.append(qb);
   const o=el('a','lv-open','Open my page');o.href=pubUrl();o.target='_blank';o.rel='noopener';c.append(o)}
+
+/* ---------- settings ---------- */
+/* ---------- QR code card: shows the code, saves a nice picture of it, shares it ---------- */
+function qrCard(){
+  const P=S.p,url=pubUrl(),w=el('div','lv-qr');
+  const hd=el('div','lv-qrh'),av=P.avatar_url&&safeUrl(P.avatar_url);
+  let pic;if(av){pic=el('img','lv-qra '+(P.avatar_shape||'rounded'));pic.src=av;pic.alt=''}else pic=el('div','lv-qra ph '+(P.avatar_shape||'rounded'),((P.display_name||P.username||'?').trim()[0]||'?').toUpperCase());
+  const nm=el('div','lv-qrn');nm.append(el('b','',P.display_name||P.username),el('span','','@'+P.username));hd.append(pic,nm);
+  const code=el('div','lv-qrc');code.innerHTML=QR.svg(url);
+  const lk=el('p','lv-qrl',url.replace(/^https?:\/\//,''));
+  const acts=el('div','lv-qrb');
+  const b1=btn('lv-qx','Copy link','copy'),b2=btn('lv-qx','Save picture','download'),b3=btn('lv-qx','Share','share');
+  b1.onclick=()=>navigator.clipboard.writeText(url).then(()=>{toast('Link copied');tick()},()=>toast('Could not copy. Hold the link to copy it.'));
+  b2.onclick=async()=>{b2.disabled=true;try{const f=await qrPoster();await giveFile(f,true)}catch{toast('Could not make the picture. Try again.')}b2.disabled=false};
+  b3.onclick=async()=>{if(!S.p.is_published)return toast('Turn your page online first, so people can open it','info');
+    try{const f=await qrPoster();if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],title:P.display_name||P.username,url}).catch(()=>{});
+      if(navigator.share)return await navigator.share({title:P.display_name||P.username,url}).catch(()=>{});
+      await giveFile(f)}catch{toast('Could not share. Try Copy link.')}};
+  acts.append(b1,b2,b3);
+  w.append(hd,code,lk,acts);
+  if(!P.is_published){const off=el('div','lv-qroff'),on=btn('btn pri','Turn on');off.append(el('span','','Your page is offline, so the code will not open it yet.'),on);
+    on.onclick=async()=>{await togglePublish();if(S.p.is_published)off.remove()};w.append(off)}
+  return w}
+async function giveFile(f,save){
+  if(save&&isIOS()&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Picture saved')}
+/* a 1080×1350 picture: your colours, photo, name, the code and the link */
+async function qrPoster(){
+  const P=S.p,url=pubUrl(),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const bg=hex(P.background_color,'#0a1124'),ac=hex(P.button_color,'#635bff'),dark=lum(bg)<.5,tx=dark?'#ffffff':'#14142a';
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,bg);gr.addColorStop(1,dark?'#000000':'#f3f4f8');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.globalAlpha=.35;const rg=g.createRadialGradient(W/2,0,0,W/2,0,W*.9);rg.addColorStop(0,ac);rg.addColorStop(1,'transparent');g.fillStyle=rg;g.fillRect(0,0,W,H);g.globalAlpha=1;
+  const load=(src,cors)=>new Promise(r=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)};
+  const font=(w,s)=>w+' '+s+'px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif';
+  /* photo */
+  const sh=P.avatar_shape||'rounded',A=180,ax=(W-A)/2,ay=110,ar=sh==='round'?A/2:sh==='square'?0:44;
+  const av=P.avatar_url&&safeUrl(P.avatar_url)?await load(safeUrl(P.avatar_url),true):null;
+  g.save();rr(ax,ay,A,A,ar);g.clip();
+  if(av){const k=Math.max(A/av.width,A/av.height);g.drawImage(av,ax+(A-av.width*k)/2,ay+(A-av.height*k)/2,av.width*k,av.height*k)}
+  else{g.fillStyle=ac;g.fillRect(ax,ay,A,A);g.fillStyle='#fff';g.font=font('600',84);g.textAlign='center';g.textBaseline='middle';g.fillText(((P.display_name||P.username||'?').trim()[0]||'?').toUpperCase(),W/2,ay+A/2+4)}
+  g.restore();
+  g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=tx;g.font=font('700',60);g.fillText((P.display_name||P.username).slice(0,28),W/2,ay+A+96);
+  g.globalAlpha=.65;g.font=font('500',36);g.fillText('@'+P.username,W/2,ay+A+148);g.globalAlpha=1;
+  /* white card with the code */
+  const C=640,cx=(W-C)/2,cy=560;g.save();g.shadowColor='rgba(0,0,0,.28)';g.shadowBlur=60;g.shadowOffsetY=24;g.fillStyle='#fff';rr(cx,cy,C,C,56);g.fill();g.restore();
+  const q=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(QR.svg(url)));if(q)g.drawImage(q,cx+30,cy+30,C-60,C-60);
+  g.fillStyle=tx;g.font=font('600',34);g.globalAlpha=.85;g.fillText('Scan to open my page',W/2,cy+C+80);g.globalAlpha=.55;g.font=font('500',30);
+  g.fillText(url.replace(/^https?:\/\//,''),W/2,cy+C+128);g.globalAlpha=1;
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw new Error('no picture');
+  return new File([blob],'linkbio-'+P.username+'-qr.png',{type:'image/png'})}
 
 /* ---------- settings ---------- */
 function settingsSheet(){
   const{c,close}=openSheet('Settings'),P=S.p;
-  const un=el('input'),er=el('p','err'),sv=btn('btn pri','Save username');
+  c.append(qrCard(),el('p','lv-cap','Account'));
+  const l=el('div','lv-list');
+  const row=(ic,label,val,chev)=>{const b=btn('lv-li');b.append(lic(ic),el('span','lv-grow',label));if(val!=null)b.append(el('span','lv-val',val));if(chev)b.append(lic('chevron-right'));return b};
+  const ur=row('at-sign','Username',P.username,true);
+  const ed=el('div','lv-uedit');ed.hidden=true;
+  const un=el('input'),er=el('p','err'),sv=btn('btn pri','Save');
   un.value=P.username;un.maxLength=30;un.autocapitalize='none';un.autocomplete='off';un.spellcheck=false;
-  const vw=el('div','lv-row');vw.append(el('span','','Total views'),el('b','',(Number(P.view_count)||0).toLocaleString('en-US')));
+  const hint=el('p','lv-note','You will log in with the new name. Your old link will stop working.');
+  const unRow=el('div','lv-urow');unRow.append(un,sv);ed.append(unRow,hint,er);
+  ur.onclick=()=>{ed.hidden=!ed.hidden;ur.classList.toggle('open',!ed.hidden);if(!ed.hidden)setTimeout(()=>un.focus(),60)};
+  un.onkeydown=e=>{if(e.key==='Enter')sv.click()};
   sv.onclick=async()=>{
     const v=un.value.trim();er.textContent='';
-    if(v===P.username)return close();
+    if(v===P.username){ed.hidden=true;ur.classList.remove('open');return}
     if(!/^[A-Za-z0-9]{3,30}$/.test(v))return er.textContent='Use 3 to 30 letters or numbers. No spaces.';
     sv.disabled=true;
     try{
@@ -321,21 +383,22 @@ function settingsSheet(){
         if(ae||!au||!au.user||au.user.email!==em(v))return er.textContent='Could not change the username right now. Try again later.';
         const{error}=await sb.from('profiles').update({username:v}).eq('id',P.id);
         if(error){await sb.auth.updateUser({email:em(P.username)});return er.textContent=error.code==='23505'?'This username is already taken.':'Could not save. Try again.'}
-      }else{
-        const{error}=await sb.from('profiles').update({username:v}).eq('id',P.id);if(error)return er.textContent='Could not save. Try again.'}
-      P.username=v;toast('Username saved. Log in with "'+v+'" from now on.');close();preview()
+      }else{const{error}=await sb.from('profiles').update({username:v}).eq('id',P.id);if(error)return er.textContent='Could not save. Try again.'}
+      P.username=v;toast('Username saved. Log in with "'+v+'" from now on.','ok',3200);close();preview();settingsSheet()
     }catch{er.textContent='No connection. Please try again.'}
     finally{sv.disabled=false}};
-  const out=btn('btn bad','Log out','log-out');out.style.width='100%';out.onclick=()=>{close();sb.auth.signOut()};
-  const hint=el('p','lv-note','Your link: ');hint.append(el('b','',location.host+location.pathname+'#'+P.username));
-  const parts=[lab('Username'),un,hint,er,sv,vw];
+  l.append(ur,ed,row('eye','Total views',(Number(P.view_count)||0).toLocaleString('en-US'),false));
+  const st=row(P.is_published?'globe':'eye-off','Page',P.is_published?'Online':'Offline',false);
+  st.querySelector('.lv-val').classList.add(P.is_published?'on':'off');
+  st.onclick=async()=>{await togglePublish();close();settingsSheet()};l.append(st);
   if(!standalone()&&(window.__bip||isIOS())){
-    const ins=el('div','lv-list');ins.style.marginTop='14px';const b=btn('lv-li','Add to Home Screen','smartphone');ins.append(b);
-    const how=el('p','lv-note');
-    b.onclick=async()=>{if(window.__bip){window.__bip.prompt();try{await window.__bip.userChoice}catch{}window.__bip=null;ins.remove()}
-      else how.textContent='On iPhone: tap the Share button in Safari, then "Add to Home Screen". The editor then opens like an app.'};
-    parts.push(ins,how)}
-  parts.push(out,el('p','lv-ft','Made by DevMuhamad.com'));c.append(...parts)}
+    const ins=row('smartphone','Add to Home Screen',null,true),how=el('p','lv-note lv-how');how.hidden=true;
+    ins.onclick=async()=>{if(window.__bip){window.__bip.prompt();try{await window.__bip.userChoice}catch{}window.__bip=null;ins.remove()}
+      else{how.hidden=!how.hidden;how.textContent='In Safari tap the Share button, then "Add to Home Screen". The editor then opens like an app.'}};
+    l.append(ins,how)}
+  const l2=el('div','lv-list');l2.style.marginTop='12px';const out=btn('lv-li bad');out.append(lic('log-out'),el('span','lv-grow','Log out'));
+  out.onclick=()=>{close();sb.auth.signOut()};l2.append(out);
+  c.append(l,l2,el('p','lv-ft','Made by DevMuhamad.com'))}
 
 /* ---------- photos, map, photo cards and music (unchanged logic) ---------- */
 async function cropImage(file,ratio,outW,radius){
@@ -687,3 +750,78 @@ function musicSheet(){
   const _load=loadTrack;loadTrack=function(){_load();showParts()};
   c.append(now,cfi,el('p','lv-cap','Song'),sw2,panes,part,host,extra,acts);
   drawNow();loadTrack()}
+
+/* ---------- QR code: small built-in encoder (byte mode), based on the QR Code standard ---------- */
+const QR=(()=>{
+  const ECW=[[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+  const NB=[[-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+    [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+    [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+  const FMT=[1,0,3,2]; /* L M Q H */
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  const dataCw=(v,e)=>Math.floor(raw(v)/8)-ECW[e][v]*NB[e][v];
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+  const rsDiv=d=>{const r=new Array(d).fill(0);r[d-1]=1;let root=1;
+    for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r};
+  const rsRem=(data,div)=>{const r=div.map(()=>0);for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+  const bit=(x,i)=>((x>>>i)&1)!==0;
+  function encode(text,e){
+    const bytes=Array.from(new TextEncoder().encode(text));
+    let v=1;for(;v<=40;v++){if(4+(v<10?8:16)+8*bytes.length<=dataCw(v,e)*8)break}
+    if(v>40)throw new Error('Text too long for a QR code');
+    const bb=[];const push=(val,n)=>{for(let i=n-1;i>=0;i--)bb.push((val>>>i)&1)};
+    push(4,4);push(bytes.length,v<10?8:16);bytes.forEach(b=>push(b,8));
+    const cap=dataCw(v,e)*8;push(0,Math.min(4,cap-bb.length));push(0,(8-bb.length%8)%8);
+    for(let p=0xEC;bb.length<cap;p^=0xEC^0x11)push(p,8);
+    const data=[];for(let i=0;i<bb.length;i+=8){let x=0;for(let j=0;j<8;j++)x=x<<1|bb[i+j];data.push(x)}
+    /* error correction + interleave */
+    const nb=NB[e][v],el=ECW[e][v],rc=Math.floor(raw(v)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),div=rsDiv(el),blocks=[];
+    for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const ec=rsRem(d,div);if(i<ns)d.push(0);blocks.push(d.concat(ec))}
+    const all=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)all.push(b[i])});
+    /* matrix */
+    const n=v*4+17,M=[...Array(n)].map(()=>Array(n).fill(false)),F=[...Array(n)].map(()=>Array(n).fill(false));
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    [[3,3],[n-4,3],[3,n-4]].forEach(([cx,cy])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;
+      if(x>=0&&x<n&&y>=0&&y<n)set(x,y,d!==2&&d!==4)}});
+    if(v>1){const na=Math.floor(v/7)+2,step=v===32?26:Math.ceil((v*4+4)/(na*2-2))*2,pos=[6];
+      for(let p=n-7;pos.length<na;p-=step)pos.splice(1,0,p);
+      pos.forEach((y,i)=>pos.forEach((x,j)=>{if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))return;
+        for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}))}
+    const fmt=mask=>{const d=FMT[e]<<3|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412;
+      for(let i=0;i<=5;i++)set(8,i,bit(b,i));set(8,7,bit(b,6));set(8,8,bit(b,7));set(7,8,bit(b,8));
+      for(let i=9;i<15;i++)set(14-i,8,bit(b,i));
+      for(let i=0;i<8;i++)set(n-1-i,8,bit(b,i));for(let i=8;i<15;i++)set(8,n-15+i,bit(b,i));set(8,n-8,true)};
+    fmt(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=v<<12|r;
+      for(let i=0;i<18;i++){const a=n-11+i%3,c=Math.floor(i/3);set(a,c,bit(b,i));set(c,a,bit(b,i))}}
+    let i=0;for(let right=n-1;right>=1;right-=2){if(right===6)right=5;
+      for(let vert=0;vert<n;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?n-1-vert:vert;
+        if(!F[y][x]&&i<all.length*8){M[y][x]=bit(all[i>>>3],7-(i&7));i++}}}
+    const inv=(m,x,y)=>[(x+y)%2===0,y%2===0,x%3===0,(x+y)%3===0,(Math.floor(x/3)+Math.floor(y/2))%2===0,x*y%2+x*y%3===0,(x*y%2+x*y%3)%2===0,((x+y)%2+x*y%3)%2===0][m];
+    const apply=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&inv(m,x,y))M[y][x]=!M[y][x]};
+    /* pick the mask that looks most even (runs, 2x2 blocks, dark balance) */
+    const score=()=>{let s=0,dark=0;
+      for(let y=0;y<n;y++){let rx=1,ry=1;for(let x=0;x<n;x++){if(M[y][x])dark++;
+        if(x>0){if(M[y][x]===M[y][x-1]){rx++;if(rx===5)s+=3;else if(rx>5)s++}else rx=1}
+        if(x>0){if(M[x][y]===M[x-1][y]){ry++;if(ry===5)s+=3;else if(ry>5)s++}else ry=1}
+        if(x<n-1&&y<n-1&&M[y][x]===M[y][x+1]&&M[y][x]===M[y+1][x]&&M[y][x]===M[y+1][x+1])s+=3}}
+      return s+Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10};
+    let best=0,bs=1e9;for(let m=0;m<8;m++){apply(m);fmt(m);const sc=score();if(sc<bs){bs=sc;best=m}apply(m)}
+    apply(best);fmt(best);
+    return{n,M,F}}
+  /* nice SVG: round dots, soft rounded eyes, optional centre picture */
+  function svg(text,o){o=o||{};const e=o.logo?3:1,{n,M}=encode(text,e),q=4,W=n+q*2,fg=o.fg||'#14142a';
+    const eye=(x,y)=>x<8&&y<8||x>=n-8&&y<8||x<8&&y>=n-8;
+    const hole=o.logo?Math.ceil(n*.22)|1:0,h0=(n-hole)/2;
+    const inHole=(x,y)=>hole&&x>=h0-1&&x<h0+hole+1&&y>=h0-1&&y<h0+hole+1;
+    let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x]&&!eye(x,y)&&!inHole(x,y))p+=`<rect x="${x+q}" y="${y+q}" width="1.02" height="1.02" rx=".22"/>`;
+    const E=(x,y)=>`<rect x="${x+q+.5}" y="${y+q+.5}" width="6" height="6" rx=".8" fill="none" stroke="${fg}" stroke-width="1"/><rect x="${x+q+2}" y="${y+q+2}" width="3" height="3" rx=".6"/>`;
+    let lg='';if(o.logo){const c=W/2,r=hole/2;
+      lg=`<clipPath id="qrc"><rect x="${c-r}" y="${c-r}" width="${hole}" height="${hole}" rx="${hole*.28}"/></clipPath><rect x="${c-r-.6}" y="${c-r-.6}" width="${hole+1.2}" height="${hole+1.2}" rx="${hole*.32}" fill="#fff"/><image href="${o.logo}" x="${c-r}" y="${c-r}" width="${hole}" height="${hole}" preserveAspectRatio="xMidYMid slice" clip-path="url(#qrc)"/>`}
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" role="img" aria-label="QR code"><rect width="${W}" height="${W}" fill="#fff"/><g fill="${fg}">${p}${E(0,0)}${E(n-7,0)}${E(0,n-7)}</g>${lg}</svg>`}
+  return{encode,svg}})();
