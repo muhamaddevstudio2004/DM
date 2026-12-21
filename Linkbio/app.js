@@ -91,7 +91,7 @@ function renderBio(root,d,ed){
   const oldMus=root.querySelector(':scope>.in>.mus'),keepMus=!!(oldMus&&oldMus._k===musK);
   if(window.__au&&!keepMus){window.__au.pause();window.__au=null}
   const bg=hex(d.background_color,'#ffffff'),bt=hex(d.button_color,'#111111'),tx=hex(d.text_color,'#111111');
-  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;const lay=['list','spotlight','signature','boutique'].includes(d.layout)?d.layout:'list';const bst=['pill','square','outline'].includes(d.button_style)?d.button_style:'rounded';root.className='bio lay-'+lay+' bs-'+bst+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=(tp?`--cd:${TPL[tp].cd};--ln:${TPL[tp].ln};--ic:${TPL[tp].ic};--sh:${TPL[tp].sh};`:'')+`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
+  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;const lay=['list','spotlight','signature','boutique','minimal'].includes(d.layout)?d.layout:'list';const bst=['pill','square','outline'].includes(d.button_style)?d.button_style:'rounded';root.className='bio lay-'+lay+' bs-'+bst+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=(tp?`--cd:${TPL[tp].cd};--ln:${TPL[tp].ln};--ic:${TPL[tp].ic};--sh:${TPL[tp].sh};`:'')+`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
   const inn=el('div','in'),shape=['round','rounded','square'].includes(d.avatar_shape)?d.avatar_shape:'rounded';
   const avu=d.avatar_url&&safeUrl(d.avatar_url),useCv=lay==='list'||lay==='boutique';
   const ini=((d.display_name||d.username||'?').trim().split(/[\s._-]+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('')||'?').toUpperCase();
@@ -130,7 +130,7 @@ function renderBio(root,d,ed){
     const rtl=/^[^A-Za-z\u0590-\u08FF]*[\u0590-\u08FF]/.test(l.title||'');a.dir=rtl?'rtl':'ltr';
     if(ed){a.href='#';a.onclick=e=>{e.preventDefault();ed.link(l)};if(l.is_active===false)a.style.opacity='.45'}
     else{a.href=u;a.rel='noopener noreferrer';a.onclick=e=>{e.preventDefault();confirmOpen(root,u,l.title,BRAND[l.icon]||bt,l.id)}}
-    a.style.setProperty('--i',i);if(BRAND[l.icon])a.style.setProperty('--b',BRAND[l.icon]);
+    a.style.setProperty('--i',i);if(BRAND[l.icon]){a.style.setProperty('--b',BRAND[l.icon]);a.classList.add('brand')}
     const ic=el('span','ic');ic.append(icon(l.icon));
     const tx2=el('span','tx');tx2.append(el('span','t',l.title));const dsc=(l.description||'').trim(),subt=dsc||subOf(u||l.url);if(subt){const sp=el('span','s'+(dsc?' dsc':''),subt);if(dsc)sp.dir='auto';tx2.append(sp)}
     const ch=document.createElement('i');ch.dataset.lucide=ed?'pencil':rtl?'chevron-left':(lay==='spotlight'||lay==='signature')?'arrow-right':'chevron-right';ch.className='ch';
@@ -253,6 +253,13 @@ function renderBio(root,d,ed){
     put(sig,vw,wrap('lks',A),addL,pairOf([1,2]),mapEl,musEl);
     if(socL.length||d.display_name){const ft=el('div','foot');ft.append(el('h4','','Connect'),el('div','orn','\u2726'));const s2=mkSoc('sq');if(s2)ft.append(s2);
       if(d.display_name)ft.append(el('small','','\u00a9 '+new Date().getFullYear()+' '+d.display_name));put(ft)}
+  }else if(lay==='minimal'){
+    const av=avEl();if(av)hdr.append(av);hdr.append(cp);
+    put(hdr,name,hl,vw);
+    put(wrap('chipz',[...A.filter(a=>a.classList.contains('brand')),...A.filter(a=>!a.classList.contains('brand'))]),addL);
+    if(bio){const ab=el('div','about');ab.append(el('h3','','About me'),bio);put(ab)}
+    const pr=pairOf([1,2]);if(pr)put(el('div','fh','Featured'),pr);
+    put(mapEl,musEl);
   }else if(lay==='boutique'){
     const av=avEl();if(av){const rg=el('div','ring');rg.append(av);hdr.append(rg)}hdr.append(cp);
     if(name)name.prepend(el('span','mono',ini));
@@ -337,7 +344,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='26';
+const VER='27';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
