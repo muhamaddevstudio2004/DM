@@ -11,9 +11,23 @@ const SOCIALS=['instagram','tiktok','facebook','whatsapp','telegram','youtube','
 const THEMES={titanium:['#1c1c1e','#a1a1a6','#f5f5f7'],midnight:['#0a1124','#3b82f6','#e5e7eb'],light:['#ffffff','#111111','#111111'],dark:['#111111','#ffffff','#ffffff'],stone:['#f4f4f5','#27272a','#18181b']};
 /* Templates are recognised by their colors, so no database change is needed */
 const BADGE_DEF='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="4.5" y="4.5" width="15" height="15" rx="4" fill="#1d9bf0"/><rect x="4.5" y="4.5" width="15" height="15" rx="4" fill="#1d9bf0" transform="rotate(45 12 12)"/><path d="M8.2 12.4l2.6 2.6 5-5.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const BADGE_PG='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#58a6ff"/><g transform="translate(5.2 5.2) scale(.57)" fill="none" stroke="#0d1117" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></g></svg>';
-const BADGE_NS='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#0d9488"/><g transform="translate(4.9 4.9) scale(.59)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></g></svg>';
-const TPL={default:{name:'Default',bg:'#0a1124',bt:'#3b82f6',tx:'#e5e7eb',shape:'rounded',base:true,badge:BADGE_DEF},programmer:{name:'Programmer',bg:'#0d1117',bt:'#58a6ff',tx:'#e6edf3',shape:'rounded',badge:BADGE_PG},nurse:{name:'Nurse',bg:'#f4f9f9',bt:'#0d9488',tx:'#0f2a2e',shape:'round',badge:BADGE_NS}};
+const BADGE_PG='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#58a6ff"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#0d1117" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></g></svg>';
+const BADGE_NS='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#0d9488"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></g></svg>';
+const BADGE_DR='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#2563eb"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></g></svg>';
+const BADGE_BZ='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#d4a24c"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#0b0f14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></g></svg>';
+const BADGE_PH='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#171717"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></g></svg>';
+const BADGE_TC='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#7c3aed"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></g></svg>';
+const BADGE_RS='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#b45309"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></g></svg>';
+const BADGE_MU='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#fb7185"/><g transform="translate(5.2 5.2) scale(0.57)" fill="none" stroke="#0b0b10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></g></svg>';
+const TPL={default:{name:'Default',bg:'#0a1124',bt:'#3b82f6',tx:'#e5e7eb',shape:'rounded',base:true,badge:BADGE_DEF},
+programmer:{name:'Programmer',bg:'#0d1117',bt:'#58a6ff',tx:'#e6edf3',shape:'rounded',badge:BADGE_PG,cd:'#161b22',ln:'#30363d',ic:'#0d1117',sh:'none'},
+nurse:{name:'Nurse',bg:'#f4f9f9',bt:'#0d9488',tx:'#0f2a2e',shape:'round',badge:BADGE_NS,cd:'#ffffff',ln:'#d6e8e7',ic:'#e8f5f4',sh:'0 1px 2px rgba(15,60,60,.05),0 10px 22px -16px rgba(15,90,90,.3)'},
+doctor:{name:'Doctor',bg:'#f5f8ff',bt:'#2563eb',tx:'#0f1f3d',shape:'rounded',badge:BADGE_DR,cd:'#ffffff',ln:'#d9e3f7',ic:'#e8effd',sh:'0 1px 2px rgba(20,30,50,.05),0 10px 22px -16px rgba(20,40,80,.28)'},
+business:{name:'Business',bg:'#0b0f14',bt:'#d4a24c',tx:'#f3f4f6',shape:'rounded',badge:BADGE_BZ,cd:'#141a22',ln:'#2a323d',ic:'#0b0f14',sh:'none'},
+photographer:{name:'Photographer',bg:'#fafafa',bt:'#171717',tx:'#171717',shape:'square',badge:BADGE_PH,cd:'#ffffff',ln:'#e5e5e5',ic:'#f3f3f3',sh:'0 1px 2px rgba(0,0,0,.04)'},
+teacher:{name:'Teacher',bg:'#f5f3ff',bt:'#7c3aed',tx:'#26204a',shape:'round',badge:BADGE_TC,cd:'#ffffff',ln:'#e2dcf7',ic:'#efeafd',sh:'0 1px 2px rgba(20,30,50,.05),0 10px 22px -16px rgba(20,40,80,.28)'},
+restaurant:{name:'Restaurant',bg:'#fbf5ec',bt:'#b45309',tx:'#3b2414',shape:'round',badge:BADGE_RS,cd:'#fffdf8',ln:'#ecdcc4',ic:'#f7ead7',sh:'0 1px 2px rgba(80,50,20,.06),0 10px 22px -16px rgba(120,70,20,.3)'},
+musician:{name:'Musician',bg:'#0b0b10',bt:'#fb7185',tx:'#f4f4f5',shape:'rounded',badge:BADGE_MU,cd:'#16161d',ln:'#2b2b36',ic:'#0b0b10',sh:'none'}};
 const tplOf=d=>{const b=String(d.background_color||'').toLowerCase(),c=String(d.button_color||'').toLowerCase();return Object.keys(TPL).find(k=>TPL[k].bg===b&&TPL[k].bt===c)||null};
 /* Messages: one calm glass banner. Kind is guessed from the words: ok (green), info (purple), err (soft amber). */
 let toastT=0;
@@ -40,7 +54,7 @@ function subOf(u){
     if(h==='wa.me'||h==='api.whatsapp.com')return seg&&/^\d+$/.test(seg)?'+'+seg:'WhatsApp';
     if(['instagram.com','tiktok.com','t.me','x.com','twitter.com','snapchat.com','youtube.com','github.com'].includes(h)&&/^@?[\w.\-]{2,40}$/.test(seg))return '@'+seg.replace(/^@/,'');
     const t=h+(seg?'/'+seg:'');return t.length>32?t.slice(0,31)+'\u2026':t}catch{return''}}
-function confirmOpen(root,u,title,color){
+function confirmOpen(root,u,title,color,id){
   const old=document.querySelector('.mod');if(old)old.remove();
   const m=el('div','mod'),sh=el('div','sh'),bx=el('div','bx'),hd=el('div','hd'),no=el('div','no'),
     cb=el('button','mb','Cancel'),go=el('button','mb go','Open');
@@ -50,7 +64,7 @@ function confirmOpen(root,u,title,color){
   m.style.cssText=root.style.cssText;m.style.setProperty('--b',color);if(!root.classList.contains('dk'))m.classList.add('lt');
   m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Open this link?');
   cb.type='button';go.type='button';cb.onclick=close;
-  go.onclick=()=>{close();if(/^(mailto:|tel:)/i.test(u))location.href=u;else window.open(u,'_blank','noopener,noreferrer')};
+  go.onclick=()=>{close();if(id&&!document.documentElement.classList.contains('lv-on'))sb.rpc('increment_click',{link_id:id}).then(()=>{},()=>{});if(/^(mailto:|tel:)/i.test(u))location.href=u;else window.open(u,'_blank','noopener,noreferrer')};
   m.onclick=e=>{if(e.target===m)close()};
   document.addEventListener('keydown',kd);
   hd.dir='auto';
@@ -69,7 +83,7 @@ function renderBio(root,d,ed){
   const oldMus=root.querySelector(':scope>.in>.mus'),keepMus=!!(oldMus&&oldMus._k===musK);
   if(window.__au&&!keepMus){window.__au.pause();window.__au=null}
   const bg=hex(d.background_color,'#ffffff'),bt=hex(d.button_color,'#111111'),tx=hex(d.text_color,'#111111');
-  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;root.className='bio'+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
+  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;root.className='bio'+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=(tp?`--cd:${TPL[tp].cd};--ln:${TPL[tp].ln};--ic:${TPL[tp].ic};--sh:${TPL[tp].sh};`:'')+`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
   const inn=el('div','in'),shape=['round','rounded','square'].includes(d.avatar_shape)?d.avatar_shape:'rounded';
   const cvu=d.cover_url&&safeUrl(d.cover_url);let cvEl=null;
   if(cvu||ed||tp){cvEl=el('div','cv'+(cvu||tp?'':' ph'));
@@ -102,7 +116,7 @@ function renderBio(root,d,ed){
     const a=el('a','lk '+(['pill','rounded','square','outline'].includes(d.button_style)?d.button_style:'rounded'));
     const rtl=/^[^A-Za-z\u0590-\u08FF]*[\u0590-\u08FF]/.test(l.title||'');a.dir=rtl?'rtl':'ltr';
     if(ed){a.href='#';a.onclick=e=>{e.preventDefault();ed.link(l)};if(l.is_active===false)a.style.opacity='.45'}
-    else{a.href=u;a.rel='noopener noreferrer';a.onclick=e=>{e.preventDefault();confirmOpen(root,u,l.title,BRAND[l.icon]||bt)}}
+    else{a.href=u;a.rel='noopener noreferrer';a.onclick=e=>{e.preventDefault();confirmOpen(root,u,l.title,BRAND[l.icon]||bt,l.id)}}
     a.style.setProperty('--i',i);if(BRAND[l.icon])a.style.setProperty('--b',BRAND[l.icon]);
     const ic=el('span','ic');ic.append(icon(l.icon));
     const tx2=el('span','tx');tx2.append(el('span','t',l.title));const subt=subOf(u||l.url);if(subt)tx2.append(el('span','s',subt));
@@ -276,7 +290,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='16';
+const VER='17';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;

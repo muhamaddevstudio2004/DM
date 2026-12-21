@@ -239,6 +239,7 @@ function linkSheet(l){
     const mv=el('div','lv-mv'),up=btn('btn','Move up','arrow-up'),dn=btn('btn','Move down','arrow-down');
     const st=()=>{const i=S.links.indexOf(l);up.disabled=i<=0;dn.disabled=i<0||i>=S.links.length-1};
     up.onclick=async()=>{await moveLink(l,-1);st()};dn.onclick=async()=>{await moveLink(l,1);st()};st();mv.append(up,dn);c.append(mv)}
+  if(!isNew)c.append(el('p','lv-note',(Number(l.click_count)||0).toLocaleString('en-US')+((Number(l.click_count)||0)===1?' click':' clicks')+' so far'));
   const row=el('div','lv-acts'),sv=btn('btn pri',isNew?'Add link':'Save');row.append(sv);
   if(!isNew){const dl=btn('btn bad','Delete','trash-2');let armed=0;
     dl.onclick=async()=>{
@@ -279,6 +280,9 @@ function designSheet(){
   Object.keys(TPL).forEach(k=>{const t=TPL[k],b=el('button','tc m-'+k);b.type='button';b.dataset.k=k;b.setAttribute('aria-label',t.name);
     b.innerHTML='<div class="mini"><span class="mav"></span><span class="mnm"></span><i></i><i></i><i></i></div><span class="tn"></span><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg></span>';
     b.querySelector('.tn').textContent=t.name;
+    {const cd=t.cd||'rgba(59,130,246,.14)',ln=t.ln||'rgba(59,130,246,.4)',q=x=>b.querySelector(x);
+     q('.mini').style.background=t.bg;q('.mav').style.background=t.bt;q('.mnm').style.background=t.tx;
+     b.querySelectorAll('.mini i').forEach(i=>{i.style.background=cd;i.style.border='1px solid '+ln})}
     b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded'});sync()};
     tp.append(b)});
   /* quick colors: round swatches */
@@ -401,7 +405,12 @@ function settingsSheet(){
       P.username=v;toast('Username saved. Log in with "'+v+'" from now on.','ok',3200);close();preview();settingsSheet()
     }catch{er.textContent='No connection. Please try again.'}
     finally{sv.disabled=false}};
-  l.append(ur,ed,row('eye','Total views',(Number(P.view_count)||0).toLocaleString('en-US'),false));
+  const clicks=S.links.reduce((a,x)=>a+(Number(x.click_count)||0),0),vt=row('calendar','Views today','…',false),vw=row('calendar-days','Last 7 days','…',false);
+  l.append(ur,ed,row('eye','Total views',(Number(P.view_count)||0).toLocaleString('en-US'),false),vt,vw,row('mouse-pointer-click','Link clicks',clicks.toLocaleString('en-US'),false));
+  {const d0=new Date(Date.now()-6*864e5).toISOString().slice(0,10),td=new Date().toISOString().slice(0,10);
+   Promise.resolve(sb.from('profile_views_daily').select('day,n').gte('day',d0)).then(r=>{const rows=(r&&r.data)||[],f=n=>Number(n).toLocaleString('en-US');
+     vt.querySelector('.lv-val').textContent=f(rows.filter(x=>x.day===td).reduce((a,x)=>a+x.n,0));vw.querySelector('.lv-val').textContent=f(rows.reduce((a,x)=>a+x.n,0))},
+     ()=>{vt.querySelector('.lv-val').textContent='0';vw.querySelector('.lv-val').textContent='0'})}
   const st=row('globe','Page','',false),sw3=sw(P.is_published);st.querySelector('.lv-val').after(sw3);sw3.tabIndex=-1;sw3.setAttribute('aria-hidden','true');
   const sync=()=>{const on=!!S.p.is_published,v=st.querySelector('.lv-val');v.textContent=on?'Online':'Offline';v.className='lv-val '+(on?'on':'off');
     sw3.checked=on;const ic=st.firstElementChild,ni=lic(on?'globe':'eye-off');ic.replaceWith(ni);paintIcons();card.sync()};
