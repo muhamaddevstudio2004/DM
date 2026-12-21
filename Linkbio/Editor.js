@@ -146,7 +146,17 @@ function mountEditor(){
   lucide.createIcons();
   let tip=false;try{tip=localStorage.getItem('lvtip')==='1'}catch{}
   if(!tip){const t=$('#lv-tip');t.hidden=false;setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.hidden=true,400)},4200);try{localStorage.setItem('lvtip','1')}catch{}}
-}
+  showNotice()}
+/* a message from the admin to every user, shown once */
+async function showNotice(){
+  try{const{data}=await sb.rpc('get_notice');if(!data||!data.text)return;
+    const k='lb_notice';let seen='';try{seen=localStorage.getItem(k)||''}catch{}
+    if(seen===String(data.at))return;
+    const ui=$('#lv-ui');if(!ui||ui.querySelector('.lv-ntc'))return;
+    const n=el('div','lv-ntc'),ic=el('span','lv-nti'),t=el('p','',data.text),ok=btn('lv-nok','Got it');
+    ic.append(lic('megaphone'));t.dir='auto';n.setAttribute('role','status');n.append(ic,t,ok);
+    ok.onclick=()=>{try{localStorage.setItem(k,String(data.at))}catch{}n.classList.add('out');setTimeout(()=>n.remove(),260)};
+    ui.append(n);paintIcons()}catch{}}
 
 /* what happens when the owner taps something on the page */
 const ED={

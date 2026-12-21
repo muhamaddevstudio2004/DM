@@ -19,6 +19,7 @@
     const form = root.querySelector('#rf'), uEl = root.querySelector('#ru'), pEl = root.querySelector('#rp'), cEl = root.querySelector('#rc'),
       uh = root.querySelector('#uh'), pm = root.querySelector('#pm'), pl = root.querySelector('#pl'), btn = root.querySelector('.au-btn');
     if (matchMedia('(hover:hover)').matches) uEl.focus();
+    try { const had = localStorage.getItem('lb_acct'); if (had) root.querySelector('.au-err').textContent = 'This phone already has an account (@' + had + '). Log in to it instead.'; } catch (_) {}
 
     /* username hint + live availability check */
     let timer = 0, seq = 0, free = null;
@@ -61,12 +62,20 @@
       try {
         const { data: ok } = await sb.rpc('username_available', { uname: u });
         if (!ok) { U.busy(btn, false); hint('This username is already taken', 'bad', 'x'); return U.fail(root, 'This username is not available. Try another one.'); }
-        const { data, error } = await sb.auth.signUp({ email: em(u), password: p, options: { data: { username: u } } });
+        /* one account per phone: the server checks this phone and the internet connection */
+        const dev = await DEV.get(), fp = await DEV.fp();
+        const { data: tk, error: te } = await sb.rpc('signup_ticket', { dev, fp });
+        if (te || !tk) { U.busy(btn, false); return U.fail(root, 'No connection. Please try again.'); }
+        if (tk.error === 'device') { U.busy(btn, false); return U.fail(root, 'This phone already has an account' + (tk.username ? ' (@' + tk.username + ')' : '') + '. Log in to it instead.'); }
+        if (tk.error === 'ip') { U.busy(btn, false); return U.fail(root, 'Too many new accounts from this internet connection today. Try again tomorrow.'); }
+        if (!tk.ok) { U.busy(btn, false); return U.fail(root, 'Could not create the account. Please try again.'); }
+        const { data, error } = await sb.auth.signUp({ email: em(u), password: p, options: { data: { username: u, ticket: tk.ticket } } });
         if (error) {
           U.busy(btn, false);
           return U.fail(root, /already|database error|duplicate/i.test(error.message) ? 'This username is not available. Try another one.' : 'Could not create the account. ' + error.message);
         }
         if (!data.session) { U.busy(btn, false); return U.fail(root, 'Sign up is not ready yet. Turn off "Confirm email" in Supabase Auth settings, then try again.'); }
+        try { localStorage.setItem('lb_acct', u) } catch (_) {}
         U.done();
       } catch (_) {
         U.busy(btn, false); U.fail(root, 'No connection. Please try again.');

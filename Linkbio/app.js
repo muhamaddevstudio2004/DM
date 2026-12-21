@@ -363,6 +363,7 @@ async function showPublic(u){
   const{data,error}=r;
   if(error){if(!c)msg('No connection','Check your internet and try again.');return}
   if(!data){memo.del(ck);return msg('Page not found',`There is no online page called "${u}".`)}
+  if(data.moved_to){memo.del(ck);location.replace('#'+data.moved_to);return}
   if(loc&&loc.data)Object.assign(data,loc.data);
   if(c)data.view_count=Math.max(Number(data.view_count)||0,Number(c.view_count)||0);
   memo.set(ck,data);
@@ -373,7 +374,30 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='34';
+/* ---------- this phone: one id kept in 3 places, so clearing one does not reset it ---------- */
+const DEV=(()=>{const K='lb_dev',ok=v=>/^[A-Za-z0-9-]{16,64}$/.test(v||'');let id=null;
+  try{id=localStorage.getItem(K)}catch{}
+  if(!ok(id)){const m=document.cookie.match(/(?:^|; )lb_dev=([^;]+)/);if(m)id=decodeURIComponent(m[1])}
+  if(!ok(id))id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));
+  const save=v=>{try{localStorage.setItem(K,v)}catch{}try{document.cookie='lb_dev='+v+';path=/;max-age=63072000;samesite=lax'+(location.protocol==='https:'?';secure':'')}catch{}};
+  save(id);
+  const ready=new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res(id)}};setTimeout(fin,500);
+    try{const r=indexedDB.open('lb',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=fin;
+      r.onsuccess=()=>{try{const st=r.result.transaction('kv','readwrite').objectStore('kv'),g=st.get(K);
+        g.onsuccess=()=>{const v=g.result;if(ok(v)&&v!==id){id=v;save(v)}else if(!ok(v))st.put(id,K);fin()};g.onerror=fin}catch{fin()}}}catch{fin()}});
+  const fp=async()=>{const n=navigator,s=[n.userAgent,screen.width+'x'+screen.height,devicePixelRatio,(Intl.DateTimeFormat().resolvedOptions().timeZone||''),n.language,n.hardwareConcurrency||'',n.deviceMemory||'',n.platform||''].join('|');
+    try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+    catch{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return'h'+(h>>>0).toString(16)}};
+  return{get:()=>ready,fp}})();
+
+/* ---------- errors on people's phones go to Admin (a few per visit, no personal data) ---------- */
+(()=>{let n=0;const seen=new Set();
+  const send=(m,st)=>{m=String(m||'').slice(0,300);if(!m||n>=5||seen.has(m)||/^Script error\.?$|ResizeObserver/.test(m))return;seen.add(m);n++;
+    try{sb.rpc('log_error',{msg:m,stack:String(st||'').slice(0,1500),page:(location.pathname+location.hash).slice(0,200),ua:navigator.userAgent.slice(0,200)}).then(()=>{},()=>{})}catch{}};
+  addEventListener('error',e=>send(e.message,e.error&&e.error.stack));
+  addEventListener('unhandledrejection',e=>{const r=e.reason;send(r&&r.message||r,r&&r.stack)})})();
+
+const VER='35';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;

@@ -308,3 +308,15 @@ html.lv-lock #app{overflow:hidden}
 .lv-vidv img{width:100%;height:100%;object-fit:cover;display:block}
 .lv-vidv img[hidden]{display:none}
 .lv-vidv:has(img[hidden]){background:rgba(118,118,128,.14)}
+
+/* message from the admin */
+.lv-ntc{position:fixed;z-index:16;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top,0px));max-width:520px;margin:0 auto;display:flex;align-items:flex-start;gap:12px;padding:12px 12px 12px 14px;border-radius:20px;
+  color:#14142a;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.95);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 18px 40px -20px rgba(20,20,50,.45);animation:ntcin .4s cubic-bezier(.2,.9,.3,1.1) both;transition:opacity .25s,transform .25s}
+.lv-ntc.out{opacity:0;transform:translateY(-10px)}
+@keyframes ntcin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.lv-nti{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#7c74ff,#4f46e5)}
+.lv-nti svg{width:18px;height:18px}
+.lv-ntc p{flex:1;margin:6px 0 0;font-size:14.5px;line-height:1.45;white-space:pre-wrap;unicode-bidi:plaintext;min-width:0;overflow-wrap:anywhere}
+.lv-nok{flex:none;align-self:center;border:0;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13.5px;background:#14142a;color:#fff;cursor:pointer}
+@media(prefers-color-scheme:dark){.lv-ntc{color:#f2f2f7;background:rgba(36,36,46,.86);border-color:rgba(255,255,255,.1)}.lv-nok{background:#fff;color:#111}}

@@ -24,7 +24,7 @@ function openAdmin(pass, first) {
   ttl.append(el('span', 'adm-badge'), el('b', '', 'Admin'));
   ttl.firstChild.append(I('shield-check'));
   const tabs = el('nav', 'adm-tabs');
-  [['home', 'Overview', 'layout-dashboard'], ['users', 'Users', 'users'], ['set', 'Settings', 'settings']].forEach(([k, t, ic]) => {
+  [['home', 'Overview', 'layout-dashboard'], ['users', 'Users', 'users'], ['err', 'Errors', 'bug'], ['set', 'Settings', 'settings']].forEach(([k, t, ic]) => {
     const b = B('adm-tab', t, ic); b.dataset.k = k; b.onclick = () => show(k); tabs.append(b) });
   head.append(ttl, x); const body = el('main', 'adm-b');
   root.append(head, tabs, body); document.body.append(root);
@@ -35,7 +35,7 @@ function openAdmin(pass, first) {
   document.addEventListener('keydown', kd);
 
   const show = k => { A.tab = k; tabs.querySelectorAll('.adm-tab').forEach(b => b.classList.toggle('on', b.dataset.k === k)); body.scrollTop = 0;
-    if (k === 'home') home(); else if (k === 'users') users(); else settings() };
+    if (k === 'home') home(); else if (k === 'users') users(); else if (k === 'err') errors(); else settings() };
 
   /* ---------- overview ---------- */
   async function home(refresh) {
@@ -142,8 +142,32 @@ function openAdmin(pass, first) {
         if (res && res.ok) { toast('@' + u.username + ' deleted', 'ok'); A.users = A.users.filter(z => z.id !== u.id); A.total = Math.max(0, A.total - 1);
           bk.onclick(); if (A.tab === 'users') users(); else home(true) }
         else if (res) m.textContent = 'Could not delete this account.' } };
+    if (!me) { const tr = B('adm-x adm-xdel', '', 'trash-2'); tr.setAttribute('aria-label', 'Delete account'); tr.onclick = () => { dz.scrollIntoView({ behavior: 'smooth', block: 'center' }); db.onclick() }; top.append(tr) }
     pn.append(hero, grid, op, sw, pw, dz);
     d.append(top, pn); root.append(d); lucide.createIcons(); requestAnimationFrame(() => d.classList.add('on')) }
+
+  /* ---------- errors from people's phones ---------- */
+  const device = ua => { ua = ua || ''; const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : 'Other';
+    const br = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /Snapchat/.test(ua) ? 'Snapchat' : /TikTok|musical_ly|BytedanceWebview/.test(ua) ? 'TikTok' : /CriOS|Chrome/.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+    return os + ' · ' + br };
+  async function errors() {
+    const w = el('div', 'adm-pane'), info = el('p', 'adm-cnt', 'Loading…'), list = el('div', 'adm-card adm-list'), acts = el('div', 'adm-acts'),
+      rf = B('adm-btn', 'Refresh', 'refresh-cw'), clr = B('adm-btn bad', 'Clear all', 'trash-2');
+    acts.append(rf, clr); w.append(info, list, acts); body.replaceChildren(w); lucide.createIcons();
+    rf.onclick = errors;
+    let armed = 0;
+    clr.onclick = async () => { if (!armed) { armed = setTimeout(() => { armed = 0; clr.lastChild.textContent = 'Clear all' }, 3000); clr.lastChild.textContent = 'Tap again to clear'; return }
+      clearTimeout(armed); armed = 0; const r = await call('admin_clear_errors', {}); if (r && r.ok) { toast('Errors cleared', 'ok'); errors() } };
+    const d = await call('admin_errors', {}); if (!d) return; const rows = d.rows || [];
+    info.textContent = rows.length ? (rows.length === 1 ? '1 kind of error' : rows.length + ' kinds of errors') + ' in the last 30 days' : '';
+    clr.hidden = !rows.length;
+    if (!rows.length) { const e = el('div', 'adm-ok'); e.append(I('circle-check'), el('b', '', 'No errors'), el('span', '', 'Nothing has gone wrong on anyone\'s phone.')); list.append(e); lucide.createIcons(); return }
+    rows.forEach(e => { const r = B('adm-er'), top = el('span', 'adm-et'), meta = el('span', 'adm-em'), st = el('pre', 'adm-es');
+      top.append(el('b', 'adm-en', N(e.n) + '×'), el('span', '', e.msg));
+      meta.textContent = [ago(e.last_at), e.people ? e.people + (e.people === 1 ? ' person' : ' people') : '', device(e.ua), e.who ? '@' + e.who : '', e.page || ''].filter(Boolean).join(' · ');
+      st.textContent = e.stack || 'No details.'; st.hidden = true;
+      r.append(top, meta, st); r.onclick = () => { st.hidden = !st.hidden }; list.append(r) });
+    lucide.createIcons() }
 
   /* ---------- settings ---------- */
   function settings() {
@@ -154,8 +178,18 @@ function openAdmin(pass, first) {
     s.onclick = async () => { m.textContent = ''; if (a.value.length < 8) return m.textContent = 'Use 8 or more characters.'; if (a.value !== b.value) return m.textContent = 'The two passwords are not the same.';
       s.disabled = true; const r = await call('admin_change_password', { newpass: a.value }); s.disabled = false;
       if (r && r.ok) { A.pass = a.value; a.value = b.value = ''; toast('Admin password changed', 'ok') } else if (r) m.textContent = 'Could not change it.' };
+    const nc = el('div', 'adm-card adm-pw'), ta = el('textarea'), nst = el('p', 'adm-note'), nr = el('div', 'adm-acts'),
+      send = B('adm-btn pri', 'Send to everyone', 'megaphone'), rm = B('adm-btn', 'Remove', 'x');
+    ta.rows = 3; ta.maxLength = 500; ta.dir = 'auto'; ta.placeholder = 'For example: New layouts are here! Open Design to try them.';
+    nr.append(send, rm); nc.append(el('div', 'adm-ch', 'Message to all users'), el('p', 'adm-note', 'Shows once at the top of everyone\'s editor.'), ta, nr, nst);
+    const ns = n => { nst.textContent = n && n.text ? 'Showing now, sent ' + ago(n.at) + '.' : 'No message right now.'; rm.hidden = !(n && n.text) };
+    call('admin_get_notice', {}).then(n => { if (n) { ta.value = n.text || ''; ns(n) } });
+    send.onclick = async () => { if (!ta.value.trim()) return toast('Write a message first', 'info');
+      send.disabled = true; const r = await call('admin_set_notice', { msg: ta.value }); send.disabled = false;
+      if (r && r.ok) { toast('Sent. Everyone sees it next time they open the editor.', 'ok'); ns({ text: ta.value, at: new Date().toISOString() }) } };
+    rm.onclick = async () => { const r = await call('admin_set_notice', { msg: '' }); if (r && r.ok) { ta.value = ''; ns(null); toast('Message removed', 'ok') } };
     const out = B('adm-btn', 'Close Admin', 'log-out'); out.onclick = close;
-    w.append(c, out); body.replaceChildren(w); lucide.createIcons() }
+    w.append(nc, c, out); body.replaceChildren(w); lucide.createIcons() }
 
   show('home');
 }
