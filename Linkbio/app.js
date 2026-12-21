@@ -314,8 +314,13 @@ function renderBio(root,d,ed){
 /* ---- Public page lock: viewport zoom, pinch, double-tap, selection ---- */
 const VP=document.querySelector('meta[name=viewport]'),isPub=()=>document.documentElement.classList.contains('pub');
 function setPub(on){if(!on)document.documentElement.style.background='';document.documentElement.classList.toggle('pub',on);VP.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'}
-['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+/* no zoom anywhere, like an app: iPhone Safari ignores the viewport setting, so two-finger touches are stopped here */
+['gesturestart','gesturechange','gestureend'].forEach(t=>window.addEventListener(t,e=>e.preventDefault(),{passive:false,capture:true}));
+window.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false,capture:true});
+window.addEventListener('touchmove',e=>{if(e.touches.length>1||(typeof e.scale==='number'&&e.scale!==1))e.preventDefault()},{passive:false,capture:true});
+{let lt=0;window.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300&&!e.target.closest('input,textarea,select,[contenteditable],button,a,.lk,.av,.cv,.cvp'))e.preventDefault();lt=n},{passive:false,capture:true})}
+/* if the page still ends up zoomed in, bring it back to normal size */
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01){const c=VP.content;VP.content=c.replace('maximum-scale=1','maximum-scale=1.0001');setTimeout(()=>VP.content=c,30)}});
 document.addEventListener('dblclick',e=>{if(isPub())e.preventDefault()},{passive:false});
 document.addEventListener('selectstart',e=>{if(isPub())e.preventDefault()});
 document.addEventListener('wheel',e=>{if(isPub()&&e.ctrlKey)e.preventDefault()},{passive:false});
@@ -397,7 +402,7 @@ const DEV=(()=>{const K='lb_dev',ok=v=>/^[A-Za-z0-9-]{16,64}$/.test(v||'');let i
   addEventListener('error',e=>send(e.message,e.error&&e.error.stack));
   addEventListener('unhandledrejection',e=>{const r=e.reason;send(r&&r.message||r,r&&r.stack)})})();
 
-const VER='39';
+const VER='40';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;

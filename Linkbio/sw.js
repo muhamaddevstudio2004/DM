@@ -19,7 +19,8 @@ async function cacheFirst(req) {
 async function fresh(req, ms) {
   /* newest from the internet, but if it is slow use the saved copy */
   const c = await caches.open(CACHE);
-  const net = fetch(req).then(res => { if (keep(res)) c.put(req, res.clone()).catch(() => {}); return res; });
+  /* ask the server if there is a newer copy (GitHub otherwise keeps an old one for 10 minutes) */
+  const net = fetch(req, { cache: 'no-cache' }).then(res => { if (keep(res)) c.put(req, res.clone()).catch(() => {}); return res; });
   const saved = await c.match(req);
   if (!saved) return net;
   const slow = new Promise(r => setTimeout(() => r(saved), ms));
