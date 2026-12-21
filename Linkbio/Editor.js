@@ -410,7 +410,10 @@ function settingsSheet(){
   const ed=el('div','lv-uedit');ed.hidden=true;
   const un=el('input'),er=el('p','err'),sv=btn('btn pri','Save');
   un.value=P.username;un.maxLength=30;un.autocapitalize='none';un.autocomplete='off';un.spellcheck=false;
-  const hint=el('p','lv-note','You will log in with the new name. Your old link will stop working.');
+  /* a username can change once every 30 days (the server checks this too) */
+  const nextU=P.username_changed_at?new Date(new Date(P.username_changed_at).getTime()+30*864e5):null,
+    locked=!!(nextU&&nextU>new Date()),nd=nextU?nextU.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+  const hint=el('p','lv-note',locked?'You can change your username again on '+nd+'. Until then you can only change capital letters.':'You can change it once a month. You will log in with the new name, and your old link and QR code keep working.');
   const unRow=el('div','lv-urow');unRow.append(un,sv);ed.append(unRow,hint,er);
   ur.onclick=()=>{ed.hidden=!ed.hidden;ur.classList.toggle('open',!ed.hidden);if(!ed.hidden)setTimeout(()=>un.focus(),60)};
   un.onkeydown=e=>{if(e.key==='Enter')sv.click()};
@@ -418,6 +421,7 @@ function settingsSheet(){
     const v=un.value.trim();er.textContent='';
     if(v===P.username){ed.hidden=true;ur.classList.remove('open');return}
     if(!/^[A-Za-z0-9]{3,30}$/.test(v))return er.textContent='Use 3 to 30 letters or numbers. No spaces.';
+    if(locked&&v.toLowerCase()!==P.username.toLowerCase())return er.textContent='You can change your username again on '+nd+'.';
     sv.disabled=true;
     try{
       if(v.toLowerCase()!==P.username.toLowerCase()){
@@ -427,7 +431,8 @@ function settingsSheet(){
         const{data:au,error:ae}=await sb.auth.updateUser({email:em(v)});
         if(ae||!au||!au.user||au.user.email!==em(v))return er.textContent='Could not change the username right now. Try again later.';
         const{error}=await sb.from('profiles').update({username:v}).eq('id',P.id);
-        if(error){await sb.auth.updateUser({email:em(P.username)});return er.textContent=error.code==='23505'?'This username is already taken.':'Could not save. Try again.'}
+        if(error){await sb.auth.updateUser({email:em(P.username)});return er.textContent=error.code==='23505'?'This username is already taken.':/username_cooldown/.test(error.message||'')?'You can change your username only once a month.':'Could not save. Try again.'}
+        P.username_changed_at=new Date().toISOString();
       }else{const{error}=await sb.from('profiles').update({username:v}).eq('id',P.id);if(error)return er.textContent='Could not save. Try again.'}
       P.username=v;toast('Username saved. Log in with "'+v+'" from now on.','ok',3200);close();preview();settingsSheet()
     }catch{er.textContent='No connection. Please try again.'}
