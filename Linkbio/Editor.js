@@ -281,6 +281,8 @@ function designSheet(){
     b.innerHTML='<div class="mini"><span class="mav"></span><span class="mnm"></span><i></i><i></i><i></i></div><span class="tn"></span><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg></span>';
     b.querySelector('.tn').textContent=t.name;
     {const cd=t.cd||'rgba(59,130,246,.14)',ln=t.ln||'rgba(59,130,246,.4)',q=x=>b.querySelector(x);
+     const gm=/<g [\s\S]*<\/g>/.exec(t.badge||''),g=gm?gm[0]:'<g transform="translate(5.2 5.2) scale(.57)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>';
+     q('.mav').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+g+'</svg>';
      q('.mini').style.background=t.bg;q('.mav').style.background=t.bt;q('.mnm').style.background=t.tx;
      b.querySelectorAll('.mini i').forEach(i=>{i.style.background=cd;i.style.border='1px solid '+ln})}
     b.onclick=()=>{look({theme_id:t.base?'midnight':'custom',background_color:t.bg,button_color:t.bt,text_color:t.tx,avatar_shape:t.shape||'round',button_style:'rounded'});sync()};
