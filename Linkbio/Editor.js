@@ -441,7 +441,24 @@ function settingsSheet(){
     l.append(ins,how)}
   const l2=el('div','lv-list');l2.style.marginTop='12px';const out=btn('lv-li bad');out.append(lic('log-out'),el('span','lv-grow','Log out'));
   out.onclick=()=>{close();sb.auth.signOut()};l2.append(out);
-  c.append(l,l2,el('p','lv-ft','Made by DevMuhamad.com'))}
+  const ft=el('p','lv-ft','Made by DevMuhamad.com');let tc=0,tt=0;
+  /* tap three times quickly to open Admin */
+  ft.onclick=()=>{const n=Date.now();tc=n-tt<650?tc+1:1;tt=n;if(tc>=3){tc=0;adminGate()}};
+  c.append(l,l2,ft)}
+function adminGate(){
+  const{c}=openSheet('Admin');
+  const p=el('input'),er=el('p','err'),go=btn('btn pri','Open Admin','shield-check');
+  p.type='password';p.placeholder='Admin password';p.autocomplete='current-password';p.autocapitalize='none';p.spellcheck=false;go.classList.add('lv-wide');
+  const run=async()=>{er.textContent='';if(!p.value)return er.textContent='Enter the password.';go.disabled=true;
+    try{const{data,error}=await sb.rpc('admin_overview',{pass:p.value});
+      if(error||!data)er.textContent='No connection. Try again.';
+      else if(data.error==='locked')er.textContent='Too many wrong tries. Wait 15 minutes.';
+      else if(data.error)er.textContent='Wrong password, or this account is not the admin.';
+      else{const pw=p.value;p.value='';await need('Admin');closeSheet();openAdmin(pw,data)}}
+    catch{er.textContent='No connection. Try again.'}
+    go.disabled=false};
+  go.onclick=run;p.onkeydown=e=>{if(e.key==='Enter')run()};
+  c.append(field('Password',p,er),go);setTimeout(()=>p.focus(),300)}
 
 /* ---------- photos, map, photo cards and music (unchanged logic) ---------- */
 async function cropImage(file,ratio,outW,radius){

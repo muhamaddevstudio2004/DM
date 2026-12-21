@@ -115,7 +115,7 @@ function renderBio(root,d,ed){
       n.onblur=()=>ed.text(field,n.textContent.trim().slice(0,max))}
     return n};
   let name=null;if(ed||d.display_name){name=el('div','nm');name.dir='auto';name.append(txt('h1',d.display_name,'Your name','display_name',60));
-    name.insertAdjacentHTML('beforeend',tp?TPL[tp].badge:BADGE_DEF)}
+    if(d.verified)name.insertAdjacentHTML('beforeend',tp?TPL[tp].badge:BADGE_DEF)}
   let hl=null;if(ed||d.headline){hl=txt('div',d.headline,'Your title, e.g. Designer','headline',60);hl.classList.add('hl')}
   const bio=(ed||d.bio)?txt('p',d.bio,'Write about yourself','bio',280):null;
   const vw=el('div','vw');vw.append(el('b','',fmtViews(d.view_count)),el('span','','View'));
@@ -373,7 +373,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='33';
+const VER='34';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
