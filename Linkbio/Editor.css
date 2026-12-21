@@ -320,3 +320,25 @@ html.lv-lock #app{overflow:hidden}
 .lv-ntc p{flex:1;margin:6px 0 0;font-size:14.5px;line-height:1.45;white-space:pre-wrap;unicode-bidi:plaintext;min-width:0;overflow-wrap:anywhere}
 .lv-nok{flex:none;align-self:center;border:0;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13.5px;background:#14142a;color:#fff;cursor:pointer}
 @media(prefers-color-scheme:dark){.lv-ntc{color:#f2f2f7;background:rgba(36,36,46,.86);border-color:rgba(255,255,255,.1)}.lv-nok{background:#fff;color:#111}}
+
+/* ---- iPad and computer ---- */
+@media(min-width:760px){
+  /* the top buttons sit over the page, not at the far edges */
+  .lv-top{padding-left:max(12px,calc(50% - 370px));padding-right:max(12px,calc(50% - 370px))}
+}
+@media(min-width:700px){
+  /* Design opens as a side panel: the page moves left so nothing is hidden behind it */
+  #app{transition:padding-right .3s cubic-bezier(.2,.8,.2,1)}
+  html:has(#sheet.lite:not(:empty)) #app{padding-right:430px}
+  html:has(#sheet.lite:not(:empty)) .lv-dock,html:has(#sheet.lite:not(:empty)) .lv-tip{opacity:0;pointer-events:none}
+  #sheet.lite .card{box-shadow:-20px 0 60px -30px rgba(10,10,40,.45)}
+}
+@media(min-width:700px) and (max-width:899px){html:has(#sheet.lite:not(:empty)) #app{padding-right:400px}#sheet.lite .card{max-width:380px}}
+@media(min-width:700px){
+  html:has(#sheet.lite:not(:empty)) .lv-top{padding-right:442px}
+  html:has(#sheet.lite:not(:empty)) .lv-ntc{right:442px}
+}
+@media(min-width:700px) and (max-width:899px){
+  html:has(#sheet.lite:not(:empty)) .lv-top{padding-right:412px}
+  html:has(#sheet.lite:not(:empty)) .lv-ntc{right:412px}
+}
