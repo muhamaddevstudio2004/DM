@@ -43,23 +43,15 @@ html.lv-lock #app{overflow:hidden}
 /* ---- dock ---- */
 .lv-dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;
   display:flex;align-items:center;width:min(420px,calc(100% - 24px))}
-/* bottom bar: smoky glass with four equal tabs */
-.lv-tabs{flex:1;display:flex;gap:2px;height:62px;padding:5px;box-sizing:border-box;border-radius:31px;
-  background:rgba(24,24,32,.74);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
-  border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px -18px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12)}
+/* bottom bar: light glass (same as the top buttons) with four equal tabs */
+.lv-tabs{flex:1;display:flex;gap:2px;height:64px;padding:5px;box-sizing:border-box;border-radius:30px}
 .lv-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 4px;
-  border:0;border-radius:26px;background:transparent;color:rgba(255,255,255,.9);font-size:11px;font-weight:600;letter-spacing:.01em;cursor:pointer;
+  border:0;border-radius:24px;background:transparent;color:var(--gt);font-size:11.5px;font-weight:600;cursor:pointer;
   -webkit-tap-highlight-color:transparent;transition:background .15s,transform .12s}
-.lv-tabs button svg{width:22px;height:22px;stroke-width:1.9}
-.lv-tabs button:active{background:rgba(255,255,255,.14);transform:scale(.95)}
-.lv-fab{flex:none;width:62px;height:62px;padding:0;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;
-  background:#fff;color:#111118;box-shadow:0 16px 32px -14px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.06);
-  -webkit-tap-highlight-color:transparent;transition:transform .15s}
-.lv-fab svg{width:27px;height:27px;stroke-width:2.4}
-.lv-fab:active{transform:scale(.92)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.lv-tabs{background:rgba(24,24,32,.95)}}
+.lv-tabs button svg{width:22px;height:22px}
+.lv-tabs button:active{background:rgba(120,120,140,.18);transform:scale(.95)}
 .lv.pvm #lv-add,.lv.pvm #lv-des{display:none}
-.lv.pvm #lv-pre{background:#fff;color:#111118;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.lv.pvm #lv-pre{background:rgba(255,255,255,.92);color:#14142a;box-shadow:0 4px 14px -6px rgba(0,0,0,.35)}
 .lv-tip{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:14;margin:0;
   padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;transition:opacity .4s}
 .lv-tip[hidden]{display:none}.lv-tip.out{opacity:0}

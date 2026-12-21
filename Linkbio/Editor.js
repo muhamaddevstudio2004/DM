@@ -127,7 +127,7 @@ function mountEditor(){
    <button class="lv-ic lv-g" id="lv-set" type="button" aria-label="Settings and QR code"><i data-lucide="settings"></i></button></header>
   <p class="lv-tip lv-g" id="lv-tip" hidden>Tap anything on your page to change it</p>
   <nav class="lv-dock" aria-label="Editor">
-   <div class="lv-tabs">
+   <div class="lv-tabs lv-g">
     <button type="button" id="lv-add"><i data-lucide="plus"></i><span>Add</span></button>
     <button type="button" id="lv-des"><i data-lucide="palette"></i><span>Design</span></button>
     <button type="button" id="lv-pre"><i data-lucide="eye"></i><span>Preview</span></button>
