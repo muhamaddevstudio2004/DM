@@ -192,8 +192,8 @@ function renderBio(root,d,ed){
 /* ---- Public page lock: viewport zoom, pinch, double-tap, selection ---- */
 const VP=document.querySelector('meta[name=viewport]'),isPub=()=>document.documentElement.classList.contains('pub');
 function setPub(on){if(!on)document.documentElement.style.background='';document.documentElement.classList.toggle('pub',on);VP.content=on?'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover':'width=device-width,initial-scale=1,viewport-fit=cover'}
-['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{if(isPub())e.preventDefault()},{passive:false}));
-document.addEventListener('touchmove',e=>{if(isPub()&&e.touches.length>1)e.preventDefault()},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>{if(isPub())e.preventDefault()},{passive:false});
 document.addEventListener('selectstart',e=>{if(isPub())e.preventDefault()});
 document.addEventListener('wheel',e=>{if(isPub()&&e.ctrlKey)e.preventDefault()},{passive:false});
@@ -201,7 +201,7 @@ document.addEventListener('keydown',e=>{if(isPub()&&(e.ctrlKey||e.metaKey)&&['+'
 /* ---- Router: #username = public page, empty hash = dashboard ---- */
 const loading=()=>app.replaceChildren(Object.assign(el('div','center'),{innerHTML:'<div class="spin"></div>'}));
 async function route(){
-  delete document.body.dataset.v;setPub(false);document.documentElement.classList.remove('lv-lock');
+  delete document.body.dataset.v;setPub(false);document.documentElement.classList.remove('lv-lock');app.scrollTop=0;
   const u=decodeURIComponent(location.hash.slice(1)).trim();
   if(u==='/login'||u==='/register'){
     const{data:{session}}=await sb.auth.getSession();
@@ -241,7 +241,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='4';
+const VER='5';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;

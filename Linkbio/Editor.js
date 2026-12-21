@@ -126,8 +126,8 @@ async function startEditor(user){
   new MutationObserver(()=>{const n=box.childElementCount;document.documentElement.classList.toggle('lv-lock',!!n);
     const card=box.querySelector('.card');if(card&&!card.querySelector('.lv-grab')){card.prepend(el('div','lv-grab'));tick()}}).observe(box,{childList:true});
   sheetSwipe(box);appMode();
-  const top=$('.lv-top');addEventListener('scroll',()=>top&&top.classList.toggle('sc',scrollY>12),{passive:true});
-  if(!edKeys){edKeys=true;document.addEventListener('keydown',onKeys)}
+  if(!edKeys){edKeys=true;document.addEventListener('keydown',onKeys);
+    app.addEventListener('scroll',()=>{const t=$('.lv-top');if(t)t.classList.toggle('sc',app.scrollTop>12)},{passive:true})}
   preview();lucide.createIcons();
   let tip=false;try{tip=localStorage.getItem('lvtip')==='1'}catch{}
   if(!tip){const t=$('#lv-tip');t.hidden=false;setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.hidden=true,400)},4200);try{localStorage.setItem('lvtip','1')}catch{}}
@@ -148,7 +148,7 @@ const ED={
 function togglePreview(){
   PREV=!PREV;const b=$('#lv-pre');
   $('.lv').classList.toggle('pvm',PREV);b.replaceChildren(lic(PREV?'pencil':'eye'),el('span','',PREV?'Edit':'Preview'));
-  scrollTo(0,0);preview();lucide.createIcons()}
+  app.scrollTop=0;preview();lucide.createIcons()}
 
 async function togglePublish(){
   const v=!S.p.is_published;S.p.is_published=v;preview();

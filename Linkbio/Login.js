@@ -23,7 +23,7 @@
       app.className = ''; app.removeAttribute('style');
       document.documentElement.style.background = '';
       app.innerHTML = '<div class="au"><div class="au-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>' + html + '</div>';
-      scrollTo(0, 0);
+      app.scrollTop = 0;
       const root = app.firstElementChild;
       root.querySelectorAll('.au-eye').forEach(b => {
         b.onclick = () => {
