@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l0AcRXtS4SZJvk9NPOe+dwffSNODIUFYzNBC41zMQ0E='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://devmuhamad.com https://www.devmuhamad.com; frame-src 'self' https://devmuhamad.com https://www.devmuhamad.com; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xDuwtmrgWWA5qYkWfZ+/F8BPTXu+DTJ7yoGMGCvIIjk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://devmuhamad.com https://www.devmuhamad.com; frame-src 'self' https://devmuhamad.com https://www.devmuhamad.com; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
@@ -479,6 +479,8 @@ html{scroll-behavior:auto}
 </div>
 
 <script>
+/* devmuhamad.com/#name opens that person's Link Bio page */
+(function(){var h=location.hash.slice(1);if(/^[A-Za-z0-9]{3,30}$/.test(h)&&!document.getElementById(h))location.replace("/Linkbio/#"+h)})();
 /* GitHub Pages cannot send anti-framing headers, so if another site puts this page inside a frame, hide it */
 (function(){if(window.top===window.self)return;var same=false;try{same=window.top.location.hostname===location.hostname;}catch(_){}if(!same)document.documentElement.style.display="none";})();
 (function(){

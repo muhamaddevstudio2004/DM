@@ -105,7 +105,7 @@ function renderBio(root,d,ed){
   const cp=el('button','cp');cp.type='button';cp.setAttribute('aria-label','Copy link');
   const ci=n=>{const i=document.createElement('i');i.dataset.lucide=n;i.className=n==='check'?'i2':'i1';return i};
   cp.append(ci('link'),ci('check'));
-  cp.onclick=e=>{e.preventDefault();const url=ed?pubUrl():location.origin+location.pathname+location.hash;
+  cp.onclick=e=>{e.preventDefault();const url=ed?pubUrl():location.origin+'/'+(d.username||location.hash.slice(1));
     navigator.clipboard.writeText(url).then(()=>{toast('Link copied');cp.classList.add('ok');setTimeout(()=>cp.classList.remove('ok'),1600)},()=>toast('Copy failed'))};
   const txt=(tag,val,ph,field,max)=>{
     const n=el(tag,'',val||'');n.dir='auto';
@@ -373,7 +373,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='31';
+const VER='32';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
@@ -432,7 +432,7 @@ function ytAudio(host,id,start){
 
 /* ---- Dashboard: the live editor lives in Editor.js / Editor.css ---- */
 let S={p:null,links:[],soc:[]};
-const pubUrl=()=>location.origin+location.pathname+'#'+S.p.username;
+const pubUrl=()=>location.origin+'/'+S.p.username;
 async function showDash(user){
   loading();
   try{await need('Editor')}catch{return msg('Could not load the editor','Check your internet connection and try again.')}
