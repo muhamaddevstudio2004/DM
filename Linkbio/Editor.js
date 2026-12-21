@@ -128,10 +128,10 @@ function mountEditor(){
   <p class="lv-tip lv-g" id="lv-tip" hidden>Tap anything on your page to change it</p>
   <nav class="lv-dock" aria-label="Editor">
    <div class="lv-tabs">
+    <button type="button" id="lv-add"><i data-lucide="plus"></i><span>Add</span></button>
     <button type="button" id="lv-des"><i data-lucide="palette"></i><span>Design</span></button>
     <button type="button" id="lv-pre"><i data-lucide="eye"></i><span>Preview</span></button>
-    <button type="button" id="lv-shr"><i data-lucide="share"></i><span>Share</span></button></div>
-   <button type="button" id="lv-add" class="lv-fab" aria-label="Add"><i data-lucide="plus"></i></button></nav>
+    <button type="button" id="lv-shr"><i data-lucide="share"></i><span>Share</span></button></div></nav>
   <div id="sheet"></div>
   <input type="file" id="av" hidden accept="image/jpeg,image/png,image/webp"><input type="file" id="cv" hidden accept="image/jpeg,image/png,image/webp">`;
   $('#av').onchange=e=>uploadAvatar(e,'avatar');$('#cv').onchange=e=>uploadAvatar(e,'cover');
