@@ -152,7 +152,9 @@ function togglePreview(){
   $('#lv-ui').classList.toggle('pvm',PREV);b.replaceChildren(lic(PREV?'pencil':'eye'),el('span','',PREV?'Edit':'Preview'));
   app.scrollTop=0;preview();lucide.createIcons()}
 
+let pubBusy=false;
 async function togglePublish(){
+  if(pubBusy)return;pubBusy=true;setTimeout(()=>pubBusy=false,600);
   const v=!S.p.is_published;S.p.is_published=v;preview();
   if(await upd({is_published:v}))toast(v?'Your page is online':'Your page is offline — only you can see it',v?'ok':'info');
   else{S.p.is_published=!v;preview()}}
@@ -305,7 +307,7 @@ function shareSheet(){
 
 /* ---------- settings ---------- */
 /* ---------- QR code card: shows the code, saves a nice picture of it, shares it ---------- */
-function qrCard(){
+function qrCard(onPub){
   const P=S.p,url=pubUrl(),w=el('div','lv-qr');
   const hd=el('div','lv-qrh'),av=P.avatar_url&&safeUrl(P.avatar_url);
   let pic;if(av){pic=el('img','lv-qra '+(P.avatar_shape||'rounded'));pic.src=av;pic.alt=''}else pic=el('div','lv-qra ph '+(P.avatar_shape||'rounded'),((P.display_name||P.username||'?').trim()[0]||'?').toUpperCase());
@@ -322,8 +324,9 @@ function qrCard(){
       await giveFile(f)}catch{toast('Could not share. Try Copy link.')}};
   acts.append(b1,b2,b3);
   w.append(hd,code,lk,acts);
-  if(!P.is_published){const off=el('div','lv-qroff'),on=btn('btn pri','Turn on');off.append(el('span','','Your page is offline, so the code will not open it yet.'),on);
-    on.onclick=async()=>{await togglePublish();if(S.p.is_published)off.remove()};w.append(off)}
+  const off=el('div','lv-qroff'),on=btn('btn pri','Turn on');off.append(el('span','','Your page is offline, so the code will not open it yet.'),on);
+  on.onclick=async()=>{on.disabled=true;if(!S.p.is_published)await togglePublish();on.disabled=false;onPub?onPub():w.sync()};
+  w.sync=()=>{off.hidden=!!S.p.is_published};w.append(off);w.sync();
   return w}
 async function giveFile(f,save){
   if(save&&isIOS()&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -358,7 +361,7 @@ async function qrPoster(){
 /* ---------- settings ---------- */
 function settingsSheet(){
   const{c,close}=openSheet('Settings'),P=S.p;
-  c.append(qrCard(),el('p','lv-cap','Account'));
+  const card=qrCard(()=>sync());c.append(card,el('p','lv-cap','Account'));
   const l=el('div','lv-list');
   const row=(ic,label,val,chev)=>{const b=btn('lv-li');b.append(lic(ic),el('span','lv-grow',label));if(val!=null)b.append(el('span','lv-val',val));if(chev)b.append(lic('chevron-right'));return b};
   const ur=row('at-sign','Username',P.username,true);
@@ -388,9 +391,12 @@ function settingsSheet(){
     }catch{er.textContent='No connection. Please try again.'}
     finally{sv.disabled=false}};
   l.append(ur,ed,row('eye','Total views',(Number(P.view_count)||0).toLocaleString('en-US'),false));
-  const st=row(P.is_published?'globe':'eye-off','Page',P.is_published?'Online':'Offline',false);
-  st.querySelector('.lv-val').classList.add(P.is_published?'on':'off');
-  st.onclick=async()=>{await togglePublish();close();settingsSheet()};l.append(st);
+  const st=row('globe','Page','',false),sw3=sw(P.is_published);st.querySelector('.lv-val').after(sw3);sw3.tabIndex=-1;sw3.setAttribute('aria-hidden','true');
+  const sync=()=>{const on=!!S.p.is_published,v=st.querySelector('.lv-val');v.textContent=on?'Online':'Offline';v.className='lv-val '+(on?'on':'off');
+    sw3.checked=on;const ic=st.firstElementChild,ni=lic(on?'globe':'eye-off');ic.replaceWith(ni);paintIcons();card.sync()};
+  let busy=false;
+  st.onclick=async e=>{e.preventDefault();if(busy)return;busy=true;await togglePublish();busy=false;sync()};
+  l.append(st);sync();
   if(!standalone()&&(window.__bip||isIOS())){
     const ins=row('smartphone','Add to Home Screen',null,true),how=el('p','lv-note lv-how');how.hidden=true;
     ins.onclick=async()=>{if(window.__bip){window.__bip.prompt();try{await window.__bip.userChoice}catch{}window.__bip=null;ins.remove()}
