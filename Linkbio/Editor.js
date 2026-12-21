@@ -33,6 +33,7 @@ async function save(p){
   try{const r=await p;const bad=Array.isArray(r)?r.find(x=>x&&x.error):r;ok=!(bad&&bad.error)}catch{ok=false}
   if(s){if(ok){s.textContent='Saved';s.classList.add('ok');svT=setTimeout(()=>s.className='lv-sv',1300)}else s.className='lv-sv'}
   if(!ok)toast('Not saved yet. Check your internet and try again.','err');
+  else if(S.p)memo.set('ed:'+S.p.id,{p:S.p,links:S.links});
   return ok}
 const upd=v=>save(sb.from('profiles').update(v).eq('id',S.p.id));
 
@@ -90,21 +91,33 @@ function preview(){
   renderBio($('#pv'),d,PREV?null:ED);
   const bg=hex(P.background_color,'#ffffff');document.documentElement.style.background=bg;
   document.querySelectorAll('.lv').forEach(x=>x.style.setProperty('--pg',bg));const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=bg;
-  const st=$('#lv-st');if(st){st.classList.toggle('on',!!P.is_published);st.querySelector('span').textContent=P.is_published?'Online':'Offline'}
-}
+  if(!PREV)memo.set('ed:'+P.id,{p:P,links:S.links});
+  pill()}
+function pill(){const st=$('#lv-st');if(st&&S.p){st.classList.toggle('on',!!S.p.is_published);st.querySelector('span').textContent=S.p.is_published?'Online':'Offline'}}
 
 /* ---------- start ---------- */
 async function startEditor(user){
-  const[p,l]=await Promise.all([sb.from('profiles').select('*').eq('id',user.id).maybeSingle(),sb.from('links').select('*').eq('user_id',user.id).order('position')]);
-  if(p.error||!p.data)return msg('Could not load your page','Please refresh or log in again.');
-  S={p:p.data,links:l.data||[],soc:[]};PREV=false;
+  const tok=RT,ck='ed:'+user.id,c=memo.get(ck);PREV=false;
+  /* seen before: open at once from the copy on this phone, then refresh quietly */
+  if(c&&c.p&&c.p.id===user.id){S={p:c.p,links:c.links||[],soc:[]};mountEditor();preview()}
+  let p,l;try{[p,l]=await Promise.all([sb.from('profiles').select('*').eq('id',user.id).maybeSingle(),sb.from('links').select('*').eq('user_id',user.id).order('position')])}catch{p={error:1}}
+  if(tok!==RT)return;
+  if(p.error||!p.data){if(!c)return msg('Could not load your page','Check your internet, then refresh.');return toast('Showing your saved page. Check your internet to load the newest.','info',3200)}
+  const fresh={p:p.data,links:l.data||[]};
   /* brand-new account: add a few example links so the page is not empty */
-  const P=S.p;let seeded=false;try{seeded=localStorage.getItem('seeded:'+user.id)==='1'}catch{}
-  if(!seeded&&!S.links.length&&!P.bio&&!P.avatar_url&&(P.display_name||'').toLowerCase()===String(P.username).toLowerCase()){
+  const P0=fresh.p;let seeded=false;try{seeded=localStorage.getItem('seeded:'+user.id)==='1'}catch{}
+  if(!seeded&&!fresh.links.length&&!P0.bio&&!P0.avatar_url&&(P0.display_name||'').toLowerCase()===String(P0.username).toLowerCase()){
     const ex=[['Message me on WhatsApp','https://wa.me/9647500000000','whatsapp'],['Instagram','https://instagram.com/yourname','instagram'],['TikTok','https://tiktok.com/@yourname','tiktok'],['Snapchat','https://snapchat.com/add/yourname','snapchat']].map((x,i)=>({user_id:user.id,title:x[0],url:x[1],icon:x[2],position:i}));
-    const li=await sb.from('links').insert(ex).select();if(!li.error)S.links=(li.data||[]).sort((a,b)=>a.position-b.position)}
+    const li=await sb.from('links').insert(ex).select();if(!li.error)fresh.links=(li.data||[]).sort((a,b)=>a.position-b.position)}
   try{localStorage.setItem('seeded:'+user.id,'1')}catch{}
-
+  if(tok!==RT)return;
+  memo.set(ck,fresh);
+  if(!$('#lv-ui')||!$('#pv')){S={...fresh,soc:[]};mountEditor();preview();return}
+  /* already showing the saved copy: take the fresh data only if the owner has not started changing things */
+  const busyNow=Object.keys(pend).length||($('#sheet')&&$('#sheet').childElementCount)||(document.activeElement&&document.activeElement.isContentEditable);
+  if(!busyNow&&JSON.stringify({p:S.p,links:S.links})!==JSON.stringify(fresh)){S={...fresh,soc:[]};preview()}
+}
+function mountEditor(){
   /* the page scrolls inside #app; the bars and sheets live outside it, so taps always hit them (iPhone bug) */
   app.innerHTML='<div class="lv"><div id="pv"></div></div>';
   let ui=document.getElementById('lv-ui');if(!ui){ui=el('div','lv lv-ui');ui.id='lv-ui';document.body.append(ui)}
@@ -130,7 +143,7 @@ async function startEditor(user){
   if(!edKeys){edKeys=true;document.addEventListener('keydown',onKeys);
     app.addEventListener('scroll',()=>{const t=$('.lv-top');if(t)t.classList.toggle('sc',app.scrollTop>12)},{passive:true})}
   document.documentElement.classList.add('lv-on');
-  preview();lucide.createIcons();
+  lucide.createIcons();
   let tip=false;try{tip=localStorage.getItem('lvtip')==='1'}catch{}
   if(!tip){const t=$('#lv-tip');t.hidden=false;setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.hidden=true,400)},4200);try{localStorage.setItem('lvtip','1')}catch{}}
 }
@@ -155,9 +168,9 @@ function togglePreview(){
 let pubBusy=false;
 async function togglePublish(){
   if(pubBusy)return;pubBusy=true;setTimeout(()=>pubBusy=false,600);
-  const v=!S.p.is_published;S.p.is_published=v;preview();
+  const v=!S.p.is_published;S.p.is_published=v;pill();tick();
   if(await upd({is_published:v}))toast(v?'Your page is online':'Your page is offline — only you can see it',v?'ok':'info');
-  else{S.p.is_published=!v;preview()}}
+  else{S.p.is_published=!v;pill()}}
 
 /* ---------- profile photo and cover: change, move & zoom, shape, remove ---------- */
 async function recrop(kind){

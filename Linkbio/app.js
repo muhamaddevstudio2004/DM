@@ -59,10 +59,19 @@ function confirmOpen(root,u,title,color){
   hd.append(el('div','ht',title?'Open \u201c'+title+'\u201d?':'Open this link?'),el('div','hu',subOf(u)));
   bx.append(hd,go);no.append(cb);sh.append(bx,no);m.append(sh);document.body.append(m);sh.tabIndex=-1;sh.style.outline='none';sh.focus({preventScroll:true});
 }
+/* Put new children into parent but keep every old node whose content did not change.
+   Kept nodes are never taken out of the page, so a map, a song or a photo never reloads. */
+function patchKids(parent,news){
+  const olds=[...parent.children],used=new Set();
+  const plan=news.map(n=>{const o=n._k!=null&&olds.find(x=>!used.has(x)&&x._k===n._k);if(o){used.add(o);return o}return n});
+  olds.forEach(x=>{if(!used.has(x))x.remove()});            /* drop what changed first, so kept parts never move */
+  plan.forEach((want,i)=>{const cur=parent.children[i];if(cur!==want)parent.insertBefore(want,cur||null)})}
 function renderBio(root,d,ed){
-  if(window.__au){window.__au.pause();window.__au=null}
+  const musK='mus:'+[d.music_url,d.music_title,d.music_artist,d.music_cover,ed?1:0].join('|');
+  const oldMus=root.querySelector(':scope>.in>.mus'),keepMus=!!(oldMus&&oldMus._k===musK);
+  if(window.__au&&!keepMus){window.__au.pause();window.__au=null}
   const bg=hex(d.background_color,'#ffffff'),bt=hex(d.button_color,'#111111'),tx=hex(d.text_color,'#111111');
-  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;root.className='bio'+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=`--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
+  const dk=lum(bg)<.5;if(!ed)document.documentElement.style.background=bg;const tp0=tplOf(d),tp=tp0&&!TPL[tp0].base?tp0:null;root.className='bio'+(dk?' dk':'')+(ed?' ed':'')+(tp?' tpl t-'+tp:'');root.style.cssText=`--onbt:${lum(bt)>.55?'#111':'#fff'};--bg:${bg};--bt:${bt};--tx:${tx};--glow:${bt};--card:${dk?`color-mix(in srgb,${bg} 90%,#ffffff)`:'#ffffff'}`;
   const inn=el('div','in'),shape=['round','rounded','square'].includes(d.avatar_shape)?d.avatar_shape:'rounded';
   const cvu=d.cover_url&&safeUrl(d.cover_url);let cvEl=null;
   if(cvu||ed||tp){cvEl=el('div','cv'+(cvu||tp?'':' ph'));
@@ -123,13 +132,14 @@ function renderBio(root,d,ed){
     const act=el('div','act');
     const mk=(cls,href,ic,txt)=>{const a=el('a',cls);a.href=href;a.target='_blank';a.rel='noopener noreferrer';const i=document.createElement('i');i.dataset.lucide=ic;a.append(i,el('span','',txt));return a};
     const o=mk('mpri','https://www.google.com/maps/search/?api=1&query='+enc,'external-link','Open in Maps'),g=mk('msec','https://www.google.com/maps/dir/?api=1&destination='+enc,'navigation','Directions');
-    o.style.color=lum(bt)>.55?'#111':'#fff';act.append(o,g);bd.append(act);mc.append(mp,bd);
+    act.append(o,g);bd.append(act);mc.append(mp,bd);
     if(!ed)[o,g,ov].forEach(a=>a.onclick=e=>{e.preventDefault();confirmOpen(root,a.href,d.map_title||'Visit us',bt)});
     if(ed)mc.onclick=e=>{e.preventDefault();ed.map()};
     inn.append(mc)}
   else if(ed){const b=el('button','addl','Add map');b.type='button';b.onclick=ed.map;inn.append(b)}
   const mu0=safeUrl(d.music_url||''),mus=mu0&&/^https?:/i.test(mu0)?mu0:null;
-  if(mus){
+  if(mus&&keepMus){const ph=el('div','mus');ph._k=musK;inn.append(ph)}
+  else if(mus){
     const lc=(n,c)=>{const i=document.createElement('i');i.dataset.lucide=n;if(c)i.className=c;return i};
     const mm=parseMusic(mus),yid=ytId(mm.base),S0=mm.s||0;
     const mc2=el('div','mus'),au=yid?ytAudio(mc2,yid,S0):new Audio(),hd=el('div','mh'),cvu2=safeUrl(d.music_cover||'');
@@ -195,9 +205,15 @@ function renderBio(root,d,ed){
       if(yid)startMuted();else au.play().catch(startMuted);
       try{if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:d.music_title||'',artist:d.music_artist||'',artwork:cvu2?[{src:cvu2}]:[]})}catch{}
     }
-    inn.append(mc2)}
+    mc2._k=musK;inn.append(mc2)}
   else if(ed){const b=el('button','addl','Add music');b.type='button';b.onclick=ed.music;inn.append(b)}
-  root.replaceChildren(...(cvEl?[cvEl,inn]:[inn]));lucide.createIcons();
+  /* only the parts that changed are swapped */
+  for(const x of inn.children)if(x._k==null)x._k=x.outerHTML;
+  if(cvEl)cvEl._k=cvEl.outerHTML;
+  let target=inn;const oldIn=root.querySelector(':scope>.in');
+  if(oldIn){oldIn.className=inn.className;oldIn.dir=inn.dir;patchKids(oldIn,[...inn.children]);target=oldIn}
+  target._k='in';
+  patchKids(root,cvEl?[cvEl,target]:[target]);lucide.createIcons();
 }
 
 /* ---- Public page lock: viewport zoom, pinch, double-tap, selection ---- */
@@ -211,7 +227,9 @@ document.addEventListener('wheel',e=>{if(isPub()&&e.ctrlKey)e.preventDefault()},
 document.addEventListener('keydown',e=>{if(isPub()&&(e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});
 /* ---- Router: #username = public page, empty hash = dashboard ---- */
 const loading=()=>app.replaceChildren(Object.assign(el('div','center'),{innerHTML:'<div class="spin"></div>'}));
+let RT=0;
 async function route(){
+  RT++;
   delete document.body.dataset.v;setPub(false);document.documentElement.classList.remove('lv-lock','lv-on');document.querySelectorAll('#lv-ui,.mod').forEach(x=>x.remove());app.scrollTop=0;
   const u=decodeURIComponent(location.hash.slice(1)).trim();
   if(u==='/login'||u==='/register'){
@@ -238,21 +256,27 @@ async function countView(u){
   try{localStorage.setItem(k,'1')}catch{}
   return Number(data);
 }
+const memo={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 async function showPublic(u){
-  setPub(true);loading();
-  const[r,loc]=await Promise.all([sb.rpc('get_public_profile',{uname:u}),sb.rpc('get_public_location',{uname:u})]);
+  setPub(true);const tok=RT,ck='pub:'+u.toLowerCase(),c=memo.get(ck);
+  /* seen before: show it at once, even with slow internet */
+  if(c){document.title=(c.display_name||u)+' | Link Bio';renderBio(app,c)}else loading();
+  let r,loc;try{[r,loc]=await Promise.all([sb.rpc('get_public_profile',{uname:u}),sb.rpc('get_public_location',{uname:u})])}catch{r={error:1}}
+  if(tok!==RT)return;
   const{data,error}=r;
-  if(error)return msg('Something went wrong','Please try again in a few minutes.');
-  if(!data)return msg('Page not found',`There is no online page called "${u}".`);
+  if(error){if(!c)msg('No connection','Check your internet and try again.');return}
+  if(!data){memo.del(ck);return msg('Page not found',`There is no online page called "${u}".`)}
   if(loc&&loc.data)Object.assign(data,loc.data);
-  document.title=(data.display_name||u)+' | Link Bio';renderBio(app,data);
+  if(c)data.view_count=Math.max(Number(data.view_count)||0,Number(c.view_count)||0);
+  memo.set(ck,data);
+  document.title=(data.display_name||u)+' | Link Bio';if(JSON.stringify(c)!==JSON.stringify(data))renderBio(app,data);
   countView(u).then(n=>{if(n!=null){const v=app.querySelector('.vw b');if(v)v.textContent=fmtViews(n)}});
 }
 function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1','',h),el('p','',p));d.append(i);app.replaceChildren(d)}
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='11';
+const VER='12';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
@@ -317,4 +341,6 @@ async function showDash(user){
   try{await need('Editor')}catch{return msg('Could not load the editor','Check your internet connection and try again.')}
   startEditor(user)}
 
+/* keep the app's files on the phone so it opens fast even with slow internet */
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register(BASE+'sw.js',{scope:BASE}).catch(()=>{}));
 route();
