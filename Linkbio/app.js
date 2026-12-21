@@ -11,7 +11,9 @@ const SOCIALS=['instagram','tiktok','facebook','whatsapp','telegram','youtube','
 const THEMES={titanium:['#1c1c1e','#a1a1a6','#f5f5f7'],midnight:['#0a1124','#3b82f6','#e5e7eb'],light:['#ffffff','#111111','#111111'],dark:['#111111','#ffffff','#ffffff'],stone:['#f4f4f5','#27272a','#18181b']};
 /* Templates are recognised by their colors, so no database change is needed */
 const BADGE_DEF='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="4.5" y="4.5" width="15" height="15" rx="4" fill="#1d9bf0"/><rect x="4.5" y="4.5" width="15" height="15" rx="4" fill="#1d9bf0" transform="rotate(45 12 12)"/><path d="M8.2 12.4l2.6 2.6 5-5.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const TPL={default:{name:'Default',bg:'#0a1124',bt:'#3b82f6',tx:'#e5e7eb',shape:'rounded',base:true,badge:BADGE_DEF},programmer:{name:'Programmer',bg:'#0d1117',bt:'#58a6ff',tx:'#e6edf3',shape:'rounded',badge:BADGE_DEF},nurse:{name:'Nurse',bg:'#f4f9f9',bt:'#0d9488',tx:'#0f2a2e',shape:'round',badge:BADGE_DEF}};
+const BADGE_PG='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#58a6ff"/><g transform="translate(5.2 5.2) scale(.57)" fill="none" stroke="#0d1117" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></g></svg>';
+const BADGE_NS='<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#0d9488"/><g transform="translate(4.9 4.9) scale(.59)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></g></svg>';
+const TPL={default:{name:'Default',bg:'#0a1124',bt:'#3b82f6',tx:'#e5e7eb',shape:'rounded',base:true,badge:BADGE_DEF},programmer:{name:'Programmer',bg:'#0d1117',bt:'#58a6ff',tx:'#e6edf3',shape:'rounded',badge:BADGE_PG},nurse:{name:'Nurse',bg:'#f4f9f9',bt:'#0d9488',tx:'#0f2a2e',shape:'round',badge:BADGE_NS}};
 const tplOf=d=>{const b=String(d.background_color||'').toLowerCase(),c=String(d.button_color||'').toLowerCase();return Object.keys(TPL).find(k=>TPL[k].bg===b&&TPL[k].bt===c)||null};
 /* Messages: one calm glass banner. Kind is guessed from the words: ok (green), info (purple), err (soft amber). */
 let toastT=0;
@@ -274,7 +276,7 @@ function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1',
 
 const em=u=>u.toLowerCase()+'@users.devmuhamad.com';
 /* ---- Page loader: each page lives in its own .js/.css file and loads only when needed ---- */
-const VER='15';
+const VER='16';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
