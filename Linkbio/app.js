@@ -141,7 +141,7 @@ function renderBio(root,d,ed){
   const mkPromo=n=>{const x={n,img:safeUrl(d['promo'+n+'_img']||''),url:safeUrl(d['promo'+n+'_url']||'')};if(!x.img&&!ed)return null;
     let c;
     if(!x.img){c=el('button','pc ph','Add image');c.type='button'}
-    else{c=el(x.url&&!ed?'a':'div','pc');const im=el('img');im.src=x.img;im.alt='';im.loading='lazy';c.append(im);
+    else{c=el(x.url&&!ed?'a':'div','pc');const im=el('img');im.alt='';solidImg(im,x.img);c.append(im);
       if(lay==='spotlight'&&n===1){c.classList.add('feat');c.append(el('span','fchip','Featured'));if(x.url){const ar=el('span','far');const ai=document.createElement('i');ai.dataset.lucide='arrow-up-right';ar.append(ai);c.append(ar)}}}
     if(ed)c.onclick=e=>{e.preventDefault();ed.promo(x.n)};
     else if(x.url){c.href=x.url;c.rel='noopener noreferrer';c.onclick=e=>{e.preventDefault();confirmOpen(root,x.url,'',bt)}}
@@ -349,6 +349,19 @@ const DEMO=true,DEMO_X=1,DEMO_FIX={};
 const fmtViews=(n,u)=>{n=Number(n)||0;if(DEMO){n=Math.max(1000,n*DEMO_X,DEMO_FIX[String(u||'').toLowerCase()]||0)}if(n<1000)return String(n);
   const f=(v,k)=>{const t=Math.floor(v*10)/10;return(t%1?t.toFixed(1):t+'')+k+(t%1?'':'+')};
   return(n>=1e6?f(n/1e6,'M'):f(n/1e3,'K'))};
+/* A picture is shown only after it has fully arrived, so a slow connection never shows half a photo
+   (the top part drawn, the rest grey). If it fails to load it is asked for again, up to 2 more times. */
+const SEEN=new Map();
+function solidImg(im,url){
+  if(SEEN.has(url)){im.src=SEEN.get(url);return}
+  im.style.opacity='0';im.style.transition='opacity .25s';
+  let n=0;
+  const show=u=>{im.src=u;im.style.opacity='1'};
+  const go=u=>{const t=new Image();
+    t.onload=()=>{SEEN.set(url,u);(t.decode?t.decode():Promise.resolve()).catch(()=>{}).then(()=>show(u))};
+    t.onerror=()=>{if(n<2){n++;go(url+(url.indexOf('?')<0?'?':'&')+'r='+n)}else show(url)};
+    t.src=u};
+  go(url)}
 async function countView(u){
   const k='vw:'+u.toLowerCase();
   try{if(localStorage.getItem(k))return null}catch{}
@@ -402,7 +415,7 @@ const DEV=(()=>{const K='lb_dev',ok=v=>/^[A-Za-z0-9-]{16,64}$/.test(v||'');let i
   addEventListener('error',e=>send(e.message,e.error&&e.error.stack));
   addEventListener('unhandledrejection',e=>{const r=e.reason;send(r&&r.message||r,r&&r.stack)})})();
 
-const VER='47';
+const VER='48';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
