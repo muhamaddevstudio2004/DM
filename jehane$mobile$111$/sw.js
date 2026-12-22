@@ -1,9 +1,12 @@
-const CACHE_NAME = 'mstore-mobile-v1';
+const CACHE_NAME = 'mstore-mobile-v2';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './style.css?v=2',
+  './app.js?v=2',
+  './invoices.js?v=2',
   './icon_192.png',
   './icon_512.png'
 ];
