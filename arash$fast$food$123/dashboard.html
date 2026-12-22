@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="referrer" content="no-referrer"/>
 <title>داشبۆردی بەڕێوەبردن | Menu </title>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
@@ -33,19 +35,20 @@ img{max-width:100%}
 
 /* ---------- PIN GATE ---------- */
 #pinGate{
-  position:fixed;inset:0;z-index:999;background:var(--bg);
+  position:fixed;inset:0;z-index:999;background:var(--bg);overflow-y:auto;
   display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;
   padding:20px;text-align:center;
 }
 #pinGate i{font-size:36px;color:var(--gold)}
 #pinGate h1{font-size:20px;color:var(--cream)}
 #pinGate p{font-size:13px;color:var(--faint)}
-#pinInput{
-  width:200px;text-align:center;letter-spacing:8px;font-size:22px;
+.pin-in::placeholder{letter-spacing:0;font-size:14px}
+.pin-in{
+  width:260px;max-width:100%;text-align:center;letter-spacing:6px;font-size:20px;
   background:var(--layer1);border:1px solid rgba(212,175,55,.25);
   color:var(--cream);border-radius:var(--r-md);padding:14px;
 }
-#pinInput:focus{outline:none;border-color:var(--gold)}
+.pin-in:focus{outline:none;border-color:var(--gold)}
 #pinBtn{
   background:var(--gold);color:var(--ink);font-weight:700;
   padding:12px 28px;border-radius:99px;font-size:14px;
@@ -322,9 +325,21 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
 <!-- ═══════════ PIN GATE ═══════════ -->
 <div id="pinGate">
   <i class="fa-solid fa-lock"></i>
-  <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off"/>
-  <div id="pinErr"></div>
-  <button id="pinBtn" style="display:none">چوونەژوورەوە</button>
+  <form id="pinForm" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    <p id="pinMsg" style="color:var(--muted)">پین کۆد بنووسە</p>
+    <input id="pinInput" class="pin-in" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" aria-label="پین کۆد"/>
+    <button id="pinBtn" type="submit">چوونەژوورەوە</button>
+  </form>
+  <form id="setupForm" style="display:none;flex-direction:column;align-items:center;gap:12px;max-width:320px">
+    <h1>پین کۆدی نوێ دابنێ</h1>
+    <p>پین کۆدە کۆنەکان ئاشکرا بوون. تکایە دوو پینی نوێ و جیاواز هەڵبژێرە (٦ تا ١٢ ژمارە) و لە شوێنێکی پارێزراو بیاننووسە.</p>
+    <input id="setPin1" class="pin-in" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" placeholder="پینی داشبۆرد" aria-label="پینی داشبۆرد"/>
+    <input id="setPin2" class="pin-in" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" placeholder="دووبارەی پینی داشبۆرد" aria-label="دووبارەی پینی داشبۆرد"/>
+    <input id="setDel1" class="pin-in" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" placeholder="پینی سڕینەوە" aria-label="پینی سڕینەوە"/>
+    <input id="setDel2" class="pin-in" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" placeholder="دووبارەی پینی سڕینەوە" aria-label="دووبارەی پینی سڕینەوە"/>
+    <button id="setupBtn" class="btn btn-gold" type="submit">پاشەکەوتکردن</button>
+  </form>
+  <div id="pinErr" role="alert"></div>
 </div>
 
 <!-- ═══════════ APP ═══════════ -->
@@ -434,6 +449,11 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
       <div id="storageBar" style="height:100%;background:var(--gold);border-radius:99px;width:0%;transition:.6s"></div>
     </div>
     <div id="storageText" style="font-size:12px;color:var(--faint);text-align:left">---</div>
+  </div>
+  <div class="card" id="optCard" style="display:none">
+    <h2><i class="fa-solid fa-bolt"></i> خێراکردنی وێنەکان</h2>
+    <p class="hint" style="margin-bottom:14px" id="optText"></p>
+    <button class="btn btn-gold" id="optBtn"><i class="fa-solid fa-compress"></i> بچووککردنەوەی وێنەکان</button>
   </div>
   <div class="card">
     <h2 data-h2="deleteAllTitle"><i class="fa-solid fa-trash"></i> سڕینەوەی هەموو داتا</h2>
@@ -577,19 +597,19 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
 <section class="panel" id="panel-security">
   <div class="card">
     <h2 data-h2="lockPinChange"><i class="fa-solid fa-lock"></i> گۆڕینی پین کۆدی داخستنەوە</h2>
-    <div class="field"><label data-i18n="currentPinLabel">پین کۆدی ئێستا</label><input type="password" id="currentPin" inputmode="numeric" maxlength="6" placeholder="پین کۆدی ئێستا بنووسە" data-i18n-ph="currentPinPh" autocomplete="off"/></div>
+    <div class="field"><label data-i18n="currentPinLabel">پین کۆدی ئێستا</label><input type="password" id="currentPin" inputmode="numeric" maxlength="12" placeholder="پین کۆدی ئێستا بنووسە" data-i18n-ph="currentPinPh" autocomplete="off"/></div>
     <div class="row2">
-      <div class="field"><label data-i18n="newPinLabel">پین کۆدی نوێ</label><input type="password" id="newPin" inputmode="numeric" maxlength="6" placeholder="پین کۆدی نوێ" data-i18n-ph="newPinPh" autocomplete="off"/></div>
-      <div class="field"><label data-i18n="confirmPinLabel">دووبارە بنووسە</label><input type="password" id="newPinConfirm" inputmode="numeric" maxlength="6" placeholder="دووبارە بنووسە" data-i18n-ph="confirmPinPh" autocomplete="off"/></div>
+      <div class="field"><label data-i18n="newPinLabel">پین کۆدی نوێ</label><input type="password" id="newPin" inputmode="numeric" maxlength="12" placeholder="پین کۆدی نوێ" data-i18n-ph="newPinPh" autocomplete="off"/></div>
+      <div class="field"><label data-i18n="confirmPinLabel">دووبارە بنووسە</label><input type="password" id="newPinConfirm" inputmode="numeric" maxlength="12" placeholder="دووبارە بنووسە" data-i18n-ph="confirmPinPh" autocomplete="off"/></div>
     </div>
     <button class="btn btn-gold" id="savePinBtn"><i class="fa-solid fa-floppy-disk"></i> پاشەکەوتکردنی پین</button>
   </div>
   <div class="card">
     <h2 data-h2="deletePinChange"><i class="fa-solid fa-shield-halved"></i> گۆڕینی پین کۆدی سڕینەوەی داتا</h2>
-    <div class="field"><label data-i18n="currentPinLabel">پین کۆدی ئێستا</label><input type="password" id="currentAdminPin" inputmode="numeric" maxlength="6" placeholder="پین کۆدی ئێستا بنووسە" data-i18n-ph="currentPinPh" autocomplete="off"/></div>
+    <div class="field"><label data-i18n="currentPinLabel">پین کۆدی ئێستا</label><input type="password" id="currentAdminPin" inputmode="numeric" maxlength="12" placeholder="پین کۆدی ئێستا بنووسە" data-i18n-ph="currentPinPh" autocomplete="off"/></div>
     <div class="row2">
-      <div class="field"><label data-i18n="newPinLabel">پین کۆدی نوێ</label><input type="password" id="newAdminPin" inputmode="numeric" maxlength="6" placeholder="پین کۆدی نوێ" data-i18n-ph="newPinPh" autocomplete="off"/></div>
-      <div class="field"><label data-i18n="confirmPinLabel">دووبارە بنووسە</label><input type="password" id="newAdminPinConfirm" inputmode="numeric" maxlength="6" placeholder="دووبارە بنووسە" data-i18n-ph="confirmPinPh" autocomplete="off"/></div>
+      <div class="field"><label data-i18n="newPinLabel">پین کۆدی نوێ</label><input type="password" id="newAdminPin" inputmode="numeric" maxlength="12" placeholder="پین کۆدی نوێ" data-i18n-ph="newPinPh" autocomplete="off"/></div>
+      <div class="field"><label data-i18n="confirmPinLabel">دووبارە بنووسە</label><input type="password" id="newAdminPinConfirm" inputmode="numeric" maxlength="12" placeholder="دووبارە بنووسە" data-i18n-ph="confirmPinPh" autocomplete="off"/></div>
     </div>
     <button class="btn btn-gold" id="saveAdminPinBtn"><i class="fa-solid fa-floppy-disk"></i> پاشەکەوتکردنی پین</button>
   </div>
@@ -797,123 +817,71 @@ function safeIconClass(icon){
   }
   return 'fa-solid fa-tag';
 }
-// هاش کردنی سادەی پین کۆد بۆ ئەوەی بە ڕوونی لە localStorage دانانرێت (SHA-256)
-async function hashPin(pin){
-  try{
-    const enc = new TextEncoder().encode('arash_salt_v1:'+pin);
-    const buf = await crypto.subtle.digest('SHA-256', enc);
-    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-  }catch(e){
-    return pin; // fallback ئەگەر crypto.subtle بەردەست نەبوو (http ناڕاستەوخۆ)
-  }
-}
-async function verifyPin(input, storedHash, legacyDefault){
-  if(!storedHash){
-    return input === legacyDefault;
-  }
-  const h = await hashPin(input);
-  return h === storedHash;
-}
 
 /* ═══════════════════════════════════════════════════════════
-   0. PIN GATE
+   0. LOGIN — پین تەنها لەسەر سێرڤەر دەپشکنرێت، هیچ پینێک لێرە نییە
 ═══════════════════════════════════════════════════════════ */
-const MAX_ATTEMPTS = 5;
-const LOCK_SECONDS = 30;
+const ERR = {
+  bad_pin:'پین کۆد هەڵەیە', too_many:'هەوڵی زۆر درا. تکایە ١٥ خولەک چاوەڕێ بکە', no_session:'کاتی چوونەژوورەوە تەواو بوو، دووبارە بچۆ ژوورەوە',
+  weak_pin:'پین دەبێت ٦ تا ١٢ ژمارە بێت و ئاسان نەبێت (وەک 123456 یان 111111)', same_pins:'دوو پینەکە دەبێت جیاواز بن',
+  already_set:'پین پێشتر دانراوە، لاپەڕەکە نوێ بکەرەوە', bad_request:'زانیارییەکان دروست نین', db_error:'هەڵە لە داتابەیس', server_error:'هەڵەی سێرڤەر',
+  network:'پەیوەندی بە سێرڤەرەوە شکستی هێنا', cancelled:'پاشگەزبوویتەوە'
+};
+let TOKEN = '';
+try{
+  TOKEN = sessionStorage.getItem('arash_token') || '';
+  // پاککردنەوەی پینە کۆنەکان لەم ئامێرە
+  ['arash_pin','arash_pin_hash','arash_admin_pin','arash_admin_pin_hash','arash_pin_attempts','arash_pin_lock_until'].forEach(k=>localStorage.removeItem(k));
+  ['arash_pin_plain_cache','arash_dash_unlocked'].forEach(k=>sessionStorage.removeItem(k));
+}catch(e){}
+function setToken(t){ TOKEN = t; try{ t ? sessionStorage.setItem('arash_token',t) : sessionStorage.removeItem('arash_token'); }catch(e){} }
 
 const pinInput = document.getElementById('pinInput');
 const pinErr   = document.getElementById('pinErr');
-const pinBtn   = document.getElementById('pinBtn');
-
-let lockInterval = null;
-let pinCheckBusy = false;
-
-function getAttempts(){ return Number(localStorage.getItem('arash_pin_attempts')||0); }
-function setAttempts(n){ localStorage.setItem('arash_pin_attempts', String(n)); }
-function getLockUntil(){ return Number(localStorage.getItem('arash_pin_lock_until')||0); }
-function setLockUntil(ts){ localStorage.setItem('arash_pin_lock_until', String(ts)); }
-
-function checkLockOnLoad(){
-  const remain = getLockUntil() - Date.now();
-  if(remain > 0){
-    startLockCountdown(Math.ceil(remain/1000));
-  }
+let _firstPin = '';
+function showGate(msg=''){
+  document.getElementById('app').style.display='none';
+  document.getElementById('setupForm').style.display='none';
+  document.getElementById('pinForm').style.display='flex';
+  document.getElementById('pinGate').style.display='flex';
+  pinInput.value=''; pinErr.textContent = msg;
 }
-
-function startLockCountdown(seconds){
-  pinInput.disabled = true;
-  pinBtn.disabled = true;
-  clearInterval(lockInterval);
-  let remaining = seconds;
-  pinErr.textContent = ` ! تکایە ${remaining} چرکە چاوەڕێبە...`;
-  lockInterval = setInterval(()=>{
-    remaining--;
-    if(remaining <= 0){
-      clearInterval(lockInterval);
-      pinInput.disabled = false;
-      pinBtn.disabled = false;
-      pinErr.textContent = '';
-      setAttempts(0);
-      setLockUntil(0);
-    } else {
-      pinErr.textContent = ` ! تکایە ${remaining} چرکە چاوەڕێبە...`;
-    }
-  }, 1000);
+function enter(){
+  document.getElementById('pinGate').style.display='none';
+  document.getElementById('app').style.display='block';
+  boot();
 }
-
-async function tryPin(){
-  if(pinCheckBusy) return;
-  // پشکنین ئایا قوفڵکراوە
-  const remain = getLockUntil() - Date.now();
-  if(remain > 0){
-    startLockCountdown(Math.ceil(remain/1000));
+document.getElementById('pinForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const btn = document.getElementById('pinBtn'), pin = pinInput.value;
+  if(!pin || btn.disabled) return;
+  btn.disabled = true; pinErr.textContent='';
+  const res = await adminCall('login', null, {pin});
+  btn.disabled = false; pinInput.value='';
+  if(res.error){ pinErr.textContent = res.error; pinInput.focus(); return; }
+  if(res.data.setup){
+    _firstPin = pin;
+    document.getElementById('pinForm').style.display='none';
+    document.getElementById('setupForm').style.display='flex';
     return;
   }
-  pinCheckBusy = true;
-  const storedHash = localStorage.getItem('arash_pin_hash');
-  const ok = await verifyPin(pinInput.value, storedHash, '1991');
-  pinCheckBusy = false;
-
-  if(ok){
-    // ئەگەر هێشتا کۆنی plaintext بوو، بیکە بە هاش
-    if(!storedHash){
-      const h = await hashPin(pinInput.value);
-      localStorage.setItem('arash_pin_hash', h);
-      localStorage.removeItem('arash_pin');
-    }
-    setAttempts(0);
-    setLockUntil(0);
-    document.getElementById('pinGate').style.display='none';
-    document.getElementById('app').style.display='block';
-    sessionStorage.setItem('arash_dash_unlocked','1');
-    sessionStorage.setItem('arash_pin_plain_cache', pinInput.value);
-    boot();
-  } else {
-    const attempts = getAttempts() + 1;
-    setAttempts(attempts);
-    pinInput.value='';
-
-    if(attempts >= MAX_ATTEMPTS){
-      const lockUntil = Date.now() + LOCK_SECONDS*1000;
-      setLockUntil(lockUntil);
-      startLockCountdown(LOCK_SECONDS);
-    } else {
-      const left = MAX_ATTEMPTS - attempts;
-      pinErr.textContent = `کۆدی هەڵە، ${left} هەوڵی تر ماوە`;
-    }
-  }
-}
-
-document.getElementById('pinBtn').addEventListener('click', tryPin);
-pinInput.addEventListener('keydown', e=>{ if(e.key==='Enter') tryPin(); });
-pinInput.addEventListener('input', ()=>{
-  const remain = getLockUntil() - Date.now();
-  if(remain > 0) return; // قوفڵکراوە، چاوەڕێی lock کۆنتینت بکە
-  if(pinInput.value.length >= 4){
-    tryPin();
-  }
+  setToken(res.data.token); enter();
 });
-checkLockOnLoad();
+document.getElementById('setupForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const v = id => document.getElementById(id).value, btn = document.getElementById('setupBtn');
+  if(v('setPin1')!==v('setPin2') || v('setDel1')!==v('setDel2')){ pinErr.textContent='پینەکان وەک یەک نین'; return; }
+  btn.disabled = true; pinErr.textContent='';
+  const res = await adminCall('setup', {newPin:v('setPin1'), newDeletePin:v('setDel1')}, {pin:_firstPin});
+  btn.disabled = false;
+  if(res.error){ pinErr.textContent = res.error; return; }
+  _firstPin=''; e.target.reset(); setToken(res.data.token); enter();
+});
+document.getElementById('lockBtn').addEventListener('click', async ()=>{
+  await flushDeletes();
+  adminCall('logout');
+  setToken(''); location.reload();
+});
 /* ═══════════════════════════════════════════════════════════
    1. TOAST
 ═══════════════════════════════════════════════════════════ */
@@ -924,7 +892,7 @@ function toast(msg, ok=true){
   el.style.borderColor = ok ? 'rgba(212,175,55,.25)' : 'rgba(225,85,85,.4)';
   el.classList.add('show');
   clearTimeout(_toastT);
-  _toastT = setTimeout(()=>el.classList.remove('show'), 2400);
+  _toastT = setTimeout(()=>el.classList.remove('show'), ok ? 2400 : 5000);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -934,36 +902,21 @@ const SUPABASE_URL = "https://ucewvsqwiupuxcsefqpg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_tngbKw8nkcKTUF9XCxxY1A_nrPzPxRJ";
 const ADMIN_FN_URL = SUPABASE_URL + "/functions/v1/bright-function";
 
-// کاشی سادە بۆ کەمکردنەوەی داواکاری دووبارە بۆ هەمان ئەکشن/تەیبڵ لە کاتێکی کورتدا
-const _reqCache = new Map();
-function cacheKey(action, table, payload, match){
-  return action+'|'+table+'|'+JSON.stringify(payload)+'|'+JSON.stringify(match);
-}
-
-async function adminCall(action, table, payload, match, needsDeletePin=false){
-  let pin;
-  if(needsDeletePin){
-    pin = prompt('تکایە پین کۆدی تایبەتی سڕینەوە بنووسە:');
-    if(pin===null) return {error:'cancelled'};
-    const storedAdminHash = localStorage.getItem('arash_admin_pin_hash');
-    const ok = await verifyPin(pin, storedAdminHash, '1881');
-    if(!ok) return {error:'پین کۆدی سڕینەوە هەڵەیە'};
-  } else {
-    // ئەم پینە بۆ ئۆتۆریزەکردنی سێرڤەرەوەیە، دەبێت بە پلەیناسکی بنێردرێت چونکە سێرڤەر خۆی پشکنینی دەکات
-    pin = sessionStorage.getItem('arash_pin_plain_cache') || '';
-  }
+async function adminCall(action, payload=null, extra={}){
   try{
     const res = await fetch(ADMIN_FN_URL, {
-      method:'POST',
-      headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
-      body: JSON.stringify({ pin, action, table, payload, match, needsDeletePin })
+      method:'POST', keepalive: !!extra.keepalive,
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
+      body: JSON.stringify({ action, payload, pin: extra.pin, token: TOKEN || undefined })
     });
-    if(!res.ok){
-      return { error: 'هەڵەی سێرڤەر ('+res.status+')' };
+    const out = await res.json().catch(()=>({error:'server_error'}));
+    if(out.error){
+      if(out.error==='no_session' && TOKEN){ setToken(''); showGate(ERR.no_session); }
+      return { error: ERR[out.error] || ERR.server_error, code: out.error };
     }
-    return await res.json();
+    return out;
   }catch(e){
-    return { error: 'پەیوەندی بە سێرڤەرەوە شکستی هێنا' };
+    return { error: ERR.network, code:'network' };
   }
 }
 let sb = null;
@@ -994,22 +947,49 @@ async function connectSupabase(url, key){
   }
 }
 
+// سڕینەوە ١٠ چرکە چاوەڕێ دەکات (بۆ گەڕاندنەوە)؛ ئەگەر لاپەڕەکە دابخرێت دەستبەجێ ئەنجام دەدرێت
+const pendingDeletes = {};
+function scheduleDelete(key, table, id, logTitle, name){
+  const run = async (closing=false)=>{
+    if(!pendingDeletes[key]) return;
+    clearTimeout(pendingDeletes[key].timer);
+    const res = await adminCall('deleteRow', {table, id}, {keepalive:closing});
+    delete pendingDeletes[key];
+    if(res.error){ toast('نەسڕایەوە: '+res.error, false); await loadAll(); return; }
+    await logActivity(logTitle, `"${name}" سڕایەوە`);
+    if(table==='categories') await loadAll();
+  };
+  pendingDeletes[key] = { run, timer: setTimeout(run, 10000) };
+}
+function undoDelete(key){
+  if(pendingDeletes[key]){ clearTimeout(pendingDeletes[key].timer); delete pendingDeletes[key]; }
+  loadAll();
+}
+async function flushDeletes(){
+  document.getElementById('undoToastWrap').innerHTML='';
+  await Promise.all(Object.values(pendingDeletes).map(p=>p.run(true)));
+}
+window.addEventListener('pagehide', flushDeletes);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') flushDeletes(); });
+
 let MEAL_CATS = []; // [{meal_id, cat_id}, ...]
 
 async function loadAll(){
   if(!sb) return;
   try{
     const [{data:cats,error:e1}, {data:meals,error:e2}, {data:settings,error:e3}, {data:mealCats,error:e4}] = await Promise.all([
-      sb.from('categories').select('*').order('sort', {ascending:true}),
-      sb.from('meals').select('*').order('sort', {ascending:true}),
+      sb.from('categories').select('*').order('sort', {ascending:true}).order('id'),
+      sb.from('meals').select('*').order('sort', {ascending:true}).order('id'),
       sb.from('site_settings').select('*').eq('id',1).single(),
       sb.from('meal_categories').select('*')
     ]);
     if(e1||e2||e3||e4) throw (e1||e2||e3||e4);
-    CATS = cats || [];
-    MEALS = meals || [];
+    // ئەوانەی چاوەڕێی سڕینەوەن دووبارە پیشان مەدە
+    CATS = (cats || []).filter(c=>!pendingDeletes['cat_'+c.id]);
+    MEALS = (meals || []).filter(m=>!pendingDeletes['food_'+m.id]);
     SETTINGS = settings || null;
     MEAL_CATS = mealCats || [];
+    rebuildMealCatIndex();
   }catch(err){
     toast('هەڵە لە هێنانی داتا، تکایە پەیوەندی ئینتەرنێت پشکنە', false);
     return;
@@ -1023,6 +1003,7 @@ async function loadAll(){
   if(SETTINGS) fillAnnouncementForm();
   if(SETTINGS) fillQrForm();
   updateAppBadges();
+  updateOptCard();
 }
 const _mealCatIndex = new Map();
 function rebuildMealCatIndex(){
@@ -1214,7 +1195,7 @@ document.getElementById('saveDesign').addEventListener('click', async ()=>{
   };
   const saveBtn = document.getElementById('saveDesign');
   saveBtn.disabled = true;
-  const {error} = await adminCall('upsert', 'site_settings', payload);
+  const {error} = await adminCall('saveSettings', payload);
   saveBtn.disabled = false;
   if(error){ toast('هەڵە: '+error, false); return; }
   toast('دیزاین پاشەکەوتکرا ✓');
@@ -1267,7 +1248,7 @@ document.getElementById('saveFooter').addEventListener('click', async ()=>{
   };
   const saveBtn = document.getElementById('saveFooter');
   saveBtn.disabled = true;
-  const {error} = await adminCall('upsert', 'site_settings', payload);
+  const {error} = await adminCall('saveSettings', payload);
   saveBtn.disabled = false;
   if(error){ toast('هەڵە: '+error, false); return; }
   toast('فوتەر پاشەکەوتکرا ✓');
@@ -1276,36 +1257,31 @@ document.getElementById('saveFooter').addEventListener('click', async ()=>{
 });
 
 
-function compressImage(file, maxDim=1280, quality=0.75){
-  return new Promise((resolve, reject)=>{
+async function compressImage(file, maxDim=900){
+  const url = URL.createObjectURL(file);
+  try{
     const img = new Image();
-    const reader = new FileReader();
-    reader.onload = e => { img.src = e.target.result; };
-    reader.onerror = reject;
-    img.onload = () => {
-      let { width, height } = img;
-      if(width > height && width > maxDim){
-        height = Math.round(height * (maxDim/width)); width = maxDim;
-      } else if(height > maxDim){
-        width = Math.round(width * (maxDim/height)); height = maxDim;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = width; canvas.height = height;
-      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-      canvas.toBlob(blob=>{
-        if(!blob){ reject(new Error('compress failed')); return; }
-        resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), {type:'image/jpeg'}));
-      }, 'image/jpeg', quality);
-    };
-    img.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+    img.src = url; await img.decode();
+    const k = Math.min(1, maxDim/Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth*k)); canvas.height = Math.max(1, Math.round(img.naturalHeight*k));
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const toBlob = (type,q) => new Promise(ok=>canvas.toBlob(ok,type,q));
+    let blob = await toBlob('image/webp', .78);
+    if(!blob || blob.type!=='image/webp'){ // سەفاری کۆن WebP دروست ناکات
+      ctx.globalCompositeOperation='destination-over'; ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      blob = await toBlob('image/jpeg', .8);
+    }
+    if(!blob) throw new Error('compress failed');
+    return blob;
+  } finally { URL.revokeObjectURL(url); }
 }
 
 const ALLOWED_IMG_TYPES = ['image/jpeg','image/png','image/webp','image/gif'];
 const MAX_IMG_BYTES = 8 * 1024 * 1024; // 8MB پێش کۆمپرێس
 
-async function uploadImage(file){
+async function uploadImage(file, maxDim=900){
   if(!file) return null;
   if(!ALLOWED_IMG_TYPES.includes(file.type)){
     toast('تەنها وێنەی JPG, PNG, WEBP یان GIF ڕێگەپێدراوە', false);
@@ -1315,13 +1291,13 @@ async function uploadImage(file){
     toast('قەبارەی وێنە زۆر گەورەیە (زۆرترین ٨ مێگابایت)', false);
     return null;
   }
-  let toUpload = file;
-  try{ toUpload = await compressImage(file); }
-  catch(e){ console.error('compress failed, using original', e); }
-  const urlRes = await adminCall('getUploadUrl', 'storage', {ext:'jpg'});
+  let toUpload;
+  try{ toUpload = await compressImage(file, maxDim); }
+  catch(e){ console.error(e); toast('ئەم وێنەیە نەکرایەوە، وێنەیەکی تر تاقی بکەرەوە', false); return null; }
+  const urlRes = await adminCall('getUploadUrl', {ext: toUpload.type==='image/webp' ? 'webp' : 'jpg'});
   if(urlRes.error){ toast('هەڵە: '+urlRes.error, false); return null; }
   const { path, token, publicUrl } = urlRes.data;
-  const {error} = await sb.storage.from('images').uploadToSignedUrl(path, token, toUpload);
+  const {error} = await sb.storage.from('images').uploadToSignedUrl(path, token, toUpload, {contentType: toUpload.type, cacheControl:'31536000'});
   if(error){ toast('هەڵە لە بارکردنی وێنە: '+error.message, false); return null; }
   return publicUrl;
 }
@@ -1347,7 +1323,8 @@ async function checkConnection(){
 
 async function loadStorageInfo(){
   try{
-    const {data} = await sb.rpc('get_db_size');
+    const {data, error} = await adminCall('dbSize');
+    if(error) throw new Error(error);
     const bytes = data || 0;
     const mb = bytes / (1024*1024);
     const pct = Math.min((mb/500)*100, 100).toFixed(1);
@@ -1359,10 +1336,52 @@ async function loadStorageInfo(){
   }
 }
 
+// بچووککردنەوەی وێنە کۆنەکان: داگرتن، گۆڕین بۆ WebP، بارکردن و پاشەکەوتکردن
+const heavyImages = () => [
+  ...MEALS.filter(m=>m.img && !/\.webp$/i.test(m.img)).map(m=>({kind:'meal', o:m, dim:900})),
+  ...CATS.filter(c=>c.img && !/\.webp$/i.test(c.img)).map(c=>({kind:'cat', o:c, dim:240}))
+];
+function updateOptCard(){
+  const n = heavyImages().length;
+  document.getElementById('optCard').style.display = n ? 'block' : 'none';
+  document.getElementById('optText').textContent = `${n} وێنە بچووک نەکراونەتەوە. بچووککردنەوەیان مێنووەکە خێراتر دەکات.`;
+}
+document.getElementById('optBtn').addEventListener('click', async ()=>{
+  if(!guardConnected()) return;
+  if(!confirm('وێنەکان بچووک دەکرێنەوە و نوسخە گەورە کۆنەکان دەسڕدرێنەوە. تا تەواو دەبێت لاپەڕەکە دامەخە. بەردەوام بیت؟')) return;
+  const btn = document.getElementById('optBtn'), txt = document.getElementById('optText'), list = heavyImages();
+  btn.disabled = true;
+  let done = 0, failed = 0, saved = 0;
+  for(const {kind,o,dim} of list){
+    txt.textContent = `${done+failed+1} لە ${list.length}...`;
+    try{
+      const res = await fetch(o.img); if(!res.ok) throw new Error('HTTP '+res.status);
+      const old = await res.blob(), blob = await compressImage(old, dim);
+      if(blob.type!=='image/webp') throw new Error('no webp');
+      const up = await adminCall('getUploadUrl', {ext:'webp'}); if(up.error) throw new Error(up.error);
+      const {error} = await sb.storage.from('images').uploadToSignedUrl(up.data.path, up.data.token, blob, {contentType:'image/webp', cacheControl:'31536000'});
+      if(error) throw error;
+      const pick = keys => Object.fromEntries(keys.map(k=>[k, o[k]]));
+      const out = kind==='meal'
+        ? await adminCall('saveMeal', {id:o.id, cats:catsOfMeal(o.id), meal:{...pick(['price','cal','prep','name_ckb','name_ar','name_en','desc_ckb','desc_ar','desc_en']), img:up.data.publicUrl}})
+        : await adminCall('saveCategory', {id:o.id, row:{...pick(['icon','label_ckb','label_ar','label_en']), img:up.data.publicUrl}});
+      if(out.error) throw new Error(out.error);
+      saved += old.size - blob.size; done++;
+    }catch(e){ console.error(e); failed++; if(!TOKEN) break; }
+  }
+  btn.disabled = false;
+  if(!TOKEN) return;
+  await logActivity('بچووککردنەوەی وێنەکان', `${done} وێنە`);
+  await loadAll();
+  toast(failed ? `${done} وێنە تەواو بوو، ${failed} سەرکەوتوو نەبوو` : `${done} وێنە بچووک کرانەوە، ${(saved/1048576).toFixed(1)} MB کەم بووەوە ✓`, !failed);
+});
+
 document.getElementById('deleteAllBtn').addEventListener('click', async ()=>{
   if(!guardConnected()) return;
   if(!confirm('دڵنیایت؟ هەموو خواردن و کەتەگۆرییەکان دەسرێتەوە!')) return;
-  const res = await adminCall('deleteAll', null, null, null, true);
+  const deletePin = prompt('تکایە پین کۆدی تایبەتی سڕینەوە بنووسە:');
+  if(!deletePin) return;
+  const res = await adminCall('deleteAll', {deletePin});
   if(res.error){ toast('هەڵە: '+res.error, false); return; }
   toast('هەموو داتا سڕایەوە ✓');
   await logActivity('سڕینەوەی گشتی', 'هەموو خواردن و کەتەگۆرییەکان سڕانەوە');
@@ -1403,7 +1422,7 @@ function renderFoodList(filterText=''){
   rows.forEach(m=>{
     const key = String(m.id);
     let el = existing[key];
-    const subText = `${catsOfMeal(m.id).join(', ')} · ${(m.price||0).toLocaleString()} دینار`;
+    const subText = `${catsOfMeal(m.id).map(id=>CATS.find(c=>c.cat_id===id)?.label_ckb).filter(Boolean).join('، ')} · ${(m.price||0).toLocaleString()} دینار`;
 
     if(el){
       el.querySelector('.li-title').textContent = m.name_ckb || '';
@@ -1512,7 +1531,6 @@ document.getElementById('foodSave').addEventListener('click', async ()=>{
   if(price < 0 || cal < 0 || prep < 0){ toast('ژمارەکان نابێت نەرێنی بن', false); return; }
 
   const payload = {
-    cat_id: checkedCats[0], // بۆ پاشەکەوتکردنی هاوسەنگی (legacy)
     img: document.getElementById('foodImg').value.trim(),
     price, cal, prep,
     name_ckb: document.getElementById('foodNameCkb').value.trim().slice(0,120),
@@ -1528,21 +1546,8 @@ document.getElementById('foodSave').addEventListener('click', async ()=>{
   const saveBtn = document.getElementById('foodSave');
   saveBtn.disabled = true;
   try{
-    let mealId = id ? Number(id) : null;
-    let res;
-    if(mealId){
-      res = await adminCall('update', 'meals', payload, {id: mealId});
-    } else {
-      res = await adminCall('insert', 'meals', payload);
-      mealId = res.data?.[0]?.id;
-    }
+    const res = await adminCall('saveMeal', {id: id ? Number(id) : null, meal: payload, cats: checkedCats});
     if(res.error){ toast('هەڵە: '+res.error, false); return; }
-
-    // نوێکردنەوەی پەیوەندییەکانی کەتەگۆری
-    await adminCall('delete', 'meal_categories', null, {meal_id: mealId});
-    const rows = checkedCats.map(cat_id=>({meal_id:mealId, cat_id}));
-    const mcRes = await adminCall('insert', 'meal_categories', rows);
-    if(mcRes.error){ toast('هەڵە لە کەتەگۆری: '+mcRes.error, false); return; }
 
     toast(id ? 'خواردنەکە نوێکرایەوە ✓' : 'خواردن زیادکرا ✓');
     await logActivity(id ? 'دەستکاریکردنی خواردن' : 'زیادکردنی خواردن', payload.name_ckb);
@@ -1609,8 +1614,9 @@ function initCatSortable(){
     animation: 150,
         onEnd: async ()=>{
       const ids = [...document.querySelectorAll('#catList [data-id]')].map(el=>Number(el.dataset.id));
-      await Promise.all(ids.map((id,i)=> adminCall('update', 'categories', {sort:i}, {id:id})));
-      toast('ڕیزبەندی نوێکرایەوە ✓');
+      const res = await adminCall('reorder', {table:'categories', ids});
+      if(res.error) toast('ڕیزبەندی پاشەکەوت نەکرا: '+res.error, false);
+      else toast('ڕیزبەندی نوێکرایەوە ✓');
       await loadAll();
     }
   });
@@ -1621,6 +1627,11 @@ function openCatModal(id=null){
   document.getElementById('catModalTitle').textContent = c ? dt('catEditTitle') : dt('catAddTitle');
   document.getElementById('catRowId').value = c ? c.id : '';
   document.getElementById('catImg').value = c ? (c.img||'') : '';
+  document.getElementById('catImgFile').value = '';
+  const prev = document.getElementById('catImgPreview');
+  prev.style.display = c?.img ? 'block' : 'none';
+  if(c?.img) prev.src = c.img; else prev.removeAttribute('src');
+  document.getElementById('catImgStatus').innerHTML = `<label for="catImgFile" class="upload-btn"><i class="fa-solid fa-cloud-arrow-up"></i> ${c?.img ? 'گۆڕینی وێنە' : 'هەڵبژاردنی وێنە'}</label>`;
   document.getElementById('catIcon').value = c ? (c.icon||'') : '';
   document.getElementById('catLabelCkb').value = c ? c.label_ckb : '';
   document.getElementById('catLabelAr').value  = c ? c.label_ar  : '';
@@ -1647,14 +1658,13 @@ document.getElementById('catSave').addEventListener('click', async ()=>{
 	label_ar:  document.getElementById('catLabelAr').value.trim().slice(0,60),
 	label_en:  document.getElementById('catLabelEn').value.trim().slice(0,60),
   };
-  if(!payload.cat_id || !payload.label_ckb){ toast('cat_id و ناوی کوردی پێویستە', false); return; }
+  if(!payload.cat_id || !payload.label_ckb){ toast('ناوی کوردی پێویستە', false); return; }
   _catSaveBusy = true;
   const saveBtn = document.getElementById('catSave');
   saveBtn.disabled = true;
   try{
-    let res;
-    if(rowId){ res = await adminCall('update', 'categories', payload, {id: Number(rowId)}); }
-    else  { payload.sort = CATS.length; res = await adminCall('insert', 'categories', payload); }
+    if(!rowId) payload.sort = CATS.length;
+    const res = await adminCall('saveCategory', {id: rowId ? Number(rowId) : null, row: payload});
     if(res.error){ toast('هەڵە: '+res.error, false); return; }
     toast(rowId ? 'کەتەگۆری نوێکرایەوە ✓' : 'کەتەگۆری زیادکرا ✓');
     await logActivity(rowId ? 'دەستکاریکردنی کەتەگۆری' : 'زیادکردنی کەتەگۆری', payload.label_ckb);
@@ -1688,7 +1698,7 @@ document.getElementById('catImgFile').addEventListener('change', async e=>{
   const file = e.target.files[0];
   if(!file || !guardConnected()) return;
   document.getElementById('catImgStatus').innerHTML = `<div class="upload-btn"><i class="fa-solid fa-spinner fa-spin"></i> بارکردن...</div>`;
-  const url = await uploadImage(file);
+  const url = await uploadImage(file, 240);
   if(url){
     document.getElementById('catImg').value = url;
     const status = document.getElementById('catImgStatus');
@@ -1710,14 +1720,14 @@ function initFoodSortable(isFiltered){
     animation: 150,
         onEnd: async ()=>{
       const ids = [...document.querySelectorAll('#foodList [data-id]')].map(el=>Number(el.dataset.id));
-      await Promise.all(ids.map((id,i)=> adminCall('update', 'meals', {sort:i}, {id:id})));
-      toast('ڕیزبەندی نوێکرایەوە ✓');
+      const res = await adminCall('reorder', {table:'meals', ids});
+      if(res.error) toast('ڕیزبەندی پاشەکەوت نەکرا: '+res.error, false);
+      else toast('ڕیزبەندی نوێکرایەوە ✓');
       await loadAll();
     }
   });
 }
 
-let pendingDeletes = {};
 
 async function deleteFood(id){
   if(!guardConnected()) return;
@@ -1729,17 +1739,9 @@ async function deleteFood(id){
   renderFoodList(document.getElementById('foodSearch').value);
 
   const key = 'food_'+id;
-  showUndoToast(`"${m.name_ckb}" سڕایەوە`, ()=>{
-    clearTimeout(pendingDeletes[key]);
-    delete pendingDeletes[key];
-    loadAll();
-  });
-
-    pendingDeletes[key] = setTimeout(async ()=>{
-    delete pendingDeletes[key];
-    const res = await adminCall('delete', 'meals', null, {id: id});
-    if(!res.error) await logActivity('سڕینەوەی خواردن', `"${m.name_ckb}" سڕایەوە`);
-  }, 10000);
+  scheduleDelete(key, 'meals', id, 'سڕینەوەی خواردن', m.name_ckb);
+  showUndoToast(`"${m.name_ckb}" سڕایەوە`, ()=>undoDelete(key));
+  updateAppBadges();
 }
 
 async function deleteCat(id){
@@ -1752,19 +1754,10 @@ async function deleteCat(id){
   renderCatList();
 
   const key = 'cat_'+id;
-  showUndoToast(`"${c.label_ckb}" سڕایەوە`, ()=>{
-    clearTimeout(pendingDeletes[key]);
-    delete pendingDeletes[key];
-    loadAll();
-  });
-
-  pendingDeletes[key] = setTimeout(async ()=>{
-    delete pendingDeletes[key];
-    const res = await adminCall('delete', 'categories', null, {id: id});
-    if(!res.error) await logActivity('سڕینەوەی کەتەگۆری', `"${c.label_ckb}" سڕایەوە`);
-  }, 10000);
+  scheduleDelete(key, 'categories', id, 'سڕینەوەی کەتەگۆری', c.label_ckb);
+  showUndoToast(`"${c.label_ckb}" سڕایەوە`, ()=>undoDelete(key));
+  updateAppBadges();
 }
-
 
 function showUndoToast(message, onUndo){
   const wrap = document.getElementById('undoToastWrap');
@@ -1804,14 +1797,14 @@ function getDeviceInfo(){
 
 async function logActivity(action, details){
   try{
-    await adminCall('insert', 'activity_log', { action, details: String(details||'').slice(0,300), device: getDeviceInfo() });
+    await adminCall('log', { action, details: String(details||'').slice(0,300), device: getDeviceInfo() });
   }catch(e){ console.error(e); }
 }
 
 async function loadActivity(){
   if(!sb) return;
-  const { data, error } = await sb.from('activity_log').select('*').order('created_at', {ascending:false}).limit(50);
-  if(error){ console.error(error); toast('هەڵە لە هێنانی مێژووی چالاکی', false); return; }
+  const { data, error } = await adminCall('activity');
+  if(error){ toast('هەڵە: '+error, false); return; }
   const list = document.getElementById('activityList');
   const empty = document.getElementById('activityEmpty');
   empty.style.display = (data&&data.length) ? 'none':'block';
@@ -1931,7 +1924,7 @@ document.getElementById('qrLogoFile').addEventListener('change', async e=>{
   const file = e.target.files[0];
   if(!file || !guardConnected()) return;
   document.getElementById('qrLogoStatus').innerHTML = `<div class="upload-btn"><i class="fa-solid fa-spinner fa-spin"></i> بارکردن...</div>`;
-  const url = await uploadImage(file);
+  const url = await uploadImage(file, 400);
   if(url){
     document.getElementById('qrLogoUrl').value = url;
     const status = document.getElementById('qrLogoStatus');
@@ -1975,7 +1968,7 @@ document.getElementById('qrSaveSettings').addEventListener('click', async ()=>{
   };
   const saveBtn = document.getElementById('qrSaveSettings');
   saveBtn.disabled = true;
-  const {error} = await adminCall('upsert', 'site_settings', payload);
+  const {error} = await adminCall('saveSettings', payload);
   saveBtn.disabled = false;
   if(error){ toast('هەڵە: '+error, false); return; }
   toast('ڕێکخستنی QR پاشەکەوتکرا ✓');
@@ -2238,43 +2231,27 @@ document.querySelectorAll('.lang-opt-card[data-dlang]').forEach(b=>{
 });
 
 applyDashLang(localStorage.getItem('arash_admin_lang') || 'ckb');
-if(sessionStorage.getItem('arash_dash_unlocked')==='1') boot();
-
-document.getElementById('savePinBtn').addEventListener('click', async ()=>{
-  const cp = document.getElementById('currentPin').value;
-  const np = document.getElementById('newPin').value;
-  const nc = document.getElementById('newPinConfirm').value;
-  const storedHash = localStorage.getItem('arash_pin_hash');
-  const ok = await verifyPin(cp, storedHash, '1991');
-  if(!ok){ toast('پین کۆدی ئێستا هەڵەیە', false); return; }
-  if(!np || np.length < 4){ toast('بەلایەنی کەم ٤ ژمارە بنووسە', false); return; }
-  if(!/^[0-9]+$/.test(np)){ toast('پین کۆد دەبێت تەنها ژمارە بێت', false); return; }
-  if(np !== nc){ toast('پین کۆدەکان یەک نین', false); return; }
-  const h = await hashPin(np);
-  localStorage.setItem('arash_pin_hash', h);
-  localStorage.removeItem('arash_pin');
-  document.getElementById('currentPin').value = '';
-  document.getElementById('newPin').value = '';
-  document.getElementById('newPinConfirm').value = '';
-  toast('پین کۆدی داخستنەوە گۆڕدرا ✓');
+// دوای refresh: چاوەڕێی کتێبخانەکان بکە، پاشان بەردەوام بە
+document.addEventListener('DOMContentLoaded', async ()=>{
+  if(!TOKEN) return;
+  const res = await adminCall('check');
+  if(!res.error) enter();
+  else if(res.code!=='no_session') showGate(res.error);
 });
 
-document.getElementById('saveAdminPinBtn').addEventListener('click', async ()=>{
-  const cp = document.getElementById('currentAdminPin').value;
-  const np = document.getElementById('newAdminPin').value;
-  const nc = document.getElementById('newAdminPinConfirm').value;
-  const storedHash = localStorage.getItem('arash_admin_pin_hash');
-  const ok = await verifyPin(cp, storedHash, '1881');
-  if(!ok){ toast('پین کۆدی ئێستا هەڵەیە', false); return; }
-  if(!np || np.length < 4){ toast('بەلایەنی کەم ٤ ژمارە بنووسە', false); return; }
-  if(!/^[0-9]+$/.test(np)){ toast('پین کۆد دەبێت تەنها ژمارە بێت', false); return; }
-  if(np !== nc){ toast('پین کۆدەکان یەک نین', false); return; }
-  const h = await hashPin(np);
-  localStorage.setItem('arash_admin_pin_hash', h);
-  localStorage.removeItem('arash_admin_pin');
-  document.getElementById('currentAdminPin').value = '';
-  document.getElementById('newAdminPin').value = '';
-  document.getElementById('newAdminPinConfirm').value = '';
-  toast('پین کۆدی سڕینەوە گۆڕدرا ✓');
-});
+function bindPinChange(btnId, which, ids, okMsg){
+  const btn = document.getElementById(btnId), f = ids.map(id=>document.getElementById(id));
+  btn.addEventListener('click', async ()=>{
+    if(f[1].value!==f[2].value){ toast('پین کۆدەکان یەک نین', false); return; }
+    btn.disabled = true;
+    const res = await adminCall('changePin', {which, current:f[0].value, newPin:f[1].value});
+    btn.disabled = false;
+    if(res.error){ toast(res.error, false); return; }
+    f.forEach(x=>x.value='');
+    toast(okMsg);
+    logActivity('گۆڕینی پین', which==='delete' ? 'پینی سڕینەوە' : 'پینی داشبۆرد');
+  });
+}
+bindPinChange('savePinBtn','dash',['currentPin','newPin','newPinConfirm'],'پین کۆدی داشبۆرد گۆڕدرا ✓');
+bindPinChange('saveAdminPinBtn','delete',['currentAdminPin','newAdminPin','newAdminPinConfirm'],'پین کۆدی سڕینەوە گۆڕدرا ✓');
 </script>
