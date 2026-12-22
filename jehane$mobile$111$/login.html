@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>چوونەژوورەوە — سیستەمی بەڕێوەبردنی دوکان</title>
+<meta name="theme-color" content="#F0F4FF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon_192.png">
+<script src="config.js?v=5"></script>
+<script>if(SIGNED_IN) location.replace('index.html');</script>
+<link rel="preconnect" href="https://kusewzjkdbjpyyeloxlh.supabase.co">
+<link rel="stylesheet" href="login.css?v=5">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<script defer src="login.js?v=5"></script>
+</head>
+<body>
+<main class="login">
+  <header>
+    <img class="logo" src="icon_192.png" width="76" height="76" alt="">
+    <h1 id="store">Mobile Store</h1>
+    <p id="greet"></p>
+  </header>
+
+  <section class="entry" id="entry">
+    <div class="slots" id="slots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <input id="code" type="text" maxlength="8" aria-label="پینکۆد" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+  </section>
+  <p class="msg" id="msg" role="status" aria-live="polite">پینکۆدەکەت بنووسە</p>
+
+  <div class="pad" id="pad" dir="ltr">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+    <button type="button" class="soft" data-k="abc" aria-label="کیبۆردی پیتەکان"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
+    <button type="button" data-k="0">0</button>
+    <button type="button" class="soft" data-k="del" aria-label="سڕینەوە"><svg viewBox="0 0 24 24"><path d="M9 5h10.500a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6.5-7z"/><path d="m12 9.5 5 5m0-5-5 5"/></svg></button>
+  </div>
+
+  <button type="button" class="demo" id="demoBtn">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.500z"/></svg>
+    <span>سیستەمەکە تاقی بکەرەوە <b>دیمۆ</b></span>
+  </button>
+</main>
+</body>
+</html>

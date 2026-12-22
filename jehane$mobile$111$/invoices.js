@@ -4,9 +4,9 @@
 //  ئەگەر خشتەکە نەبوو یان ئینتەرنێت نەبوو، لەسەر ئەم ئامێرە پاشەکەوت دەبێت
 //  و کاتێک خشتە/ئینتەرنێت بەردەست بوو خۆکارانە sync دەکرێت.
 // ══════════════════════════════════════════════════════════════
-const INV_LS_KEY = 'ms_invoices_v1';
-const INV_LS_SETTINGS = 'ms_invoice_settings_v1';
-const INV_LS_PENDING = 'ms_invoices_pending_v1';
+const INV_LS_KEY = (DEMO ? 'demo_' : '') + 'ms_invoices_v1';
+const INV_LS_SETTINGS = (DEMO ? 'demo_' : '') + 'ms_invoice_settings_v1';
+const INV_LS_PENDING = (DEMO ? 'demo_' : '') + 'ms_invoices_pending_v1';
 const INV_SETTINGS_ID = '__settings__';
 
 const INV_DEFAULT_SETTINGS = {

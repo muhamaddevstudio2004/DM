@@ -5,7 +5,7 @@ if('serviceWorker' in navigator) {
 // ══════════════════════════════════════════════════════════════
 //  INDEXEDDB — ئۆفلاین پاشەکەوتکردن
 // ══════════════════════════════════════════════════════════════
-const IDB_NAME = 'MobileStoreDB';
+const IDB_NAME = DEMO ? 'MobileStoreDemoDB' : 'MobileStoreDB';
 const IDB_VERSION = 2;
 const IDB_STORES = [
   'products','sales','repairs','debts',
@@ -180,7 +180,7 @@ async function checkSession() {
   const changed = data.role !== currentUser.role ||
                   JSON.stringify(data.permissions) !== JSON.stringify(currentUser.permissions);
   currentUser = safeRows(data);
-  sessionStorage.setItem('ms_current_user', JSON.stringify(currentUser));
+  if(!DEMO) sessionStorage.setItem('ms_current_user', JSON.stringify(currentUser));
   applyRolePermissions();
   if(changed) toast('دەسەڵاتەکانت نوێکرانەوە', 'info');
   return true;
@@ -249,9 +249,7 @@ function escText(s) { return safeRows(String(s)); }
 // ══════════════════════════════════════════════════════════════
 //  SUPABASE CONNECTION
 // ══════════════════════════════════════════════════════════════
-const SUPABASE_URL = 'https://kusewzjkdbjpyyeloxlh.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_bRFZSyHoSewSuxqIKUGwWA_l18kjF36';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+const sb = DEMO ? createDemoClient() : supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   global: {
     fetch: (url, options = {}) => {
       const headers = new Headers(options.headers);
@@ -2870,63 +2868,13 @@ function applyRolePermissions() {
 let USERS = [];
 let currentUser = null;
 
-// ئەگەر پێشتر چوونەژوورەوە کراوە لەم session-دا، دیسان پینکۆد نەخوازێت
-// قوفڵکردنی سکرۆڵی پاشبنەما تا پاسۆرد دەنووسرێت
-(function lockScrollWhilePin(){
-  const lock = document.getElementById('lockOverlay');
-  if(!lock) return;
-  const sync = () => {
-    const visible = lock.style.display !== 'none' && getComputedStyle(lock).display !== 'none';
-    document.documentElement.classList.toggle('app-locked', visible);
-    if(visible) window.scrollTo(0, 0);
-  };
-  lock.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-  lock.addEventListener('wheel', e => e.preventDefault(), { passive: false });
-  new MutationObserver(sync).observe(lock, { attributes: true, attributeFilter: ['style', 'class'] });
-  sync();
-})();
-
-(function restoreSession(){
-  const saved = sessionStorage.getItem('ms_current_user');
-  if(saved && sessionStorage.getItem('ms_token')) {
-    currentUser = JSON.parse(saved);
-    document.getElementById('lockOverlay').style.display = 'none';
-    applyRolePermissions(); // ✅ زوو جێبەجێی بکە — پێش چوونەژوورەوەی داتا، بۆ لابردنی گلیچ
-  }
-})();
-
-
-let pinBusy = false;
-async function checkPin(val) {
-  const errEl = document.getElementById('pinError');
-  if(val.length < 4) { errEl.textContent = ''; return; }
-  if(pinBusy) return;
-  pinBusy = true;
-  try {
-    const { data, error } = await sb.rpc('app_login', { p_pin: val });
-    if(error || data.error) {
-      errEl.textContent = error ? 'پەیوەندی نییە بە سێرڤەر' : data.error === 'locked' ? PIN_ERRORS.locked : 'پینکۆد هەڵەیە';
-      document.getElementById('pinInput').value = '';
-      return;
-    }
-    sessionStorage.setItem('ms_token', data.token);
-    currentUser = safeRows(data.user);
-    sessionStorage.setItem('ms_current_user', JSON.stringify(currentUser));
-    document.getElementById('pinInput').value = '';
-    document.getElementById('lockOverlay').style.display = 'none';
-    applyRolePermissions();
-    try { document.documentElement.requestFullscreen().catch(()=>{}); } catch(e) {}
-    await loadAllData();
-    updateStoreName();
-    renderPage(getCurrentPage());
-    buildNotifications();
-    subscribeRealtime();
-    invRefresh(true);
-  } finally { pinBusy = false; }
-}
-
+// چوونەژوورەوە لە login.html دەکرێت؛ لێرە تەنها دانیشتنەکە دەخوێنرێتەوە
+if(DEMO) currentUser = { ...DEMO_USER };
+else if(SIGNED_IN) try { currentUser = safeRows(JSON.parse(sessionStorage.getItem('ms_current_user'))); } catch(e) {}
+applyRolePermissions();
 
 async function logoutUser() {
+  if(DEMO) { exitDemo(); return; }
   try { await sb.rpc('app_logout'); } catch(e) {}
   sessionStorage.removeItem('ms_token');
   sessionStorage.removeItem('ms_current_user');
@@ -2937,7 +2885,7 @@ async function logoutUser() {
     const unsent = invPendingGet();
     if(!unsent.upsert.length && !unsent.del.length) localStorage.removeItem(INV_LS_KEY);
   } catch(e) { console.error(e); }
-  location.reload();
+  location.replace('login.html');
 }
 
 
@@ -4068,8 +4016,6 @@ function showFullscreenImage(url) {
 }
 
 document.addEventListener('click', function(e) {
-  // ئەگەر هێشتا قوفڵەکە کراوەیە (پینکۆد داخل نەکراوە)، هیچ مەکە
-  if(document.getElementById('lockOverlay').style.display !== 'none') return;
   if(fullscreenUserExited) return;
   
   if(!document.fullscreenElement && document.documentElement.requestFullscreen) {

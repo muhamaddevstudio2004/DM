@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mobile System — سیستەمی بەڕێوەبردنی دوکان</title>
+<script src="config.js?v=5"></script>
+<script>if(!SIGNED_IN) location.replace('login.html');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://kusewzjkdbjpyyeloxlh.supabase.co">
@@ -16,19 +18,9 @@
 <script defer src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
-
-<div class="lock-overlay" id="lockOverlay" >
-  <div class="lock-box">
-    <i class="ti ti-lock" style="font-size:40px;color:var(--primary)"></i>
-    <div style="font-size:15px;font-weight:700">Mobile Store</div>
-    <div style="font-size:12px;color:var(--text2)">پینکۆد بنووسە</div>
-    <input class="pin-input" id="pinInput" type="password" maxlength="4" inputmode="numeric" autofocus oninput="checkPin(this.value)">
-    <div style="font-size:12px;color:var(--danger);min-height:18px" id="pinError"></div>
-  </div>
-</div>
 
 <!-- LOADING OVERLAY (shown until first Supabase fetch completes) -->
 <div class="loading-overlay" id="loadingOverlay">
@@ -987,9 +979,9 @@
 		<div><h2>ڕاپۆرتەکان</h2><p>ئەنالایزی فرۆشتن، قازانج و چاکسازی</p></div>
 	  </div>
 	  <div class="report-period-tabs">
-		<div class="period-tab active" data-p="today" onclick="setReportPeriod(this)">ئەمڕۆ</div>
+		<div class="period-tab" data-p="today" onclick="setReportPeriod(this)">ئەمڕۆ</div>
 		<div class="period-tab" data-p="week" onclick="setReportPeriod(this)">ئەم هەفتەیە</div>
-		<div class="period-tab" data-p="month" onclick="setReportPeriod(this)">ئەم مانگە</div>
+		<div class="period-tab active" data-p="month" onclick="setReportPeriod(this)">ئەم مانگە</div>
 		<div class="period-tab" data-p="year" onclick="setReportPeriod(this)">ئەم ساڵە</div>
 		<div class="period-tab" data-p="all" onclick="setReportPeriod(this)">هەموو</div>
 	  </div>
@@ -2332,8 +2324,9 @@
 </div>
 
 
-<script defer src="app.js?v=4"></script>
+<script defer src="demo.js?v=5"></script>
+<script defer src="app.js?v=5"></script>
 
-<script defer src="invoices.js?v=4"></script>
+<script defer src="invoices.js?v=5"></script>
 </body>
 </html>
