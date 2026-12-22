@@ -24,8 +24,6 @@ def fetch():
 def page(p):
     u = p["username"]
     name = (p.get("display_name") or u).strip()
-    desc = " · ".join(x.strip() for x in (p.get("headline"), p.get("bio")) if x and x.strip()) or "Links, photos and contact for " + name
-    desc = re.sub(r"\s+", " ", desc)[:200]
     img = p.get("avatar_url") or ""
     if not img.startswith("https://"):
         img = SITE + "/icon-512.png"
@@ -36,18 +34,15 @@ def page(p):
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(name)} (@{e(u)})</title>
-<meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/{u}">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="DevMuhamad Link Bio">
 <meta property="og:title" content="{e(name)} (@{e(u)})">
-<meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}/{u}">
 <meta property="og:image" content="{e(img)}">
 <meta property="og:image:alt" content="{e(name)}">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{e(name)} (@{e(u)})">
-<meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{e(img)}">
 <meta name="theme-color" content="#0a1124">
 <meta http-equiv="refresh" content="0;url={go}">
