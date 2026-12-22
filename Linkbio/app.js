@@ -118,7 +118,7 @@ function renderBio(root,d,ed){
     if(d.verified)name.insertAdjacentHTML('beforeend',tp?TPL[tp].badge:BADGE_DEF)}
   let hl=null;if(ed||d.headline){hl=txt('div',d.headline,'Your title, e.g. Designer','headline',60);hl.classList.add('hl')}
   const bio=(ed||d.bio)?txt('p',d.bio,'Write about yourself','bio',280):null;
-  const vw=el('div','vw');vw.append(el('b','',fmtViews(d.view_count)),el('span','','View'));
+  const vw=el('div','vw');vw.append(el('b','',fmtViews(d.view_count,d.username)),el('span','','View'));
   /* social icons: the links that point to a known app */
   const socL=(d.links||[]).filter(l=>BRAND[l.icon]&&safeUrl(l.url)&&l.is_active!==false).slice(0,6);
   const mkSoc=cls=>{if(!socL.length)return null;const w=el('div',cls);w.dir='ltr';
@@ -345,8 +345,8 @@ addEventListener('hashchange',route);
 sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT')route()});
 
 /* TEMPORARY college demo: shown views = real x DEMO_X, starting at 1K+. Set DEMO=false to show real numbers. DB is never changed. */
-const DEMO=true,DEMO_X=25;
-const fmtViews=n=>{n=Number(n)||0;if(DEMO){n=Math.max(1000,n*DEMO_X)}if(n<1000)return String(n);
+const DEMO=true,DEMO_X=25,DEMO_FIX={hama:37000};
+const fmtViews=(n,u)=>{n=Number(n)||0;if(DEMO){n=Math.max(1000,n*DEMO_X,DEMO_FIX[String(u||'').toLowerCase()]||0)}if(n<1000)return String(n);
   const f=(v,k)=>{const t=Math.floor(v*10)/10;return(t%1?t.toFixed(1):t+'')+k+(t%1?'':'+')};
   return(n>=1e6?f(n/1e6,'M'):f(n/1e3,'K'))};
 async function countView(u){
@@ -373,7 +373,7 @@ async function showPublic(u){
   if(c)data.view_count=Math.max(Number(data.view_count)||0,Number(c.view_count)||0);
   memo.set(ck,data);
   document.title=(data.display_name||u)+' | Link Bio';if(JSON.stringify(c)!==JSON.stringify(data))renderBio(app,data);
-  countView(u).then(n=>{if(n!=null){const v=app.querySelector('.vw b');if(v)v.textContent=fmtViews(n)}});
+  countView(u).then(n=>{if(n!=null){const v=app.querySelector('.vw b');if(v)v.textContent=fmtViews(n,u)}});
 }
 function msg(h,p){const d=el('div','center');const i=el('div');i.append(el('h1','',h),el('p','',p));d.append(i);app.replaceChildren(d)}
 
@@ -402,7 +402,7 @@ const DEV=(()=>{const K='lb_dev',ok=v=>/^[A-Za-z0-9-]{16,64}$/.test(v||'');let i
   addEventListener('error',e=>send(e.message,e.error&&e.error.stack));
   addEventListener('unhandledrejection',e=>{const r=e.reason;send(r&&r.message||r,r&&r.stack)})})();
 
-const VER='45';
+const VER='46';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
