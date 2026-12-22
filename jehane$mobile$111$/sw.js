@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mstore-mobile-v3';
-const ASSETS = ['./', './index.html', './manifest.json', './style.css?v=3', './app.js?v=3', './invoices.js?v=3', './icon_192.png', './icon_512.png'];
+const CACHE_NAME = 'mstore-mobile-v4';
+const ASSETS = ['./', './index.html', './manifest.json', './style.css?v=4', './app.js?v=4', './invoices.js?v=4', './icon_192.png', './icon_512.png'];
 const LIBS = ['cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

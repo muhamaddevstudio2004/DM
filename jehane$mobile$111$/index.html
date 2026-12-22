@@ -16,7 +16,7 @@
 <script defer src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -348,7 +348,7 @@
 		<div class="table-wrap">
 		  <table>
 			<thead><tr>
-<th>وێنە</th><th>#</th><th>ناوی کاڵا</th><th>براند</th><th>کاتیگۆری</th>
+<th>#</th><th>وێنە</th><th>ناوی کاڵا</th><th>براند</th><th>کاتیگۆری</th>
 			  <th class="cost-col">نرخی کڕین</th><th>نرخی فرۆشتن</th><th class="cost-col">قازانج</th><th>بڕ</th><th>کردار</th>
 			</tr></thead>
 			<tbody id="productBody"></tbody>
@@ -363,6 +363,11 @@
 		<div><h2>فرۆشتن</h2><p>تۆمارکردن و مێژووی فرۆشتن</p></div>
 	  </div>
 
+<div class="seg" id="saleTabs">
+  <button class="on" data-t="sell" onclick="setSaleTab('sell')"><i class="ti ti-shopping-cart"></i> فرۆشتن</button>
+  <button data-t="history" onclick="setSaleTab('history')"><i class="ti ti-history"></i> مێژووی فرۆشتن</button>
+</div>
+<div id="salePane">
 <!-- QUICK SALE SEARCH -->
 <div class="scan-mode-status" id="scanModeStatus">
   <span class="scan-mode-dot"></span> ئامادەیە بۆ سکانکردن — بارکۆد سکان بکە
@@ -384,8 +389,8 @@
 
 	  <!-- QUICK SALE GRID -->
 	  <div class="sale-grid" id="quickSaleGrid"></div>
-	  <div class="divider"></div>
-
+</div>
+<div id="saleHistoryPane" style="display:none">
 	  <div class="stats-grid" id="saleStats"></div>
 	  <div class="report-period-tabs" id="salePeriodTabs">
 		<div class="period-tab active" data-p="today" onclick="setSalePeriod(this)">ئەمڕۆ</div>
@@ -408,6 +413,7 @@
 		  </table>
 		</div>
 	  </div>
+</div>
 	</div>
 
 	<!-- ═══════════════════════ REPAIRS ═══════════════════════ -->
@@ -1988,6 +1994,7 @@
 </div>
 
 <!-- FAB -->
+<button class="to-top" id="toTop" onclick="scroller.scrollTo({top:0,behavior:'smooth'})" aria-label="بۆ سەرەوە"><i class="ti ti-arrow-up"></i></button>
 <button class="fab" id="fabBtn" onclick="toggleFab()">
   <i class="ti ti-dots-vertical" id="fabIcon"></i>
 </button>
@@ -2325,8 +2332,8 @@
 </div>
 
 
-<script defer src="app.js?v=3"></script>
+<script defer src="app.js?v=4"></script>
 
-<script defer src="invoices.js?v=3"></script>
+<script defer src="invoices.js?v=4"></script>
 </body>
 </html>

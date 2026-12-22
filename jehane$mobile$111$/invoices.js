@@ -294,12 +294,7 @@ function renderInvoices() {
     return hay.includes(q);
   }).sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  if(!filtered.length) {
-    body.innerHTML = `<tr><td colspan="9" style="white-space:normal;display:block"><div class="empty-state" style="width:100%"><i class="ti ti-file-invoice"></i><p>${INVOICES.length ? 'هیچ وەصڵێک نەدۆزرایەوە' : 'هێشتا هیچ وەصڵێک دروست نەکراوە — کلیک لە «وەصڵی نوێ» بکە'}</p></div></td></tr>`;
-    return;
-  }
-
-  body.innerHTML = filtered.map(inv => {
+  paintList(body, filtered, inv => {
     const t = invTotals(inv);
     const first = (inv.items || [])[0];
     const itemsLabel = first ? invEsc(first.name) + ((inv.items.length > 1) ? ` <span class="td-muted">+${inv.items.length - 1}</span>` : '') : '—';
@@ -322,7 +317,7 @@ function renderInvoices() {
         </div>
       </td>
     </tr>`;
-  }).join('');
+  }, { empty: `<tr><td colspan="9" style="white-space:normal;display:block"><div class="empty-state" style="width:100%"><i class="ti ti-file-invoice"></i><p>${INVOICES.length ? 'هیچ وەصڵێک نەدۆزرایەوە' : 'هێشتا هیچ وەصڵێک دروست نەکراوە — کلیک لە «وەصڵی نوێ» بکە'}</p></div></td></tr>` });
 }
 
 // ══════════════════════════════════════════

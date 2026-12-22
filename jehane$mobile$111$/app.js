@@ -498,11 +498,14 @@ function navigate(el, page) {
     saleCatFilter = '';
     const searchBox = document.getElementById('quickSaleSearch');
     if(searchBox) searchBox.value = '';
+    setSaleTab('sell');
   } else if(scanModeOn) {
     toggleScanMode();
   }
 
+  Object.values(LISTS).forEach(L => { L.n = 0; });
   renderPage(page);
+  scroller.scrollTop = 0;
 }
 function renderPage(p) {
   if(p==='apps') renderAppsHome();
@@ -644,6 +647,66 @@ products.slice(0,4).forEach(p=>html+=`<div class="search-result-item" onclick="n
   debts.slice(0,3).forEach(d=>html+=`<div class="search-result-item" onclick="navigate(null,'debts')"><span class="search-result-tag" style="background:var(--danger-light);color:var(--danger)">قەرز</span>${d.customerName} — ${fmt(debtRemaining(d))}</div>`);
   box.innerHTML = html || '<div style="padding:14px;text-align:center;font-size:13px;color:var(--text3)">هیچ ئەنجامێک نەدۆزرایەوە</div>';
   box.classList.add('open');
+}
+
+// ══════════════════════════════════════════
+//  لیستە درێژەکان — بەش بەش دروست دەکرێن
+//  سەرەتا چەند ڕیزێک، و کاتێک نزیک دەبیتەوە لە کۆتایی ئەوانی تر زیاد دەبن
+// ══════════════════════════════════════════
+const LISTS = {};
+const scroller = document.querySelector('.main');
+const listWatch = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting) moreRows(e.target.dataset.list);
+}), { root: scroller, rootMargin: '1200px 0px' });
+
+// opts: step = چەند ڕیز لە هەر جارێک، manual = تەنها بە دوگمە، empty = دەقی لیستی بەتاڵ
+function paintList(el, items, row, opts = {}) {
+  const key = el.id, step = opts.step || 30;
+  const n = Math.min(items.length, Math.max(step, LISTS[key]?.n || 0));
+  LISTS[key] = { el, items, row, step, n, manual: !!opts.manual };
+  el.innerHTML = items.length ? items.slice(0, n).map((x, i) => row(x, i)).join('') : (opts.empty || '');
+  labelCells(el);
+  paintMore(key);
+}
+
+function moreRows(key) {
+  const L = LISTS[key];
+  if(!L || L.n >= L.items.length) return;
+  const from = L.n;
+  L.n = Math.min(L.items.length, from + L.step);
+  if(L.grow) L.grow();
+  else {
+    L.el.insertAdjacentHTML('beforeend', L.items.slice(from, L.n).map((x, i) => L.row(x, from + i)).join(''));
+    labelCells(L.el);
+  }
+  paintMore(key);
+}
+
+function paintMore(key) {
+  const L = LISTS[key];
+  let btn = document.querySelector(`.list-more[data-list="${key}"]`);
+  if(!btn) {
+    btn = document.createElement('button');
+    btn.className = 'btn btn-ghost list-more';
+    btn.dataset.list = key;
+    btn.onclick = () => moreRows(key);
+    (L.el.closest('.table-wrap') || L.el).after(btn);
+  }
+  listWatch.unobserve(btn);
+  const left = L.items.length - L.n;
+  btn.style.display = left > 0 ? '' : 'none';
+  btn.textContent = `زیاتر نیشان بدە (${fmtN(left)} ماوە)`;
+  if(left > 0 && !L.manual) listWatch.observe(btn); // دووبارە observe: ئەگەر هێشتا نزیک بێت، بەشی داهاتووش دێت
+}
+
+// لە مۆبایل هەر خانەیەک ناونیشانی ستوونەکەی لەگەڵدایە
+function labelCells(el) {
+  const heads = el.closest('table')?.tHead?.rows[0]?.cells;
+  if(!heads) return;
+  el.querySelectorAll('tr:not([data-l])').forEach(tr => {
+    tr.dataset.l = 1;
+    [...tr.cells].forEach((td, i) => { if(!td.dataset.label && td.colSpan === 1 && heads[i]) td.dataset.label = heads[i].textContent; });
+  });
 }
 
 function closeSearch() { document.getElementById('searchResults').classList.remove('open'); }
@@ -1306,24 +1369,24 @@ function trendBadge(pct) {
 
   // Low stock
   const lowP = products.filter(p=>p.qty<=5);
-  document.getElementById('lowStockBody').innerHTML = lowP.length ? lowP.map(p=>`
+  paintList(document.getElementById('lowStockBody'), lowP, p=>`
 	<tr class="low-stock-row">
 	  <td><b>${p.name}</b> <span class="td-muted">${p.brand}</span></td>
 	  <td><span class="badge badge-red">${p.qty} دانە</span></td>
 	  <td>${p.category}</td>
 	  <td class="text-mono">${fmt(p.sellPrice)}</td>
-	</tr>`).join('') : '<tr><td colspan="4"><div class="empty-state" style="padding:20px"><p>هیچ کاڵایەکی کەمماو نییە</p></div></td></tr>';
+	</tr>`, { step: 5, manual: true, empty: '<tr><td colspan="4"><div class="empty-state" style="padding:20px"><p>هیچ کاڵایەکی کەمماو نییە</p></div></td></tr>' });
 
   // Recent sales
   const recent = [...activeSales].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,8);
-  document.getElementById('recentSalesBody').innerHTML = recent.length ? recent.map(s=>`
+  paintList(document.getElementById('recentSalesBody'), recent, s=>`
 	<tr>
 	  <td><b>${s.productName}</b>${s.productModel?`<div class="td-muted" style="font-size:11.5px">${s.productModel}</div>`:''}</td>
 	  <td class="td-muted">${s.qty}</td>
 	  <td class="text-mono color-primary">${fmt(s.total)}</td>
 	  <td class="text-mono color-green">${fmt(s.profit)}</td>
 	  <td class="td-muted">${dateStr(s.createdAt)}</td>
-	</tr>`).join('') : '<tr><td colspan="5"><div class="empty-state" style="padding:20px"><i class="ti ti-receipt"></i><p>هیچ فرۆشتنێک نیە</p></div></td></tr>';
+	</tr>`, { empty: '<tr><td colspan="5"><div class="empty-state" style="padding:20px"><i class="ti ti-receipt"></i><p>هیچ فرۆشتنێک نیە</p></div></td></tr>' });
 
   buildNotifications();
 }
@@ -1365,8 +1428,7 @@ function renderProducts() {
     return matchQ && matchCat && matchStock;
   });
   const body = document.getElementById('productBody');
-  if(!filtered.length) { body.innerHTML=`<tr><td colspan="10"><div class="empty-state"><i class="ti ti-package"></i><p>هیچ کاڵایەک نەدۆزرایەوە</p></div></td></tr>`; return; }
-  body.innerHTML = filtered.map((p,i)=>{
+  paintList(body, filtered, (p,i)=>{
     const profit = p.sellPrice - p.buyPrice;
     const profitPct = p.buyPrice ? Math.round((profit/p.buyPrice)*100) : 0;
     const low = p.qty<=5;
@@ -1390,7 +1452,7 @@ return `<tr>
         </div>
       </td>
     </tr>`;
-  }).join('');
+  }, { empty: '<tr><td colspan="10"><div class="empty-state"><i class="ti ti-package"></i><p>هیچ کاڵایەک نەدۆزرایەوە</p></div></td></tr>' });
 }
 
 
@@ -1680,44 +1742,46 @@ function onSaleCardClick(e, id) {
   if(!inCart) addToCart(id);
 }
 
-function renderQuickSaleGrid() {
-  populateQuickSaleCategories();
-  const products = DB.get('products').filter(p=>p.qty>0);
-  const grid = document.getElementById('quickSaleGrid');
-  grid.innerHTML = products.map(buildSaleCardHTML).join('') ||
-    '<div class="empty-state" style="grid-column:1/-1"><p>هیچ کاڵایەک نەدۆزرایەوە</p></div>';
-  applySaleFilters();
+function saleGridItems() {
+  const q = (document.getElementById('quickSaleSearch').value||'').trim().toLowerCase();
+  return DB.get('products').filter(p =>
+    (p.qty > 0 || saleCart.some(c => c.id === p.id)) &&
+    (!saleCatFilter || p.category === saleCatFilter) &&
+    (!q || [p.name, p.brand, p.model, p.barcode].some(x => String(x||'').toLowerCase().includes(q))));
 }
 
-function applySaleFilters() {
-  const q = (document.getElementById('quickSaleSearch').value||'').toLowerCase();
-  const cat = saleCatFilter;
-
-  const cards = document.querySelectorAll('#quickSaleGrid .sale-product-card');
-  let visibleCount = 0;
-  cards.forEach(card => {
-    const id = card.dataset.id;
-    const p = DB.get('products').find(x=>x.id===id);
-    if(!p) { card.style.display='none'; return; }
-    const matchQ = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || (p.model||'').toLowerCase().includes(q) || (p.barcode||'').includes(q);
-    const matchCat = !cat || p.category===cat;
-    const show = matchQ && matchCat;
-    card.style.display = show ? '' : 'none';
-    if(show) visibleCount++;
-  });
-  const grid = document.getElementById('quickSaleGrid');
-  let emptyMsg = grid.querySelector('.sale-empty-msg');
-  if(visibleCount === 0) {
-    if(!emptyMsg) {
-      emptyMsg = document.createElement('div');
-      emptyMsg.className = 'empty-state sale-empty-msg';
-      emptyMsg.style.gridColumn = '1/-1';
-      emptyMsg.innerHTML = '<p>هیچ کاڵایەک نەدۆزرایەوە</p>';
-      grid.appendChild(emptyMsg);
+// کارتە ماوەکان دووبارە بەکاردەهێنرێنەوە تا وێنەکانیان دووبارە بار نەبن
+function paintSaleGrid() {
+  const L = LISTS.quickSaleGrid, grid = L.el;
+  const old = new Map([...grid.children].filter(c => c.dataset.id).map(c => [c.dataset.id, c]));
+  const tpl = document.createElement('template');
+  grid.replaceChildren(...L.items.slice(0, L.n).map(p => {
+    const sig = [p.name, p.brand, p.model, p.category, p.sellPrice, p.imageUrl].join('|');
+    let card = old.get(p.id);
+    if(!card || card.dataset.sig !== sig) {
+      tpl.innerHTML = buildSaleCardHTML(p).trim();
+      card = tpl.content.firstChild;
+      card.dataset.sig = sig;
     }
-  } else if(emptyMsg) {
-    emptyMsg.remove();
-  }
+    return card;
+  }));
+  if(!L.items.length) grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><p>هیچ کاڵایەک نەدۆزرایەوە</p></div>';
+  L.items.slice(0, L.n).forEach(p => updateSaleCardUI(p.id));
+}
+
+function applySaleFilters(keep) {
+  const items = saleGridItems(), step = 24;
+  const n = Math.min(items.length, Math.max(step, keep ? LISTS.quickSaleGrid?.n || 0 : 0));
+  LISTS.quickSaleGrid = { el: document.getElementById('quickSaleGrid'), items, step, n, grow: paintSaleGrid };
+  paintSaleGrid();
+  paintMore('quickSaleGrid');
+}
+
+function setSaleTab(tab) {
+  document.querySelectorAll('#saleTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  document.getElementById('salePane').style.display = tab === 'sell' ? '' : 'none';
+  document.getElementById('saleHistoryPane').style.display = tab === 'history' ? '' : 'none';
+  scroller.scrollTop = 0;
 }
 
 // ══════════════════════════════════════════
@@ -1826,47 +1890,10 @@ function updateSaleCardUI(id) {
 }
 
 
-// نوێکردنەوەی گرید بەبێ دووبارە بارکردنی وێنە
-// تەنها کاتێک لیستی کاڵاکان (زیاد/کەم بوونی کاڵا) گۆڕاوە گرید بە تەواوی دروست دەکاتەوە
- function syncSaleGrid() {
+function syncSaleGrid() {
   populateQuickSaleCategories();
-  const products = DB.get('products').filter(p=>p.qty>0 || saleCart.find(c=>c.id===p.id));
-  const grid = document.getElementById('quickSaleGrid');
-  const existingCards = Array.from(grid.querySelectorAll('.sale-product-card'));
-  const existingIds = new Set(existingCards.map(c=>c.dataset.id));
-  const currentIds = new Set(products.map(p=>p.id));
-
-  // ١. لابردنی کارتی کاڵایانەی ئیتر نامێننەوە (بۆ نموونە بڕیان بووە ٠)
-  existingCards.forEach(card => {
-    if(!currentIds.has(card.dataset.id)) card.remove();
-  });
-
-  // ٢. زیادکردنی کارتی کاڵای نوێ (ئەوانەی پێشتر نەبوون لە گرید)
-  const toAdd = products.filter(p => !existingIds.has(p.id));
-  toAdd.forEach(p => {
-    grid.insertAdjacentHTML('beforeend', buildSaleCardHTML(p));
-  });
-
-  // ٣. نوێکردنەوەی بڕ و کۆنترۆڵەکانی کارتە ماوەکان (بەبێ دەستکاری وێنە)
-  products.forEach(p => {
-    if(existingIds.has(p.id)) updateSaleCardUI(p.id);
-  });
-
-  // ٤. پیشاندانی نووسینی "هیچ کاڵایەک نیە" ئەگەر گرید بەتاڵ بوو
-  const emptyMsg = grid.querySelector('.sale-empty-msg');
-  if(products.length === 0) {
-    if(!emptyMsg) {
-      grid.insertAdjacentHTML('beforeend', '<div class="empty-state sale-empty-msg" style="grid-column:1/-1"><p>هیچ کاڵایەک نەدۆزرایەوە</p></div>');
-    }
-  } else if(emptyMsg) {
-    emptyMsg.remove();
-  }
-
-  applySaleFilters();
+  applySaleFilters(true);
 }
-
-
-
 
 function updateSaleStickyBar() {
   const bar = document.getElementById('saleStickyBar');
@@ -1942,12 +1969,7 @@ function renderSalesTableOnly() {
   const body = document.getElementById('saleBody');
   const groups = groupSalesRows(shown);
 
-  if(!groups.length) {
-    body.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="ti ti-shopping-cart"></i><p>هیچ فرۆشتنێک نیە</p></div></td></tr>`;
-    return;
-  }
-
-  body.innerHTML = groups.map((g, gi) => {
+  paintList(body, groups, (g, gi) => {
     const items = g.items;
 const isMulti = items.length > 1;
 const isOpen = openSaleGroups.has(g.gid);
@@ -2005,7 +2027,7 @@ const detailRows = items.map(s => `
         </td>
       </tr>`).join('');
     return headerRow + detailRows;
-  }).join('');
+  }, { empty: '<tr><td colspan="8"><div class="empty-state"><i class="ti ti-shopping-cart"></i><p>هیچ فرۆشتنێک نیە</p></div></td></tr>' });
 }
 
 
@@ -2192,7 +2214,7 @@ function renderRepairs() {
   const sorted = [...filtered].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   const body = document.getElementById('repairBody');
 
-body.innerHTML = sorted.length ? sorted.map((r,i)=>`<tr>
+  paintList(body, sorted, (r,i)=>`<tr>
 <td data-label="وێنە">${r.imageUrl ? `<img src="${r.imageUrl}" loading="lazy" decoding="async" style="width:${SETTINGS.image_size||40}px;height:${SETTINGS.image_size||40}px;border-radius:8px;object-fit:cover;cursor:pointer" onclick="showFullscreenImage('${r.imageUrl}')">` : `<i class="ti ti-photo" style="color:var(--text3);font-size:20px"></i>`}</td>
   <td data-label="#" class="td-muted">${i+1}</td>
   <td data-label="کڕیار"><b>${r.customerName}</b></td>
@@ -2213,7 +2235,7 @@ body.innerHTML = sorted.length ? sorted.map((r,i)=>`<tr>
 </div>
 
   </td>
-</tr>`).join('') : `<tr><td colspan="9"><div class="empty-state"><i class="ti ti-tool"></i><p>هیچ چاکسازییەک نیە</p></div></td></tr>`;
+</tr>`, { empty: `<tr><td colspan="9"><div class="empty-state"><i class="ti ti-tool"></i><p>هیچ چاکسازییەک نیە</p></div></td></tr>` });
 }
 function openRepairModal(id) {
   editRepairId = id||null;
@@ -2371,7 +2393,7 @@ function renderDebts() {
   const filtered = debts.filter(d=>(!q||(d.customerName+d.phone).toLowerCase().includes(q))&&(!sf||d.status===sf));
   const sorted = [...filtered].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   const body = document.getElementById('debtBody');
-  body.innerHTML = sorted.length ? sorted.map((d,i)=>{
+  paintList(body, sorted, (d,i)=>{
 	const remaining = debtRemaining(d);
 	const overdueNow = isOverdue(d);
 return `<tr>
@@ -2391,7 +2413,7 @@ return `<tr>
     </div>
   </td>
 </tr>`;
-  }).join('') : `<tr><td colspan="9"><div class="empty-state"><i class="ti ti-credit-card"></i><p>هیچ قەرزێک نیە</p></div></td></tr>`;
+  }, { empty: `<tr><td colspan="9"><div class="empty-state"><i class="ti ti-credit-card"></i><p>هیچ قەرزێک نیە</p></div></td></tr>` });
 }
 
 function openDebtModal() {
@@ -2695,22 +2717,22 @@ function renderReports() {
   const saleMap = {};
   sales.forEach(s=>{ if(!saleMap[s.productName]) saleMap[s.productName]={total:0,profit:0,qty:0,count:0}; saleMap[s.productName].total+=s.total; saleMap[s.productName].profit+=s.profit||0; saleMap[s.productName].qty+=s.qty; saleMap[s.productName].count++; });
   const saleArr = Object.entries(saleMap).sort((a,b)=>b[1].total-a[1].total);
-  document.getElementById('rptSalesBody').innerHTML = saleArr.length ? saleArr.map(([name,d])=>`<tr>
+  paintList(document.getElementById('rptSalesBody'), saleArr, ([name,d])=>`<tr>
 	<td><b>${name}</b></td>
 	<td class="text-mono color-primary">${fmt(d.total)}</td>
 	<td class="text-mono color-green">${fmt(d.profit)}</td>
 	<td class="td-muted">${d.count} جار</td>
-  </tr>`).join('') : '<tr><td colspan="4"><div class="empty-state" style="padding:20px"><p>هیچ فرۆشتنێک نیە</p></div></td></tr>';
+  </tr>`, { step: 8, manual: true, empty: '<tr><td colspan="4"><div class="empty-state" style="padding:20px"><p>هیچ فرۆشتنێک نیە</p></div></td></tr>' });
 
   // Repair report table
   const sorted = [...repairs].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
-  document.getElementById('rptRepairBody').innerHTML = sorted.length ? sorted.map(r=>`<tr>
+  paintList(document.getElementById('rptRepairBody'), sorted, r=>`<tr>
 	<td><b>${r.customerName}</b></td>
 	<td>${r.device}</td>
 	<td class="text-mono color-primary">${fmt(r.cost)}</td>
 	<td>${repairStatusBadge(r.status)}</td>
 	<td class="td-muted">${dateStr(r.createdAt)}</td>
-  </tr>`).join('') : '<tr><td colspan="5"><div class="empty-state" style="padding:20px"><p>هیچ چاکسازییەک نیە</p></div></td></tr>';
+  </tr>`, { step: 8, manual: true, empty: '<tr><td colspan="5"><div class="empty-state" style="padding:20px"><p>هیچ چاکسازییەک نیە</p></div></td></tr>' });
 }
 
 // ══════════════════════════════════════════
@@ -3147,7 +3169,7 @@ function renderExpenses() {
   // Table
   const sorted = [...shown].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   const body = document.getElementById('expenseBody');
-  body.innerHTML = sorted.length ? sorted.map((e,i)=>`<tr>
+  paintList(body, sorted, (e,i)=>`<tr>
     <td data-label="#" class="td-muted">${i+1}</td>
     <td data-label="ناو"><b>${e.title}</b></td>
     <td data-label="کاتیگۆری">
@@ -3168,11 +3190,10 @@ function renderExpenses() {
         </button>
       </div>
     </td>
-  </tr>`).join('') : 
-  `<tr><td colspan="7"><div class="empty-state">
+  </tr>`, { empty: `<tr><td colspan="7"><div class="empty-state">
     <i class="ti ti-wallet"></i>
     <p>هیچ خەرجییەک نیە</p>
-  </div></td></tr>`;
+  </div></td></tr>` });
 }
 
 function openHelpModal() {
@@ -4181,19 +4202,13 @@ function renderBarcodePage() {
   });
 
   const body = document.getElementById('barcodeListBody');
-  if(!filtered.length) {
-    body.innerHTML = '<div class="empty-state"><i class="ti ti-barcode"></i><p>هیچ کاڵایەک نەدۆزرایەوە</p></div>';
-    updateBcSelectedCount();
-    return;
-  }
-
-  body.innerHTML = filtered.map(p => `
+  paintList(body, filtered, p => `
     <div class="barcode-list-item">
       <input type="checkbox" class="bc-check" data-id="${p.id}" 
         ${bcSelected.has(p.id) ? 'checked' : ''} 
         onchange="toggleBarcodeSelect('${p.id}', this.checked)"
         style="width:18px;height:18px;cursor:pointer;flex-shrink:0">
-      ${p.imageUrl ? `<img src="${p.imageUrl}">` : `<div style="width:40px;height:40px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-photo" style="color:var(--text3)"></i></div>`}
+      ${p.imageUrl ? `<img src="${p.imageUrl}" loading="lazy" decoding="async">` : `<div style="width:40px;height:40px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-photo" style="color:var(--text3)"></i></div>`}
       <div class="barcode-list-info">
         <div class="barcode-list-name">${p.name} <span class="td-muted" style="font-weight:400">${p.brand}</span></div>
         ${p.barcode 
@@ -4203,7 +4218,7 @@ function renderBarcodePage() {
       <button class="btn btn-ghost btn-sm" onclick="openGenBarcodeModal('${p.id}')">
         <i class="ti ${p.barcode ? 'ti-refresh' : 'ti-plus'}"></i> ${p.barcode ? 'گۆڕین' : 'دروستکردن'}
       </button>
-    </div>`).join('');
+    </div>`, { empty: '<div class="empty-state"><i class="ti ti-barcode"></i><p>هیچ کاڵایەک نەدۆزرایەوە</p></div>' });
 
   updateBcSelectedCount();
 }
@@ -4215,13 +4230,9 @@ function toggleBarcodeSelect(id, checked) {
 }
 
 function selectAllBarcodes(select) {
-  const checks = document.querySelectorAll('.bc-check');
-  checks.forEach(cb => {
-    const id = cb.dataset.id;
-    cb.checked = select;
-    if(select) bcSelected.add(id);
-    else bcSelected.delete(id);
-  });
+  // هەموو ئەنجامەکان، نەک تەنها ئەوانەی ئێستا لەسەر شاشەن
+  (LISTS.barcodeListBody?.items || []).forEach(p => select ? bcSelected.add(p.id) : bcSelected.delete(p.id));
+  document.querySelectorAll('.bc-check').forEach(cb => { cb.checked = select; });
   updateBcSelectedCount();
 }
 
@@ -4519,16 +4530,21 @@ async function finishStocktake() {
   }
 }
 
-// دوگمە بازنەییەکە لە کاتی خوێندنەوەدا (سکرۆڵ بۆ خوارەوە) دەشاردرێتەوە
-(function hideFabOnScroll() {
-  const main = document.querySelector('.main'), fab = document.getElementById('fabBtn');
-  if(!main || !fab) return;
-  let last = 0;
-  main.addEventListener('scroll', () => {
-    const y = main.scrollTop;
-    if(Math.abs(y - last) < 8) return;
-    fab.classList.toggle('fab-hidden', y > last && y > 40 && !fabOpen);
-    last = y;
+// دوگمە بازنەییەکە لە کاتی خوێندنەوەدا دەشاردرێتەوە، و دوای دوو شاشە دوگمەی «بۆ سەرەوە» دێت
+(function watchScroll() {
+  const fab = document.getElementById('fabBtn'), top = document.getElementById('toTop');
+  let last = 0, queued = false;
+  scroller.addEventListener('scroll', () => {
+    if(queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const y = scroller.scrollTop;
+      top.classList.toggle('show', y > scroller.clientHeight * 2);
+      if(Math.abs(y - last) < 8) return;
+      fab.classList.toggle('fab-hidden', y > last && y > 40 && !fabOpen);
+      last = y;
+    });
   }, { passive: true });
 })();
 init();
