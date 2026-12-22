@@ -59,7 +59,7 @@ function demoSeed() {
   const cheap = T.products.filter(p => p.buy_price < 100000), dear = T.products.filter(p => p.buy_price >= 100000);
   const minutesToday = new Date().getHours() * 60 + new Date().getMinutes();
   for(let d = 364; d >= 0; d--) {
-    const n = d === 0 ? 7 : int(1, 2 + Math.round((365 - d) / 110));
+    const n = d === 0 ? 7 : int(1, 2 + Math.round((365 - d) / 110)) + (d < new Date().getDate() ? 2 : 0);
     for(let j = 0; j < n; j++) {
       const g = id(), who = rnd() < 0.35 ? cust() : null, by = pick(staff);
       const at = d === 0 ? ago(0, int(1, Math.max(1, Math.min(600, minutesToday - 1)))) : ago(d, int(-200, 300));

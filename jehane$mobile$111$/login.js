@@ -107,6 +107,6 @@ draw();
 
 // ── سیستەمەکە لە پشتەوە ئامادە بکە تا دوای پینکۆد دەستبەجێ بکرێتەوە ──
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
-addEventListener('load', () => ['style.css?v=5', 'app.js?v=5', 'invoices.js?v=5', 'demo.js?v=5'].forEach(href => {
+addEventListener('load', () => ['style.css?v=5', 'app.js?v=5', 'invoices.js?v=5', 'demo.js?v=6'].forEach(href => {
   document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href }));
 }));
