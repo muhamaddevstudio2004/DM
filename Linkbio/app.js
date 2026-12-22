@@ -344,8 +344,8 @@ async function route(){
 addEventListener('hashchange',route);
 sb.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT')route()});
 
-/* TEMPORARY college demo: shown views = real x DEMO_X, starting at 1K+. Set DEMO=false to show real numbers. DB is never changed. */
-const DEMO=true,DEMO_X=25,DEMO_FIX={hama:37000};
+/* TEMPORARY college demo: shown views start at 1K+. The x25 per view is done in the database (increment_view). Set DEMO=false to show real numbers. */
+const DEMO=true,DEMO_X=1,DEMO_FIX={};
 const fmtViews=(n,u)=>{n=Number(n)||0;if(DEMO){n=Math.max(1000,n*DEMO_X,DEMO_FIX[String(u||'').toLowerCase()]||0)}if(n<1000)return String(n);
   const f=(v,k)=>{const t=Math.floor(v*10)/10;return(t%1?t.toFixed(1):t+'')+k+(t%1?'':'+')};
   return(n>=1e6?f(n/1e6,'M'):f(n/1e3,'K'))};
@@ -402,7 +402,7 @@ const DEV=(()=>{const K='lb_dev',ok=v=>/^[A-Za-z0-9-]{16,64}$/.test(v||'');let i
   addEventListener('error',e=>send(e.message,e.error&&e.error.stack));
   addEventListener('unhandledrejection',e=>{const r=e.reason;send(r&&r.message||r,r&&r.stack)})})();
 
-const VER='46';
+const VER='47';
 const BASE=/\/$|\.[a-z]+$/i.test(location.pathname)?location.pathname.replace(/[^/]*$/,''):location.pathname+'/';
 const need=n=>need.c[n]||(need.c[n]=new Promise((ok,no)=>{
   const l=document.createElement('link'),s=document.createElement('script');let k=0;
