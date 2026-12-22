@@ -1257,7 +1257,7 @@ document.getElementById('saveFooter').addEventListener('click', async ()=>{
 });
 
 
-async function compressImage(file, maxDim=900){
+async function compressImage(file, maxDim=800){
   const url = URL.createObjectURL(file);
   try{
     const img = new Image();
@@ -1281,7 +1281,7 @@ async function compressImage(file, maxDim=900){
 const ALLOWED_IMG_TYPES = ['image/jpeg','image/png','image/webp','image/gif'];
 const MAX_IMG_BYTES = 8 * 1024 * 1024; // 8MB پێش کۆمپرێس
 
-async function uploadImage(file, maxDim=900){
+async function uploadImage(file, maxDim=800){
   if(!file) return null;
   if(!ALLOWED_IMG_TYPES.includes(file.type)){
     toast('تەنها وێنەی JPG, PNG, WEBP یان GIF ڕێگەپێدراوە', false);
@@ -1337,9 +1337,11 @@ async function loadStorageInfo(){
 }
 
 // بچووککردنەوەی وێنە کۆنەکان: داگرتن، گۆڕین بۆ WebP، بارکردن و پاشەکەوتکردن
+// وێنەی بچووککراو ناوی _xxxxxxxxxxxx.webp/jpg ـی هەیە (١٢ پیتی هێکس)
+const isLight = u => /_[0-9a-f]{12}\.(webp|jpg)$/i.test(u);
 const heavyImages = () => [
-  ...MEALS.filter(m=>m.img && !/\.webp$/i.test(m.img)).map(m=>({kind:'meal', o:m, dim:900})),
-  ...CATS.filter(c=>c.img && !/\.webp$/i.test(c.img)).map(c=>({kind:'cat', o:c, dim:240}))
+  ...MEALS.filter(m=>m.img && !isLight(m.img)).map(m=>({kind:'meal', o:m, dim:800})),
+  ...CATS.filter(c=>c.img && !isLight(c.img)).map(c=>({kind:'cat', o:c, dim:240}))
 ];
 function updateOptCard(){
   const n = heavyImages().length;
@@ -1357,9 +1359,8 @@ document.getElementById('optBtn').addEventListener('click', async ()=>{
     try{
       const res = await fetch(o.img); if(!res.ok) throw new Error('HTTP '+res.status);
       const old = await res.blob(), blob = await compressImage(old, dim);
-      if(blob.type!=='image/webp') throw new Error('no webp');
-      const up = await adminCall('getUploadUrl', {ext:'webp'}); if(up.error) throw new Error(up.error);
-      const {error} = await sb.storage.from('images').uploadToSignedUrl(up.data.path, up.data.token, blob, {contentType:'image/webp', cacheControl:'31536000'});
+      const up = await adminCall('getUploadUrl', {ext: blob.type==='image/webp' ? 'webp' : 'jpg'}); if(up.error) throw new Error(up.error);
+      const {error} = await sb.storage.from('images').uploadToSignedUrl(up.data.path, up.data.token, blob, {contentType:blob.type, cacheControl:'31536000'});
       if(error) throw error;
       const pick = keys => Object.fromEntries(keys.map(k=>[k, o[k]]));
       const out = kind==='meal'
