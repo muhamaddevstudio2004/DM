@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mobile System — سیستەمی بەڕێوەبردنی دوکان</title>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=4.0.0"></script>
 <script>if(!SIGNED_IN) location.replace('login.html');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -18,7 +18,7 @@
 <script defer src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=4.0.0">
 </head>
 <body>
 
@@ -369,10 +369,10 @@
   placeholder="گەڕان بۆ زیادکردنی کاڵا بۆ فرۆشتن..." id="quickSaleSearch"
   oninput="applySaleFilters()" onkeydown="handleSaleSearchKeydown(event)">
   <button class="btn btn-ghost scan-mode-btn" id="scanModeBtn" onclick="toggleScanMode()">
-    <i class="ti ti-barcode"></i> دۆخی سکانەری USB/Bluetooth
+    <i class="ti ti-barcode"></i> سکانەری USB
   </button>
   <button class="btn btn-ghost" onclick="openBarcodeScanner('sale')">
-    <i class="ti ti-camera"></i> سکانکردن بە کامێرا
+    <i class="ti ti-camera"></i> سکان بە کامێرا
   </button>
 </div>
 <div class="sale-cat-pills" id="quickSaleCatPills"></div>
@@ -746,21 +746,21 @@
     <div class="card">
       <div class="card-body">
              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
-          <span class="td-muted">ڤێرژنی سیستەم</span><span class="fw-700">3.0.0</span>
+          <span class="td-muted">ڤێرژنی سیستەم</span><span class="fw-700" data-version=""></span>
         </div>
         <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
-          <span class="td-muted">بەرواری دوایین نوێکردنەوە</span><span class="fw-700">2026-08-09</span>
+          <span class="td-muted">بەرواری دوایین نوێکردنەوە</span><span class="fw-700" data-updated></span>
         </div>
         <div style="padding:14px 0 0">
           <div class="td-muted" style="margin-bottom:8px">تایبەتمەندیە نوێیەکان:</div>
           <ul style="font-size:12.5px;color:var(--text2);padding-right:18px;line-height:1.9">
-            <li>گروپکردنی فرۆشتن بە پسووڵە — چەندین کاڵا وەک یەک ڕیز پیشان دەدرێن</li>
-            <li>وەصڵی فەرمی A4 لەگەڵ خەزنکردنی ناوی کڕیار و ژمارە تەلەفۆن</li>
-            <li>گۆڕینی نرخی فرۆشتن لە A4 — قازانج و ڕاپۆرت خۆکارانە نوێ دەبنەوە</li>
-            <li>بەشی بارکۆد: دروستکردن، چاپکردن و ڕاستکردنەوەی کۆگا</li>
-            <li>بەشی کارمەندان و دەسەڵاتی وردی هەر بەشێک</li>
-            <li>ڕێکخستنی وەصڵ: ناوەڕۆک، QR کۆد و قەبارەی کاغەز</li>
-            <li>هەڵبژاردنی دراوی سیستەم (دینار/دۆلار)</li>
+            <li>پاراستنی تەواو: پینکۆد لە سێرڤەر دەپشکنرێت و هەر کارمەندێک تەنها دەسەڵاتی خۆی هەیە</li>
+            <li>پەڕەی چوونەژوورەوەی نوێ، و دیمۆ بە داتای نموونەیی</li>
+            <li>فرۆشتنی بێ ئینتەرنێت و چەند مۆبایل پێکەوە بێ تێکچوونی کۆگا</li>
+            <li>وەصڵ بەستراوە بە کۆگا، فرۆشتن و قەرز</li>
+            <li>یەک حیسابی قازانج لە هەموو پەڕەکان</li>
+            <li>باکئەپی تەواو و گەڕاندنەوەی</li>
+            <li>سکرۆڵی سووک و ڕووکاری گونجاو بۆ هەموو قەبارەی شاشەیەک</li>
           </ul>
         </div>
         </div>
@@ -2222,7 +2222,7 @@
     </div>
     <div class="modal-body">
       <input type="file" id="invGalleryFile" accept="image/*" style="display:none" onchange="invGalleryUpload(event)">
-      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:12px">
+      <div class="btn-pair" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
         <button class="btn btn-primary" type="button" style="justify-content:center" onclick="document.getElementById('invGalleryFile').click()"><i class="ti ti-upload"></i> ئەپلۆدکردنی وێنە (کامێرا / گەلەری)</button>
         <button class="btn btn-ghost" type="button" style="justify-content:center" onclick="invGalleryPick('')"><i class="ti ti-photo-off"></i> بێ وێنە</button>
       </div>
@@ -2318,15 +2318,15 @@
 
 <!-- IMAGE FULLSCREEN MODAL -->
 <div class="modal-overlay" id="imageFullscreenModal" onclick="closeModal('imageFullscreenModal')" style="background:rgba(0,0,0,0.9)">
-  <img id="fullscreenImg" src="" style="max-width:95%;max-height:95vh;border-radius:8px;object-fit:contain">
+  <img id="fullscreenImg" src="" style="max-width:95%;max-height:100%;border-radius:8px;object-fit:contain">
 </div>
 
 </div>
 
 
-<script defer src="demo.js?v=6"></script>
-<script defer src="app.js?v=5"></script>
+<script defer src="demo.js?v=4.0.0"></script>
+<script defer src="app.js?v=4.0.0"></script>
 
-<script defer src="invoices.js?v=5"></script>
+<script defer src="invoices.js?v=4.0.0"></script>
 </body>
 </html>

@@ -44,14 +44,13 @@
   --shadow-card: 0 4px 24px rgba(100,120,180,0.1);
 }
 *,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overscroll-behavior: none; }
-body { overflow: hidden; }
+html, body { position: fixed; inset: 0; width: 100%; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+*, *::before, *::after { touch-action: manipulation; overscroll-behavior: none; } /* دەبڵ تاب زووم ناکات */
 body {
   font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
   background: var(--bg);
   color: var(--text);
-  min-height: 100vh;
-  overflow-x: hidden;
+  line-height: 1.5;
   transition: background var(--transition), color var(--transition);
   -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none;
@@ -82,7 +81,7 @@ body::before {
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
 /* ── LAYOUT ── */
-.app { display: flex; height: 100vh; height: 100dvh; position: relative; z-index: 1; }
+.app { display: flex; position: fixed; inset: 0; z-index: 1; }
 /* ── MAIN ── */
 .main {
   margin-right: 0;
@@ -93,7 +92,7 @@ body::before {
   overflow-x: hidden;
   overflow-y: auto; /* تەنها ئێرە سکرۆڵ دەکات */
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   display: flex; flex-direction: column;
 }
 
@@ -309,7 +308,7 @@ body::before {
 /* ── CHARTS ── */
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -1494,8 +1493,6 @@ kbd {
 /* مۆداڵەکانی وەصڵ: سەر و خوارەوە جێگیرن، تەنها ناوەڕاست سکرۆڵ دەبێت */
 .modal.inv-modal {
   display: flex; flex-direction: column;
-  max-height: 92vh;
-  max-height: calc(100dvh - 40px);
   overflow: hidden;
 }
 .inv-modal .modal-header, .inv-modal .modal-footer { flex-shrink: 0; }
@@ -1503,8 +1500,7 @@ kbd {
   flex: 1 1 auto; min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  touch-action: pan-y pinch-zoom;
+  overscroll-behavior: none;
 }
 /* ── workspace: header save + Edit/Live tabs ── */
 .inv-head { gap: 10px; }
@@ -1550,31 +1546,6 @@ html.inv-modal-open, html.inv-modal-open body { overflow: hidden !important; ove
 .inv-gal-empty { font-size: 12.5px; color: var(--text3); padding: 14px; text-align: center; border: 1px dashed var(--card-border); border-radius: 10px; line-height: 1.7; }
 .inv-gal-status { display: none; align-items: center; gap: 8px; font-size: 12.5px; color: var(--primary); margin-bottom: 10px; }
 .inv-gal-status .loading-spinner { width: 18px; height: 18px; border-width: 2px; }
-/* مۆبایل (iPhone/Android): مۆداڵی وەصڵ وەک پەڕەیەکی ئاسایی دەکرێتەوە و خودی پەڕەکە سکرۆڵ دەبێت،
-   هەموو بەشەکانی تری سیستەم لە پشتەوە دەشاردرێنەوە (بلۆک دەبن) */
-html.inv-sheet-mode .main,
-html.inv-sheet-mode #fabBtn,
-html.inv-sheet-mode #fabMenu,
-html.inv-sheet-mode #saleStickyBar,
-html.inv-sheet-mode .offline-banner { display: none !important; }
-html.inv-sheet-mode .modal-overlay.open:not(.inv-sheet-active) { display: none !important; }
-html.inv-sheet-mode .modal-overlay.inv-sheet-active {
-  position: relative !important; inset: auto !important;
-  display: block !important; min-height: 100vh;
-  padding: 0 !important; overflow: visible !important;
-  background: var(--bg2) !important;
-  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-  opacity: 1 !important; pointer-events: all !important; transition: none !important;
-}
-html.inv-sheet-mode .modal-overlay.inv-sheet-active > .modal {
-  display: block !important; width: 100% !important; max-width: none !important;
-  min-height: 100vh; max-height: none !important; height: auto !important;
-  overflow: visible !important; transform: none !important;
-  margin: 0 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important;
-}
-html.inv-sheet-mode .inv-sheet-active .modal-body { overflow: visible !important; max-height: none !important; }
-html.inv-sheet-mode .inv-sheet-active .modal-header { position: sticky; top: 0; z-index: 30; background: var(--bg2); }
-html.inv-sheet-mode .inv-sheet-active .modal-footer { position: sticky; bottom: 0; z-index: 30; background: var(--bg2); }
 @media (max-width: 768px) {
   .inv-title-btns { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .page-title .inv-title-btns .btn { width: 100%; justify-content: center; padding: 12px 8px; font-size: 13px; }
@@ -1583,7 +1554,7 @@ html.inv-sheet-mode .inv-sheet-active .modal-footer { position: sticky; bottom: 
     background: var(--bg2); padding-top: calc(12px + env(safe-area-inset-top));
   }
   #invEditorModal, #invSettingsModal, #invPreviewModal, #invGalleryModal { padding: 0; align-items: stretch; }
-  .inv-modal { max-height: 100dvh; max-height: 100svh; height: 100dvh; height: 100svh; border-radius: 0; margin: 0; }
+  .modal.inv-modal { max-height: none; height: 100%; border-radius: 0; border: 0; margin: 0; }
   .inv-modal .modal-body { padding: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .inv-modal .modal-footer {
     display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 12px;
@@ -1612,7 +1583,7 @@ body:has(.offline-banner.show) .content { padding-top: 64px; }
 
 /* ══════════ سکرۆڵی سووک و پەڕەی کورت ══════════ */
 .header { flex-shrink: 0; }
-.notif-panel { max-height: 70vh; overflow-y: auto; overscroll-behavior: contain; }
+.notif-panel { max-height: 70vh; overflow-y: auto; overscroll-behavior: none; }
 .notif-panel:not(.open) { visibility: hidden; }
 .list-more { display: block; margin: 4px auto 12px; }
 .to-top { position: fixed; bottom: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--card-border); background: var(--bg2); color: var(--text); font-size: 20px; z-index: 490; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
@@ -1683,3 +1654,123 @@ body:has(#saleStickyBar[style*="flex"]) .to-top { bottom: 84px; }
 .demo-bar b { margin-inline-end: 6px; }
 .demo-bar button { flex-shrink: 0; border: 0; border-radius: 8px; padding: 7px 11px; background: rgba(255,255,255,0.2); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .demo-chip { flex-shrink: 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px; padding: 4px 8px; border-radius: 7px; background: var(--primary); color: #fff; }
+
+/* ══════════ ڤێرژن 4 — ڕێکخستن بۆ هەموو قەبارەی شاشەیەک ══════════ */
+.main, .notif-panel, .search-results, .inv-results, .product-search-list, .sale-cat-pills, .table-wrap, textarea { overscroll-behavior: none; }
+body:has(.modal-overlay.open) .main { overflow: hidden; } /* پەڕەی پشتەوە لەژێر مۆداڵدا ناجووڵێت */
+
+/* مۆداڵ: سەردێڕ و دوگمەکان هەمیشە دیارن، تەنها ناوەڕاست سکرۆڵ دەکات */
+.modal-overlay { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+.modal { display: flex; flex-direction: column; max-height: 100%; margin: 0; overflow: hidden; }
+.modal-header, .modal-footer { flex-shrink: 0; }
+.modal-header { gap: 10px; }
+.modal-header h3 { min-width: 0; overflow-wrap: anywhere; }
+.modal-close { flex-shrink: 0; width: 38px; height: 38px; }
+.modal-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
+.status-steps { overflow: visible; }
+.status-step { min-width: 0; }
+.form-group { min-width: 0; }
+.charts-grid > * { min-width: 0; }
+.chart-wrap { overflow: hidden; }
+.modal-footer .btn { white-space: normal; }
+.btn-pair .btn { flex: 1 1 auto; }
+.form-row > .form-group:has(input[type="file"]) { grid-column: 1 / -1; order: 1; }
+.form-group label { line-height: 1.4; }
+.form-control, .filter-input { width: 100%; min-width: 0; }
+.filters-bar .filter-input { width: auto; }
+input[type="date"], input[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-height: 42px; }
+.btn { line-height: 1.35; }
+.badge { line-height: 1.5; padding: 2px 9px; }
+.barcode-list-name, .cart-item-name, .spc-name { overflow-wrap: anywhere; }
+.toast { max-width: calc(100vw - 32px); }
+
+@media (hover: none) {
+  tbody tr:hover td { background: transparent; }
+  .btn-sm { min-height: 36px; }
+  .btn-icon { min-width: 36px; min-height: 36px; justify-content: center; }
+  .qty-btn, .spc-qty-btn { width: 34px; height: 34px; }
+  /* iPhone: خانەی لە 16px بچووکتر کاتی دەستلێدان زووم دەکات */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea, .form-control, .filter-input, .inv-item .form-control { font-size: 16px; }
+  textarea { font-size: 16px !important; }
+  body.font-small :is(input, select, textarea) { font-size: 18px; }
+}
+
+@media (max-width: 900px) {
+  .form-row { grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+}
+
+@media (max-width: 768px) {
+  .content { padding: 14px 14px 88px; }
+  body:has(#saleStickyBar[style*="flex"]) .content { padding-bottom: 150px; }
+  .app::after { content: ''; position: absolute; inset: auto 0 0; height: 14px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; z-index: 60; }
+  /* ژمارە تەواوی پانییەکە وەردەگرێت، ئایکۆن لە لای ناونیشانەکەیە */
+  .stat-value { padding-left: 0; }
+  .stat-value, .stat-value[style] { font-size: clamp(15px, 4.5vw, 18px) !important; letter-spacing: -0.3px; }
+  .stat-icon { top: auto; bottom: 9px; width: 24px; height: 24px; }
+  .stat-label, .stat-sub { padding-left: 26px; line-height: 1.45; }
+  .report-period-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; }
+  .period-tab { padding: 8px 2px; font-size: 11.5px; text-align: center; white-space: nowrap; }
+  .filters-bar:has(> :last-child:nth-child(2)) { grid-template-columns: 1.25fr 1fr; }
+  .filters-bar > :last-child:nth-child(2), .filters-bar:has(> :last-child:nth-child(2)) > input[type="text"] { grid-column: auto; }
+  .page-title h2 { font-size: 20px; line-height: 1.4; }
+  .page-title p { margin-top: 0; font-size: 12px; }
+
+  .modal-header { padding: 10px 14px; }
+  .modal-body { padding: 14px; }
+  .modal .form-row { gap: 10px; }
+  .modal .form-group { gap: 4px; }
+  .form-group label { font-size: 12px; }
+  .form-control { padding: 9px 12px; }
+  textarea.form-control { min-height: 64px !important; }
+  .modal-footer, .inv-modal .modal-footer { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 8px; padding: 10px 14px; }
+  .modal-footer .btn { min-height: 44px; padding: 8px 6px; font-size: 13px; }
+  #planContent { min-height: 180px !important; }
+
+  /* کارتی ڕیز: هەموو خانەکان لەسەر هەمان هێڵ */
+  .table-wrap tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px; align-items: start; }
+  .table-wrap tbody tr { margin: 0; gap: 7px 8px; padding: 10px 12px; align-items: start; }
+  .table-wrap tbody tr:has(> td[colspan]) { grid-column: 1 / -1; }
+  .table-wrap tbody td { line-height: 1.45; font-size: 12.5px; }
+  .table-wrap tbody td::before { line-height: 1.5; margin: 0; }
+  .table-wrap tbody td .badge { font-size: 11px; line-height: 1.45; padding: 1px 8px; vertical-align: top; }
+  .table-wrap tbody td .td-muted { line-height: 1.4; }
+  .table-wrap tbody td[data-label="کردار"] { padding-top: 7px; }
+  .table-wrap tbody td[data-label="وێنە"] img { width: 40px !important; height: 40px !important; display: block; }
+
+  .step-label { font-size: 10px; padding: 0 2px; }
+}
+
+@media (min-width: 600px) and (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  .apps-grid { grid-template-columns: repeat(4, 1fr); }
+  .sale-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .charts-grid { grid-template-columns: 1fr 1fr; }
+  .inv-grid-3, .inv-grid-4 { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 360px) and (max-width: 480px) {
+  .inv-grid-3, .inv-grid-4 { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .inv-grid-3 > :has(input[type="datetime-local"]), .inv-grid-3 > :first-child:has(+ [type="hidden"]) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 359px) {
+  .content { padding-inline: 10px; }
+  .header { padding: 0 8px; gap: 6px; }
+  .table-wrap tbody tr { padding: 9px 10px; gap: 6px; }
+  .table-wrap tbody td { font-size: 12px; }
+  .period-tab { font-size: 10px; }
+  .demo-chip { display: none; }
+}
+
+@media (min-width: 769px) and (max-width: 1400px) { tbody td, thead th { padding-inline: 11px; } }
+
+/* مۆبایل بە پانی */
+@media (max-height: 480px) {
+  .header { height: 50px; }
+  .modal-overlay { padding: 6px 12px; }
+  .modal-header { padding: 6px 14px; }
+  .modal-footer { padding: 6px 14px; }
+  .modal-footer .btn { min-height: 38px; }
+  .modal-footer.inv-tabs .inv-tab { min-height: 40px; }
+  .modal { max-width: 720px !important; }
+}

@@ -845,7 +845,7 @@ function renderPlans() {
   el.innerHTML = plans.map(p=>`
     <div class="card mb-16" style="${p.status==='done'?'opacity:0.6':''}">
       <div class="card-body">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
           <div style="display:flex;align-items:center;gap:10px">
             <span style="font-size:15px;font-weight:700;${p.status==='done'?'text-decoration:line-through;color:var(--text2)':''}">${p.title}</span>
             ${p.status==='done' ? '<span class="badge badge-green">تەواوبوو</span>' : '<span class="badge badge-blue">چالاک</span>'}
