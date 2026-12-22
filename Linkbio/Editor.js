@@ -26,6 +26,29 @@ function guessIcon(u){
     const M=[['instagram.com','instagram'],['tiktok.com','tiktok'],['wa.me','whatsapp'],['whatsapp.com','whatsapp'],['snapchat.com','snapchat'],['facebook.com','facebook'],['fb.com','facebook'],['youtube.com','youtube'],['youtu.be','youtube'],['x.com','x'],['twitter.com','x'],['t.me','telegram'],['telegram.me','telegram'],['github.com','github'],['linkedin.com','linkedin']];
     const f=M.find(([d])=>h===d||h.endsWith('.'+d));return f?f[1]:'website'}catch{return'link'}}
 
+/* Picking an icon also rewrites the link for that app: "instagram.com/me" + TikTok icon -> "tiktok.com/@me".
+   It always starts from what the owner typed, so switching icons back and forth never loses it. */
+const LINKBASE={instagram:'https://instagram.com/',tiktok:'https://tiktok.com/@',whatsapp:'https://wa.me/',snapchat:'https://snapchat.com/add/',facebook:'https://facebook.com/',youtube:'https://youtube.com/@',x:'https://x.com/',telegram:'https://t.me/',github:'https://github.com/',linkedin:'https://linkedin.com/in/'};
+function linkForIcon(k,src){
+  src=String(src||'').trim();
+  const isBase=Object.values(LINKBASE).some(b=>src.replace(/^https?:\/\/(www\.)?/i,'')===b.replace(/^https:\/\//,''));
+  let h='',kind='';
+  const x=smartUrl(src);
+  if(x){
+    if(/^mailto:/.test(x)){kind='email';h=x.slice(7)}
+    else if(/^tel:/.test(x)){kind='phone';h=x.slice(4)}
+    else if(!isBase){
+      const g=guessIcon(x);
+      if(LINKBASE[g]){try{h=new URL(x).pathname.split('/').filter(Boolean).filter(q=>!/^(add|in)$/i.test(q))[0]||'';h=decodeURIComponent(h).replace(/^@/,'')}catch{h=''}}
+    }
+  }else if(src&&!/[./:@\s]/.test(src.replace(/^@/,''))){h=src.replace(/^@/,'')}
+  if(k==='email')return kind==='email'?h:'';
+  if(k==='phone')return kind==='phone'?h:'';
+  if(LINKBASE[k]){
+    if(k==='whatsapp'){const d=kind==='phone'?h.replace(/\D/g,''):(/^\d+$/.test(h)?h:'');return LINKBASE[k]+d}
+    return LINKBASE[k]+(kind?'':h)}
+  return isBase?'':src}
+
 /* "Saving… / Saved" pill at the top. Returns true when the change reached the database. */
 async function save(p){
   const s=$('#lv-sv');if(s){clearTimeout(svT);s.className='lv-sv on';s.textContent='Saving'}
@@ -240,9 +263,13 @@ function linkSheet(l){
   const dsc=el('input');dsc.value=l.description||'';dsc.placeholder='A short line under the title';dsc.maxLength=90;dsc.autocomplete='off';
   let ic=l.icon||'link',icTouched=!isNew,tTouched=!isNew&&!!l.title;
   const mark=()=>ics.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===ic));
-  Object.keys(ICONS).forEach(k=>{const b=btn('lv-ico');b.dataset.k=k;b.setAttribute('aria-label',k);b.append(icon(k));b.onclick=()=>{ic=k;icTouched=true;mark()};ics.append(b)});
+  let src=u.value;
+  Object.keys(ICONS).forEach(k=>{const b=btn('lv-ico');b.dataset.k=k;b.setAttribute('aria-label',k);b.append(icon(k));b.onclick=()=>{ic=k;icTouched=true;mark();
+    u.value=linkForIcon(k,src);er.textContent='';
+    if(!tTouched&&NICE[k])t.value=NICE[k];
+    if(matchMedia('(hover:hover)').matches){u.focus();const n=u.value.length;try{u.setSelectionRange(n,n)}catch{}}};ics.append(b)});
   mark();
-  u.oninput=()=>{er.textContent='';const x=smartUrl(u.value);if(!x)return;const g=guessIcon(x);
+  u.oninput=()=>{er.textContent='';src=u.value;const x=smartUrl(u.value);if(!x)return;const g=guessIcon(x);
     if(!icTouched){ic=g;mark();const on=ics.querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
     if(!tTouched)t.value=NICE[g]||''};
   t.oninput=()=>{tTouched=!!t.value.trim();er.textContent=''};
