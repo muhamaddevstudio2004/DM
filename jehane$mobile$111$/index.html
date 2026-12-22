@@ -16,7 +16,7 @@
 <script defer src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -349,7 +349,7 @@
 		  <table>
 			<thead><tr>
 <th>وێنە</th><th>#</th><th>ناوی کاڵا</th><th>براند</th><th>کاتیگۆری</th>
-			  <th>نرخی کڕین</th><th>نرخی فرۆشتن</th><th>قازانج</th><th>بڕ</th><th>کردار</th>
+			  <th class="cost-col">نرخی کڕین</th><th>نرخی فرۆشتن</th><th class="cost-col">قازانج</th><th>بڕ</th><th>کردار</th>
 			</tr></thead>
 			<tbody id="productBody"></tbody>
 		  </table>
@@ -849,8 +849,9 @@
     <div class="card-body" style="text-align:center">
       <i class="ti ti-database-export color-primary" style="font-size:32px"></i>
       <div style="font-size:14px;font-weight:700;margin-top:10px">دابەزاندنی هەموو داتاکان</div>
-      <div style="font-size:12.5px;color:var(--text2);margin:8px 0 16px">هەموو کاڵا، فرۆشتن، چاکسازی، قەرز و پلانەکان بکەوێتە فایلێکی JSON</div>
-      <button class="btn btn-primary" onclick="exportDataJSON()"><i class="ti ti-download"></i> دابەزاندی داتا (JSON)</button>
+      <div style="font-size:12.5px;color:var(--text2);margin:8px 0 16px">هەموو کاڵا، فرۆشتن، وەصڵ، چاکسازی، قەرز، خەرجی و پلانەکان (وێنە و کارمەندانی تێدا نییە)</div>
+      <button class="btn btn-primary" onclick="exportDataJSON()"><i class="ti ti-download"></i> دابەزاندنی باکئەپ</button>
+      <label class="btn btn-ghost" style="margin-top:8px;cursor:pointer"><i class="ti ti-upload"></i> گەڕاندنەوەی باکئەپ<input type="file" accept=".json,application/json" style="display:none" onchange="importDataJSON(event)"></label>
     </div>
   </div>
   
@@ -2081,6 +2082,10 @@
             <input class="form-control" id="invDate" type="datetime-local" onchange="invFormChanged()">
           </div>
         </div>
+        <label id="invPostedRow" class="inv-posted">
+          <input type="checkbox" id="invPosted" onchange="invFormChanged()">
+          <span><b>لە کۆگا و فرۆشتن تۆمار بکە</b><small>کۆگا کەم دەبێتەوە، دەچێتە ڕاپۆرت، و ماوەی پارە دەبێتە قەرز. ئەگەر پێشتر لە بەشی فرۆشتن تۆمارت کردووە، لایبە.</small></span>
+        </label>
         <div class="inv-grid-3" style="margin-top:12px">
           <div class="form-group">
             <label>دراوی وەصڵ</label>
@@ -2320,8 +2325,8 @@
 </div>
 
 
-<script defer src="app.js?v=2"></script>
+<script defer src="app.js?v=3"></script>
 
-<script defer src="invoices.js?v=2"></script>
+<script defer src="invoices.js?v=3"></script>
 </body>
 </html>

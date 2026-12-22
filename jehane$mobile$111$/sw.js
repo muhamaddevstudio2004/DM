@@ -1,15 +1,6 @@
-const CACHE_NAME = 'mstore-mobile-v2';
-
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './style.css?v=2',
-  './app.js?v=2',
-  './invoices.js?v=2',
-  './icon_192.png',
-  './icon_512.png'
-];
+const CACHE_NAME = 'mstore-mobile-v3';
+const ASSETS = ['./', './index.html', './manifest.json', './style.css?v=3', './app.js?v=3', './invoices.js?v=3', './icon_192.png', './icon_512.png'];
+const LIBS = ['cdn.jsdelivr.net', 'unpkg.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -17,27 +8,33 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+  // تەنها کاشی ئەم ئەپە: پڕۆژەکانی تر لەسەر هەمان دۆمەینن
+  e.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(k => k.startsWith('mstore-mobile-') && k !== CACHE_NAME).map(k => caches.delete(k))
+  )).then(() => self.clients.claim()));
 });
 
+const save = (req, res) => {
+  if (res && (res.status === 200 || res.type === 'opaque')) {
+    const copy = res.clone();
+    caches.open(CACHE_NAME).then(c => c.put(req, copy));
+  }
+  return res;
+};
+
 self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  if (!e.request.url.startsWith(self.location.origin)) return; // Supabase و هەر داواکارییەکی دەرەکی نەکەوێتە کاش
-  e.respondWith(
-    caches.match(e.request).then(cached => {
-      const fetchPromise = fetch(e.request).then(res => {
-        if (res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
-  );
+  if (url.origin === self.location.origin) {
+    // کۆدی ئەپەکە: یەکەم جار ئینتەرنێت (هەمیشە نوێترین)، ئەگەر نەبوو کاش
+    e.respondWith(fetch(e.request).then(res => save(e.request, res)).catch(() =>
+      caches.match(e.request).then(c => c || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
+  } else if (LIBS.includes(url.hostname)) {
+    // کتێبخانەکان: کاش یەکەم جار، و لە پشتەوە نوێ دەکرێنەوە
+    e.respondWith(caches.match(e.request).then(c => {
+      const net = fetch(e.request).then(res => save(e.request, res));
+      if (c) { net.catch(() => {}); return c; }
+      return net;
+    }));
+  }
 });

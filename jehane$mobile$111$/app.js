@@ -1,5 +1,5 @@
 if('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js');
+  navigator.serviceWorker.register('./sw.js');
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -118,10 +118,9 @@ window.addEventListener('online', async () => {
   isOnline = true;
   setConnStatus('loading');
   toast('ئینتەرنێت گەڕایەوە — sync دەکرێت...', 'info');
-  await processSyncQueue();
   await loadAllData();
+  invRefresh(true);
   renderPage(getCurrentPage());
-  toast('داتاکان sync کران', 'success');
   updateInfoConnStatus();
   subscribeRealtime();
 });
@@ -150,7 +149,9 @@ function scheduleRealtimeRefresh() {
   realtimeDebounceTimer = setTimeout(async () => {
     if(!isOnline) return;
     await loadAllData();
-    renderPage(getCurrentPage());
+    invRefresh(true);
+    // فۆرمێکی کراوە یان نووسینێکی نیوەچڵ تێک مەدە
+    if(!document.querySelector('.modal-overlay.open')) renderPage(getCurrentPage());
     buildNotifications();
   }, 400);
 }
@@ -162,9 +163,11 @@ function subscribeRealtime() {
   document.addEventListener('visibilitychange', refreshIfVisible);
 }
 
+let serverRev = null;
 async function refreshIfVisible() {
   if(document.hidden || !isOnline || !currentUser) return;
-  if(await checkSession()) scheduleRealtimeRefresh();
+  const before = serverRev;
+  if(await checkSession() && (serverRev !== before || (await getSyncQueue()).length)) scheduleRealtimeRefresh();
 }
 
 // false when the server no longer accepts this login (expired, PIN changed, account disabled)
@@ -172,6 +175,8 @@ async function checkSession() {
   const { data, error } = await sb.rpc('app_me');
   if(error) return true; // network problem: keep the screen as it is
   if(!data) { await logoutUser(); return false; }
+  serverRev = data.rev;
+  delete data.rev;
   const changed = data.role !== currentUser.role ||
                   JSON.stringify(data.permissions) !== JSON.stringify(currentUser.permissions);
   currentUser = safeRows(data);
@@ -190,29 +195,56 @@ function getCurrentPage() {
 }
 
 // پرۆسەکردنی sync queue کاتێک ئۆنلاین دەبێتەوە
-async function processSyncQueue() {
+// هەڵەی پەیوەندی (نەک هەڵەیەک کە سێرڤەر گەڕاندبێتیەوە)
+function isNetError(err) {
+  return !navigator.onLine || (!err?.code && /fetch|load failed|network|offline/i.test(err?.message || ''));
+}
+
+let syncRunning = null;
+function processSyncQueue() {
+  syncRunning = syncRunning || runSyncQueue().finally(() => { syncRunning = null; });
+  return syncRunning;
+}
+
+async function runSyncQueue() {
   const queue = await getSyncQueue();
   if(!queue.length) return;
 
-  let successCount = 0;
-  for(const action of queue) {
+  let done = 0, short = [];
+  // فرۆشتنی ئۆفلاینی وەشانی پێشوو: ڕیزەکانی هەمان پسووڵە دەکرێنەوە بە یەک فرۆشتن
+  const legacy = {};
+  queue.filter(a => a.type === 'insert' && a.table === 'sales').forEach(a => {
+    const g = a.data.sale_group_id || a.data.id;
+    (legacy[g] = legacy[g] || { ids: [], rows: [] }).ids.push(a.id);
+    legacy[g].rows.push(a.data);
+  });
+  const isLegacyStock = a => a.type === 'update' && a.table === 'products' && Object.keys(a.data).join() === 'qty';
+  const jobs = queue.filter(a => !(a.type === 'insert' && a.table === 'sales')).map(a => ({ ...a, ids: [a.id] }));
+  Object.entries(legacy).forEach(([g, l]) => jobs.push({ type: 'rpc', fn: 'app_sell', ids: l.ids, args: { p_force: true, p: {
+    group_id: g, created_at: new Date(Math.floor(l.ids[0])).toISOString(), created_by: l.rows[0].created_by,
+    items: l.rows.map(r => ({ id: r.id, product_id: r.product_id, name: r.product_name, qty: r.qty, unit_price: r.unit_price })) } } }));
+
+  for(const job of jobs) {
     try {
-      let res;
-      if(action.type === 'insert') res = await sb.from(action.table).insert(action.data);
-      else if(action.type === 'update') res = await sb.from(action.table).update(action.data).eq('id', action.id);
-      else if(action.type === 'delete') res = await sb.from(action.table).delete().eq('id', action.id);
-      if(res && res.error) throw res.error;
-      await idbDelete('sync_queue', action.id);
-      successCount++;
-    } catch(err) {
-      console.error('Sync error:', err);
-    }
+      let res = {};
+      if(isLegacyStock(job)) { /* کۆگا ئێستا لەگەڵ فرۆشتنەکە لە سێرڤەر کەم دەبێتەوە */ }
+      else if(job.type === 'rpc') res = await sb.rpc(job.fn, job.args);
+      else if(job.type === 'insert') res = await sb.from(job.table).insert(job.data);
+      else if(job.type === 'update') res = await sb.from(job.table).update(job.data).eq('id', job.id);
+      else if(job.type === 'delete') res = await sb.from(job.table).delete().eq('id', job.id);
+      if(res.error && res.error.code !== '23505') throw res.error; // 23505: پێشتر گەیشتووە
+      short = short.concat(res.data?.short || []);
+      for(const id of job.ids) await idbDelete('sync_queue', id);
+      if(!isLegacyStock(job)) done++;
+    } catch(err) { console.error('Sync error:', err); }
   }
 
-  if(successCount > 0) {
-    toast(`${successCount} کردار sync کرا`, 'success');
-  }
+  if(done) toast(`${done} کرداری ئۆفلاین نێردرا`, 'success');
+  if(short.length) toast('⚠ لەم کاڵایانە زیاتر لە بڕی کۆگا فرۆشراوە: ' + short.map(escText).join('، '), 'error');
+  const left = (await getSyncQueue()).length;
+  if(left && navigator.onLine) toast(`${left} کردار هێشتا نەنێردراوە`, 'error');
 }
+function escText(s) { return safeRows(String(s)); }
 
 // ══════════════════════════════════════════════════════════════
 //  SUPABASE CONNECTION
@@ -255,20 +287,40 @@ function setConnStatus(state) {
 }
 
 // Map DB row (snake_case) <-> App object (camelCase)
-function productFromDb(r) { return { id: r.id, name: r.name, brand: r.brand, model: r.model, category: r.category, buyPrice: Number(r.buy_price), sellPrice: Number(r.sell_price), qty: r.qty, notes: r.notes, barcode: r.barcode || null, imageUrl: r.image_url || null, createdAt: r.created_at }; }
-function saleFromDb(r) { return { id: r.id, saleGroupId: r.sale_group_id || null, productId: r.product_id, productName: r.product_name, unitPrice: Number(r.unit_price), buyPrice: Number(r.buy_price||0), qty: r.qty, total: Number(r.total), profit: Number(r.profit), returned: r.returned||false, returnedAt: r.returned_at, customerName: r.customer_name||'', customerPhone: r.customer_phone||'', warranty: r.warranty||'', invoiceNotes: r.invoice_notes||'', createdAt: r.created_at, createdBy: r.created_by }; }
+function productFromDb(r) { return { id: r.id, name: r.name, brand: r.brand || '', model: r.model, category: r.category, buyPrice: Number(r.buy_price), sellPrice: Number(r.sell_price), qty: r.qty, notes: r.notes, barcode: r.barcode || null, imageUrl: r.image_url || null, createdAt: r.created_at }; }
+function saleFromDb(r) { return { id: r.id, saleGroupId: r.sale_group_id || null, productId: r.product_id, productName: r.product_name, productModel: r.product_model || '', invoiceId: r.invoice_id || null, unitPrice: Number(r.unit_price), buyPrice: Number(r.buy_price||0), qty: r.qty, total: Number(r.total), profit: Number(r.profit), returned: r.returned||false, returnedAt: r.returned_at, customerName: r.customer_name||'', customerPhone: r.customer_phone||'', warranty: r.warranty||'', invoiceNotes: r.invoice_notes||'', createdAt: r.created_at, createdBy: r.created_by }; }
 function debtFromDb(r) { return { id: r.id, customerName: r.customer_name, phone: r.phone, amount: Number(r.amount), paidAmount: Number(r.paid_amount), source: r.source, notes: r.notes, dueDate: r.due_date, status: r.status, createdAt: r.created_at, createdBy: r.created_by }; }
-function repairFromDb(r) { return { id: r.id, customerName: r.customer_name, phone: r.phone, device: r.device, deviceType: r.device_type, problem: r.problem, cost: Number(r.cost), status: r.status, notes: r.notes, imageUrl: r.image_url || null, createdAt: r.created_at, createdBy: r.created_by }; }
+function repairFromDb(r) { return { id: r.id, customerName: r.customer_name, phone: r.phone, device: r.device, deviceType: r.device_type, problem: r.problem, cost: Number(r.cost), status: r.status, notes: r.notes, imageUrl: r.image_url || null, completedAt: r.completed_at || null, createdAt: r.created_at, createdBy: r.created_by }; }
+
+const PAGE_ROWS = 1000;
+async function fetchAll(build) {
+  const rows = [];
+  for(;;) {
+    const { data, error } = await build().range(rows.length, rows.length + PAGE_ROWS - 1);
+    if(error) return { data: null, error };
+    rows.push(...data);
+    if(data.length < PAGE_ROWS) return { data: rows, error: null };
+  }
+}
+const newest = q => q.order('created_at', { ascending: false }).order('id');
+const LOADERS = {
+  products: () => fetchAll(() => newest(sb.rpc('app_products'))),
+  sales: () => fetchAll(() => newest(sb.rpc('app_sales'))),
+  repairs: () => fetchAll(() => newest(sb.from('repairs').select('*'))),
+  debts: () => fetchAll(() => newest(sb.from('debts').select('*'))),
+  plans: () => fetchAll(() => newest(sb.from('plans').select('*'))),
+  expenses: () => fetchAll(() => newest(sb.from('expenses').select('*')))
+};
 
 async function reloadTable(table) {
   try {
     let query;
     switch(table) {
-      case 'products': query = sb.from('products').select('*').order('created_at',{ascending:false}); break;
-      case 'repairs': query = sb.from('repairs').select('*').order('created_at',{ascending:false}); break;
-      case 'debts': query = sb.from('debts').select('*').order('created_at',{ascending:false}); break;
-      case 'plans': query = sb.from('plans').select('*').order('created_at',{ascending:false}); break;
-      case 'expenses': query = sb.from('expenses').select('*').order('created_at',{ascending:false}); break;
+      case 'products': query = LOADERS.products(); break;
+      case 'repairs': query = LOADERS.repairs(); break;
+      case 'debts': query = LOADERS.debts(); break;
+      case 'plans': query = LOADERS.plans(); break;
+      case 'expenses': query = LOADERS.expenses(); break;
       case 'categories': query = sb.from('categories').select('*').order('name',{ascending:true}); break;
       case 'users': query = sb.from('users').select(USER_COLS).order('created_at',{ascending:false}); break;
       case 'settings': query = sb.from('settings').select('*').eq('id',1).single(); break;
@@ -326,16 +378,17 @@ async function loadAllData() {
     }
   }
 
+  if(!currentUser) { setConnStatus('online'); return true; } // پێش چوونەژوورەوە هیچ داتایەک نییە
+
+  // کرداری ئۆفلاین یەکەم جار دەنێردرێت، پاشان داتای نوێ دەخوێنرێتەوە
+  await processSyncQueue();
+
   // ئۆنلاینە — لە Supabase بخوێنەرەوە
   try {
 const [pRes, sRes, rRes, dRes, plRes, stRes, exRes, catRes, usrRes] = await Promise.all([
-  sb.from('products').select('*').order('created_at', { ascending: false }),
-  sb.from('sales').select('*').order('created_at', { ascending: false }),
-  sb.from('repairs').select('*').order('created_at', { ascending: false }),
-  sb.from('debts').select('*').order('created_at', { ascending: false }),
-  sb.from('plans').select('*').order('created_at', { ascending: false }),
+  LOADERS.products(), LOADERS.sales(), LOADERS.repairs(), LOADERS.debts(), LOADERS.plans(),
   sb.from('settings').select('*').eq('id',1).single(),
-  sb.from('expenses').select('*').order('created_at', { ascending: false }),
+  LOADERS.expenses(),
     sb.from('categories').select('*').order('name', { ascending: true }),
   sb.from('users').select(USER_COLS).order('created_at', { ascending: false })
 ]);
@@ -520,7 +573,7 @@ function buildNotifications() {
 	icon:'ti-tool', bg:'var(--info-light)', color:'var(--info)',
 	text:`<b>${r.customerName}</b> — ${r.device} — ${repairStatusLabel(r.status)}`, time:'چاکسازی'
   }));
-  debts.filter(d=>d.status==='pending'&&d.dueDate&&new Date(d.dueDate)<new Date()).forEach(d=>notifs.push({
+  debts.filter(isOverdue).forEach(d=>notifs.push({
 	icon:'ti-credit-card', bg:'var(--danger-light)', color:'var(--danger)',
 	text:`<b>${d.customerName}</b> — قەرزی تێپەڕیوو (${fmt(debtRemaining(d))})`, time:'قەرز'
   }));
@@ -566,8 +619,8 @@ function globalSearchFn(q) {
   const box = document.getElementById('searchResults');
 if(!q.trim()) {
   const products = DB.get('products').slice(0,3);
-  const repairs = DB.get('repairs').filter(r=>!['completed','delivered'].includes(r.status)).slice(0,2);
-  const debts = DB.get('debts').filter(d=>d.status==='pending').slice(0,2);
+  const repairs = DB.get('repairs').filter(r=>can('repairs','view') && !['completed','delivered'].includes(r.status)).slice(0,2);
+  const debts = DB.get('debts').filter(d=>can('debts','view') && d.status==='pending').slice(0,2);
   let html = '';
 products.forEach(p=>html+=`<div class="search-result-item" onclick="navigate(null,'inventory')"><span class="search-result-tag tag-product">کاڵا</span>${p.name} — ${p.brand}${p.model?' ('+p.model+')':''} <span class="td-muted" style="margin-right:auto">${fmt(p.sellPrice)}</span></div>`);
   repairs.forEach(r=>html+=`<div class="search-result-item" onclick="navigate(null,'repairs')"><span class="search-result-tag tag-repair">چاکسازی</span>${r.customerName} — ${r.device} <span class="td-muted" style="margin-right:auto">${repairStatusLabel(r.status)}</span></div>`);
@@ -577,15 +630,13 @@ products.forEach(p=>html+=`<div class="search-result-item" onclick="navigate(nul
   return;
 }
 
-const products = DB.get('products').filter(p=>
-  p.name.toLowerCase().includes(q)||
-  p.brand.toLowerCase().includes(q)||
-  (p.model&&p.model.toLowerCase().includes(q))
-);
+q = q.trim().toLowerCase();
+const has = (...v) => v.some(x => String(x||'').toLowerCase().includes(q));
+const products = DB.get('products').filter(p=>has(p.name,p.brand,p.model,p.barcode));
 
-  const repairs = DB.get('repairs').filter(r=>r.customerName.includes(q)||r.device.includes(q));
-  const sales = DB.get('sales').filter(s=>s.productName.includes(q));
-  const debts = DB.get('debts').filter(d=>d.customerName.includes(q)||d.phone.includes(q));
+  const repairs = DB.get('repairs').filter(r=>can('repairs','view') && has(r.customerName,r.device,r.phone));
+  const sales = DB.get('sales').filter(s=>can('sales','view') && has(s.productName,s.customerName,s.customerPhone));
+  const debts = DB.get('debts').filter(d=>can('debts','view') && has(d.customerName,d.phone));
   let html = '';
 products.slice(0,4).forEach(p=>html+=`<div class="search-result-item" onclick="navigate(null,'inventory')"><span class="search-result-tag tag-product">کاڵا</span>${p.name} — ${p.brand}${p.model?' ('+p.model+')':''}</div>`);
   repairs.slice(0,3).forEach(r=>html+=`<div class="search-result-item" onclick="navigate(null,'repairs')"><span class="search-result-tag tag-repair">چاکسازی</span>${r.customerName} — ${r.device}</div>`);
@@ -615,9 +666,40 @@ function repairStatusBadge(s) {
   const map = { received:'badge-blue', under_repair:'badge-yellow', waiting_parts:'badge-red', completed:'badge-green', delivered:'badge-gray' };
   return `<span class="badge ${map[s]||'badge-gray'}">${repairStatusLabel(s)}</span>`;
 }
-function dateStr(iso) {
-  const d = new Date(iso);
-  return d.toLocaleDateString('ku',{year:'numeric',month:'short',day:'numeric'});
+const KU_DAYS = ['یەکشەممە','دووشەممە','سێشەممە','چوارشەممە','پێنجشەممە','هەینی','شەممە'];
+const KU_MONTHS = ['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم'];
+function kuDate(v, style) {
+  const d = new Date(v);
+  if(isNaN(d)) return '';
+  if(style === 'weekday') return KU_DAYS[d.getDay()];
+  if(style === 'numeric') return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+  const day = `${d.getDate()}ی ${KU_MONTHS[d.getMonth()]}`;
+  return style === 'day' ? day : style === 'long' ? `${KU_DAYS[d.getDay()]}، ${day}ی ${d.getFullYear()}` : `${day} ${d.getFullYear()}`;
+}
+function dateStr(iso) { return kuDate(iso); }
+
+// قەرز تەنها دوای تەواوبوونی ڕۆژی مۆڵەتەکە بە تێپەڕیوو دادەنرێت
+function isOverdue(d) {
+  if(d.status !== 'pending' || !d.dueDate) return false;
+  const n = new Date(), p = x => String(x).padStart(2,'0');
+  return d.dueDate.slice(0,10) < `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`;
+}
+
+// تەنها کەسێک کە ڕاپۆرت یان داشبۆرد دەبینێت، نرخی کڕین و قازانج دەبینێت
+function canCost() { return can('reports','view') || can('dashboard','view'); }
+
+const isRepairDone = r => r.status === 'completed' || r.status === 'delivered';
+
+// یەک یاسای حیساب بۆ هەموو پەڕەکان: چاکسازی تەنها کاتێک تەواو دەبێت دەبێتە داهات
+function calcFinance(period) {
+  const sum = (a, f) => a.reduce((t, x) => t + (Number(f(x)) || 0), 0);
+  const sales = (CACHE.sales||[]).filter(s => !s.returned && isInPeriod(s.createdAt, period));
+  const repairs = (CACHE.repairs||[]).filter(r => isRepairDone(r) && isInPeriod(r.completedAt || r.createdAt, period));
+  const expenses = (CACHE.expenses||[]).filter(e => isInPeriod(e.createdAt, period));
+  const saleTotal = sum(sales, s => s.total), saleProfit = sum(sales, s => s.profit);
+  const repairTotal = sum(repairs, r => r.cost), expenseTotal = sum(expenses, e => e.amount);
+  return { sales, repairs, expenses, saleTotal, saleProfit, repairTotal, expenseTotal,
+           revenue: saleTotal + repairTotal, net: saleProfit + repairTotal - expenseTotal };
 }
 function isInPeriod(iso, period) {
   const d = new Date(iso), now = new Date();
@@ -885,14 +967,11 @@ async function editCategory(id, oldName) {
   if(exists) { toast('ئەم ناوە پێشتر تۆمارکراوە','error'); return; }
 
   try {
-    const { error: catErr } = await sb.from('categories').update({ name: trimmedName }).eq('id', id);
+    const { error: catErr } = await sb.rpc('app_rename_category', { p_id: id, p_name: trimmedName });
     if(catErr) {
       if(catErr.code === '23505') { toast('ئەم ناوە پێشتر تۆمارکراوە','error'); return; }
       throw catErr;
     }
-    // نوێکردنەوەی ناوی کاتیگۆری لە هەموو کاڵاکانی پەیوەست
-    const { error: prodErr } = await sb.from('products').update({ category: trimmedName }).eq('category', oldName);
-    if(prodErr) throw prodErr;
     toast('کاتیگۆری نوێ کرایەوە','success');
     await loadAllData();
     renderCategoryList(); renderInventory();
@@ -975,17 +1054,32 @@ document.documentElement.style.setProperty('--bg', SETTINGS.bg_color || '#080d1a
   document.body.classList.add('bg-' + (SETTINGS.bg_pattern || 'default'));
 }
 
-function exportDataJSON() {
-  const data = {
-    products: CACHE.products, sales: CACHE.sales, repairs: CACHE.repairs,
-    debts: CACHE.debts, plans: CACHE.plans, exportedAt: new Date().toISOString()
-  };
-  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+async function exportDataJSON() {
+  const { data, error } = await sb.rpc('app_backup');
+  if(error) { toast('کێشە لە دابەزاندن: ' + (isNetError(error) ? 'ئینتەرنێت نییە' : error.message),'error'); return; }
+  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = `mobile-store-backup-${Date.now()}.json`;
-  a.click(); URL.revokeObjectURL(url);
+  a.href = url; a.download = `jehane-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('داتا دابگیرا','success');
+}
+
+async function importDataJSON(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if(!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch(e) {}
+  if(data?.format !== 'jehane-backup') { toast('ئەم فایلە باکئەپی ئەم سیستەمە نییە، یان وەشانی کۆنە','error'); return; }
+  if(!confirm(`باکئەپی ${kuDate(data.exported_at)} بگەڕێتەوە؟\n\nتەنها ئەو شتانە زیاد دەکرێنەوە کە ئێستا نەماون. هیچ داتایەکی ئێستات ناگۆڕدرێت و ناسڕدرێتەوە.`)) return;
+  const { data: n, error } = await sb.rpc('app_restore', { p: data });
+  if(error) { toast('کێشە لە گەڕاندنەوە: ' + error.message,'error'); return; }
+  await loadAllData();
+  invRefresh(true);
+  renderSettings();
+  const total = Object.values(n).reduce((a,x)=>a+x,0);
+  toast(total ? `${total} تۆمار گەڕێندرانەوە` : 'هیچ شتێک کەم نەبوو', 'success');
 }
 
 function renderDataUsage() {
@@ -1043,7 +1137,7 @@ const estKB = (estBytes / 1024).toFixed(1).toLocaleString('en');
 let chartInstances = {};
 function destroyChart(id) { if(chartInstances[id]){ chartInstances[id].destroy(); delete chartInstances[id]; } }
 function renderAppsHome() {
-  document.getElementById('appsGreetDate').textContent = new Date().toLocaleDateString('ku',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('appsGreetDate').textContent = kuDate(new Date(),'long');
   document.getElementById('appsGreetName').textContent = 'بەخێربێیت' + (currentUser ? ' ' + currentUser.name : '');
 
   const products = DB.get('products');
@@ -1061,7 +1155,7 @@ function renderAppsHome() {
   document.getElementById('appBadge-plans').textContent = fmtN(plans.filter(p=>p.status!=='done').length);
 }
 function renderDashboard() {
-  document.getElementById('dashDate').textContent = new Date().toLocaleDateString('ku',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('dashDate').textContent = kuDate(new Date(),'long');
   const products = DB.get('products');
   const sales = DB.get('sales');
   const repairs = DB.get('repairs');
@@ -1102,10 +1196,9 @@ function trendBadge(pct) {
 }
 
   // ✅ ئەمانە بردرانە ئێرە — پێش innerHTML
-  const monthExpenses = (CACHE.expenses||[])
-    .filter(e=>isInPeriod(e.createdAt,'month'))
-    .reduce((a,e)=>a+e.amount,0);
-  const netProfit = monthProfit - monthExpenses;
+  const fin = calcFinance('month');
+  const monthExpenses = fin.expenseTotal;
+  const netProfit = fin.net;
 
   document.getElementById('dashStats').innerHTML = `
 	<div class="stat-card purple">
@@ -1147,7 +1240,7 @@ function trendBadge(pct) {
 	  <div class="stat-icon"><i class="ti ti-trending-${netProfit>=0?'up':'down'}"></i></div>
 	  <div class="stat-value text-mono" style="font-size:20px">${fmtN(netProfit)}</div>
 	  <div class="stat-label">قازانجی ڕاستەقینە</div>
-	  <div class="stat-sub">قازانج - خەرجی</div>
+	  <div class="stat-sub">ئەم مانگە: فرۆشتن + چاکسازی − خەرجی</div>
 	</div>
   
 	<div class="stat-card red">
@@ -1163,7 +1256,7 @@ function trendBadge(pct) {
   destroyChart('chartDaily');
   const days7 = Array.from({length:7},(_,i)=>{
 	const d=new Date(); d.setDate(d.getDate()-6+i);
-	return { label: d.toLocaleDateString('ku',{weekday:'short'}), date: d.toDateString() };
+	return { label: kuDate(d,'weekday'), date: d.toDateString() };
   });
   const dailyData = days7.map(d=>activeSales.filter(s=>new Date(s.createdAt).toDateString()===d.date).reduce((a,s)=>a+s.total,0));
   chartInstances['chartDaily'] = new Chart(document.getElementById('chartDaily'), {
@@ -1177,7 +1270,7 @@ function trendBadge(pct) {
 
   // Monthly chart
   destroyChart('chartMonthly');
-  const months = ['کان١','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەمموز','ئاب','ئەیلوول','تشرینی١','تشرینی٢','کانونی١'];
+  const months = KU_MONTHS;
   const monthlyData = Array.from({length:12},(_,i)=>activeSales.filter(s=>new Date(s.createdAt).getMonth()===i&&new Date(s.createdAt).getFullYear()===new Date().getFullYear()).reduce((a,s)=>a+s.total,0));
   chartInstances['chartMonthly'] = new Chart(document.getElementById('chartMonthly'), {
 	type:'bar',
@@ -1245,11 +1338,12 @@ function renderInventory() {
   const totalVal = products.reduce((a,p)=>a+p.sellPrice*p.qty,0);
   const totalCost = products.reduce((a,p)=>a+p.buyPrice*p.qty,0);
   const lowP = products.filter(p=>p.qty<=5);
+  document.querySelectorAll('.cost-col').forEach(th=>th.style.display = canCost() ? '' : 'none');
   document.getElementById('invStats').innerHTML = `
 	<div class="stat-card purple"><div class="stat-icon"><i class="ti ti-package"></i></div><div class="stat-value text-mono">${products.length}</div><div class="stat-label">کۆی کاڵاکان</div></div>
 	<div class="stat-card blue"><div class="stat-icon"><i class="ti ti-stack-2"></i></div><div class="stat-value text-mono">${fmtN(products.reduce((a,p)=>a+p.qty,0))}</div><div class="stat-label">کۆی حەدەد</div></div>
 	<div class="stat-card green"><div class="stat-icon"><i class="ti ti-coin"></i></div><div class="stat-value text-mono" style="font-size:18px">${fmtN(totalVal)}</div><div class="stat-label">نرخی فرۆشتنی گشتی</div></div>
-	<div class="stat-card yellow"><div class="stat-icon"><i class="ti ti-trending-up"></i></div><div class="stat-value text-mono" style="font-size:18px">${fmtN(totalVal-totalCost)}</div><div class="stat-label">قازانجی ئەگەری</div></div>
+	${canCost() ? `<div class="stat-card yellow"><div class="stat-icon"><i class="ti ti-trending-up"></i></div><div class="stat-value text-mono" style="font-size:18px">${fmtN(totalVal-totalCost)}</div><div class="stat-label">قازانجی ئەگەری</div></div>` : ''}
 	<div class="stat-card red"><div class="stat-icon"><i class="ti ti-alert-triangle"></i></div><div class="stat-value text-mono">${lowP.length}</div><div class="stat-label">کاڵای کەمماو</div></div>`;
 
   // Category options
@@ -1265,7 +1359,7 @@ function renderProducts() {
   const cat = document.getElementById('catFilter').value;
   const stock = document.getElementById('stockFilter').value;
   const filtered = products.filter(p=>{
-    const matchQ = !q || p.name.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q)||p.category.toLowerCase().includes(q);
+    const matchQ = !q || p.name.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)||(p.model||'').toLowerCase().includes(q)||(p.barcode||'').includes(q);
     const matchCat = !cat || p.category===cat;
     const matchStock = !stock || (stock==='low'?p.qty<=5:p.qty>5);
     return matchQ && matchCat && matchStock;
@@ -1284,9 +1378,9 @@ return `<tr>
       <div class="td-muted" style="font-size:11.5px">${p.model||''}</div></td>
       <td data-label="براند" class="td-muted">${p.brand}</td>
       <td data-label="کاتیگۆری"><span class="badge badge-purple">${p.category}</span></td>
-      <td data-label="نرخی کڕین" class="text-mono td-muted">${fmt(p.buyPrice)}</td>
+      ${canCost() ? `<td data-label="نرخی کڕین" class="text-mono td-muted">${fmt(p.buyPrice)}</td>` : ''}
       <td data-label="نرخی فرۆشتن" class="text-mono fw-700">${fmt(p.sellPrice)}</td>
-      <td data-label="قازانج" class="text-mono color-green">${fmt(profit)} <span class="td-muted">(${profitPct}%)</span></td>
+      ${canCost() ? `<td data-label="قازانج" class="text-mono ${profit<0?'color-red':'color-green'}">${fmt(profit)} <span class="td-muted">(${profitPct}%)</span></td>` : ''}
       <td data-label="بڕ"><span class="badge ${low?'badge-red':'badge-green'}">${p.qty}</span></td>
       <td data-label="کردار">
         <div style="display:flex;gap:6px">
@@ -1300,11 +1394,13 @@ return `<tr>
 }
 
 
+let openedProductQty = null;
 function openProductModal(id) {
   selectedImageFile.product = null;
   window._removedExistingImage_product = false;
 
   editProductId = id||null;
+  document.getElementById('pBuyPrice').placeholder = id && !canCost() ? 'نەگۆڕدراو' : '0';
   document.getElementById('productModalTitle').textContent = id ? 'دەستکاریکردنی کاڵا' : 'کاڵای نوێ زیاد بکە';
 
   // ✅ یەکەم جار کاتیگۆریەکان پڕبکەرەوە
@@ -1319,9 +1415,10 @@ function openProductModal(id) {
       document.getElementById('pBrand').value=p.brand;
       document.getElementById('pModel').value=p.model||'';
       document.getElementById('pCategory').value=p.category;
-      document.getElementById('pBuyPrice').value=p.buyPrice;
+      document.getElementById('pBuyPrice').value=canCost()?p.buyPrice:'';
       document.getElementById('pSellPrice').value=p.sellPrice;
       document.getElementById('pQty').value=p.qty;
+      openedProductQty = p.qty;
       document.getElementById('pNotes').value=p.notes||'';
       document.getElementById('pBarcode').value=p.barcode||'';
     }
@@ -1372,11 +1469,20 @@ async function saveProduct() {
   const name=document.getElementById('pName').value.trim();
   const brand=document.getElementById('pBrand').value.trim();
   const cat=document.getElementById('pCategory').value;
-  const buy=parseFloat(document.getElementById('pBuyPrice').value)||0;
+  const buyRaw=document.getElementById('pBuyPrice').value.trim();
+  const buyHidden=!canCost() && editProductId && !buyRaw; // نرخی کڕین نابینێت، بۆیە دەستکاری ناکرێت
+  const buy=parseFloat(buyRaw)||0;
   const sell=parseFloat(document.getElementById('pSellPrice').value)||0;
   const qty=parseInt(document.getElementById('pQty').value)||0;
   const barcode=document.getElementById('pBarcode').value.trim()||null;
   if(!name||!cat||!sell) { toast('تکایە خانەی پێویستەکان پڕبکەرەوە','error'); return; }
+  if(buy<0||sell<0||qty<0) { toast('نرخ و بڕ نابێت لە سفر کەمتر بن','error'); return; }
+  if(barcode) {
+    const other = CACHE.products.find(p=>p.barcode===barcode && p.id!==editProductId);
+    if(other) { toast('ئەم بارکۆدە هی کاڵایەکی ترە: ' + other.name,'error'); return; }
+  }
+  if(!buyHidden && buy>sell && !confirm(`نرخی فرۆشتن (${fmt(sell)}) لە نرخی کڕین (${fmt(buy)}) کەمترە و زیان دەکەیت. هەر پاشەکەوت بکرێت؟`)) return;
+  const before = editProductId ? CACHE.products.find(p=>p.id===editProductId) : null;
   let image_url = editProductId ? (DB.get('products').find(x=>x.id===editProductId)?.imageUrl || null) : null;
   const btn = document.getElementById('pSaveBtn');
   btn.disabled = true;
@@ -1390,27 +1496,22 @@ async function saveProduct() {
     const model = document.getElementById('pModel').value;
     const notes = document.getElementById('pNotes').value;
 
+    const row = { name, brand, model, category: cat, sell_price: sell, notes, barcode, image_url };
+    if(!buyHidden) row.buy_price = buy;
     if(editProductId) {
-      const idx = CACHE.products.findIndex(p=>p.id===editProductId);
-      if(idx>-1) {
-        CACHE.products[idx] = { ...CACHE.products[idx], name, brand, model, category:cat, buyPrice:buy, sellPrice:sell, qty, notes, barcode, imageUrl:image_url };
-        renderInventory();
-      }
-      const { error } = await sb.from('products').update({
-        name, brand, model, category: cat,
-        buy_price: buy, sell_price: sell, qty, 
-        notes, barcode, image_url
-      }).eq('id', editProductId);
+      // بڕ تەنها کاتێک دەنێردرێت کە خۆت گۆڕیبێتت، تا فرۆشتنی هاوکات تێک نەدات
+      if(!before || qty !== openedProductQty) row.qty = qty;
+      const { error } = await sb.from('products').update(row).eq('id', editProductId);
       if(error) throw error;
+      const p = CACHE.products.find(p=>p.id===editProductId);
+      if(p) Object.assign(p, { name, brand, model, category:cat, sellPrice:sell, notes, barcode, imageUrl:image_url }, buyHidden ? {} : { buyPrice: buy }, 'qty' in row ? { qty } : {});
+      renderInventory();
       toast('کاڵاکە نوێ کرایەوە','success');
     } else {
-      const { data: inserted, error } = await sb.from('products').insert({
-        name, brand, model, category: cat,
-        buy_price: buy, sell_price: sell, qty, 
-        notes, barcode, image_url
-      }).select().single();
+      const id = crypto.randomUUID();
+      const { error } = await sb.from('products').insert({ id, ...row, qty });
       if(error) throw error;
-      CACHE.products.unshift(productFromDb(inserted));
+      CACHE.products.unshift(productFromDb({ id, ...row, qty, buy_price: canCost() ? buy : null, created_at: new Date().toISOString() }));
       renderInventory();
       toast('کاڵای نوێ زیادکرا','success');
     }
@@ -1419,7 +1520,7 @@ async function saveProduct() {
     reloadTable('products');
   } catch(err) {
     console.error(err);
-    toast('کێشە ڕوویدا: ' + (err.message||err), 'error');
+    toast(err.code === '23505' ? 'ئەم بارکۆدە پێشتر بۆ کاڵایەکی تر بەکارهاتووە' : 'کێشە ڕوویدا: ' + (err.message||err), 'error');
     reloadTable('products');
   } finally {
     btn.disabled = false;
@@ -1449,18 +1550,12 @@ async function deleteProduct(id) {
 let eodSummaryText = '';
 
 function showEndOfDaySummary() {
-  const sales = DB.get('sales').filter(s=>!s.returned && isInPeriod(s.createdAt,'today'));
-  const repairs = DB.get('repairs').filter(r=>isInPeriod(r.createdAt,'today'));
-  const completedRepairs = repairs.filter(r=>r.status==='completed'||r.status==='delivered');
-  const expenses = (CACHE.expenses||[]).filter(e=>isInPeriod(e.createdAt,'today'));
+  const fin = calcFinance('today');
+  const completedRepairs = fin.repairs;
+  const totalSales = fin.saleTotal, totalProfit = fin.saleProfit, repairRevenue = fin.repairTotal;
+  const totalExpenses = fin.expenseTotal, netProfit = fin.net;
 
-  const totalSales = sales.reduce((a,s)=>a+s.total,0);
-  const totalProfit = sales.reduce((a,s)=>a+(s.profit||0),0);
-  const repairRevenue = completedRepairs.reduce((a,r)=>a+(r.cost||0),0);
-  const totalExpenses = expenses.reduce((a,e)=>a+e.amount,0);
-  const netProfit = totalProfit + repairRevenue - totalExpenses;
-
-  const dateLabel = new Date().toLocaleDateString('ku',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const dateLabel = kuDate(new Date(),'long');
   const store = SETTINGS.store_name || 'Mobile Store';
 
   document.getElementById('eodBody').innerHTML = `
@@ -1495,12 +1590,12 @@ function showEndOfDaySummary() {
 `📊 کورتەی ڕۆژی ${dateLabel}
 🏪 ${store}
 
-🛒 کۆی فرۆشتن: ${fmtN(totalSales)} د.ع
-📈 قازانجی فرۆشتن: ${fmtN(totalProfit)} د.ع
-🔧 چاکسازی تەواوبوو: ${completedRepairs.length} دانە (${fmtN(repairRevenue)} د.ع)
-💸 خەرجی ڕۆژانە: ${fmtN(totalExpenses)} د.ع
+🛒 کۆی فرۆشتن: ${fmt(totalSales)}
+📈 قازانجی فرۆشتن: ${fmt(totalProfit)}
+🔧 چاکسازی تەواوبوو: ${completedRepairs.length} دانە (${fmt(repairRevenue)})
+💸 خەرجی ڕۆژانە: ${fmt(totalExpenses)}
 
-💰 قازانجی ڕاستەقینە: ${fmtN(netProfit)} د.ع`;
+💰 قازانجی ڕاستەقینە: ${fmt(netProfit)}`;
 
   openModal('eodModal');
 }
@@ -1521,7 +1616,7 @@ function duplicateProduct(id) {
   document.getElementById('pBrand').value = p.brand;
   document.getElementById('pModel').value = p.model || '';
   document.getElementById('pCategory').value = p.category;
-  document.getElementById('pBuyPrice').value = p.buyPrice;
+  document.getElementById('pBuyPrice').value = canCost() ? p.buyPrice : '';
   document.getElementById('pSellPrice').value = p.sellPrice;
   document.getElementById('pQty').value = p.qty;
   document.getElementById('pNotes').value = p.notes || '';
@@ -1604,7 +1699,7 @@ function applySaleFilters() {
     const id = card.dataset.id;
     const p = DB.get('products').find(x=>x.id===id);
     if(!p) { card.style.display='none'; return; }
-    const matchQ = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || (p.model||'').toLowerCase().includes(q) || (p.barcode||'').includes(q);
     const matchCat = !cat || p.category===cat;
     const show = matchQ && matchCat;
     card.style.display = show ? '' : 'none';
@@ -1987,118 +2082,73 @@ function removeFromCart(id) {
 }
 
 
+function saleErrorText(err) {
+  const m = err.message || String(err);
+  let x;
+  if((x = m.match(/stock:(.*):(\d+)/))) return `لە «${escText(x[1])}» تەنها ${x[2]} دانە ماوە`;
+  if((x = m.match(/missing:(.*)/))) return `«${escText(x[1])}» لە کۆگا سڕاوەتەوە`;
+  if(/denied/.test(m)) return 'دەسەڵاتت نیە بۆ ئەم کردارە';
+  if(/edit_invoice/.test(m)) return 'ئەم فرۆشتنە هی وەصڵێکە — نرخەکە لە بەشی وەصڵ بگۆڕە';
+  if(/debt_name/.test(m)) return 'بۆ تۆمارکردنی قەرز ناوی کڕیار بنووسە';
+  if(/debt_paid/.test(m)) return 'کڕیار پارەی بۆ قەرزی ئەم وەصڵە داوەتەوە — سەرەتا قەرزەکە لە بەشی قەرزەکان بسڕەوە';
+  if(/^rate$/.test(m)) return 'نرخی دۆلار بنووسە';
+  if(isNetError(err)) return 'ئینتەرنێت نییە';
+  return m;
+}
+
 async function completeSale() {
   if(!can('sales','add')) { toast('دەسەڵاتت نیە بۆ فرۆشتن','error'); return; }
   if(!saleCart.length) { toast('تکایە کاڵایەک هەڵبژێرە','error'); return; }
   const btn = document.getElementById('saleCompleteBtn');
+  if(btn.disabled) return;
   btn.disabled = true;
   try {
-        const groupId = crypto.randomUUID();
-    const creatorName = currentUser?.name || null;
-    const saleRows = saleCart.map(item => ({
-      id: crypto.randomUUID(),
-      sale_group_id: groupId,
-      saleGroupId: groupId,
-      productId: item.id,
-      product_id: item.id,
-      productName: item.name,
-product_name: item.name,
-product_model: item.model||'',
-      unit_price: item.unitPrice,
-      unitPrice: item.unitPrice,
-      buy_price: item.buyPrice,
-      buyPrice: item.buyPrice,
-      qty: item.qty,
-      total: item.unitPrice * item.qty,
-      profit: (item.unitPrice - item.buyPrice) * item.qty,
-      returned: false,
-      createdBy: creatorName,
-      created_by: creatorName,
-      createdAt: new Date().toISOString(),
-      created_at: new Date().toISOString()
+    const cart = saleCart.map(i => ({ ...i, saleId: crypto.randomUUID() }));
+    const now = new Date().toISOString();
+    const sale = {
+      group_id: crypto.randomUUID(), created_at: now, created_by: currentUser?.name || null,
+      items: cart.map(i => ({ id: i.saleId, product_id: i.id, name: i.name, qty: i.qty, unit_price: i.unitPrice }))
+    };
+
+    let offline = !isOnline;
+    if(!offline) {
+      const { error } = await sb.rpc('app_sell', { p: sale });
+      if(error) {
+        if(!isNetError(error)) throw error;
+        offline = true; // هەمان group_id دووبارە تۆمار ناکرێت، تەنانەت ئەگەر داواکارییەکە گەیشتبێت
+      }
+    }
+    if(offline) await addToSyncQueue({ type: 'rpc', fn: 'app_sell', args: { p: sale, p_force: true } });
+
+    const rows = cart.map(i => ({
+      id: i.saleId, saleGroupId: sale.group_id, productId: i.id, productName: i.name, productModel: i.model || '',
+      unitPrice: i.unitPrice, buyPrice: i.buyPrice, qty: i.qty, total: i.unitPrice * i.qty,
+      profit: canCost() ? (i.unitPrice - i.buyPrice) * i.qty : 0, returned: false,
+      customerName: '', customerPhone: '', warranty: '', invoiceNotes: '', createdBy: sale.created_by, createdAt: now
     }));
-if(isOnline) {
- const { error: saleErr } = await sb.from('sales').insert(
-    saleRows.map(r => ({
-      id: r.id, sale_group_id: r.sale_group_id, product_id: r.product_id, product_name: r.product_name,
-      unit_price: r.unit_price, buy_price: r.buy_price, qty: r.qty, total: r.total,
-      profit: r.profit, returned: false, created_by: currentUser?.name || null
-    }))
-  );
+    CACHE.sales = [...rows, ...CACHE.sales];
+    cart.forEach(i => {
+      const p = CACHE.products.find(x => x.id === i.id);
+      if(p) p.qty = Math.max(0, p.qty - i.qty);
+    });
+    idbPutAll('sales', rows);
+    idbPutAll('products', CACHE.products);
 
-  if(saleErr) throw saleErr;
-
-  // ✅ بە یەکجار (parallel) نەک یەک لەدوای یەک
-  await Promise.all(saleCart.map(item => {
-    const p = DB.get('products').find(x=>x.id===item.id);
-    const newQty = Math.max(0, (p?p.qty:0) - item.qty);
-    return sb.from('products').update({ qty: newQty }).eq('id', item.id);
-  }));
-    // ✅ نوێکردنەوەی cache خۆماڵی — بەبێ loadAllData
-  CACHE.sales = [...saleRows.map(r=>({
-    id:r.id, saleGroupId:r.sale_group_id, productId:r.product_id, productName:r.product_name,
-    unitPrice:r.unit_price, buyPrice:r.buy_price, qty:r.qty, total:r.total, profit:r.profit,
-    returned:false, createdBy:r.created_by, createdAt:r.createdAt
-  })), ...CACHE.sales];
-  saleCart.forEach(item=>{
-    const p = CACHE.products.find(x=>x.id===item.id);
-    if(p) p.qty = Math.max(0, p.qty - item.qty);
-  });
-
-  // sync بۆ IDB لە پشتەوە (بێ چاوەڕوانی)
-  idbPutAll('sales', CACHE.sales.slice(0, saleRows.length));
-  idbPutAll('products', CACHE.products);
-
-} else {
-  // ئۆفلاین — پاشەکەوت بکە IDB و sync queue
-  await idbPutAll('sales', saleRows);
-
-  for(const item of saleCart) {
-    const p = DB.get('products').find(x=>x.id===item.id);
-    if(p) {
-      const newQty = Math.max(0, p.qty - item.qty);
-      const updated = { ...p, qty: newQty };
-      await idbPut('products', updated);
-      CACHE.products = CACHE.products.map(x => x.id===p.id ? updated : x);
-    }
-  }
-
-    for(const row of saleRows) {
-    await addToSyncQueue({ type:'insert', table:'sales', data: {
-      id: row.id, sale_group_id: row.sale_group_id, product_id: row.product_id, product_name: row.product_name,
-      unit_price: row.unit_price, buy_price: row.buy_price, qty: row.qty, total: row.total,
-      profit: row.profit, returned: false, created_by: row.created_by
-    }});
-  }
-  for(const item of saleCart) {
-    const p = DB.get('products').find(x=>x.id===item.id);
-    if(p) {
-      await addToSyncQueue({ type:'update', table:'products',
-        id: item.id, data: { qty: Math.max(0, p.qty - item.qty) }
-      });
-    }
-  }
-
-      CACHE.sales = [...saleRows, ...CACHE.sales];
-  toast('ئۆفلاین — فرۆشتن پاشەکەوتکرا، sync دەکرێت کاتێک ئینتەرنێت بگەڕێتەوە', 'info');
-  saleCart=[];
-  syncSaleGrid(); updateSaleStickyBar();
-  btn.disabled = false;
-  return;
-}
-const totalSold = saleCart.reduce((a,i)=>a+i.unitPrice*i.qty,0);
-toast(`فرۆشتن تۆمارکرا — کۆی: ${fmt(totalSold)}`,'success');
-
-if(SETTINGS.auto_print) {
-  printReceipt(saleRows, totalSold);
-}
-saleCart=[];
-updateSaleStickyBar();
-renderSales();
-buildNotifications();
+    const total = rows.reduce((a, r) => a + r.total, 0);
+    toast(offline ? 'ئۆفلاین — فرۆشتن پاشەکەوتکرا و کاتێک ئینتەرنێت گەڕایەوە دەنێردرێت' : `فرۆشتن تۆمارکرا — کۆی: ${fmt(total)}`, offline ? 'info' : 'success');
+    if(SETTINGS.auto_print) printReceipt(rows.map(r => ({ product_name: r.productName, qty: r.qty, unit_price: r.unitPrice, total: r.total })), total);
+    saleCart = [];
+    updateSaleStickyBar();
+    renderSales();
+    buildNotifications();
   } catch(err) {
     console.error(err);
-    toast('کێشە لە تۆمارکردنی فرۆشتن: ' + (err.message||err), 'error');
+    toast('فرۆشتن تۆمار نەکرا: ' + saleErrorText(err), 'error');
+    // بڕی نوێی کۆگا وەربگرە و سەبەتەکە لەگەڵی بگونجێنە
+    await reloadTable('products');
+    saleCart.forEach(i => { i.maxQty = CACHE.products.find(p => p.id === i.id)?.qty || 0; i.qty = Math.min(i.qty, i.maxQty); });
+    saleCart = saleCart.filter(i => i.qty > 0);
+    syncSaleGrid(); updateSaleStickyBar();
   } finally {
     btn.disabled = false;
   }
@@ -2107,28 +2157,16 @@ async function returnSale(id) {
   if(!can('sales','edit')) { toast('دەسەڵاتت نیە بۆ گەڕاندنەوە','error'); return; }
   const s = DB.get('sales').find(x=>x.id===id);
   if(!s) return;
-  if(!confirm(`دڵنیایت لە گەڕاندنەوەی "${s.productName}"؟ کاڵاکە دەگەڕێتەوە دوکان.`)) return;
-
+  if(!confirm(`دڵنیایت لە گەڕاندنەوەی "${s.productName}"؟ کاڵاکە دەگەڕێتەوە دوکان.${s.invoiceId ? ' ئەگەر قەرزی هەبێت، قەرزەکەش کەم دەبێتەوە.' : ''}`)) return;
   try {
-	// 1. Mark sale as returned
-	const { error: saleErr } = await sb.from('sales').update({ returned: true, returned_at: new Date().toISOString() }).eq('id', id);
-	if(saleErr) throw saleErr;
-
-	// 2. Return qty to product stock (if product still exists)
-	if(s.productId) {
-	  const p = DB.get('products').find(x=>x.id===s.productId);
-	  if(p) {
-		const { error: qtyErr } = await sb.from('products').update({ qty: p.qty + s.qty }).eq('id', s.productId);
-		if(qtyErr) throw qtyErr;
-	  }
-	}
-
-	await loadAllData();
-	toast('کاڵاکە گەڕایەوە دوکان و نوێ کرایەوە','success');
-	renderSales(); renderInventory(); renderDashboard();
+    const { data, error } = await sb.rpc('app_return_sale', { p_id: id });
+    if(error) throw error;
+    await loadAllData();
+    toast(data === 'ok' ? 'کاڵاکە گەڕایەوە دوکان و نوێ کرایەوە' : 'ئەم فرۆشتنە پێشتر گەڕێندراوەتەوە', data === 'ok' ? 'success' : 'info');
+    renderSales(); renderInventory(); renderDashboard();
   } catch(err) {
-	console.error(err);
-	toast('کێشە لە گەڕاندنەوە: ' + (err.message||err), 'error');
+    console.error(err);
+    toast('کێشە لە گەڕاندنەوە: ' + saleErrorText(err), 'error');
   }
 }
 
@@ -2141,7 +2179,7 @@ function renderRepairs() {
   const repairs = DB.get('repairs');
   const pending = repairs.filter(r=>!['completed','delivered'].includes(r.status)).length;
   const completed = repairs.filter(r=>r.status==='completed'||r.status==='delivered').length;
-  const revenue = repairs.reduce((a,r)=>a+(parseFloat(r.cost)||0),0);
+  const revenue = repairs.filter(isRepairDone).reduce((a,r)=>a+(parseFloat(r.cost)||0),0);
   document.getElementById('repairStats').innerHTML = `
 	<div class="stat-card yellow"><div class="stat-icon"><i class="ti ti-clock"></i></div><div class="stat-value text-mono">${pending}</div><div class="stat-label">چاکسازی چاوەڕوان</div></div>
 	<div class="stat-card green"><div class="stat-icon"><i class="ti ti-circle-check"></i></div><div class="stat-value text-mono">${completed}</div><div class="stat-label">تەواوبووەکان</div></div>
@@ -2196,21 +2234,17 @@ async function saveRepair() {
   if(!name||!phone||!device||!problem) { toast('تکایە خانەی پێویستەکان پڕبکەرەوە','error'); return; }
 
   let image_url = editRepairId ? (DB.get('repairs').find(x=>x.id===editRepairId)?.imageUrl || null) : null;
-  if(selectedImageFile.repair) {
-    image_url = await uploadImageToSupabase(selectedImageFile.repair, 'repairs');
-  } else if(window._removedExistingImage_repair) {
-    image_url = null;
-  }
-
   const btn = document.getElementById('rSaveBtn');
   btn.disabled = true;
+  try {
+  if(selectedImageFile.repair) image_url = await uploadImageToSupabase(selectedImageFile.repair, 'repairs');
+  else if(window._removedExistingImage_repair) image_url = null;
   const data = {
     customer_name: name, phone, device, device_type: document.getElementById('rDeviceType').value,
     problem, cost: parseFloat(document.getElementById('rCost').value)||0,
     status: document.getElementById('rStatus').value, notes: document.getElementById('rNotes').value,
     image_url
   };
-  try {
     if(editRepairId) {
       const idx = CACHE.repairs.findIndex(r=>r.id===editRepairId);
       if(idx>-1) { CACHE.repairs[idx] = { ...CACHE.repairs[idx], customerName:name, phone, device, deviceType:data.device_type, problem, cost:data.cost, status:data.status, notes:data.notes, imageUrl:image_url }; renderRepairs(); }
@@ -2324,7 +2358,7 @@ function renderDebts() {
   const pending = debts.filter(d=>d.status==='pending');
   const totalPending = pending.reduce((a,d)=>a+debtRemaining(d),0);
   const totalPaid = debts.reduce((a,d)=>a+d.paidAmount,0);
-  const overdue = pending.filter(d=>d.dueDate && new Date(d.dueDate) < new Date()).length;
+  const overdue = pending.filter(isOverdue).length;
 
   document.getElementById('debtStats').innerHTML = `
 	<div class="stat-card red"><div class="stat-icon"><i class="ti ti-credit-card"></i></div><div class="stat-value text-mono" style="font-size:18px">${fmtN(totalPending)}</div><div class="stat-label">کۆی قەرزی چاوەڕوان</div></div>
@@ -2339,7 +2373,7 @@ function renderDebts() {
   const body = document.getElementById('debtBody');
   body.innerHTML = sorted.length ? sorted.map((d,i)=>{
 	const remaining = debtRemaining(d);
-	const isOverdue = d.dueDate && new Date(d.dueDate) < new Date() && d.status==='pending';
+	const overdueNow = isOverdue(d);
 return `<tr>
   <td data-label="#" class="td-muted">${i+1}</td>
   <td data-label="کڕیار"><b>${d.customerName}</b></td>
@@ -2347,7 +2381,7 @@ return `<tr>
   <td data-label="کۆی قەرز" class="text-mono">${fmt(d.amount)}</td>
   <td data-label="دراوەتەوە" class="text-mono color-green">${fmt(d.paidAmount)}</td>
   <td data-label="ماوە" class="text-mono color-red fw-700">${fmt(remaining)}</td>
-  <td data-label="بەرواری مۆڵەت" class="td-muted">${d.dueDate ? dateStr(d.dueDate) : '—'} ${isOverdue?'<span class="badge badge-red">تێپەڕیوو</span>':''}</td>
+  <td data-label="بەرواری مۆڵەت" class="td-muted">${d.dueDate ? dateStr(d.dueDate) : '—'} ${overdueNow?'<span class="badge badge-red">تێپەڕیوو</span>':''}</td>
   <td data-label="ستاتوس">${d.status==='paid' ? '<span class="badge badge-green">دراوەتەوە</span>' : '<span class="badge badge-yellow">چاوەڕوان</span>'}</td>
   <td data-label="کردار">
     <div style="display:flex;gap:6px">
@@ -2412,9 +2446,7 @@ async function saveDebt() {
     console.error(err);
 
     // ئەگەر هۆکارەکە کێشەی ئینتەرنێت/fetch بوو، بە شێوەی ئۆفلاین پاشەکەوتی بکە
-    const isNetworkError = err.message === 'offline' ||
-      err.message === 'Failed to fetch' ||
-      err instanceof TypeError;
+    const isNetworkError = isNetError(err);
 
     if(isNetworkError) {
       await idbPut('debts', newDebt);
@@ -2573,10 +2605,13 @@ async function confirmPayDebt() {
   const btn = document.getElementById('payDebtBtn');
   btn.disabled = true;
   try {
-	const newPaid = d.paidAmount + payAmt;
-	const newStatus = newPaid >= d.amount ? 'paid' : 'pending';
-	const { error } = await sb.from('debts').update({ paid_amount: newPaid, status: newStatus }).eq('id', d.id);
+	const newStatus = payAmt >= remaining ? 'paid' : 'pending';
+	const { data: res, error } = await sb.rpc('app_pay_debt', { p_id: d.id, p_amount: payAmt });
 	if(error) throw error;
+	if(res !== 'ok') {
+	  await loadAllData(); renderDebts(); closeModal('payDebtModal');
+	  toast('ئەم قەرزە لە شوێنێکی تر گۆڕدراوە — دووبارە بیپشکنە','error'); return;
+	}
 	toast(newStatus==='paid' ? 'قەرزەکە بە تەواوی دراوەتەوە' : 'پارەدانەوە تۆمارکرا','success');
 	await loadAllData();
 	closeModal('payDebtModal'); renderDebts(); buildNotifications();
@@ -2620,21 +2655,21 @@ function setReportPeriod(el) {
 }
 function renderReports() {
   const sales = DB.get('sales').filter(s=>isInPeriod(s.createdAt,reportPeriod) && !s.returned);
-  const repairs = DB.get('repairs').filter(r=>isInPeriod(r.createdAt,reportPeriod));
-  const totalSale = sales.reduce((a,s)=>a+s.total,0);
-  const totalProfit = sales.reduce((a,s)=>a+(s.profit||0),0);
-  const repairRev = repairs.reduce((a,r)=>a+(parseFloat(r.cost)||0),0);
-  const totalRev = totalSale + repairRev;
+  const repairs = DB.get('repairs').filter(r=>isInPeriod(r.completedAt||r.createdAt,reportPeriod));
+  const fin = calcFinance(reportPeriod);
+  const totalProfit = fin.saleProfit, repairRev = fin.repairTotal, totalRev = fin.revenue;
   document.getElementById('reportStats').innerHTML = `
 	<div class="stat-card green"><div class="stat-icon"><i class="ti ti-cash"></i></div><div class="stat-value text-mono" style="font-size:20px">${fmtN(totalRev)}</div><div class="stat-label">کۆی داهات</div></div>
 	<div class="stat-card blue"><div class="stat-icon"><i class="ti ti-trending-up"></i></div><div class="stat-value text-mono" style="font-size:20px">${fmtN(totalProfit)}</div><div class="stat-label">قازانجی فرۆشتن</div></div>
 	<div class="stat-card purple"><div class="stat-icon"><i class="ti ti-shopping-cart"></i></div><div class="stat-value text-mono">${sales.length}</div><div class="stat-label">ژمارەی فرۆشتن</div></div>
-	<div class="stat-card yellow"><div class="stat-icon"><i class="ti ti-tool"></i></div><div class="stat-value text-mono">${fmtN(repairRev)}</div><div class="stat-label">داهاتی چاکسازی</div></div>`;
+	<div class="stat-card yellow"><div class="stat-icon"><i class="ti ti-tool"></i></div><div class="stat-value text-mono">${fmtN(repairRev)}</div><div class="stat-label">داهاتی چاکسازی (تەواوبوو)</div></div>
+	<div class="stat-card red"><div class="stat-icon"><i class="ti ti-wallet"></i></div><div class="stat-value text-mono" style="font-size:20px">${fmtN(fin.expenseTotal)}</div><div class="stat-label">خەرجی</div></div>
+	<div class="stat-card ${fin.net>=0?'green':'red'}"><div class="stat-icon"><i class="ti ti-report-money"></i></div><div class="stat-value text-mono" style="font-size:20px">${fmtN(fin.net)}</div><div class="stat-label">قازانجی ڕاستەقینە</div></div>`;
 
   // Cat chart
   destroyChart('rptCatChart');
   const catMap = {};
-  sales.forEach(s=>{ const p=DB.get('products').find(x=>x.id===s.productId); if(p) catMap[p.category]=(catMap[p.category]||0)+s.total; });
+  sales.forEach(s=>{ const p=DB.get('products').find(x=>x.id===s.productId); const cat=p?p.category:'تر'; catMap[cat]=(catMap[cat]||0)+s.total; });
   const catArr = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
   const gc = isDark ? {grid:'rgba(255,255,255,0.05)',text:'#5A6478'} : {grid:'rgba(0,0,0,0.06)',text:'#9AA3B5'};
   chartInstances['rptCatChart'] = new Chart(document.getElementById('rptCatChart'), {
@@ -2649,7 +2684,7 @@ function renderReports() {
   const dProfit = days14.map(d=>sales.filter(s=>new Date(s.createdAt).toDateString()===d.toDateString()).reduce((a,s)=>a+(s.profit||0),0));
   chartInstances['rptProfitChart'] = new Chart(document.getElementById('rptProfitChart'), {
 	type:'bar',
-	data:{ labels:days14.map(d=>d.toLocaleDateString('ku',{month:'short',day:'numeric'})), datasets:[{ data:dProfit, backgroundColor:'rgba(0,217,166,0.7)', borderRadius:5, borderSkipped:false }] },
+	data:{ labels:days14.map(d=>`${d.getDate()}/${d.getMonth()+1}`), datasets:[{ data:dProfit, backgroundColor:'rgba(0,217,166,0.7)', borderRadius:5, borderSkipped:false }] },
 	options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{
 	  x:{grid:{display:false},ticks:{color:gc.text,font:{size:10}}},
 	  y:{grid:{color:gc.grid},ticks:{color:gc.text,font:{size:10},callback:v=>fmtN(v)}}
@@ -3024,13 +3059,8 @@ function renderExpenses() {
   );
 
   // Stats
-  const totalExp = filtered.reduce((a,e)=>a+e.amount,0);
-  const sales = (CACHE.sales||[]).filter(s=>!s.returned&&isInPeriod(s.createdAt,expensePeriod));
-  const repairs = (CACHE.repairs||[]).filter(r=>isInPeriod(r.createdAt,expensePeriod));
-  const totalRev = sales.reduce((a,s)=>a+s.total,0) + 
-                   repairs.reduce((a,r)=>a+(r.cost||0),0);
-  const totalProfit = sales.reduce((a,s)=>a+(s.profit||0),0);
-  const netProfit = totalProfit - totalExp;
+  const fin = calcFinance(expensePeriod);
+  const totalExp = fin.expenseTotal, totalRev = fin.revenue, netProfit = fin.net;
 
   document.getElementById('expenseStats').innerHTML = `
     <div class="stat-card red">
@@ -3043,12 +3073,12 @@ function renderExpenses() {
       <div class="stat-value text-mono" style="font-size:18px">${fmtN(totalRev)}</div>
       <div class="stat-label">کۆی داهات</div>
     </div>
-    <div class="stat-card ${netProfit>=0?'blue':'red'}">
+    ${canCost() ? `<div class="stat-card ${netProfit>=0?'blue':'red'}">
       <div class="stat-icon"><i class="ti ti-trending-${netProfit>=0?'up':'down'}"></i></div>
       <div class="stat-value text-mono" style="font-size:18px">${fmtN(netProfit)}</div>
       <div class="stat-label">قازانجی ڕاستەقینە</div>
-      <div class="stat-sub">داهات - خەرجی</div>
-    </div>
+      <div class="stat-sub">فرۆشتن + چاکسازی − خەرجی</div>
+    </div>` : ''}
     <div class="stat-card purple">
       <div class="stat-icon"><i class="ti ti-receipt"></i></div>
       <div class="stat-value text-mono">${filtered.length}</div>
@@ -3086,7 +3116,7 @@ function renderExpenses() {
   // Daily chart
   const days7 = Array.from({length:7},(_,i)=>{
     const d=new Date(); d.setDate(d.getDate()-6+i);
-    return { label:d.toLocaleDateString('ku',{weekday:'short'}), date:d.toDateString() };
+    return { label:kuDate(d,'weekday'), date:d.toDateString() };
   });
   const dailyData = days7.map(d=>
     filtered.filter(e=>new Date(e.createdAt).toDateString()===d.date)
@@ -3429,7 +3459,7 @@ function printRepair(id) {
       <div class="row"><span class="label">ئامێر:</span><span class="val">${r.device} (${r.deviceType})</span></div>
       <div class="row"><span class="label">کێشە:</span><span class="val" style="max-width:180px;text-align:left">${r.problem}</span></div>
       ${r.notes ? `<div class="row"><span class="label">تێبینی:</span><span class="val" style="max-width:180px;text-align:left">${r.notes}</span></div>` : ''}
-      <div class="row"><span class="label">بەرواری وەرگرتن:</span><span class="val">${new Date(r.createdAt).toLocaleDateString('ku')}</span></div>
+      <div class="row"><span class="label">بەرواری وەرگرتن:</span><span class="val">${kuDate(r.createdAt,'numeric')}</span></div>
       <hr class="divider">
       <div class="row"><span class="label">هزینەی چاکسازی:</span><span class="val" style="font-size:16px">${Number(r.cost).toLocaleString()} د.ع</span></div>
       <hr class="divider">
@@ -3500,7 +3530,7 @@ ${isOverdue
 
 💰 کۆی قەرز: ${Number(d.amount).toLocaleString()} د.ع
 ✅ دراوەتەوە: ${Number(d.paidAmount).toLocaleString()} د.ع
-🔴 ماوە: ${Number(remaining).toLocaleString()} د.ع${d.dueDate ? `\n📅 بەروار: ${new Date(d.dueDate).toLocaleDateString('ku')}` : ''}
+🔴 ماوە: ${Number(remaining).toLocaleString()} د.ع${d.dueDate ? `\n📅 بەروار: ${kuDate(d.dueDate,'numeric')}` : ''}
 
 🏪 ${store}${phone ? `\n📞 ${phone}` : ''}`;
 
@@ -3664,12 +3694,7 @@ async function syncA4CustomerInfoToDB() {
   const ids = a4Items.filter(i => i.id).map(i => i.id);
   if(!ids.length) return false;
 
-  const { error } = await sb.from('sales').update({
-    customer_name: customerName || null,
-    customer_phone: customerPhone || null,
-    warranty: warranty || null,
-    invoice_notes: invoiceNotes || null
-  }).in('id', ids);
+  const { error } = await sb.rpc('app_set_sale_info', { p: { ids, customer_name: customerName, customer_phone: customerPhone, warranty, invoice_notes: invoiceNotes } });
 
   if(error) { console.error('sync customer info error', error); return false; }
 
@@ -3689,18 +3714,14 @@ async function syncA4PriceChangesToDB() {
   const changed = a4Items.filter(i => i.id && (i.unitPrice !== i.originalUnitPrice));
   let priceChanged = false;
   if(changed.length) {
+    const { error } = await sb.rpc('app_set_sale_prices', { p: changed.map(i => ({ id: i.id, price: i.unitPrice })) });
+    if(error) throw new Error(saleErrorText(error));
     for(const item of changed) {
-      const newTotal = item.qty * item.unitPrice;
-      const newProfit = (item.unitPrice - (item.buyPrice||0)) * item.qty;
-      const { error } = await sb.from('sales').update({
-        unit_price: item.unitPrice, total: newTotal, profit: newProfit
-      }).eq('id', item.id);
-      if(error) { console.error('sync price error', error); continue; }
-      const idx = CACHE.sales.findIndex(s=>s.id===item.id);
-      if(idx>-1) {
-        CACHE.sales[idx].unitPrice = item.unitPrice;
-        CACHE.sales[idx].total = newTotal;
-        CACHE.sales[idx].profit = newProfit;
+      const s = CACHE.sales.find(s=>s.id===item.id);
+      if(s) {
+        s.unitPrice = item.unitPrice;
+        s.total = item.qty * item.unitPrice;
+        s.profit = canCost() ? (item.unitPrice - (item.buyPrice||0)) * item.qty : 0;
       }
       item.originalUnitPrice = item.unitPrice;
     }
@@ -4154,7 +4175,7 @@ function renderBarcodePage() {
   const filter = document.getElementById('bcFilter').value;
 
   const filtered = products.filter(p => {
-    const matchQ = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || (p.model||'').toLowerCase().includes(q) || (p.barcode||'').includes(q);
     const matchF = !filter || (filter==='has' ? !!p.barcode : !p.barcode);
     return matchQ && matchF;
   });
@@ -4486,7 +4507,8 @@ async function finishStocktake() {
 
   try {
     for(const id of diffs) {
-      await sb.from('products').update({ qty: stocktakeCounts[id] }).eq('id', id);
+      const { error } = await sb.from('products').update({ qty: stocktakeCounts[id] }).eq('id', id);
+      if(error) throw error;
     }
     await loadAllData();
     toast('کۆگا ڕاستکرایەوە','success');
@@ -4496,4 +4518,17 @@ async function finishStocktake() {
     toast('کێشە: '+(err.message||err),'error');
   }
 }
+
+// دوگمە بازنەییەکە لە کاتی خوێندنەوەدا (سکرۆڵ بۆ خوارەوە) دەشاردرێتەوە
+(function hideFabOnScroll() {
+  const main = document.querySelector('.main'), fab = document.getElementById('fabBtn');
+  if(!main || !fab) return;
+  let last = 0;
+  main.addEventListener('scroll', () => {
+    const y = main.scrollTop;
+    if(Math.abs(y - last) < 8) return;
+    fab.classList.toggle('fab-hidden', y > last && y > 40 && !fabOpen);
+    last = y;
+  }, { passive: true });
+})();
 init();

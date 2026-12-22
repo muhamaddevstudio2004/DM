@@ -57,34 +57,38 @@ async function invFlushPending() {
   const p = invPendingGet();
   if(!p.upsert.length && !p.del.length) return;
   const all = invLsGet(INV_LS_KEY, []);
-  const rows = p.upsert.map(id => {
-    if(id === INV_SETTINGS_ID) return { id, data: invLsGet(INV_LS_SETTINGS, {}) };
+  const left = { upsert: [], del: [] };
+  for(const id of p.upsert) {
     const inv = all.find(x => x.id === id);
-    return inv ? { id, data: inv } : null;
-  }).filter(Boolean);
-  if(rows.length) {
-    const { error } = await sb.from('invoices').upsert(rows);
-    if(error) throw error;
+    if(id !== INV_SETTINGS_ID && !inv) continue;
+    const { error } = id === INV_SETTINGS_ID
+      ? await sb.from('invoices').upsert({ id, data: invLsGet(INV_LS_SETTINGS, {}) })
+      : await sb.rpc('app_save_invoice', { p_data: inv, p_force: true });
+    if(error) { console.error('invoice sync error', error); left.upsert.push(id); }
   }
-  if(p.del.length) {
-    const { error } = await sb.from('invoices').delete().in('id', p.del);
-    if(error) throw error;
+  for(const id of p.del) {
+    const { error } = await sb.rpc('app_delete_invoice', { p_id: id });
+    if(error) { console.error('invoice sync error', error); left.del.push(id); }
   }
-  invLsSet(INV_LS_PENDING, { upsert: [], del: [] });
+  invLsSet(INV_LS_PENDING, left);
+  if(p.upsert.length + p.del.length > left.upsert.length + left.del.length) scheduleRealtimeRefresh();
 }
 
 async function invLoad() {
   INVOICES = invLsGet(INV_LS_KEY, []);
   INV_SETTINGS = { ...INV_DEFAULT_SETTINGS, ...invLsGet(INV_LS_SETTINGS, {}) };
+  if(!currentUser || !can('invoices','view')) return;
   if(!navigator.onLine) { invRemoteOk = false; return; }
   try {
     await invFlushPending();
-    const { data, error } = await sb.from('invoices').select('id,data');
+    const { data, error } = await fetchAll(() => sb.from('invoices').select('id,data').order('id'));
     if(error) throw error;
+    const waiting = invPendingGet(); // هێشتا نەنێردراوەکان لە ئامێرەکە دەمێننەوە
+    const localOnly = INVOICES.filter(x => waiting.upsert.includes(x.id));
     invRemoteOk = true;
     const s = (data || []).find(r => r.id === INV_SETTINGS_ID);
     if(s && s.data) INV_SETTINGS = { ...INV_DEFAULT_SETTINGS, ...s.data };
-    INVOICES = (data || []).filter(r => r.id !== INV_SETTINGS_ID && r.data).map(r => ({ ...r.data, id: r.id }));
+    INVOICES = [...localOnly, ...(data || []).filter(r => r.id !== INV_SETTINGS_ID && r.data && !waiting.upsert.includes(r.id) && !waiting.del.includes(r.id)).map(r => ({ ...r.data, id: r.id }))];
     invLsSet(INV_LS_KEY, INVOICES);
     invLsSet(INV_LS_SETTINGS, INV_SETTINGS);
   } catch(e) {
@@ -104,33 +108,32 @@ function invRefresh(force) {
   return invLoading;
 }
 
+// دەگەڕێنێتەوە: وەڵامی سێرڤەر، یان null ئەگەر تەنها لەسەر ئامێرەکە پاشەکەوت کرا. هەڵەی سێرڤەر throw دەکرێت.
 async function invPersist(inv) {
+  let res = null;
+  if(navigator.onLine) {
+    const { data, error } = await sb.rpc('app_save_invoice', { p_data: inv });
+    if(error && !isNetError(error)) throw error;
+    if(!error) res = data;
+  }
   const idx = INVOICES.findIndex(x => x.id === inv.id);
   if(idx > -1) INVOICES[idx] = inv; else INVOICES.unshift(inv);
   invLsSet(INV_LS_KEY, INVOICES);
-  if(invRemoteOk && navigator.onLine) {
-    try {
-      const { error } = await sb.from('invoices').upsert({ id: inv.id, data: inv });
-      if(error) throw error;
-      return true;
-    } catch(e) { console.error('invoice save error', e); }
-  }
-  invMarkPending('up', inv.id);
-  return false;
+  if(!res) invMarkPending('up', inv.id);
+  return res;
 }
 
 async function invRemove(id) {
+  let ok = false;
+  if(navigator.onLine) {
+    const { error } = await sb.rpc('app_delete_invoice', { p_id: id });
+    if(error && !isNetError(error)) throw error;
+    ok = !error;
+  }
   INVOICES = INVOICES.filter(x => x.id !== id);
   invLsSet(INV_LS_KEY, INVOICES);
-  if(invRemoteOk && navigator.onLine) {
-    try {
-      const { error } = await sb.from('invoices').delete().eq('id', id);
-      if(error) throw error;
-      return true;
-    } catch(e) { console.error('invoice delete error', e); }
-  }
-  invMarkPending('del', id);
-  return false;
+  if(!ok) invMarkPending('del', id);
+  return ok;
 }
 
 async function invPersistSettings() {
@@ -330,6 +333,7 @@ function invNewDraft() {
     id: crypto.randomUUID(),
     number: invNextNumber(),
     docType: 'فرۆشتن',
+    posted: true,
     date: new Date().toISOString(),
     currency: INV_SETTINGS.currency || 'usd',
     rate: Number(INV_SETTINGS.rate) || 0,
@@ -375,6 +379,7 @@ function invDuplicate(id) {
   invEditing.createdAt = new Date().toISOString();
   invEditing.createdBy = currentUser?.name || null;
   invEditing.paid = 0;
+  invEditing.posted = true;
   delete invEditing.updatedAt;
   invFillForm();
   document.getElementById('invEditorTitle').innerHTML = `<i class="ti ti-copy" style="color:var(--primary)"></i> وەصڵی نوێ (کۆپی #${invEsc(src.number)})`;
@@ -386,6 +391,7 @@ function invFillForm() {
   const e = invEditing;
   const set = (id, v) => { document.getElementById(id).value = v == null ? '' : v; };
   set('invDocType', e.docType || 'فرۆشتن');
+  document.getElementById('invPosted').checked = !!e.posted;
   set('invNumber', e.number);
   set('invDate', invToLocalInput(e.date));
   set('invCurrency', e.currency || 'usd');
@@ -425,6 +431,7 @@ function invReadForm() {
   if(!e) return;
   const v = id => document.getElementById(id).value;
   e.docType = v('invDocType');
+  e.posted = document.getElementById('invPosted').checked;
   e.number = parseInt(v('invNumber')) || e.number;
   const d = new Date(v('invDate'));
   if(!isNaN(d)) e.date = d.toISOString();
@@ -695,6 +702,7 @@ function invResetTerms() {
 function invUpdateSummary() {
   const e = invEditing;
   if(!e) return;
+  document.getElementById('invPostedRow').style.display = (e.docType || 'فرۆشتن') === 'فرۆشتن' ? '' : 'none';
   const t = invTotals(e);
   const alt = invAlt(t.total, e);
   const over = t.paid > t.total && t.total > 0;
@@ -735,6 +743,18 @@ async function invSave(andPrint) {
     else if(!confirm('ژمارەی وەصڵ #' + e.number + ' پێشتر بەکارهاتووە. هەر پاشەکەوت بکرێت؟')) return;
   }
 
+  if(e.items.some(i => Number(i.price) < 0) || Number(e.discount) < 0 || Number(e.paid) < 0) { toast('نرخ و پارە نابێت لە سفر کەمتر بن','error'); return; }
+  if(e.items.some(i => !Number.isInteger(Number(i.qty)))) { toast('بڕ دەبێت ژمارەی تەواو بێت','error'); return; }
+  const posts = e.posted && e.docType === 'فرۆشتن';
+  if(posts) {
+    if(e.currency !== invProductCurrency() && !(Number(e.rate) > 0)) { toast('نرخی دۆلار بنووسە','error'); return; }
+    const left = invTotals(e).remaining;
+    const prev = INVOICES.find(x => x.id === e.id);
+    const sameDebt = prev && prev.posted && prev.customer?.name === e.customer.name && prev.currency === e.currency && invTotals(prev).remaining === left;
+    if(left > 0 && !e.customer.name) { toast('پارەکە تەواو نەدراوە — ناوی کڕیار بنووسە بۆ تۆمارکردنی قەرز، یان «تەواو دراوە» دابگرە','error'); return; }
+    if(left > 0 && !sameDebt && !confirm(`${invMoney(left, e.currency)} ماوە.\n\nوەک قەرز لەسەر «${e.customer.name}» تۆمار بکرێت؟\n\nئەگەر پارەکە دراوە: هەڵوەشاندنەوە، پاشان «تەواو دراوە» دابگرە.`)) return;
+  }
+
   const btn1 = document.getElementById('invSaveBtn');
   const btn2 = document.getElementById('invSavePrintBtn');
   if(btn1) btn1.disabled = true; if(btn2) btn2.disabled = true;
@@ -742,6 +762,9 @@ async function invSave(andPrint) {
     e.updatedAt = new Date().toISOString();
     e.updatedBy = currentUser?.name || null;
     const synced = await invPersist(JSON.parse(JSON.stringify(e)));
+    if(synced) loadAllData().then(() => renderInvoices());
+    if(synced?.status === 'frozen') toast('کاڵایەکی ئەم وەصڵە گەڕێندراوەتەوە، بۆیە کۆگا و فرۆشتن و قەرز نەگۆڕدران', 'info');
+    else if(synced?.status === 'posted') toast('کۆگا و فرۆشتن نوێکرانەوە' + (synced.debt > 0 ? ' — قەرز: ' + fmt(synced.debt) : ''), 'success');
 
     // بیرهێنانەوەی دوایین نرخی دۆلار و دراو بۆ وەصڵی داهاتوو
     if((e.rate && Number(e.rate) !== Number(INV_SETTINGS.rate)) || e.currency !== INV_SETTINGS.currency) {
@@ -760,7 +783,7 @@ async function invSave(andPrint) {
     if(andPrint) invPrint(e.id);
   } catch(err) {
     console.error(err);
-    toast('کێشە ڕوویدا: ' + (err.message || err), 'error');
+    toast('وەصڵەکە پاشەکەوت نەکرا: ' + saleErrorText(err), 'error');
   } finally {
     if(btn1) btn1.disabled = false; if(btn2) btn2.disabled = false;
   }
@@ -770,8 +793,10 @@ async function invDelete(id) {
   if(!can('invoices','delete')) { toast('دەسەڵاتت نیە بۆ سڕینەوە','error'); return; }
   const inv = INVOICES.find(x => x.id === id);
   if(!inv) return;
-  if(!confirm(`دڵنیایت لە سڕینەوەی وەصڵی #${inv.number}${inv.customer?.name ? ' — ' + inv.customer.name : ''}؟`)) return;
-  await invRemove(id);
+  if(!confirm(`دڵنیایت لە سڕینەوەی وەصڵی #${inv.number}${inv.customer?.name ? ' — ' + inv.customer.name : ''}؟${inv.posted ? '\n\nکاڵاکانی دەگەڕێنەوە کۆگا، و فرۆشتن و قەرزەکەی دەسڕدرێنەوە.' : ''}`)) return;
+  try { await invRemove(id); }
+  catch(err) { toast('نەسڕایەوە: ' + saleErrorText(err), 'error'); return; }
+  if(inv.posted && navigator.onLine) loadAllData();
   toast('وەصڵەکە سڕایەوە', 'info');
   invUpdateBadge();
   renderInvoices();
