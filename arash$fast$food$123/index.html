@@ -20,6 +20,8 @@
 // داواکردنی مێنوو پێش هەموو شتێک دەست پێدەکات (کلیلی گشتی: تەنها خوێندنەوە)
 const SUPABASE_URL = "https://ucewvsqwiupuxcsefqpg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_tngbKw8nkcKTUF9XCxxY1A_nrPzPxRJ";
+// index.html = لقی ١، branch2.html = لقی ٢. هەردوو فایلەکە یەک کۆدن، تەنها ناوەکەیان جیایە
+const BRANCH = Number((location.pathname.match(/branch(\d+)(?:\.html)?$/)||[])[1]) || 1;
 async function api(path, opt={}){
   const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 12000);
   try{
@@ -30,9 +32,9 @@ async function api(path, opt={}){
 }
 async function fetchAll(){
   const [cats, meals, settings] = await Promise.all([
-    api('categories?select=cat_id,img,icon,label_ckb,label_ar,label_en,sort&order=sort.asc,id.asc'),
-    api('meals?select=id,img,price,cal,prep,name_ckb,name_ar,name_en,desc_ckb,desc_ar,desc_en,sort,meal_categories(cat_id)&order=sort.asc,id.asc'),
-    api('site_settings?select=brand_name,font_size,color_bg,color_layer1,color_layer2,color_layer3,color_gold,color_cream,announcement_active,announcement_ckb,announcement_ar,announcement_en,footer_about_ckb,footer_about_ar,footer_about_en,branch_phone,branch_text_ckb,branch_text_ar,branch_text_en&id=eq.1'),
+    api('categories?select=cat_id,img,icon,label_ckb,label_ar,label_en,sort&branch_id=eq.'+BRANCH+'&order=sort.asc,id.asc'),
+    api('meals?select=id,img,price,cal,prep,name_ckb,name_ar,name_en,desc_ckb,desc_ar,desc_en,sort,meal_categories(cat_id)&branch_id=eq.'+BRANCH+'&order=sort.asc,id.asc'),
+    api('site_settings?select=brand_name,font_size,color_bg,color_layer1,color_layer2,color_layer3,color_gold,color_cream,announcement_active,announcement_ckb,announcement_ar,announcement_en,footer_about_ckb,footer_about_ar,footer_about_en,branch_phone,branch_text_ckb,branch_text_ar,branch_text_en,branch_name,is_active&id=eq.'+BRANCH),
   ]);
   return { cats, meals, settings:settings[0]||null };
 }
@@ -58,7 +60,8 @@ a{color:inherit;text-decoration:none}
 /* ---------- سەرپەڕە ---------- */
 .sticky-header{flex-shrink:0;padding-top:env(safe-area-inset-top)}
 .nav{display:flex;align-items:center;gap:12px;height:56px;max-width:1240px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
-.nav-brand{flex:1;min-width:0;font-size:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-brand{flex:1;min-width:0;font-size:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.nav-brand small{display:block;font-size:12px;font-weight:600;line-height:1.3;color:var(--gold);overflow:hidden;text-overflow:ellipsis}
 .lang-pill{display:flex;flex-shrink:0;gap:2px}
 .lpb{min-width:44px;height:40px;padding:0 9px;border-radius:12px;font-size:13px;font-weight:500;color:var(--faint);font-family:'Noto Sans Arabic',system-ui,sans-serif}
 .lpb.on{color:var(--gold);font-weight:800}
@@ -126,6 +129,7 @@ img.in{opacity:1!important}
 .retry{min-height:48px;padding:0 26px;border-radius:14px;background:var(--gold);color:var(--on-gold);font-weight:700}
 
 /* ---------- خوارەوە ---------- */
+.closed .search,.closed .cats-wrap,.closed .toolbar{display:none}
 .footer{border-top:1px solid var(--line);padding:26px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;font-size:13.5px;color:var(--muted)}
 .footer>*{max-width:620px;margin-inline:auto}
 .addr{display:flex;align-items:flex-start;justify-content:center;gap:8px;margin-bottom:14px;color:var(--cream);font-size:14.5px;font-weight:600}
@@ -187,7 +191,7 @@ img.in{opacity:1!important}
 </div>
 
 <header class="nav" role="banner">
-  <h1 class="nav-brand" id="navBrand"><bdi id="navBrandText">Arash FastFood</bdi></h1>
+  <h1 class="nav-brand" id="navBrand"><bdi id="navBrandText">Arash FastFood</bdi><small id="branchName" hidden></small></h1>
   <div class="lang-pill" role="group" aria-label="Language">
     <button class="lpb on" data-lang="ckb" aria-pressed="true">کوردی</button>
     <button class="lpb" data-lang="ar" aria-pressed="false">عربي</button>
@@ -255,7 +259,7 @@ img.in{opacity:1!important}
 <script>
 'use strict';
 /* ═══ 0. HELPERS ═══ */
-const CACHE_KEY = 'arash_menu_cache_v2';
+const CACHE_KEY = 'arash_menu_cache_v3_'+BRANCH;
 const $ = id => document.getElementById(id);
 const icon = n => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const store = {
@@ -269,9 +273,9 @@ function esc(str){
 
 /* ═══ 1. TRANSLATIONS ═══ */
 const I18N = {
-  ckb:{all_meals:'هەموو خواردنەکان',no_results:'هیچ ئەنجامێک نەدۆزرایەوە',try_other:'گەڕانێکی تر تاقی بکەرەوە',price:'نرخ',currency:'دینار',rights:'هەموو مافەکان پارێزراون',calories:'کالۆری',prep_min:'خولەک',search:'گەڕان',clear:'سڕینەوە',close:'داخستن',load_err:'نەتوانرا مێنوو بار بکرێت. تکایە ئینتەرنێتەکەت بپشکنە.',retry:'دووبارە هەوڵبدەرەوە'},
-  ar:{all_meals:'جميع الوجبات',no_results:'لا توجد نتائج',try_other:'جرّب كلمة أخرى',price:'السعر',currency:'دينار',rights:'جميع الحقوق محفوظة',calories:'سعرة',prep_min:'دقيقة',search:'بحث',clear:'مسح',close:'إغلاق',load_err:'تعذّر تحميل القائمة. يرجى التحقق من الإنترنت.',retry:'إعادة المحاولة'},
-  en:{all_meals:'All Meals',no_results:'No results found',try_other:'Try another search',price:'Price',currency:'IQD',rights:'All rights reserved',calories:'kcal',prep_min:'min',search:'Search',clear:'Clear',close:'Close',load_err:'Could not load the menu. Please check your connection.',retry:'Try again'},
+  ckb:{all_meals:'هەموو خواردنەکان',no_results:'هیچ ئەنجامێک نەدۆزرایەوە',try_other:'گەڕانێکی تر تاقی بکەرەوە',price:'نرخ',currency:'دینار',rights:'هەموو مافەکان پارێزراون',calories:'کالۆری',prep_min:'خولەک',search:'گەڕان',clear:'سڕینەوە',close:'داخستن',closed:'ئەم لقە ئێستا بەردەست نییە',load_err:'نەتوانرا مێنوو بار بکرێت. تکایە ئینتەرنێتەکەت بپشکنە.',retry:'دووبارە هەوڵبدەرەوە'},
+  ar:{all_meals:'جميع الوجبات',no_results:'لا توجد نتائج',try_other:'جرّب كلمة أخرى',price:'السعر',currency:'دينار',rights:'جميع الحقوق محفوظة',calories:'سعرة',prep_min:'دقيقة',search:'بحث',clear:'مسح',close:'إغلاق',closed:'هذا الفرع غير متاح حاليًا',load_err:'تعذّر تحميل القائمة. يرجى التحقق من الإنترنت.',retry:'إعادة المحاولة'},
+  en:{all_meals:'All Meals',no_results:'No results found',try_other:'Try another search',price:'Price',currency:'IQD',rights:'All rights reserved',calories:'kcal',prep_min:'min',search:'Search',clear:'Clear',close:'Close',closed:'This branch is not available right now',load_err:'Could not load the menu. Please check your connection.',retry:'Try again'},
 };
 
 /* ═══ 2. STATE ═══ */
@@ -342,15 +346,15 @@ function showLoadError(){
 $('retryBtn').addEventListener('click', ()=>{ $('retryBtn').hidden = true; $('emptyTitle').textContent = '…'; refresh(); });
 function countView(){
   try{
-    if(sessionStorage.getItem('arash_viewed')) return;
-    sessionStorage.setItem('arash_viewed','1');
+    if(sessionStorage.getItem('arash_viewed_'+BRANCH)) return;
+    sessionStorage.setItem('arash_viewed_'+BRANCH,'1');
   }catch(e){ return; }
-  api('rpc/increment_view_count',{method:'POST'}).catch(()=>{});
+  api('rpc/count_branch_view',{method:'POST', body:new URLSearchParams({p_branch:BRANCH})}).catch(()=>{});
 }
 async function start(){
   try{ const c = store.get(CACHE_KEY); if(c) show(JSON.parse(c), c); }catch(e){ console.error(e); }
   await refresh();
-  if(lastOk) setTimeout(countView, 1500);
+  if(lastOk && !isClosed()) setTimeout(countView, 1500);
 }
 // نوێبوونەوە: کاتێک میوان دەگەڕێتەوە بۆ لاپەڕەکە، ئینتەرنێت دێتەوە، یان هەر ٢ خولەک جارێک
 const stale = ms => document.visibilityState==='visible' && Date.now()-lastOk > ms;
@@ -373,7 +377,8 @@ function applySettings(){
   if(s.font_size) root.setProperty('--base-font-size', s.font_size+'px');
   const brand = s.brand_name || 'Arash FastFood';
   $('navBrandText').textContent = brand;
-  document.title = brand + (S.lang==='en' ? ' | Menu' : S.lang==='ar' ? ' | القائمة' : ' | مێنوو');
+  $('branchName').textContent = s.branch_name||''; $('branchName').hidden = !s.branch_name;
+  document.title = brand + (s.branch_name ? ' · '+s.branch_name : '') + (S.lang==='en' ? ' | Menu' : S.lang==='ar' ? ' | القائمة' : ' | مێنوو');
   const ann = s['announcement_'+S.lang] || '';
   $('annBannerText').textContent = ann;
   $('annBanner').style.display = s.announcement_active && ann ? 'flex' : 'none';
@@ -467,8 +472,19 @@ function renderTexts(){
   $('qClear').setAttribute('aria-label', t('clear'));
   $('mClose').setAttribute('aria-label', t('close'));
 }
+// لقێک کە هێشتا دروست نەکراوە یان داخراوە
+const isClosed = () => shown && (!DATA.settings || DATA.settings.is_active===false);
 function renderAll(){
   renderTexts();
+  document.body.classList.toggle('closed', isClosed());
+  if(isClosed()){
+    applySettings();
+    if(S.open!=null) closeModal();
+    $('catsTrack').innerHTML = catsHtml = ''; $('menuGrid').innerHTML = $('menuList').innerHTML = '';
+    $('emptyState').classList.add('on'); $('retryBtn').hidden = true;
+    $('emptyTitle').textContent = t('closed'); $('emptySub').textContent = '';
+    return;
+  }
   if(!shown){ if(!document.body.classList.contains('loading')) showLoadError(); return; }
   applySettings(); renderCats(); renderMenu();
   if(S.open!=null) fillModal(S.open);
@@ -528,6 +544,7 @@ $('catsTrack').addEventListener('click', e=>{
   placeCats(true);
 });
 function setSearch(v, fromInput){
+  if(isClosed()) return;
   S.q = v.trim();
   if(!fromInput) $('q').value = v;
   $('searchBox').classList.toggle('has', !!v);
@@ -544,6 +561,7 @@ for(const id of ['menuGrid','menuList']){
   });
 }
 function setView(v){
+  if(isClosed()) return;
   S.view = v;
   for(const [id,x] of [['gBtn','grid'],['lBtn','list']]){ $(id).classList.toggle('on', v===x); $(id).setAttribute('aria-pressed', String(v===x)); }
   renderMenu();
