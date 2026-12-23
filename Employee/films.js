@@ -1,7 +1,7 @@
 // ڤیدیۆی هەر سیستەمێک (videos/<id>.mp4 و videos/<id>.jpg)
 'use strict';
 const FILMS = [
-  { id: 'order', svc: 'rest', t: 'داواکردنی خواردن بە ئۆنلاین' },
+  { id: 'order', svc: 'rest', t: 'داواکردنی خواردن' },
   { id: 'rest', svc: 'menu', t: 'مینیۆی QR' },
   { id: 'mobile', svc: 'mobile', t: 'دوکانی مۆبایل' },
   { id: 'shop', svc: 'shop', t: 'دوکان و کۆگا' },

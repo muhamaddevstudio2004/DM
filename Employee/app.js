@@ -129,11 +129,13 @@ function home() {
   const m = isoDay().slice(0, 7), got = {}, left = {}, due = {};
   for (const r of recs()) if (r.kind === 'receipt') { for (const p of r.pays || []) if (p.d.startsWith(m)) got[r.cur] = (got[r.cur] || 0) + p.a; const l = totals(r).left; if (l) left[r.cur] = (left[r.cur] || 0) + l; if (r.fee?.a && r.fee.next && dayDiff(r.fee.next) <= 30) due[r.cur] = (due[r.cur] || 0) + r.fee.a; }
   const todo = attention(); try { (todo.length ? navigator.setAppBadge?.(todo.length) : navigator.clearAppBadge?.())?.catch?.(() => {}); } catch {}
+  const upd = swReg?.waiting ? `<button type="button" class="inst" data-a="update">${i('down')}<span><b>وەشانی نوێ ئامادەیە</b><small>دایبگرە بۆ نوێکردنەوە، زانیارییەکانت دەمێننەوە</small></span></button>` : '';
   return `<header class="top"><div class="row"><h1>${hello()}</h1><span class="tools"><button type="button" class="tb" data-a="tab" data-v="cust">${i('cust')}کڕیارەکان</button><button type="button" class="ic" data-a="tab" data-v="gear" aria-label="ڕێکخستن">${i('gear')}</button></span></div>
     <label class="cmd"><span class="sr">چیت دەوێت؟</span><input id="cmd" type="text" enterkeyhint="go" autocomplete="off" value="${esc(V.q)}" placeholder="چیت دەوێت؟ بۆ نموونە: وەسڵ بۆ ئەحمەد ٢٥٠ هەزار مێنیو"></label>
-    <div id="think"></div></header>
+    <div id="think"></div></header>${upd}
   <section class="boards">${sysAll().filter(s => s.pin).map(s => board(s)).join('') || `<p class="empty">هیچ سیستەمێک لێرە جێگیر نەکراوە. لە بەشی سیستەمەکان «زیاتر» دابگرە و جێگیری بکە.</p>`}</section>
-  <section class="quick">${btn('newRec', 'rec', 'وەسڵ', 'pri')}${btn('newOrd', 'ord', 'داواکاری')}${btn('newQuote', 'price', 'پێشنیار')}${btn('kiosk', 'show', 'پیشاندان')}${btn('tab', 'film', 'ڤیدیۆ', '', 'data-v="film"')}</section>
+  <section class="quick">${btn('newRec', 'rec', 'وەسڵ', 'pri')}${btn('newOrd', 'ord', 'داواکاری')}${btn('newQuote', 'price', 'پێشنیار')}${btn('kiosk', 'show', 'پیشاندان')}</section>
+  <section class="reel"><div class="rh"><h2>ڤیدیۆکان</h2><button type="button" data-a="tab" data-v="film">هەموو ${FILMS.length} ڤیدیۆ</button></div><div class="row-x" tabindex="0" role="group" aria-label="ڤیدیۆکان">${FILMS.map(filmTile).join('')}</div></section>
   ${canInstall() ? `<button type="button" class="inst" data-a="${installEvt ? 'install' : 'installView'}">${i('down')}<span><b>بیکە بە ئەپ لەسەر شاشەی مۆبایلەکەت</b><small>خێراتر دەکرێتەوە و بێ ئینتەرنێتیش کار دەکات</small></span></button>` : ''}
   <section class="money"><button type="button" data-a="goRec" data-v="all"><small>وەرگیراوی ئەم مانگە</small><b>${sum(got)}</b></button><button type="button" data-a="goRec" data-v="debt"><small>قەرزی کڕیار</small><b class="${Object.keys(left).length ? 'bad' : ''}">${sum(left)}</b></button><button type="button" data-a="tab" data-v="fees"><small>ئابوونەی ٣٠ ڕۆژ</small><b>${sum(due)}</b></button></section>
   <section class="todo"><h2>پێویستی بە سەرنجە</h2>${todo.length ? `<ul class="list">${todo.slice(0, 20).join('')}</ul>` : '<p class="empty">ئێستا هیچ شتێک چاوەڕێت ناکات.</p>'}</section><p class="foot sync"></p>`;
@@ -398,7 +400,7 @@ const setRow = (a, icon, t, sub) => `<li><button type="button" class="li" data-a
 function gear() {
   const L = Vault.state.local, h = { 0: 'هەر جارێک', 1: '١ کاتژمێر', 12: '١٢ کاتژمێر', 168: '٧ ڕۆژ' }[Vault.set.hours];
   return head('ڕێکخستن') + `<ul class="list set">${canInstall() ? setRow('installView', 'down', 'بیکە بە ئەپ', 'لەسەر شاشەی مۆبایلەکەت دایبنێ') : ''}${setRow('setForm', 'rec', 'زانیاری سەر وەسڵ و دۆلار', `${esc(Vault.set.biz)}، $1 = ${nf.format(rate())}`)}${setRow('backupView', 'down', 'باکئەپ', L.backup ? 'دوا جار: ' + fmtDay(L.backup) : '<span class="bad">هێشتا باکئەپت نییە</span>')}${setRow('syncView', 'db', 'هاوکاتکردنی ئامێرەکان', L.sync ? `<span class="sync">${esc(L.sync.email)}</span>` : 'نەبەستراوەتەوە')}${setRow('newPin', 'edit', 'گۆڕینی پینکۆد', 'خۆکار دادەخرێت دوای: ' + h)}
-    <li><label class="li sw">${i('show')}<span class="a"><b>نرخ لە پیشاندان بە کڕیار</b><small>کڕیار نرخەکانت ببینێت</small></span><input type="checkbox" role="switch" data-kprice ${Vault.set.kPrice ? 'checked' : ''}></label></li>${setRow('lock', 'lock', 'ئێستا دایبخە', 'جاری داهاتوو پینکۆد دەوێت')}</ul>`;
+    <li><label class="li sw">${i('show')}<span class="a"><b>نرخ لە پیشاندان بە کڕیار</b><small>کڕیار نرخەکانت ببینێت</small></span><input type="checkbox" role="switch" data-kprice ${Vault.set.kPrice ? 'checked' : ''}></label></li>${setRow('lock', 'lock', 'ئێستا دایبخە', 'جاری داهاتوو پینکۆد دەوێت')}${setRow('update', 'down', 'پشکنینی وەشانی نوێ', `وەشانی ${VER}`)}</ul>`;
 }
 function setForm() {
   F = { type: 'set', ...Vault.set };
@@ -418,7 +420,7 @@ function sysForm(s) {
 }
 function sysMore(s) {
   F = null; const h = H[s.id], ref = supaRef(s.supa);
-  sheet(esc(s.name), `<div class="acts">${s.page ? link(s.page, 'open', 'کردنەوەی سیستەم') : ''}${s.dash ? link(s.dash, 'dash', 'داشبۆرد') : ''}${s.demo ? link(s.demo, 'show', 'دیمۆ') : ''}${s.page || s.demo ? btn('shareSys', 'share', 'ناردنی لینک', '', `data-id="${s.id}"`) : ''}${s.ownerPhone ? link(waLink(s.ownerPhone, ''), 'wa', 'خاوەنەکەی') : ''}${btn('pinSys', 'pin', s.pin ? 'لە سەرەتا لایبە' : 'لە سەرەتا جێگیری بکە', '', `data-id="${s.id}"`)}</div>
+  sheet(esc(s.name), `<div class="acts">${s.page ? link(s.page, 'open', 'کردنەوەی سیستەم') : ''}${s.dash ? link(s.dash, 'dash', 'داشبۆرد') : ''}${s.demo ? link(s.demo, 'show', 'دیمۆ') : ''}${s.page || s.demo ? btn('shareSys', 'share', 'ناردنی لینک', '', `data-id="${s.id}"`) : ''}${s.ownerPhone ? link(waLink(s.ownerPhone, ''), 'wa', 'خاوەنەکەی') : ''}${s.svc ? filmBtn(s.svc) : ''}${btn('pinSys', 'pin', s.pin ? 'لە سەرەتا لایبە' : 'لە سەرەتا جێگیری بکە', '', `data-id="${s.id}"`)}</div>
     <h3>Supabase</h3>${s.supa ? `<dl class="kv"><div><dt>Project</dt><dd dir="ltr">${esc(ref)}</dd></div><div><dt>Key</dt><dd dir="ltr">${s.key ? esc(s.key.slice(0, 22)) + '…' : 'نەنووسراوە'}</dd></div>${s.mail ? `<div><dt>ئیمەیڵ</dt><dd dir="ltr">${esc(s.mail)}</dd></div>` : ''}<div><dt>سێرڤەر</dt><dd id="hs">${h ? hTxt(h) : 'نەپشکنراوە'}</dd></div></dl><div class="acts">${link(`https://supabase.com/dashboard/project/${ref}`, 'db', 'کردنەوە لە Supabase')}${s.key ? btn('pingOne', 'dash', 'پشکنینی سێرڤەر', '', `data-id="${s.id}"`) + btn('cpSupa', 'copy', 'کۆپی URL و Key', '', `data-id="${s.id}"`) : ''}</div>` : '<p class="empty">زانیاری Supabase نەنووسراوە. «گۆڕین» دابگرە و بینووسە.</p>'}
     ${s.owner || s.memo ? `<h3>تێبینی</h3><p class="say">${esc([s.owner, s.memo].filter(Boolean).join('\n'))}</p>` : ''}<div class="acts">${btn('delSys', 'trash', 'لابردن لە لیست', 'danger', `data-id="${s.id}"`)}</div>`, btn('editSys', 'edit', 'گۆڕین', 'pri wide', `data-id="${s.id}"`));
 }
@@ -504,6 +506,7 @@ const preOf = d => d.pre ? JSON.parse(d.pre) : {};
 const strip = ({ type, isNew, paste, ...r }) => r;
 
 const A = {
+  update: async () => { document.activeElement?.blur(); if (!swReg) return toast('نوێکردنەوە لەم وێبگەڕەدا کار ناکات'); if (!swReg.waiting) { try { await swReg.update(); } catch { return toast('ئینتەرنێت نییە'); } const w = swReg.installing; if (w) { toast('وەشانی نوێ دادەبەزێت…'); await new Promise(r => w.addEventListener('statechange', () => w.state !== 'installing' && r())); } } if (swReg.waiting) applyUpdate(); else toast('ئەمە نوێترین وەشانە'); },
   tab: d => { V.tab = d.v; F = null; render(); $('main').scrollTop = 0; }, chip: (d, b) => { V[d.k] = d.v; const x = b.parentNode.scrollLeft; render(); const c = $('main .chips'); if (c) c.scrollLeft = x; }, close: () => closeSheet(), seg: (d, b) => { $$('[data-a=seg]', dlg).forEach(x => x.setAttribute('aria-selected', x === b)); $$('.pane', dlg).forEach((p, n) => p.hidden = n !== +d.n); $('.bd', dlg).scrollTop = 0; },
   lock: () => Vault.lock(),
   installView: () => installView(),
@@ -610,10 +613,10 @@ async function initSW() {
   if (!('serviceWorker' in navigator)) return; const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || reloading) return; if (!idle()) return; reloading = true; Vault.queue.catch(() => {}).then(() => location.reload()); });
   try { swReg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch { return; }
-  const watch = w => w?.addEventListener('statechange', () => { if (w.state === 'installed' && had && !Vault.state) applyUpdate(); }); // لە شاشەی قوفڵدا دەستبەجێ
+  const watch = w => w?.addEventListener('statechange', () => { if (w.state !== 'installed' || !had) return; if (!Vault.state) applyUpdate(); else if (V.tab === 'home' && idle()) render(); }); // لە شاشەی قوفڵدا دەستبەجێ
   watch(swReg.installing); swReg.addEventListener('updatefound', () => watch(swReg.installing)); if (!Vault.state || Date.now() - boot < 3000) applyUpdate();
 }
-const boot = Date.now();
+const boot = Date.now(), VER = 11; // هەمان ژمارەی V لە sw.js
 
 (async () => {
   if (top !== self) { document.documentElement.hidden = true; return; }
