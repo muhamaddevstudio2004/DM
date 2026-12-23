@@ -13,7 +13,7 @@ const TABS = [['home', 'سەرەتا'], ['sys', 'سیستەمەکان'], ['rec',
 const STATUS = { new: 'نوێ', talk: 'گفتوگۆ', work: 'کاری لەسەرە', done: 'تەواوبوو', no: 'نەکرا' };
 const PAY = ['کاش', 'FIB', 'FastPay', 'ZainCash', 'هیتر'];
 const MONTHS = ['کانوونی دووەم', 'شوبات', 'ئازار', 'نیسان', 'ئایار', 'حوزەیران', 'تەممووز', 'ئاب', 'ئەیلوول', 'تشرینی یەکەم', 'تشرینی دووەم', 'کانوونی یەکەم'];
-const V = { tab: 'home', q: '', sysKind: '', recF: 'all', ordF: 'open', cart: new Set(), usd: false, kiosk: false, kKind: '', kPrice: false };
+const V = { tab: 'home', q: '', sysKind: '', recF: 'all', ordF: 'open', priceG: 'sys', cart: new Set(), usd: false, kiosk: false, kKind: '', kPrice: false };
 const H = {}; // دۆخی سێرڤەرەکان
 let F = null, shot = null, toastT;
 
@@ -31,6 +31,8 @@ const field = (f, label, o = {}) => `<label class="f ${o.cls || ''}"><span>${lab
   : o.opts ? `<select data-f="${f}">${o.opts.map(([v, t]) => `<option value="${esc(v)}" ${String(F[f] ?? '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
   : `<input data-f="${f}" type="${o.type || 'text'}" ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.list ? `list="${o.list}"` : ''} ${o.dir ? `dir="${o.dir}"` : ''} autocomplete="off" placeholder="${esc(o.ph || '')}" value="${esc(o.money ? (F[f] ? nf.format(F[f]) : '') : F[f])}" ${o.money ? 'data-money' : ''}>`}</label>`;
 const check = (f, label) => `<label class="ck"><input type="checkbox" data-f="${f}" ${F[f] ? 'checked' : ''}><span>${label}</span></label>`;
+
+const segs = (names, panes) => `<div class="seg" role="tablist">${names.map((t, n) => `<button type="button" role="tab" data-a="seg" data-n="${n}" aria-selected="${!n}">${t}</button>`).join('')}</div><div class="panes">${panes.map((p, n) => `<div class="pane" role="tabpanel" ${n ? 'hidden' : ''}>${p}</div>`).join('')}</div>`;
 
 // ═══ قوفڵ ═══
 let pinBuf = '', pinFirst = '', pinBad = 0, pinWait = 0, pinBusy = false, pinDone = null;
@@ -82,20 +84,20 @@ function render() {
   if (!Vault.state) return;
   if (V.kiosk) return kiosk();
   document.body.className = '';
-  const y = scrollY, body = { home, sys, rec, ord, price, gear }[V.tab]();
+  const y = $('main')?.scrollTop || 0, body = { home, sys, rec, ord, price, gear }[V.tab]();
   app.innerHTML = `<nav class="nav"><div class="brand"><img src="icon-192.png" width="34" height="34" alt="">Employee</div>${TABS.map(([k, t]) => `<button type="button" data-a="tab" data-v="${k}" ${V.tab === k ? 'aria-current="page"' : ''}>${i(k)}<span>${t}</span></button>`).join('')}
-    <button type="button" class="only-wide" data-a="tab" data-v="gear" ${V.tab === 'gear' ? 'aria-current="page"' : ''}>${i('gear')}<span>ڕێکخستن</span></button></nav><main>${body}</main>`;
-  scrollTo(0, y); syncDot(); if (V.tab === 'home') think();
+    <button type="button" class="only-wide" data-a="tab" data-v="gear" ${V.tab === 'gear' ? 'aria-current="page"' : ''}>${i('gear')}<span>ڕێکخستن</span></button></nav><main class="t-${V.tab}">${body}</main>`;
+  $('main').scrollTop = y; syncDot(); if (V.tab === 'home') think();
 }
 const head = (t, right = '') => `<header class="hd"><h1>${t}</h1><div>${right}</div></header>`;
-function syncDot() { const e = $('#sync'); if (e) e.textContent = Sync.cfg ? SYNC_TXT[Sync.status] || '' : ''; }
+function syncDot() { for (const e of $$('.sync')) e.textContent = Sync.cfg ? SYNC_TXT[Sync.status] || '' : ''; }
 const SYNC_TXT = { busy: 'هاوکات دەکرێت…', ok: 'هاوکاتە لەگەڵ ئامێرەکانی تر', pin: 'پینکۆدی ئامێرەکەی تر پێویستە', auth: 'دووبارە بچۆ ژوورەوە بۆ هاوکاتکردن', table: 'خشتەکە لە Supabase دروست نەکراوە', off: 'ئینتەرنێت نییە', err: 'هاوکات نەبوو، دواتر هەوڵ دەدرێتەوە' };
 
 // تابلۆی سیستەم
 const dot = s => { const h = H[s.id]; return s.supa && s.key ? `<i class="dot ${h ? (h.busy ? 'busy' : h.ok ? 'ok' : 'bad') : ''}" title="${h ? (h.busy ? 'دەپشکنرێت' : h.ok ? `کار دەکات، ${h.ms}ms` : 'وەڵام ناداتەوە') : 'نەپشکنراوە'}"></i>` : ''; };
 function board(s, full) {
   const main = s.page || s.dash || s.demo;
-  return `<article class="board" style="--c:${esc(s.color || '#26364D')}">
+  return `<article class="board ${full ? 'tile' : 'line'}" style="--c:${esc(s.color || '#26364D')}">
     <a class="go" ${main ? `href="${esc(main)}" target="_blank" rel="noopener noreferrer"` : ''}><span class="nm" dir="auto">${esc(s.name)}</span><span class="kd">${dot(s)}${esc(KINDS[s.kind] || '')}</span></a>
     <div class="strip">${s.dash ? `<a href="${esc(s.dash)}" target="_blank" rel="noopener noreferrer">${i('dash')}داشبۆرد</a>` : ''}${full && s.demo ? `<a href="${esc(s.demo)}" target="_blank" rel="noopener noreferrer">${i('show')}دیمۆ</a>` : ''}
     ${full ? `<button type="button" data-a="sysMore" data-id="${esc(s.id)}">${i('gear')}زیاتر</button>` : s.page ? `<button type="button" data-a="shareSys" data-id="${esc(s.id)}">${i('share')}ناردن</button>` : ''}</div></article>`;
@@ -111,9 +113,9 @@ function home() {
     <label class="cmd"><span class="sr">چیت دەوێت؟</span><input id="cmd" type="text" enterkeyhint="go" autocomplete="off" value="${esc(V.q)}" placeholder="چیت دەوێت؟ بۆ نموونە: وەسڵ بۆ ئەحمەد ٢٥٠ هەزار مێنیو"></label>
     <div id="think"></div></header>
   <section class="boards">${sysAll().filter(s => s.pin).map(s => board(s)).join('') || `<p class="empty">هیچ سیستەمێک لێرە جێگیر نەکراوە. لە بەشی سیستەمەکان «زیاتر» دابگرە و جێگیری بکە.</p>`}</section>
-  <section class="quick">${btn('newRec', 'rec', 'وەسڵی نوێ', 'pri')}${btn('newOrd', 'ord', 'داواکاری نوێ')}${btn('kiosk', 'show', 'پیشاندان بە کڕیار')}${btn('newQuote', 'price', 'پێشنیاری نرخ')}</section>
+  <section class="quick">${btn('newRec', 'rec', 'وەسڵ', 'pri')}${btn('newOrd', 'ord', 'داواکاری')}${btn('newQuote', 'price', 'پێشنیار')}${btn('kiosk', 'show', 'پیشاندان')}</section>
   <section class="money"><h2>${MONTHS[new Date().getMonth()]}</h2><dl><div><dt>وەرگیراو</dt><dd>${sum(got)}</dd></div><div><dt>قەرزی ماوە لای کڕیار</dt><dd class="${Object.keys(left).length ? 'bad' : ''}">${sum(left)}</dd></div></dl></section>
-  <section><h2>پێویستی بە سەرنجە</h2>${todo.length ? `<ul class="list">${todo.slice(0, 12).join('')}</ul>` : '<p class="empty">ئێستا هیچ شتێک چاوەڕێت ناکات.</p>'}</section><p class="foot" id="sync"></p>`;
+  <section class="todo"><h2>پێویستی بە سەرنجە</h2>${todo.length ? `<ul class="list">${todo.slice(0, 20).join('')}</ul>` : '<p class="empty">ئێستا هیچ شتێک چاوەڕێت ناکات.</p>'}</section><p class="foot sync"></p>`;
 }
 const li = (title, sub, a, id, side = '', cls = '') => `<li><button type="button" class="li" data-a="${a}" data-id="${esc(id)}"><span class="a"><b dir="auto">${title}</b><small>${sub}</small></span><span class="z ${cls}">${side}</span></button></li>`;
 const inDays = n => n < 0 ? `${-n} ڕۆژ درەنگ کەوتووە` : n === 0 ? 'ئەمڕۆ' : n === 1 ? 'سبەی' : `${n} ڕۆژی ماوە`;
@@ -193,7 +195,7 @@ function think() {
 // ═══ سیستەمەکان ═══
 function sys() {
   const all = sysAll(), used = Object.keys(KINDS).filter(k => all.some(s => s.kind === k)), list = all.filter(s => !V.sysKind || s.kind === V.sysKind);
-  return head('سیستەمەکان', btn('healthAll', 'db', 'پشکنین') + btn('editSys', 'plus', 'زیادکردن', 'pri')) + chips('sysKind', [['', 'هەموو'], ...used.map(k => [k, KINDS[k]])]) + `<section class="boards">${list.map(s => board(s, true)).join('')}</section>
+  return head('سیستەمەکان', btn('healthAll', 'db', 'پشکنین') + btn('editSys', 'plus', 'زیادکردن', 'pri')) + chips('sysKind', [['', 'هەموو'], ...used.map(k => [k, KINDS[k]])]) + `<section class="boards two">${list.map(s => board(s, true)).join('')}</section>
   <p class="foot">خاڵی سەوز: سێرڤەرەکەی کار دەکات. سوور: وەڵام ناداتەوە.</p>`;
 }
 const chips = (k, list) => `<div class="chips" role="group">${list.map(([v, t]) => `<button type="button" data-a="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${V[k] === v}">${t}</button>`).join('')}</div>`;
@@ -224,17 +226,15 @@ function draft(kind, pre = {}) {
 }
 function recForm() {
   const names = [...new Map([...recs(), ...ords()].filter(r => r.name).map(r => [r.name, r])).keys()];
-  sheet((F.isNew ? '' : 'گۆڕینی ') + (F.kind === 'quote' ? 'پێشنیاری نرخ' : 'وەسڵ'), `
+  sheet((F.isNew ? '' : 'گۆڕینی ') + (F.kind === 'quote' ? 'پێشنیاری نرخ' : 'وەسڵ'), segs(['بڕگەکان', 'زیاتر'], [`
     <div class="g2">${field('name', 'ناوی کڕیار', { list: 'names' })}${field('phone', 'مۆبایل', { type: 'tel', dir: 'ltr', ph: '0750 000 0000' })}</div><datalist id="names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <div class="pick" aria-label="هەڵبژاردنی خێرا">${prices().map(p => `<button type="button" data-a="addItem" data-id="${esc(p.id)}">${esc(p.t)}</button>`).join('')}</div>
     <div id="items"></div>${btn('addItem', 'plus', 'بڕگەی دەستی', 'wide')}
-    <div class="g2">${field('disc', 'داشکاندن', { mode: 'decimal', money: 1, dir: 'ltr' })}${F.isNew && F.kind === 'receipt' ? `<div class="f"><span>پارەی وەرگیراو</span><div class="join"><input data-f="paidNow" data-money inputmode="decimal" dir="ltr" autocomplete="off" aria-label="پارەی وەرگیراو" value="${F.paidNow ? nf.format(F.paidNow) : ''}"><button type="button" data-a="payAll">هەمووی</button></div></div>` : ''}</div>
-    <div class="tot" id="tot"></div>
-    <details ${F.isNew && !F.feeOn && !F.note ? '' : 'open'}><summary>زیاتر: بەروار، دراو، زمان، نوێکردنەوە، تێبینی</summary>
+    <div class="g2">${field('disc', 'داشکاندن', { mode: 'decimal', money: 1, dir: 'ltr' })}${F.isNew && F.kind === 'receipt' ? `<div class="f"><span>پارەی وەرگیراو</span><div class="join"><input data-f="paidNow" data-money inputmode="decimal" dir="ltr" autocomplete="off" aria-label="پارەی وەرگیراو" value="${F.paidNow ? nf.format(F.paidNow) : ''}"><button type="button" data-a="payAll">هەمووی</button></div></div>` : ''}</div>`, `
       <div class="g2">${field('date', 'بەروار', { type: 'date' })}${field('cur', 'دراو', { opts: [['IQD', 'دینار'], ['USD', 'دۆلار']] })}${field('lang', 'زمانی وەسڵ', { opts: [['ku', 'کوردی'], ['ar', 'عربي']] })}${F.isNew && F.kind === 'receipt' ? field('how', 'شێوازی پارەدان', { opts: PAY.map(p => [p, p]) }) : ''}</div>
       ${check('feeOn', 'نوێکردنەوەی هەیە (سێرڤەر یان ئابوونە) و بیرم بخەرەوە')}
       <div class="g2">${field('feeA', 'بڕی نوێکردنەوە', { mode: 'decimal', money: 1, dir: 'ltr' })}${field('feeE', 'هەر', { opts: [['year', 'ساڵێک'], ['month', 'مانگێک']] })}</div>
-      ${field('note', 'تێبینی', { area: 2 })}</details>`, btn('saveRec', '', F.kind === 'quote' ? 'پێشنیارەکە دروست بکە' : 'وەسڵەکە دروست بکە', 'pri wide'));
+      ${field('note', 'تێبینی', { area: 2 })}`]), `<div class="tot" id="tot"></div>` + btn('saveRec', '', F.kind === 'quote' ? 'پێشنیارەکە دروست بکە' : 'وەسڵەکە دروست بکە', 'pri wide'));
   drawItems();
 }
 function drawItems() {
@@ -251,7 +251,7 @@ async function viewRec(id) {
     ${btn('editRec', 'edit', 'گۆڕین', '', `data-id="${id}"`)}${btn('delRec', 'trash', 'سڕینەوە', 'danger', `data-id="${id}"`)}</div>
     ${r.pays?.length ? `<h3>پارەدانەکان</h3><ul class="plain">${r.pays.map(p => `<li>${fmtDay(p.d)}، ${esc(p.m)} <b>${cash(p.a, r.cur)}</b></li>`).join('')}</ul>` : ''}`, btn('shRec', 'share', 'ناردن وەک وێنە', 'pri wide'));
   dlg.dataset.rec = id;
-  try { const b = await drawReceipt(r, Vault.set); if (dlg.dataset.rec !== id || !dlg.open) return; const url = URL.createObjectURL(b); shot = { file: new File([b], `${r.no}.png`, { type: 'image/png' }), url }; const s = $('.shot', dlg); if (s) s.innerHTML = `<img src="${url}" alt="وێنەی ${esc(r.no)}">`; }
+  try { const b = await drawReceipt(r, Vault.set); if (dlg.dataset.rec !== id || !dlg.open) return; const url = URL.createObjectURL(b); shot = { file: new File([b], `${r.no}.png`, { type: 'image/png' }), url }; const s = $('.shot', dlg); if (s) s.innerHTML = `<button type="button" data-a="big" aria-label="گەورەکردنی وێنە"><img src="${url}" alt="وێنەی ${esc(r.no)}"></button>`; }
   catch (e) { console.warn(e); const s = $('.shot', dlg); if (s) s.innerHTML = '<p class="empty">وێنەکە دروست نەکرا. «نووسین لە واتساپ» بەکاربهێنە.</p>'; }
 }
 const debtText = (r, l) => r.lang === 'ar' ? `مرحباً ${r.name}، للتذكير: المتبقي من الوصل ${r.no} هو ${cash(l, r.cur)}. شكراً لكم.\n${Vault.set.biz}` : `سڵاو ${r.name}، بۆ بیرخستنەوە: لە وەسڵی ${r.no} بڕی ${cash(l, r.cur)} ماوە. سوپاس.\n${Vault.set.biz}`;
@@ -271,10 +271,9 @@ function ord() {
     + (list.length ? `<ul class="list">${list.map(ordLi).join('')}</ul>` : '<p class="empty">کەسێک سیستەمێکی تایبەتی دەوێت؟ «داواکاری نوێ» دابگرە؛ پرسیارە پێویستەکانت بۆ ئامادە دەکات تا هیچت لەبیر نەچێت.</p>');
 }
 function ordForm() {
-  sheet(F.isNew ? 'داواکاری نوێ' : 'گۆڕینی داواکاری', `<div class="g2">${field('name', 'ناو')}${field('phone', 'مۆبایل', { type: 'tel', dir: 'ltr', ph: '0750 000 0000' })}</div>
+  sheet(F.isNew ? 'داواکاری نوێ' : 'گۆڕینی داواکاری', segs(['زانیاری', 'پرسیارەکان'], [`<div class="g2">${field('name', 'ناو')}${field('phone', 'مۆبایل', { type: 'tel', dir: 'ltr', ph: '0750 000 0000' })}</div>
     ${field('svc', 'چی دەوێت؟', { opts: prices('sys').map(p => [p.id, p.t]) })}${field('text', V.kiosk ? 'چیت دەوێت؟' : 'بە وشەی خۆی چی گوت؟', { area: 3, ph: V.kiosk ? '' : 'هەرچی گوتی لێرە بینووسە' })}
-    <h3>${V.kiosk ? 'چەند پرسیارێک' : 'ئەم پرسیارانەی لێ بکە'}</h3><div id="qs"></div>
-    ${V.kiosk ? '' : `<div class="g2">${field('budget', 'نرخی ڕێککەوتوو (دینار)', { mode: 'decimal', money: 1, dir: 'ltr' })}${field('due', 'کاتی تەواوکردن', { type: 'date' })}</div>`}`, btn('saveOrd', '', 'داواکارییەکە هەڵبگرە', 'pri wide'));
+    ${V.kiosk ? '' : `<div class="g2">${field('budget', 'نرخی ڕێککەوتوو', { mode: 'decimal', money: 1, dir: 'ltr' })}${field('due', 'کاتی تەواوکردن', { type: 'date' })}</div>`}`, `<div id="qs"></div>`]), btn('saveOrd', '', 'داواکارییەکە هەڵبگرە', 'pri wide'));
   drawQs();
 }
 function drawQs() { $('#qs').innerHTML = (Vault.get('prices', F.svc)?.q || []).map(q => `<label class="f"><span>${esc(q)}</span><input data-q="${esc(q)}" autocomplete="off" value="${esc(F.ans[q])}"></label>`).join('') || '<p class="empty">بۆ ئەم جۆرە پرسیاری ئامادە نییە.</p>'; }
@@ -292,10 +291,11 @@ function viewOrd(id) {
 
 // ═══ نرخەکان ═══
 const market = p => p.lo ? `${show(p.lo)} ${p.hi ? 'تا ' + show(p.hi) : 'بەرەو سەرەوە'}${p.per ? `، ${p.per}` : ''}` : '';
+const near = p => { const f = n => V.usd ? show(n) : nf.format(n / 1000), u = V.usd ? '' : ' هەزار'; return p.hi ? `${f(p.lo)} تا ${f(p.hi)}${u}` : `لە ${f(p.lo)}${u} ـەوە`; };
 function price() {
-  const row = p => `<li class="pr ${V.cart.has(p.id) ? 'sel' : ''}"><label class="ck"><input type="checkbox" data-cart="${esc(p.id)}" ${V.cart.has(p.id) ? 'checked' : ''}><span><b>${esc(p.t)}</b>${p.lo ? `<small>بازاڕ: ${market(p)}</small>` : p.src?.length ? '' : '<small>خەمڵاندن، نرخی بازاڕی بۆ نەدۆزرایەوە</small>'}</span></label><span class="z">${show(p.price)}${p.fee ? `<small>+ ${show(p.fee)} ساڵانە</small>` : ''}</span><button type="button" class="ic" data-a="priceMore" data-id="${esc(p.id)}" aria-label="وردەکاری ${esc(p.t)}">${i('edit')}</button></li>`;
-  return head('نرخەکان', btn('usd', '', V.usd ? 'بە دینار' : 'بە دۆلار') + btn('editPrice', 'plus', 'زیادکردن')) + `<p class="note">ژمارەی گەورە نرخی پێشنیارکراوە بۆ تۆ و دەتوانیت بیگۆڕیت. نرخی بازاڕ لە ${fmtDay(PRICE_CHECKED)} لە ماڵپەڕی کۆمپانیاکانی عێراقەوە وەرگیراوە. <button type="button" class="t" data-a="tab" data-v="gear">$1 = ${nf.format(rate())} دینار</button></p>
-    <h2>سیستەمەکان</h2><ul class="list">${prices('sys').map(row).join('')}</ul><h2>زیادکراوەکان</h2><ul class="list">${prices('add').map(row).join('')}</ul><div id="cart">${cartBar()}</div>`;
+  const row = p => `<li class="pr ${V.cart.has(p.id) ? 'sel' : ''}"><label class="ck"><input type="checkbox" data-cart="${esc(p.id)}" ${V.cart.has(p.id) ? 'checked' : ''}><span><b>${esc(p.t)}</b>${p.lo ? `<small>بازاڕ: ${near(p)}</small>` : p.src?.length ? '' : '<small>خەمڵاندن</small>'}</span></label><span class="z">${show(p.price)}${p.fee ? `<small>+ ${show(p.fee)} ساڵانە</small>` : ''}</span><button type="button" class="ic" data-a="priceMore" data-id="${esc(p.id)}" aria-label="وردەکاری ${esc(p.t)}">${i('edit')}</button></li>`;
+  return head('نرخەکان', btn('usd', '', V.usd ? 'بە دینار' : 'بە دۆلار') + btn('editPrice', 'plus', 'زیادکردن')) + chips('priceG', [['sys', 'سیستەمەکان'], ['add', 'زیادکراوەکان']]) + `<ul class="list">${prices(V.priceG).map(row).join('')}</ul>
+    <p class="note">ژمارەی گەورە نرخی تۆیە و دەیگۆڕیت. نرخی بازاڕ لە ${fmtDay(PRICE_CHECKED)} لە ماڵپەڕی کۆمپانیاکانی عێراقەوە وەرگیراوە. <button type="button" class="t" data-a="setForm">$1 = ${nf.format(rate())} دینار</button></p><div id="cart">${cartBar()}</div>`;
 }
 const cart = () => [...V.cart].map(id => Vault.get('prices', id)).filter(Boolean);
 function cartBar() { const c = cart(); if (!c.length) return ''; const s = c.reduce((a, p) => a + p.price, 0), f = c.reduce((a, p) => a + (p.fee || 0), 0); return `<div class="cart"><div><b>${show(s)}</b>${f ? `<small>+ ${show(f)} ساڵانە</small>` : `<small>${c.length} بڕگە</small>`}</div>${btn('cartGo', 'price', 'پێشنیار', '', 'data-v="quote"')}${btn('cartGo', 'rec', 'وەسڵ', 'pri', 'data-v="receipt"')}</div>`; }
@@ -317,23 +317,27 @@ function kiosk() {
 }
 
 // ═══ ڕێکخستن ═══
+const setRow = (a, icon, t, sub) => `<li><button type="button" class="li" data-a="${a}">${i(icon)}<span class="a"><b>${t}</b><small>${sub}</small></span></button></li>`;
 function gear() {
-  F = { type: 'set', ...Vault.set }; const s = Sync.cfg;
-  return head('ڕێکخستن', btn('lock', 'lock', 'دایبخە')) + `<form class="card" data-form="set"><h2>زانیاری سەر وەسڵ</h2><div class="g2">${field('biz', 'ناوی کار')}${field('phone', 'مۆبایل', { type: 'tel', dir: 'ltr' })}</div>
-    <div class="g2">${field('rate', 'نرخی دۆلار ($1 بە دینار)', { mode: 'decimal', money: 1, dir: 'ltr' })}${field('hours', 'خۆکار دابخرێت دوای', { opts: [[0, 'هەر جارێک'], [1, '١ کاتژمێر'], [12, '١٢ کاتژمێر'], [168, '٧ ڕۆژ']] })}</div><p class="note">نرخی دۆلار دوا جار لە ${fmtDay(Vault.set.rateDay)} نوێ کراوەتەوە.</p>${btn('saveSet', '', 'گۆڕانکارییەکان هەڵبگرە', 'pri')}</form>
-  <section class="card"><h2>باکئەپ</h2><p class="note">هەموو شت تەنها لەم ئامێرەدا هەڵدەگیرێت. ئەگەر مۆبایلەکە بگۆڕیت یان داتای وێبگەڕ بسڕیتەوە، تەنها باکئەپ یان هاوکاتکردن دەیگەڕێنێتەوە.${Vault.state.local.backup ? ` دوا باکئەپ: ${fmtDay(Vault.state.local.backup)}.` : ' هێشتا باکئەپت نییە.'}</p><div class="bs">${btn('backup', 'down', 'باکئەپ دابگرە', 'pri')}${btn('restore', 'share', 'گەڕاندنەوە')}</div></section>
-  <section class="card"><h2>هاوکاتکردن لەنێوان ئامێرەکان</h2>${s ? `<p>${esc(s.email)}<br><span class="note" id="sync"></span></p><div class="bs">${btn('syncNow', 'db', 'ئێستا هاوکاتی بکە', 'pri')}${btn('syncOff', 'x', 'پچڕاندن')}</div>` : `<p class="note">بۆ ئەوەی لە مۆبایل و کۆمپیوتەر هەمان وەسڵ و داواکاری ببینیت، پڕۆژەیەکی Supabase ی خۆت ببەستەوە. داتاکە پێش ناردن کۆد دەکرێت.</p><div class="bs">${btn('syncForm', 'db', 'بیبەستەوە', 'pri')}</div>`}</section>
-  <section class="card"><h2>پینکۆد</h2><p class="note">ئەگەر پینکۆدەکەت لەبیر بچێت، کەس ناتوانێت داتاکە بکاتەوە، منیش.</p><div class="bs">${btn('newPin', 'lock', 'پینکۆد بگۆڕە')}</div></section>
-  <section class="card"><h2>پیشاندان بە کڕیار</h2><label class="ck"><input type="checkbox" data-kprice ${Vault.set.kPrice ? 'checked' : ''}><span>نرخەکانیش پیشان بدە</span></label></section>`;
+  const L = Vault.state.local, h = { 0: 'هەر جارێک', 1: '١ کاتژمێر', 12: '١٢ کاتژمێر', 168: '٧ ڕۆژ' }[Vault.set.hours];
+  return head('ڕێکخستن') + `<ul class="list set">${setRow('setForm', 'rec', 'زانیاری سەر وەسڵ و دۆلار', `${esc(Vault.set.biz)}، $1 = ${nf.format(rate())}`)}${setRow('backupView', 'down', 'باکئەپ', L.backup ? 'دوا جار: ' + fmtDay(L.backup) : '<span class="bad">هێشتا باکئەپت نییە</span>')}${setRow('syncView', 'db', 'هاوکاتکردنی ئامێرەکان', L.sync ? `<span class="sync">${esc(L.sync.email)}</span>` : 'نەبەستراوەتەوە')}${setRow('newPin', 'edit', 'گۆڕینی پینکۆد', 'خۆکار دادەخرێت دوای: ' + h)}
+    <li><label class="li sw">${i('show')}<span class="a"><b>نرخ لە پیشاندان بە کڕیار</b><small>کڕیار نرخەکانت ببینێت</small></span><input type="checkbox" role="switch" data-kprice ${Vault.set.kPrice ? 'checked' : ''}></label></li>${setRow('lock', 'lock', 'ئێستا دایبخە', 'جاری داهاتوو پینکۆد دەوێت')}</ul>`;
+}
+function setForm() {
+  F = { type: 'set', ...Vault.set };
+  sheet('زانیاری سەر وەسڵ و دۆلار', `<div class="g2">${field('biz', 'ناوی کار')}${field('phone', 'مۆبایل', { type: 'tel', dir: 'ltr' })}${field('rate', '$1 بە دینار', { mode: 'decimal', money: 1, dir: 'ltr' })}${field('hours', 'خۆکار دابخرێت دوای', { opts: [[0, 'هەر جارێک'], [1, '١ کاتژمێر'], [12, '١٢ کاتژمێر'], [168, '٧ ڕۆژ']] })}</div><p class="note">نرخی دۆلار دوا جار لە ${fmtDay(Vault.set.rateDay)} نوێ کراوەتەوە.</p>`, btn('saveSet', '', 'هەڵیبگرە', 'pri wide'));
+}
+function backupView() { F = null; sheet('باکئەپ', '<p class="note">وەسڵ و داواکارییەکانت تەنها لەم ئامێرەدا هەڵدەگیرێن. ئەگەر مۆبایلەکە بگۆڕیت یان داتای وێبگەڕ بسڕیتەوە، بە باکئەپ دەیانگەڕێنیتەوە.</p>', `<div class="two-b">${btn('restore', 'share', 'گەڕاندنەوە')}${btn('backup', 'down', 'باکئەپ دابگرە', 'pri')}</div>`); }
+function syncView() {
+  const c = Sync.cfg; if (!c) return A.syncForm(); F = null;
+  sheet('هاوکاتکردنی ئامێرەکان', `<dl class="kv"><div><dt>ئیمەیڵ</dt><dd dir="ltr">${esc(c.email)}</dd></div><div><dt>دۆخ</dt><dd class="sync"></dd></div></dl>`, `<div class="two-b">${btn('syncOff', 'x', 'پچڕاندن')}${btn('syncNow', 'db', 'ئێستا هاوکاتی بکە', 'pri')}</div>`); syncDot();
 }
 function sysForm(s) {
   F = s ? { type: 'sys', supaUrl: s.supa, ...s } : { type: 'sys', isNew: true, id: uid(), name: '', kind: 'food', svc: 'menu', color: '#26364D', show: false, pin: false, supaUrl: '' };
-  sheet(s ? 'گۆڕینی سیستەم' : 'سیستەمی نوێ', `${field('name', 'ناوی سیستەم')}<div class="g2">${field('kind', 'بۆ کێیە؟', { opts: Object.entries(KINDS) })}${field('svc', 'جۆری سیستەم', { opts: prices('sys').map(p => [p.id, p.t]) })}</div>
-    ${field('page', 'لینکی سیستەم', { dir: 'ltr', ph: '/folder/ یان https://…' })}${field('dash', 'لینکی داشبۆرد', { dir: 'ltr' })}${field('demo', 'لینکی دیمۆ', { dir: 'ltr' })}
-    <h3>Supabase</h3>${field('paste', 'هەمووی پێکەوە پەیست بکە', { area: 2, dir: 'ltr', ph: 'URL و Key بە خۆی جیا دەکاتەوە' })}${field('supaUrl', 'Project URL', { dir: 'ltr', ph: 'https://xxxx.supabase.co' })}${field('key', 'Publishable / anon key', { dir: 'ltr', ph: 'sb_publishable_…' })}${field('mail', 'ئیمەیڵی بەڕێوەبەر', { dir: 'ltr' })}
-    <p class="note">کلیلی secret و service_role و وشەی نهێنی لێرە مەنووسە؛ ئەوانە لە بەرنامەی پارێزەری وشەی نهێنیدا هەڵبگرە.</p>
-    <h3>خاوەنەکەی</h3><div class="g2">${field('owner', 'ناو')}${field('ownerPhone', 'مۆبایل', { type: 'tel', dir: 'ltr' })}</div>${field('memo', 'تێبینی بۆ خۆت', { area: 2 })}${field('alias', 'ناوی تر بۆ گەڕان', { ph: 'ئاراش، ارش' })}${field('color', 'ڕەنگی تابلۆ', { type: 'color' })}
-    ${check('pin', 'لە سەرەتا جێگیری بکە')}${check('show', 'وەک نموونە پیشانی کڕیار بدرێت')}`, btn('saveSys', '', 'سیستەمەکە هەڵبگرە', 'pri wide'));
+  sheet(s ? 'گۆڕینی سیستەم' : 'سیستەمی نوێ', segs(['سەرەکی', 'Supabase', 'زیاتر'], [`${field('name', 'ناوی سیستەم')}<div class="g2">${field('kind', 'بۆ کێیە؟', { opts: Object.entries(KINDS) })}${field('svc', 'جۆری سیستەم', { opts: prices('sys').map(p => [p.id, p.t]) })}</div>
+    ${field('page', 'لینکی سیستەم', { dir: 'ltr', ph: '/folder/ یان https://…' })}${field('dash', 'لینکی داشبۆرد', { dir: 'ltr' })}${field('demo', 'لینکی دیمۆ', { dir: 'ltr' })}`, `${field('paste', 'هەمووی پێکەوە پەیست بکە', { area: 2, dir: 'ltr', ph: 'URL و Key بە خۆی جیا دەکاتەوە' })}${field('supaUrl', 'Project URL', { dir: 'ltr', ph: 'https://xxxx.supabase.co' })}${field('key', 'Publishable / anon key', { dir: 'ltr', ph: 'sb_publishable_…' })}${field('mail', 'ئیمەیڵی بەڕێوەبەر', { dir: 'ltr' })}
+    <p class="note">کلیلی secret و service_role و وشەی نهێنی لێرە مەنووسە؛ ئەوانە لە بەرنامەی پارێزەری وشەی نهێنیدا هەڵبگرە.</p>`, `<div class="g2">${field('owner', 'ناوی خاوەنەکەی')}${field('ownerPhone', 'مۆبایل', { type: 'tel', dir: 'ltr' })}</div>${field('memo', 'تێبینی بۆ خۆت', { area: 2 })}${field('alias', 'ناوی تر بۆ گەڕان', { ph: 'ئاراش، ارش' })}${field('color', 'ڕەنگی تابلۆ', { type: 'color' })}
+    ${check('pin', 'لە سەرەتا جێگیری بکە')}${check('show', 'وەک نموونە پیشانی کڕیار بدرێت')}`]), btn('saveSys', '', 'سیستەمەکە هەڵبگرە', 'pri wide'));
 }
 function sysMore(s) {
   F = null; const h = H[s.id], ref = supaRef(s.supa);
@@ -344,14 +348,54 @@ function sysMore(s) {
 const hTxt = h => h.busy ? 'دەپشکنرێت…' : h.ok ? `کار دەکات (${h.ms}ms)` : h.code ? `کێشەی هەیە (کۆدی ${h.code})` : 'وەڵام ناداتەوە؛ لەوانەیە پڕۆژەکە وەستێنرابێت';
 
 // ═══ پەنجەرە ═══
+let closeT = 0;
 function sheet(title, body, foot = '') {
+  clearTimeout(closeT); dlg.classList.remove('closing'); dlg.style.transform = '';
   delete dlg.dataset.rec; dlg.dataset.dirty = ''; if (shot) { URL.revokeObjectURL(shot.url); shot = null; }
-  dlg.innerHTML = `<div class="sh"><header><h2 id="sheet-t">${title}</h2><button type="button" class="ic" data-a="close" aria-label="داخستن">${i('x')}</button></header><div class="bd">${body}</div>${foot ? `<footer>${foot}</footer>` : ''}</div>`;
+  dlg.innerHTML = `<div class="sh"><header><i class="grab"></i><h2 id="sheet-t">${title}</h2><button type="button" class="ic" data-a="close" aria-label="داخستن">${i('x')}</button></header><div class="bd">${body}</div>${foot ? `<footer>${foot}</footer>` : ''}</div>`;
   if (!dlg.open) dlg.showModal(); $('.bd', dlg).scrollTop = 0;
 }
-function closeSheet(force) { if (!force && dlg.dataset.dirty && !confirm('هەڵنەگیراوە. دابخرێت؟')) return; dlg.dataset.dirty = ''; dlg.close(); dlg.innerHTML = ''; delete dlg.dataset.rec; F = null; pinDone = null; render(); }
+async function closeSheet(force) {
+  if (!dlg.open || dlg.classList.contains('closing')) return;
+  if (!force && dlg.dataset.dirty && !await ask('هەڵنەگیراوە', 'ئەوەی نووسیوتە لەدەست دەچێت. دابخرێت؟', 'دایبخە', 'بگەڕێوە')) { dlg.style.transform = ''; return; }
+  dlg.dataset.dirty = ''; delete dlg.dataset.rec; F = null; pinDone = null; document.activeElement?.blur?.(); dlg.classList.add('closing');
+  closeT = setTimeout(() => { dlg.classList.remove('closing'); dlg.style.transform = ''; dlg.close(); dlg.innerHTML = ''; }, 170);
+  render();
+}
 dlg.addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
 dlg.addEventListener('click', e => { if (e.target === dlg) closeSheet(); });
+// پرسیاری دڵنیابوونەوە، لە جیاتی پەنجەرەی وێبگەڕ
+const askBox = $('#ask'); let askEnd = null;
+const ask = (title, text, yes, no = 'نەخێر') => new Promise(ok => {
+  askBox.innerHTML = `<h2 id="ask-t">${title}</h2><p>${text}</p><div class="two-b"><button type="button" class="b" data-r="0">${no}</button><button type="button" class="b red" data-r="1">${yes}</button></div>`;
+  askEnd = v => { askEnd = null; askBox.close(); ok(v); }; askBox.showModal();
+});
+askBox.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b || e.target === askBox) askEnd?.(b?.dataset.r === '1'); });
+askBox.addEventListener('cancel', e => { e.preventDefault(); askEnd?.(false); });
+// ڕاکێشان بۆ خوارەوە مۆدەلەکە دادەخات
+let drag = null;
+dlg.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.target.closest('.sh > header') && !e.target.closest('button')) drag = { y: e.clientY, t: Date.now(), d: 0, id: e.pointerId }; });
+addEventListener('pointermove', e => { if (drag?.id !== e.pointerId) return; drag.d = Math.max(0, e.clientY - drag.y); dlg.style.transition = 'none'; dlg.style.transform = `translateY(${drag.d}px)`; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (drag?.id !== e.pointerId) return; const { d, t } = drag; drag = null; dlg.style.transition = ''; if (n === 'pointerup' && (d > 110 || (d > 40 && Date.now() - t < 220))) closeSheet(); else dlg.style.transform = ''; });
+// دوگمەی گەڕانەوەی مۆبایل: یەکەم مۆدەل دادەخات، پاشان دەچێتەوە سەرەتا
+const guard = () => { if (!history.state?.g) history.pushState({ g: 1 }, ''); };
+addEventListener('pointerdown', guard, { passive: true });
+addEventListener('popstate', () => {
+  if (askEnd) { askEnd(false); return guard(); } if (dlg.open) { closeSheet(); return guard(); }
+  if (V.kiosk) return guard(); if (Vault.state && V.tab !== 'home') { V.tab = 'home'; render(); $('main').scrollTop = 0; return guard(); }
+  history.back();
+});
+// بێ زووم، و مۆدەل هەمیشە لەسەر کیبۆردەکە دەوەستێت
+for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
+let tallest = 0, wide = 0;
+function fit() {
+  const v = visualViewport; if (!v) return; if (wide !== innerWidth) { wide = innerWidth; tallest = 0; } tallest = Math.max(tallest, v.height);
+  const r = document.documentElement; r.style.setProperty('--vh', v.height + 'px'); r.style.setProperty('--kb', Math.max(0, innerHeight - v.height - v.offsetTop) + 'px'); r.classList.toggle('kb', v.height < tallest * 0.78);
+}
+visualViewport?.addEventListener('resize', fit); visualViewport?.addEventListener('scroll', fit); fit();
+addEventListener('focusin', e => { if (e.target.matches('.bd input,.bd textarea')) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 280); });
 const askPin = (title, sub, done) => { sheet(title, pinView('', sub)); $('.lock h1', dlg).remove(); $('.lock img', dlg).remove(); pinBuf = ''; pinDone = done; };
 
 document.addEventListener('input', e => {
@@ -377,7 +421,7 @@ const preOf = d => d.pre ? JSON.parse(d.pre) : {};
 const strip = ({ type, isNew, paste, ...r }) => r;
 
 const A = {
-  tab: d => { V.tab = d.v; F = null; render(); scrollTo(0, 0); }, chip: d => { V[d.k] = d.v; render(); }, close: () => closeSheet(),
+  tab: d => { V.tab = d.v; F = null; render(); $('main').scrollTop = 0; }, chip: (d, b) => { V[d.k] = d.v; const x = b.parentNode.scrollLeft; render(); const c = $('main .chips'); if (c) c.scrollLeft = x; }, close: () => closeSheet(), seg: (d, b) => { $$('[data-a=seg]', dlg).forEach(x => x.setAttribute('aria-selected', x === b)); $$('.pane', dlg).forEach((p, n) => p.hidden = n !== +d.n); $('.bd', dlg).scrollTop = 0; },
   lock: () => Vault.lock(),
   owner: async (d, b) => {
     const code = $('#owner').value.replace(/\s/g, '').toLowerCase(); if (!code) return pinSay('کۆدەکە بنووسە', true);
@@ -385,7 +429,7 @@ const A = {
     try { const x = await open_(await deriveKey(code, SEED_BOX.salt), SEED_BOX); SEED_SYSTEMS = x.s; SEED_PRICES = x.p; } catch { b.disabled = false; return pinSay('کۆدەکە هەڵەیە', true); }
     lockScreen();
   },
-  forgot: () => { if (confirm('پینکۆد ناگەڕێتەوە. دەتەوێت هەموو داتای ئەم ئامێرە بسڕیتەوە و لە سەرەتاوە دەست پێ بکەیت؟ (باکئەپەکانت دەمێننەوە)') && confirm('دڵنیایت؟ ئەمە پاشگەز نابێتەوە.')) { localStorage.removeItem(Vault.KEY); lockScreen(); } },
+  forgot: async () => { if (await ask('پینکۆدەکە ناگەڕێتەوە', 'دەتوانیت هەموو داتای ئەم ئامێرە بسڕیتەوە و لە سەرەتاوە دەست پێ بکەیت. باکئەپەکانت دەمێننەوە.', 'بیسڕەوە') && await ask('دڵنیایت؟', 'هەموو وەسڵ و داواکارییەکانی ئەم ئامێرە دەسڕێنەوە و ناگەڕێنەوە.', 'بەڵێ، بیسڕەوە')) { localStorage.removeItem(Vault.KEY); lockScreen(); } },
   newRec: d => { F = draft('receipt', preOf(d)); recForm(); }, newQuote: d => { F = draft('quote', preOf(d)); recForm(); },
   addItem: d => { const p = d.id && Vault.get('prices', d.id), conv = n => F.cur === 'USD' ? Math.round(n / rate()) : n, it = p ? { t: F.lang === 'ar' && p.ar ? p.ar : p.t, q: 1, p: conv(p.price) } : { t: '', q: 1, p: 0 }, blank = F.items.findIndex(x => !x.t && !x.p); if (p && blank >= 0) F.items[blank] = it; else F.items.push(it); if (p?.fee && !F.feeOn) { F.feeA = conv(p.fee); $('[data-f=feeA]').value = nf.format(F.feeA); } dlg.dataset.dirty = '1'; drawItems(); if (!p) $('#items .item:last-child input').focus(); },
   rmItem: d => { F.items.splice(+d.n, 1); if (!F.items.length) F.items.push({ t: '', q: 1, p: 0 }); drawItems(); },
@@ -402,7 +446,8 @@ const A = {
     viewRec(r.id);
   },
   viewRec: d => viewRec(d.id), editRec: d => { const r = Vault.get('receipts', d.id); F = { type: 'rec', ...structuredClone(r), feeOn: !!r.fee, feeA: r.fee?.a || 0, feeE: r.fee?.every || 'year' }; recForm(); },
-  delRec: async d => { if (confirm('ئەم وەسڵە بۆ هەمیشە بسڕدرێتەوە؟')) { await Vault.del('receipts', d.id); closeSheet(true); toast('سڕایەوە'); } },
+  delRec: async d => { if (await ask('سڕینەوەی وەسڵ', 'ئەم وەسڵە بۆ هەمیشە بسڕدرێتەوە؟', 'بیسڕەوە')) { await Vault.del('receipts', d.id); closeSheet(true); toast('سڕایەوە'); } },
+  big: (d, b) => b.closest('.shot').classList.toggle('full'),
   shRec: () => shot ? shareFile(shot.file, shot.file.name) : toast('وێنەکە هێشتا ئامادە نییە'), dlRec: () => shot ? save(shot.file) : toast('وێنەکە هێشتا ئامادە نییە'),
   prRec: () => { if (!shot) return toast('وێنەکە هێشتا ئامادە نییە'); $('#print')?.remove(); const p = Object.assign(document.createElement('img'), { id: 'print', src: shot.url }); p.onload = () => { print(); }; document.body.append(p); },
   cpRec: d => copy(receiptText(Vault.get('receipts', d.id), Vault.set)),
@@ -414,16 +459,16 @@ const A = {
   newOrd: d => { const p = preOf(d); F = { type: 'ord', isNew: true, id: uid(), at: Date.now(), st: 'new', name: p.name || '', phone: p.phone || '', svc: p.svc || 'custom', text: '', ans: {}, budget: p.cur === 'USD' ? p.amount * rate() : p.amount || 0, due: '' }; ordForm(); },
   editOrd: d => { F = { type: 'ord', ...structuredClone(Vault.get('orders', d.id)) }; F.ans ||= {}; ordForm(); },
   saveOrd: async (d, b) => { if (!F.name.trim() && !F.phone.trim()) { $('[data-f=name]').focus(); return toast('ناو یان مۆبایل بنووسە'); } b.disabled = true; const o = strip(F); await Vault.put('orders', o); V.q = ''; if (V.kiosk) { closeSheet(true); return toast('سوپاس، داواکارییەکەت هەڵگیرا'); } viewOrd(o.id); },
-  viewOrd: d => viewOrd(d.id), setSt: async d => { await Vault.put('orders', { ...Vault.get('orders', d.id), st: d.v }); viewOrd(d.id); }, delOrd: async d => { if (confirm('ئەم داواکارییە بۆ هەمیشە بسڕدرێتەوە؟')) { await Vault.del('orders', d.id); closeSheet(true); toast('سڕایەوە'); } },
+  viewOrd: d => viewOrd(d.id), setSt: async d => { await Vault.put('orders', { ...Vault.get('orders', d.id), st: d.v }); viewOrd(d.id); }, delOrd: async d => { if (await ask('سڕینەوەی داواکاری', 'ئەم داواکارییە بۆ هەمیشە بسڕدرێتەوە؟', 'بیسڕەوە')) { await Vault.del('orders', d.id); closeSheet(true); toast('سڕایەوە'); } },
   cpBrief: d => copy(brief(Vault.get('orders', d.id))), ordRec: d => A.fromOrd(d.id, 'receipt'), ordQuote: d => A.fromOrd(d.id, 'quote'),
   fromOrd: (id, kind) => { const o = Vault.get('orders', id); F = draft(kind, { name: o.name, phone: o.phone, svc: o.svc, amount: o.budget, ord: id }); recForm(); },
 
   usd: () => { V.usd = !V.usd; render(); }, priceMore: d => priceForm(Vault.get('prices', d.id)), editPrice: () => priceForm(),
-  savePrice: async () => { if (!F.t.trim() || !F.price) return toast('ناو و نرخ بنووسە'); await Vault.put('prices', strip(F)); closeSheet(true); toast('نرخەکە هەڵگیرا'); }, delPrice: async d => { if (confirm('لە لیستی نرخ بسڕدرێتەوە؟')) { await Vault.del('prices', d.id); V.cart.delete(d.id); closeSheet(true); } },
+  savePrice: async () => { if (!F.t.trim() || !F.price) return toast('ناو و نرخ بنووسە'); await Vault.put('prices', strip(F)); closeSheet(true); toast('نرخەکە هەڵگیرا'); }, delPrice: async d => { if (await ask('سڕینەوەی نرخ', 'لە لیستی نرخ بسڕدرێتەوە؟', 'بیسڕەوە')) { await Vault.del('prices', d.id); V.cart.delete(d.id); closeSheet(true); } },
   cartGo: d => { const c = cart(), cur = V.usd ? 'USD' : 'IQD', cv = n => V.usd ? Math.round(n / rate()) : n, fee = c.reduce((a, p) => a + (p.fee || 0), 0); F = { ...draft(d.v, { cur, items: c.map(p => ({ t: p.t, q: 1, p: cv(p.price) })) }), feeOn: !!fee, feeA: cv(fee) }; V.cart.clear(); recForm(); },
   sendSvc: d => shareText(svcText(Vault.get('prices', d.id))), sendAll: () => shareText(allText()), shareSys: d => { const s = Vault.get('systems', d.id); shareText(`${s.name}\n${absUrl(s.page || s.demo)}`); },
 
-  kiosk: () => { V.kiosk = true; V.kKind = ''; V.kPrice = !!Vault.set.kPrice; sessionStorage.setItem('emp_kiosk', '1'); render(); scrollTo(0, 0); },
+  kiosk: () => { V.kiosk = true; V.kKind = ''; V.kPrice = !!Vault.set.kPrice; sessionStorage.setItem('emp_kiosk', '1'); render(); },
   kOut: () => askPin('گەڕانەوە', 'پینکۆدەکەت بنووسە', async p => { if (await Vault.check(p)) { V.kiosk = false; sessionStorage.removeItem('emp_kiosk'); closeSheet(true); } else pinWrong(); }),
 
   editSys: d => sysForm(d.id && Vault.get('systems', d.id)), sysMore: d => sysMore(Vault.get('systems', d.id)),
@@ -433,12 +478,13 @@ const A = {
     s.supa = cleanSupa(s.supaUrl); if (s.supaUrl?.trim() && !s.supa) return toast('Project URL دروست نییە. وەک: https://xxxx.supabase.co'); s.key = (s.key || '').trim(); if (s.key && isSecretKey(s.key)) return toast('ئەمە کلیلی نهێنییە. تەنها publishable / anon بنووسە'); if (!/^#[0-9a-f]{6}$/i.test(s.color)) s.color = '#26364D';
     delete s.supaUrl; s.ord ??= Vault.get('systems', s.id)?.u || Date.now(); delete H[s.id]; await Vault.put('systems', s); closeSheet(true); toast('سیستەمەکە هەڵگیرا'); health([s]);
   },
-  pinSys: async d => { const s = Vault.get('systems', d.id); await Vault.put('systems', { ...s, ord: s.ord ?? s.u, pin: !s.pin }); closeSheet(true); }, delSys: async d => { if (confirm('تەنها لەم لیستە لادەبرێت، خودی سیستەمەکە دەمێنێتەوە. لابدرێت؟')) { await Vault.del('systems', d.id); closeSheet(true); } },
+  pinSys: async d => { const s = Vault.get('systems', d.id); await Vault.put('systems', { ...s, ord: s.ord ?? s.u, pin: !s.pin }); closeSheet(true); }, delSys: async d => { if (await ask('لابردن لە لیست', 'تەنها لەم لیستە لادەبرێت، خودی سیستەمەکە دەمێنێتەوە. لابدرێت؟', 'لایبە')) { await Vault.del('systems', d.id); closeSheet(true); } },
   pingOne: async d => { const s = Vault.get('systems', d.id), p = ping(s); $('#hs').textContent = hTxt(H[s.id]); await p; if ($('#hs')) $('#hs').textContent = hTxt(H[s.id]); }, cpSupa: d => { const s = Vault.get('systems', d.id); copy(`${s.supa}\n${s.key}`); },
   healthAll: async () => { if (!navigator.onLine) return toast('ئینتەرنێت نییە'); const l = await health(sysAll()), bad = l.filter(s => !H[s.id].ok); toast(bad.length ? `${bad.length} سێرڤەر وەڵام ناداتەوە: ${bad.map(s => s.name).join('، ')}` : `هەر ${l.length} سێرڤەرەکە کار دەکەن`); },
 
-  saveSet: async () => { const s = strip(F); if (s.rate < 500 || s.rate > 5000) return toast('نرخی دۆلار بۆ یەک دۆلار بنووسە، وەک 1,680'); s.hours = +s.hours; if (s.rate !== Vault.set.rate) s.rateDay = isoDay(); await Vault.put('settings', s); await Vault.remember(); render(); toast('هەڵگیرا'); },
-  backup: async () => { await Vault.queue; const day = isoDay(); await shareFile(new File([localStorage.getItem(Vault.KEY)], `employee-backup-${day}.json`, { type: 'application/json' }), 'Employee backup'); Vault.state.local.backup = day; await Vault.save(); render(); },
+  setForm: () => setForm(), backupView: () => backupView(), syncView: () => syncView(),
+  saveSet: async () => { const s = strip(F); if (s.rate < 500 || s.rate > 5000) return toast('نرخی دۆلار بۆ یەک دۆلار بنووسە، وەک 1,680'); s.hours = +s.hours; if (s.rate !== Vault.set.rate) s.rateDay = isoDay(); await Vault.put('settings', s); await Vault.remember(); closeSheet(true); toast('هەڵگیرا'); },
+  backup: async () => { await Vault.queue; const day = isoDay(); await shareFile(new File([localStorage.getItem(Vault.KEY)], `employee-backup-${day}.json`, { type: 'application/json' }), 'Employee backup'); Vault.state.local.backup = day; await Vault.save(); closeSheet(true); },
   restore: () => { const f = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' }); f.onchange = async () => { let v; try { v = JSON.parse(await f.files[0].text()); if (!v.salt || !v.iv || !v.data) throw 0; } catch { return toast('ئەم فایلە باکئەپی Employee نییە'); }
       if (!Vault.state) { localStorage.setItem(Vault.KEY, JSON.stringify(v)); lockScreen(); return pinSay('پینکۆدی باکئەپەکە بنووسە'); }
       askPin('گەڕاندنەوەی باکئەپ', 'پینکۆدی باکئەپەکە بنووسە', async p => { let s; try { s = await open_(await deriveKey(p, v.salt), v); } catch { return pinWrong(); } mergeInto(Vault.state, s); await Vault.save(); Sync.soon(); closeSheet(true); toast('باکئەپەکە گەڕێنرایەوە'); }); }; f.click(); },
@@ -447,7 +493,7 @@ const A = {
   cpSql: async () => copy(await (await fetch('setup.sql')).text()),
   syncGo: async (d, b) => { const url = cleanSupa(F.url), key = F.key.trim(); if (!url || !key || !F.email || !F.pw) return toast('هەموو خانەکان پڕ بکەرەوە'); if (isSecretKey(key)) return toast('ئەمە کلیلی نهێنییە. تەنها publishable / anon بنووسە'); b.disabled = true; try { await Sync.connect(url, key, F.email.trim(), F.pw); } catch (e) { b.disabled = false; return toast(e.auth ? 'ئیمەیڵ، وشەی نهێنی یان کلیلەکە هەڵەیە' : 'پەیوەندی نەکرا. URL و ئینتەرنێت بپشکنە'); } closeSheet(true); await A.syncNow(); },
   syncNow: async () => { await Sync.run(); if (Sync.needPin) return askPin('پینکۆدی ئامێرەکەی تر', 'ئەو پینکۆدە بنووسە کە لە ئامێرەکەی تر داتناوە. لەمەودوا هەر ئەوە بۆ هەردووکیانە', async p => { await Sync.run(p); if (Sync.needPin) pinWrong(); else { closeSheet(true); toast(SYNC_TXT[Sync.status]); } }); toast(SYNC_TXT[Sync.status] || ''); render(); },
-  syncOff: async () => { if (confirm('داتای ئەم ئامێرە دەمێنێتەوە، تەنها هاوکاتکردن دەوەستێت. بیپچڕێنم؟')) { delete Vault.state.local.sync; Sync.token = ''; Sync.exp = 0; Sync.needPin = false; await Vault.save(); render(); } },
+  syncOff: async () => { if (await ask('پچڕاندنی هاوکاتکردن', 'داتای ئەم ئامێرە دەمێنێتەوە، تەنها هاوکاتکردن دەوەستێت. بیپچڕێنم؟', 'بیپچڕێنە')) { delete Vault.state.local.sync; Sync.token = ''; Sync.exp = 0; Sync.needPin = false; await Vault.save(); closeSheet(true); } },
 };
 async function shareText(t) { if (navigator.share) { try { return await navigator.share({ text: t }); } catch (e) { if (e.name === 'AbortError') return; } } window.open(waLink('', t), '_blank', 'noopener'); }
 addEventListener('afterprint', () => $('#print')?.remove());
