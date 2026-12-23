@@ -1,6 +1,6 @@
 // کاشی ئەپ: لاپەڕە و وێنەکان دەستبەجێ لە ئامێرەوە دێن و لە پشتەوە نوێ دەبنەوە.
 // هەرگیز داتای داتابەیس (داواکاری، نرخ، چوونەژوورەوە) کاش ناکات.
-const SHELL = 'manaqish-shell-v1', IMAGES = 'manaqish-img-v1', MAX_IMAGES = 150;
+const SHELL = 'manaqish-shell-v2', IMAGES = 'manaqish-img-v1', MAX_IMAGES = 150;
 const BASE = new URL('./', self.location).pathname;
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.add(new Request('./', { cache: 'reload' })))); self.skipWaiting(); });

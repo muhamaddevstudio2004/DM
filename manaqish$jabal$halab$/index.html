@@ -1,1284 +1,431 @@
 <!DOCTYPE html>
-<html lang="ku" dir="rtl">
+<html lang="ckb" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#FDF6EC" />
+  <title>مناقیش جبل حلب</title>
+  <meta name="description" content="مینۆی مناقیش جبل حلب، هەولێر. پیتزا، بیدە و مینی. داواکاری ئۆنلاین." />
+  <meta name="theme-color" content="#1F4D36" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="جبل حلب" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="icon" href="icon-192.png" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://oqubjjvqtzagxsmrjatu.supabase.co; connect-src https://oqubjjvqtzagxsmrjatu.supabase.co wss://oqubjjvqtzagxsmrjatu.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
   <link rel="preconnect" href="https://oqubjjvqtzagxsmrjatu.supabase.co" crossorigin />
-  <title>مینۆی خواردنگە</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https://oqubjjvqtzagxsmrjatu.supabase.co; connect-src https://oqubjjvqtzagxsmrjatu.supabase.co wss://oqubjjvqtzagxsmrjatu.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
-
-  <!-- Noto Sans Arabic — بەهترین فۆنت بۆ کوردی سۆرانی و عەرەبی -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-	href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap"
-	rel="stylesheet"
-  />
-
-  <!-- Remix Icons -->
-  <link
-	href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css"
-	rel="stylesheet"
-  />
-
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-	/* ============================================================
-	   DESIGN TOKENS — Light Warm Palette
-	============================================================ */
 	:root {
-	  /* Backgrounds */
-	  --bg-base:		#FDF6EC;   /* کرێمی گەرم */
-	  --bg-layer:	   #FFFFFF;
-	  --bg-section:	 #FFF9F2;
-
-	  /* Glass / Card */
-	  --card-bg:		#FFFFFF;
-	  --card-border:	rgba(180, 120, 40, 0.12);
-	  --card-shadow:	0 2px 16px rgba(160, 90, 20, 0.10);
-	  --card-shadow-h:  0 8px 32px rgba(160, 90, 20, 0.18);
-
-	  /* Accent — گەرمی بۆری */
-	  --accent:		 #E07B2A;   /* بۆری تیرە */
-	  --accent-2:	   #F5A623;   /* زەردی زیو */
-	  --accent-light:   #FEF0DC;   /* پشتگرەی ئەکسێنت */
-	  --accent-glow:	rgba(224, 123, 42, 0.20);
-
-	  /* Text */
-	  --text-primary:   #2C1810;   /* قاوەیی تیرە */
-	  --text-secondary: #6B3A1F;   /* قاوەیی ناوەند */
-	  --text-muted:	 #A07050;   /* قاوەیی ئاساییەنە */
-	  --text-faint:	 #C4A882;   /* زەردی ئاساییەنە */
-
-	  /* UI States */
-	  --danger:		 #D64545;
-	  --success:		#2E8B57;
-	  --success-light:  #E8F5EE;
-
-	  /* Header / Tab */
-	  --header-bg:	  rgba(253, 246, 236, 0.90);
-	  --tab-bg:		 rgba(253, 246, 236, 0.95);
-	  --divider:		rgba(180, 120, 40, 0.14);
-
-	  /* Radius & Effects */
-	  --radius-card:	20px;
-	  --radius-btn:	 12px;
-	  --radius-pill:	999px;
-	  --blur:		   blur(16px);
-	  --transition:	 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-
-	  /* Layout */
-	  --header-h:	   68px;
-	  --tab-h:		  54px;
-	  --bar-h:		  80px;
-
-	  /* Font */
-	  --font:		   'Noto Sans Arabic', sans-serif;
-	}
-
-	/* ============================================================
-	   RESET & BASE
-	============================================================ */
-	*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-	html { scroll-behavior: smooth; }
-
-	body {
-	  font-family: var(--font);
-	  background: var(--bg-base);
-	  color: var(--text-primary);
-	  min-height: 100dvh;
-	  overflow-x: hidden;
-	  /* تیشکی سووری ئاسمانی */
-	  background-image:
-		radial-gradient(ellipse 70% 35% at 50% 0%, rgba(224,123,42,0.07) 0%, transparent 65%),
-		radial-gradient(ellipse 40% 20% at 100% 100%, rgba(245,166,35,0.05) 0%, transparent 60%);
-	}
-
-	img { display: block; width: 100%; }
-	button { font-family: var(--font); cursor: pointer; border: none; outline: none; }
-	input, textarea { font-family: var(--font); outline: none; }
-
-	/* Scrollbar */
-	::-webkit-scrollbar { width: 4px; }
-	::-webkit-scrollbar-track { background: transparent; }
-	::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 4px; }
-
-	/* ============================================================
-	   HEADER
-	============================================================ */
-	#header {
-	  position: fixed;
-	  top: 0; right: 0; left: 0;
-	  height: var(--header-h);
-	  z-index: 100;
-	  display: flex;
-	  align-items: center;
-	  justify-content: space-between;
-	  padding: 0 20px;
-	  background: var(--header-bg);
-	  backdrop-filter: var(--blur);
-	  -webkit-backdrop-filter: var(--blur);
-	  border-bottom: 1px solid var(--divider);
-	  box-shadow: 0 1px 12px rgba(160,90,20,0.06);
-	}
-
-	.header-brand {
-	  display: flex;
-	  align-items: center;
-	  gap: 11px;
-	}
-
-	.header-logo {
-	  width: 44px; height: 44px;
-	  border-radius: 14px;
-	  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-	  display: flex; align-items: center; justify-content: center;
-	  box-shadow: 0 3px 12px var(--accent-glow);
-	  flex-shrink: 0;
-	}
-	.header-logo i { font-size: 22px; color: #fff; }
-
-	.header-name {
-	  font-size: 1.1rem;
-	  font-weight: 800;
-	  color: var(--text-primary);
-	  line-height: 1.25;
-	  letter-spacing: 0.01em;
-	}
-
-	.header-subtitle {
-	  font-size: 0.72rem;
-	  color: var(--text-muted);
-	  margin-top: 1px;
-	}
-
-	/* Language Toggle */
-	.lang-toggle {
-	  display: flex;
-	  align-items: center;
-	  background: var(--accent-light);
-	  border: 1px solid rgba(224,123,42,0.2);
-	  border-radius: var(--radius-pill);
-	  padding: 3px;
-	  gap: 2px;
-	}
-
-	.lang-btn {
-	  padding: 5px 13px;
-	  font-size: 0.78rem;
-	  font-weight: 700;
-	  color: var(--text-muted);
-	  background: transparent;
-	  border-radius: var(--radius-pill);
-	  transition: var(--transition);
-	}
-
-	.lang-btn.active {
-	  background: var(--accent);
-	  color: #fff;
-	  box-shadow: 0 2px 8px var(--accent-glow);
-	}
-
-	/* ============================================================
-	   CATEGORY TABS
-	============================================================ */
-	#tabs-wrapper {
-	  position: fixed;
-	  top: var(--header-h);
-	  right: 0; left: 0;
-	  z-index: 90;
-	  background: var(--tab-bg);
-	  backdrop-filter: var(--blur);
-	  -webkit-backdrop-filter: var(--blur);
-	  border-bottom: 1px solid var(--divider);
-	}
-
-	#tabs {
-	  display: flex;
-	  gap: 8px;
-	  padding: 10px 18px;
-	  overflow-x: auto;
-	  scrollbar-width: none;
-	}
-	#tabs::-webkit-scrollbar { display: none; }
-
-	.tab-btn {
-	  flex-shrink: 0;
-	  padding: 7px 18px;
-	  border-radius: var(--radius-pill);
-	  font-size: 0.86rem;
-	  font-weight: 700;
-	  color: var(--text-muted);
-	  background: transparent;
-	  border: 1.5px solid transparent;
-	  transition: var(--transition);
-	  white-space: nowrap;
-	}
-
-	.tab-btn.active {
-	  background: var(--accent);
-	  color: #fff;
-	  border-color: var(--accent);
-	  box-shadow: 0 3px 10px var(--accent-glow);
-	}
-
-	.tab-btn:not(.active):hover {
-	  background: var(--accent-light);
-	  color: var(--accent);
-	  border-color: rgba(224,123,42,0.2);
-	}
-
-	/* ============================================================
-	   MAIN CONTENT
-	============================================================ */
-	#main {
-	  padding-top: calc(var(--header-h) + var(--tab-h) + 12px);
-	  padding-bottom: calc(var(--bar-h) + 24px);
-	  padding-right: 16px;
-	  padding-left: 16px;
-	  max-width: 900px;
-	  margin: 0 auto;
-	}
-
-	/* Section Heading */
-	.section-heading {
-	  font-size: 1rem;
-	  font-weight: 800;
-	  color: var(--text-secondary);
-	  margin: 28px 0 14px;
-	  display: flex;
-	  align-items: center;
-	  gap: 10px;
-	  text-transform: uppercase;
-	  letter-spacing: 0.04em;
-	}
-
-	.section-heading::before {
-	  content: '';
-	  width: 4px; height: 18px;
-	  background: linear-gradient(to bottom, var(--accent), var(--accent-2));
-	  border-radius: 2px;
-	  flex-shrink: 0;
-	}
-
-	.section-heading::after {
-	  content: '';
-	  flex: 1;
-	  height: 1px;
-	  background: var(--divider);
-	}
-
-	/* ============================================================
-	   MENU GRID
-	============================================================ */
-	.menu-section { margin-bottom: 6px; }
-
-	.menu-grid {
-	  display: grid;
-	  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
-	  gap: 14px;
-	}
-
-	/* ============================================================
-	   MENU CARD
-	============================================================ */
-	.menu-card {
-	  background: var(--card-bg);
-	  border: 1px solid var(--card-border);
-	  border-radius: var(--radius-card);
-	  overflow: hidden;
-	  display: flex;
-	  flex-direction: column;
-	  box-shadow: var(--card-shadow);
-	  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
-	}
-
-	.menu-card:hover {
-	  transform: translateY(-5px);
-	  box-shadow: var(--card-shadow-h);
-	  border-color: rgba(224,123,42,0.25);
-	}
-
-	/* Card image */
-	.card-img-wrap {
-	  position: relative;
-	  aspect-ratio: 4/3;
-	  overflow: hidden;
-	  background: var(--accent-light);
-	}
-
-	.card-img-wrap img {
-	  height: 100%;
-	  object-fit: cover;
-	  transition: transform 0.45s ease;
-	}
-
-	.menu-card:hover .card-img-wrap img {
-	  transform: scale(1.07);
-	}
-
-	/* Price badge on image */
-	.card-price-badge {
-	  position: absolute;
-	  bottom: 8px;
-	  left: 8px;
-	  background: rgba(255,255,255,0.92);
-	  backdrop-filter: blur(8px);
-	  border: 1px solid rgba(224,123,42,0.2);
-	  border-radius: 8px;
-	  padding: 3px 9px;
-	  font-size: 0.82rem;
-	  font-weight: 800;
-	  color: var(--accent);
-	}
-
-	/* Card body */
-	.card-body {
-	  padding: 12px 12px 14px;
-	  display: flex;
-	  flex-direction: column;
-	  gap: 4px;
-	  flex: 1;
-	}
-
-	.card-name {
-	  font-size: 0.95rem;
-	  font-weight: 700;
-	  color: var(--text-primary);
-	  line-height: 1.35;
-	}
-
-	.card-desc {
-	  font-size: 0.76rem;
-	  color: var(--text-muted);
-	  line-height: 1.5;
-	}
-
-	/* Add to Cart button */
-	.add-btn {
-	  margin-top: 10px;
-	  width: 100%;
-	  padding: 9px;
-	  border-radius: var(--radius-btn);
-	  background: var(--accent-light);
-	  color: var(--accent);
-	  border: 1.5px solid rgba(224,123,42,0.25);
-	  font-size: 0.86rem;
-	  font-weight: 700;
-	  display: flex;
-	  align-items: center;
-	  justify-content: center;
-	  gap: 6px;
-	  transition: background var(--transition), color var(--transition), border-color var(--transition), transform 0.15s;
-	}
-
-	.add-btn:hover {
-	  background: var(--accent);
-	  color: #fff;
-	  border-color: var(--accent);
-	}
-
-	.add-btn:active { transform: scale(0.97); }
-
-	.add-btn.added {
-	  background: var(--success);
-	  color: #fff;
-	  border-color: var(--success);
-	}
-
-	/* ============================================================
-	   BOTTOM CART BAR
-	============================================================ */
-	#cart-bar {
-	  position: fixed;
-	  bottom: 0; right: 0; left: 0;
-	  z-index: 100;
-	  padding: 12px 16px;
-	  background: rgba(253, 246, 236, 0.96);
-	  backdrop-filter: var(--blur);
-	  -webkit-backdrop-filter: var(--blur);
-	  border-top: 1px solid var(--divider);
-	  box-shadow: 0 -4px 20px rgba(160,90,20,0.10);
-	  transform: translateY(100%);
-	  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-	}
-
-	#cart-bar.visible { transform: translateY(0); }
-
-	.cart-bar-inner {
-	  display: flex;
-	  align-items: center;
-	  justify-content: space-between;
-	  gap: 12px;
-	  max-width: 600px;
-	  margin: 0 auto;
-	}
-
-	.cart-bar-info {
-	  display: flex; align-items: center; gap: 10px;
-	}
-
-	.cart-count-badge {
-	  width: 32px; height: 32px;
-	  border-radius: 50%;
-	  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-	  color: #fff;
-	  font-size: 0.88rem; font-weight: 800;
-	  display: flex; align-items: center; justify-content: center;
-	  box-shadow: 0 2px 8px var(--accent-glow);
-	}
-
-	.cart-bar-label { font-size: 0.78rem; color: var(--text-muted); }
-	.cart-bar-total { font-size: 1rem; font-weight: 800; color: var(--text-primary); }
-
-	.open-cart-btn {
-	  padding: 11px 22px;
-	  border-radius: var(--radius-btn);
-	  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-	  color: #fff;
-	  font-size: 0.9rem; font-weight: 700;
-	  display: flex; align-items: center; gap: 7px;
-	  box-shadow: 0 3px 12px var(--accent-glow);
-	  transition: opacity var(--transition), transform 0.15s;
-	  white-space: nowrap;
-	}
-
-	.open-cart-btn:hover { opacity: 0.9; }
-	.open-cart-btn:active { transform: scale(0.97); }
-
-	/* ============================================================
-	   CART DRAWER
-	============================================================ */
-	#cart-overlay {
-	  position: fixed; inset: 0;
-	  background: rgba(44, 24, 16, 0.35);
-	  z-index: 200;
-	  opacity: 0;
-	  pointer-events: none;
-	  transition: opacity 0.3s ease;
-	}
-	#cart-overlay.open { opacity: 1; pointer-events: all; }
-
-	#cart-drawer {
-	  position: fixed;
-	  bottom: 0; right: 0; left: 0;
-	  z-index: 201;
-	  max-height: 85dvh;
-	  background: var(--bg-layer);
-	  border-top: 1px solid var(--divider);
-	  border-radius: 24px 24px 0 0;
-	  display: flex; flex-direction: column;
-	  transform: translateY(100%);
-	  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-	  box-shadow: 0 -8px 32px rgba(160,90,20,0.12);
-	  overflow: hidden;
-	}
-	#cart-drawer.open { transform: translateY(0); }
-
-	.drawer-handle {
-	  width: 40px; height: 4px;
-	  background: var(--divider);
-	  border-radius: 2px;
-	  margin: 12px auto 0;
-	  flex-shrink: 0;
-	}
-
-	.drawer-header {
-	  display: flex; align-items: center; justify-content: space-between;
-	  padding: 14px 20px 12px;
-	  border-bottom: 1px solid var(--divider);
-	  flex-shrink: 0;
-	}
-
-	.drawer-title {
-	  font-size: 1.05rem; font-weight: 800;
-	  color: var(--text-primary);
-	  display: flex; align-items: center; gap: 8px;
-	}
-	.drawer-title i { color: var(--accent); }
-
-	.close-drawer-btn {
-	  width: 34px; height: 34px;
-	  border-radius: 50%;
-	  background: var(--accent-light);
-	  border: 1px solid rgba(224,123,42,0.15);
-	  color: var(--text-muted);
-	  display: flex; align-items: center; justify-content: center;
-	  font-size: 1.1rem;
-	  transition: var(--transition);
-	}
-	.close-drawer-btn:hover { background: var(--accent); color: #fff; }
-
-	#cart-items {
-	  overflow-y: auto;
-	  flex: 1;
-	  padding: 8px 16px;
-	}
-
-	.cart-empty {
-	  display: flex; flex-direction: column; align-items: center; justify-content: center;
-	  gap: 10px;
-	  padding: 48px 20px;
-	  color: var(--text-muted);
-	}
-	.cart-empty i { font-size: 3rem; color: var(--text-faint); }
-	.cart-empty p { font-size: 0.92rem; }
-
-	.cart-item {
-	  display: flex; align-items: center; gap: 12px;
-	  padding: 12px 0;
-	  border-bottom: 1px solid var(--divider);
-	  animation: slideIn 0.2s ease;
-	}
-
-	@keyframes slideIn {
-	  from { opacity: 0; transform: translateX(12px); }
-	  to   { opacity: 1; transform: translateX(0); }
-	}
-
-	.cart-item-img {
-	  width: 58px; height: 58px;
-	  border-radius: 12px;
-	  object-fit: cover;
-	  flex-shrink: 0;
-	  background: var(--accent-light);
-	  border: 1px solid var(--card-border);
-	}
-
-	.cart-item-info { flex: 1; min-width: 0; }
-	.cart-item-name {
-	  font-size: 0.9rem; font-weight: 700;
-	  color: var(--text-primary);
-	  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-	}
-	.cart-item-price { font-size: 0.82rem; color: var(--accent); font-weight: 700; margin-top: 3px; }
-
-	.cart-item-controls {
-	  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
-	}
-
-	.qty-btn {
-	  width: 30px; height: 30px;
-	  border-radius: 8px;
-	  background: var(--accent-light);
-	  border: 1px solid rgba(224,123,42,0.18);
-	  color: var(--accent);
-	  font-size: 1rem;
-	  display: flex; align-items: center; justify-content: center;
-	  transition: var(--transition);
-	}
-	.qty-btn:hover { background: var(--accent); color: #fff; }
-
-	.qty-num {
-	  min-width: 22px;
-	  text-align: center;
-	  font-size: 0.95rem; font-weight: 800;
-	  color: var(--text-primary);
-	}
-
-	.remove-btn {
-	  width: 30px; height: 30px;
-	  border-radius: 8px;
-	  background: rgba(214, 69, 69, 0.08);
-	  border: 1px solid rgba(214,69,69,0.18);
-	  color: var(--danger);
-	  display: flex; align-items: center; justify-content: center;
-	  font-size: 1rem;
-	  transition: var(--transition);
-	}
-	.remove-btn:hover { background: var(--danger); color: #fff; }
-
-	.drawer-footer {
-	  padding: 14px 16px 20px;
-	  border-top: 1px solid var(--divider);
-	  flex-shrink: 0;
-	  background: var(--bg-section);
-	}
-
-	.cart-total-row {
-	  display: flex; align-items: center; justify-content: space-between;
-	  margin-bottom: 14px;
-	}
-	.cart-total-label { font-size: 0.88rem; color: var(--text-muted); font-weight: 600; }
-	.cart-total-amount { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
-
-	.checkout-btn {
-	  width: 100%;
-	  padding: 14px;
-	  border-radius: var(--radius-btn);
-	  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-	  color: #fff;
-	  font-size: 1rem; font-weight: 800;
-	  display: flex; align-items: center; justify-content: center; gap: 8px;
-	  box-shadow: 0 4px 16px var(--accent-glow);
-	  transition: opacity var(--transition), transform 0.15s;
-	}
-	.checkout-btn:hover { opacity: 0.9; }
-	.checkout-btn:active { transform: scale(0.98); }
-
-	/* ============================================================
-	   CHECKOUT MODAL
-	============================================================ */
-	#checkout-overlay {
-	  position: fixed; inset: 0;
-	  background: rgba(44, 24, 16, 0.40);
-	  z-index: 300;
-	  display: flex; align-items: flex-end; justify-content: center;
-	  opacity: 0;
-	  pointer-events: none;
-	  transition: opacity 0.3s ease;
-	}
-	#checkout-overlay.open { opacity: 1; pointer-events: all; }
-
-	#checkout-modal {
-	  background: var(--bg-layer);
-	  border: 1px solid var(--divider);
-	  border-radius: 24px 24px 0 0;
-	  width: 100%;
-	  max-width: 600px;
-	  max-height: 92dvh;
-	  overflow-y: auto;
-	  padding: 0 0 32px;
-	  transform: translateY(40px);
-	  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
-	  box-shadow: 0 -8px 32px rgba(160,90,20,0.12);
-	}
-	#checkout-overlay.open #checkout-modal { transform: translateY(0); }
-
-	.modal-handle {
-	  width: 40px; height: 4px;
-	  background: var(--divider);
-	  border-radius: 2px;
-	  margin: 12px auto 0;
-	}
-
-	.modal-header {
-	  display: flex; align-items: center; justify-content: space-between;
-	  padding: 14px 20px 12px;
-	  border-bottom: 1px solid var(--divider);
-	}
-	.modal-title { font-size: 1.05rem; font-weight: 800; color: var(--text-primary); }
-
-	.close-modal-btn {
-	  width: 34px; height: 34px;
-	  border-radius: 50%;
-	  background: var(--accent-light);
-	  border: 1px solid rgba(224,123,42,0.15);
-	  color: var(--text-muted);
-	  display: flex; align-items: center; justify-content: center;
-	  font-size: 1.1rem;
-	  transition: var(--transition);
-	}
-	.close-modal-btn:hover { background: var(--accent); color: #fff; }
-
-	.modal-body { padding: 20px; }
-
-	/* Order Summary */
-	.order-summary {
-	  background: var(--accent-light);
-	  border: 1px solid rgba(224,123,42,0.18);
-	  border-radius: var(--radius-card);
-	  padding: 14px;
-	  margin-bottom: 20px;
-	}
-	.order-summary-title {
-	  font-size: 0.82rem;
-	  color: var(--accent);
-	  margin-bottom: 10px;
-	  font-weight: 800;
-	  text-transform: uppercase;
-	  letter-spacing: 0.05em;
-	}
-	.order-item-row {
-	  display: flex; justify-content: space-between;
-	  font-size: 0.88rem;
-	  padding: 4px 0;
-	  color: var(--text-secondary);
-	  font-weight: 600;
-	}
-	.order-total-row {
-	  display: flex; justify-content: space-between;
-	  font-size: 1rem; font-weight: 800;
-	  padding-top: 10px;
-	  margin-top: 8px;
-	  border-top: 1px solid rgba(224,123,42,0.2);
-	  color: var(--accent);
-	}
-
-	/* Form */
-	.form-group { margin-bottom: 15px; }
-
-	.form-label {
-	  display: block;
-	  font-size: 0.82rem;
-	  color: var(--text-secondary);
-	  margin-bottom: 7px;
-	  font-weight: 700;
-	}
-
-	.form-input,
-	.form-textarea {
-	  width: 100%;
-	  padding: 12px 14px;
-	  background: var(--bg-base);
-	  border: 1.5px solid var(--card-border);
-	  border-radius: var(--radius-btn);
-	  color: var(--text-primary);
-	  font-size: 0.95rem;
-	  font-family: var(--font);
-	  transition: border-color var(--transition), background var(--transition);
-	}
-	.form-input:focus,
-	.form-textarea:focus {
-	  border-color: var(--accent);
-	  background: #fff;
-	  box-shadow: 0 0 0 3px var(--accent-glow);
-	}
-	.form-textarea { resize: vertical; min-height: 80px; }
-	.form-input::placeholder,
-	.form-textarea::placeholder { color: var(--text-faint); }
-
-	.confirm-btn {
-	  width: 100%;
-	  padding: 15px;
-	  border-radius: var(--radius-btn);
-	  background: linear-gradient(135deg, var(--success), #3aad6a);
-	  color: #fff;
-	  font-size: 1rem; font-weight: 800;
-	  display: flex; align-items: center; justify-content: center; gap: 8px;
-	  box-shadow: 0 4px 14px rgba(46,139,87,0.25);
-	  transition: opacity var(--transition), transform 0.15s;
-	  margin-top: 4px;
-	}
-	.confirm-btn:hover { opacity: 0.9; }
-	.confirm-btn:active { transform: scale(0.98); }
-
-	/* Success */
-	.success-state {
-	  display: flex; flex-direction: column;
-	  align-items: center; justify-content: center;
-	  padding: 52px 20px;
-	  gap: 14px;
-	  text-align: center;
-	}
-	.success-icon {
-	  width: 76px; height: 76px;
-	  border-radius: 50%;
-	  background: var(--success-light);
-	  border: 2px solid var(--success);
-	  display: flex; align-items: center; justify-content: center;
-	  font-size: 2.2rem; color: var(--success);
-	  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
-	}
-	@keyframes popIn {
-	  from { transform: scale(0); opacity: 0; }
-	  to   { transform: scale(1); opacity: 1; }
-	}
-	.success-title { font-size: 1.2rem; font-weight: 800; color: var(--text-primary); }
-	.success-sub { font-size: 0.9rem; color: var(--text-muted); }
-
-	.back-menu-btn {
-	  margin-top: 8px;
-	  padding: 12px 32px;
-	  border-radius: var(--radius-btn);
-	  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-	  color: #fff;
-	  font-size: 0.95rem; font-weight: 700;
-	  box-shadow: 0 3px 12px var(--accent-glow);
-	  transition: opacity var(--transition);
-	}
-	.back-menu-btn:hover { opacity: 0.9; }
-
-	/* ============================================================
-	   RESPONSIVE
-	============================================================ */
-	@media (min-width: 480px) {
-	  .menu-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-	}
-	@media (min-width: 720px) {
-	  #main { padding-right: 24px; padding-left: 24px; }
-	  .menu-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
-	  #checkout-overlay { align-items: center; }
-	  #checkout-modal { border-radius: 24px; max-height: 85dvh; }
-	  #cart-drawer { max-width: 520px; right: auto; left: 50%; transform: translateX(-50%) translateY(100%); }
-	  #cart-drawer.open { transform: translateX(-50%) translateY(0); }
-	}
-
-	.hidden { display: none !important; }
-  .wa-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: #E8FBF0;
-  border: 1.5px solid rgba(37,211,102,0.3);
-  border-radius: var(--radius-btn);
-  padding: 12px 14px;
-  margin-bottom: 16px;
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-.wa-notice i {
-  color: #25D366;
-  font-size: 1.1rem;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-.wa-notice b { color: var(--text-primary); }
-
-/* ============================================================
-   FOOTER
-============================================================ */
-#site-footer {
-  background: var(--bg-section);
-  border-top: 1px solid var(--divider);
-  padding: 32px 16px calc(90px + env(safe-area-inset-bottom));
-  margin-top: 20px;
-  text-align: center;
-}
-
-.footer-inner {
-  max-width: 500px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.footer-brand-name {
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--text-primary);
-}
-
-.footer-tagline {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  max-width: 320px;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.footer-chip {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  border-radius: var(--radius-pill);
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: var(--transition);
-  border: 1.5px solid transparent;
-}
-
-.footer-chip.chip-location {
-  background: var(--accent-light);
-  color: var(--accent);
-  border-color: rgba(224,123,42,0.25);
-}
-.footer-chip.chip-location:hover {
-  background: var(--accent);
-  color: #fff;
-}
-
-.footer-chip.chip-whatsapp {
-  background: #E8FBF0;
-  color: #25D366;
-  border-color: rgba(37,211,102,0.3);
-}
-.footer-chip.chip-whatsapp:hover {
-  background: #25D366;
-  color: #fff;
-}
-
-.footer-divider {
-  width: 60px;
-  height: 1px;
-  background: var(--divider);
-  margin: 6px 0;
-}
-
-.footer-credit {
-  font-size: 0.74rem;
-  color: var(--text-faint);
-}
-
-.footer-credit a {
-  color: var(--text-muted);
-  font-weight: 700;
-  text-decoration: none;
-  transition: color var(--transition);
-}
-.footer-credit a:hover {
-  color: var(--accent);
-}
-
-	.card-img-wrap.no-img { display:flex; align-items:center; justify-content:center; background:var(--accent-light); min-height:120px; }
-	.card-img-wrap.no-img::before { content:'🍽️'; font-size:2.4rem; }
-	.skel { pointer-events:none; }
-	.skel .card-img-wrap, .skel i { background:linear-gradient(90deg,var(--accent-light) 25%,#fff6e8 50%,var(--accent-light) 75%); background-size:200% 100%; animation:skel 1.2s linear infinite; }
-	.skel i { display:block; height:14px; border-radius:7px; margin:6px 0; }
-	@keyframes skel { to { background-position:-200% 0; } }
-	.menu-state { text-align:center; padding:60px 20px; color:var(--text-muted); }
-	.menu-state button { margin-top:14px; padding:11px 26px; border-radius:var(--radius-btn); background:var(--accent); color:#fff; font-weight:700; border:none; cursor:pointer; }
-	.form-error { background:rgba(214,69,69,0.08); border:1px solid rgba(214,69,69,0.25); color:var(--danger); border-radius:12px; padding:11px 14px; font-size:0.86rem; font-weight:700; margin-bottom:12px; }
-	.confirm-btn:disabled { opacity:0.55; cursor:wait; }
-	.wa-send-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:13px; margin-bottom:12px; border-radius:var(--radius-btn); background:#1FA855; color:#fff; font-weight:800; text-decoration:none; }
-	/* ---- هەستی ئەپ: بێ ڕاکێشانی زیادە، بێ زوومی دەبڵ تاپ ---- */
-	html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
-	* { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-	button, .tab-btn, .nav-item, .cart-item-controls, .card-price-badge { -webkit-user-select: none; user-select: none; }
-	img { -webkit-user-drag: none; -webkit-touch-callout: none; }
-	#cart-items, #checkout-modal, #tabs { overscroll-behavior: contain; }
-	@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }  /* iOS لە کاتی نووسیندا زووم ناکات */
+	  --zaatar:#1F4D36;  --zaatar-soft:#E4EEE7;
+	  --sumac:#A3243B;   --sumac-soft:#F9E9EC;
+	  --sesame:#F2C14E;
+	  --ink:#17231C;     --ink-2:#56635B;
+	  --plate:#ECEFED;   --line:#DCE2DE;   --paper:#FFFFFF;
+	  --head:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif;
+	  --body:'Noto Sans Arabic',sans-serif;
+	  --gutter:16px;
+	  --nav-h:104px;
+	}
+	*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+	html,body { overscroll-behavior:none; -webkit-text-size-adjust:100%; }
+	body { font-family:var(--body); color:var(--ink); background:var(--paper); min-height:100dvh; line-height:1.6; }
+	body.locked { overflow:hidden; }
+	button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; user-select:none; -webkit-user-select:none; }
+	input,textarea { font:inherit; font-size:16px; color:inherit; }
+	img { display:block; -webkit-touch-callout:none; -webkit-user-drag:none; }
+	svg.i { width:1.35em; height:1.35em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+	:focus-visible { outline:3px solid var(--sesame); outline-offset:2px; }
+	[hidden] { display:none !important; }
+	.wrap { max-width:1080px; margin:0 auto; padding-inline:var(--gutter); }
+
+	/* سەرپەڕە: لێوارەکەی وەک لێواری هەویری مناقیش */
+	header { position:relative; z-index:21; background:var(--zaatar); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 0 12px; }
+	header::after { content:''; position:absolute; inset:100% 0 auto; height:9px; background:radial-gradient(ellipse 11px 9px at 50% 0,var(--zaatar) 97%,transparent) repeat-x center/22px 9px; }
+	header .wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+	h1 { font:800 1.3rem/1.5 var(--head); }
+	.tagline { font-size:.86rem; color:#CFE0D5; }
+	.lang { display:flex; border:1.5px solid rgba(255,255,255,.35); border-radius:99px; padding:3px; flex:none; }
+	.lang button { min-width:56px; height:36px; border-radius:99px; font-size:.86rem; font-weight:600; }
+	.lang button.active { background:#fff; color:var(--zaatar); }
+
+	/* پۆلەکان */
+	#nav { position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--line); padding-top:max(14px,env(safe-area-inset-top)); }
+	#cats { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; padding-block:2px 0; }
+	#cats::-webkit-scrollbar { display:none; }
+	.cat { flex:none; width:78px; padding:2px 0 8px; font-size:.84rem; font-weight:600; color:var(--ink-2); position:relative; }
+	.cat .disc { width:54px; height:54px; margin:0 auto 4px; border-radius:50%; overflow:hidden; background:var(--plate); display:grid; place-items:center; color:var(--zaatar); transition:box-shadow .18s; }
+	.cat .disc img { width:100%; height:100%; object-fit:cover; transform:scale(1.18); }
+	.cat.active { color:var(--zaatar); font-weight:700; }
+	.cat.active .disc { box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--zaatar); }
+	.cat span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+	#search { display:flex; align-items:center; gap:10px; padding-block:6px 16px; }
+	#search label { flex:1; display:flex; align-items:center; gap:10px; height:50px; padding-inline:16px; border-radius:99px; background:var(--plate); color:var(--ink-2); }
+	#search input { flex:1; min-width:0; background:none; border:0; outline:0; color:var(--ink); }
+	#search label:focus-within { box-shadow:0 0 0 2px var(--zaatar); }
+	#search button { height:50px; padding-inline:8px; font-weight:700; color:var(--zaatar); }
+
+	/* دووبارە داواکردنەوە */
+	#reorder { display:flex; align-items:center; gap:12px; width:100%; margin-top:18px; padding:12px 16px; border-radius:16px; background:var(--zaatar-soft); color:var(--zaatar); text-align:start; }
+	#reorder b { display:block; font-weight:700; }
+	#reorder small { display:block; font-size:.84rem; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+	#reorder div { flex:1; min-width:0; }
+
+	/* مینۆ */
+	main { padding-bottom:28px; min-height:60vh; }
+	.menu-section { padding-top:24px; scroll-margin-top:calc(var(--nav-h) - 4px); }
+	.section-heading { font:800 1.2rem/1.5 var(--head); margin-bottom:12px; }
+	.menu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; }
+	@media (min-width:640px) { .menu-grid { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:28px 18px; } }
+	.menu-card { position:relative; min-width:0; }
+	.card-img-wrap { position:relative; aspect-ratio:1/.86; border-radius:18px; background:var(--plate); overflow:hidden; }
+	.card-img-wrap img { width:100%; height:100%; object-fit:cover; }
+	.card-img-wrap.no-img::before { content:''; position:absolute; inset:22% 27%; border-radius:50%; border:3px dashed #BFCAC3; }
+	.in-cart .card-img-wrap { box-shadow:0 0 0 3px var(--sumac); }
+	.card-media { position:relative; }
+	.card-name { font-size:.95rem; font-weight:600; line-height:1.55; margin-top:8px; }
+	.card-desc { font-size:.82rem; color:var(--ink-2); line-height:1.5; }
+	.card-desc:empty { display:none; }
+	.card-price-badge { font-weight:700; color:var(--sumac); font-size:.95rem; }
+
+	.step { display:flex; align-items:center; height:44px; border-radius:99px; background:var(--sumac); color:#fff; font-weight:700; }
+	.step button { width:44px; height:44px; display:grid; place-items:center; border-radius:50%; }
+	.step button:active { background:rgba(0,0,0,.18); }
+	.step output { min-width:22px; text-align:center; font-variant-numeric:tabular-nums; }
+	.card-media .step { position:absolute; inset-inline-end:8px; bottom:8px; box-shadow:0 0 0 3px rgba(255,255,255,.9); }
+	.step.zero .minus,.step.zero output { display:none; }
+
+	.menu-state { text-align:center; padding:64px 16px; color:var(--ink-2); }
+	.menu-state button { margin-top:16px; height:48px; padding-inline:26px; border-radius:99px; background:var(--zaatar); color:#fff; font-weight:700; }
+	.skel .card-img-wrap,.skel i { background:linear-gradient(90deg,var(--plate) 25%,#F7F9F8 50%,var(--plate) 75%) 0/200% 100%; animation:sk 1.2s linear infinite; }
+	.skel i { display:block; height:13px; border-radius:6px; margin-top:10px; }
+	@keyframes sk { to { background-position:-200% 0; } }
+
+	footer { background:var(--zaatar-soft); padding:28px 0 calc(28px + env(safe-area-inset-bottom)); font-size:.92rem; }
+	.has-cart footer { padding-bottom:calc(112px + env(safe-area-inset-bottom)); }
+	footer p { max-width:62ch; color:var(--ink-2); }
+	.links { display:flex; flex-wrap:wrap; gap:8px 24px; margin:14px 0; }
+	.links a { display:flex; align-items:center; gap:8px; min-height:44px; font-weight:700; color:var(--zaatar); text-decoration:none; }
+	.links a[href] span { text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:1.5px; }
+	.credit { font-size:.82rem; } .credit a { color:inherit; font-weight:700; }
+
+	/* دوگمەی سەبەتە */
+	#cart-bar { position:fixed; z-index:30; inset-inline:var(--gutter); bottom:calc(14px + env(safe-area-inset-bottom)); max-width:560px; margin-inline:auto; height:60px; padding-inline:12px 20px; border-radius:99px; background:var(--sumac); color:#fff; display:flex; align-items:center; gap:12px; font-weight:700; box-shadow:0 8px 24px rgba(90,14,30,.32); transform:translateY(140%); visibility:hidden; transition:transform .25s cubic-bezier(.2,.8,.3,1),visibility 0s .25s; }
+	#cart-bar.visible { transform:none; visibility:visible; transition-delay:0s; }
+	#bar-count { min-width:36px; height:36px; border-radius:99px; background:var(--sesame); color:var(--ink); display:grid; place-items:center; padding-inline:8px; }
+	#cart-bar .lbl { flex:1; text-align:start; }
+
+	/* پەڕەی داواکردن */
+	#scrim { position:fixed; inset:0; z-index:40; background:rgba(16,30,22,.55); opacity:0; visibility:hidden; transition:opacity .2s,visibility 0s .2s; }
+	#sheet { position:fixed; z-index:50; inset:auto 0 0; max-width:560px; margin-inline:auto; max-height:min(94dvh,860px); display:flex; flex-direction:column; background:var(--paper); border-radius:24px 24px 0 0; transform:translateY(102%); visibility:hidden; transition:transform .28s cubic-bezier(.2,.8,.3,1),visibility 0s .28s; }
+	.sheet-open #scrim { opacity:1; visibility:visible; transition-delay:0s; }
+	.sheet-open #sheet { transform:none; visibility:visible; transition-delay:0s; }
+	.sheet-head { display:flex; align-items:center; justify-content:space-between; padding:14px 20px 8px; }
+	.sheet-head h2 { font:800 1.15rem/1.5 var(--head); }
+	.icon-btn { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:var(--plate); }
+	.sheet-body { overflow-y:auto; overscroll-behavior:contain; padding:0 20px 20px; flex:1; min-height:0; }
+	.cart-item { display:flex; align-items:center; gap:12px; padding-block:10px; border-bottom:1px solid var(--line); }
+	.cart-item .pic { width:56px; height:56px; border-radius:50%; overflow:hidden; background:var(--plate); flex:none; }
+	.cart-item .pic img { width:100%; height:100%; object-fit:cover; transform:scale(1.18); }
+	.cart-item .t { flex:1; min-width:0; font-weight:600; font-size:.93rem; line-height:1.5; }
+	.cart-item .t span { display:block; color:var(--ink-2); font-weight:400; font-size:.88rem; }
+	.cart-item .step { background:var(--plate); color:var(--ink); }
+	.fields { padding-top:20px; display:grid; gap:16px; }
+	.fields h3 { font:800 1rem/1.5 var(--head); }
+	.field label { display:block; font-weight:600; font-size:.9rem; margin-bottom:6px; }
+	.field label small { font-weight:400; color:var(--ink-2); font-size:.85rem; }
+	.form-input { width:100%; min-height:52px; padding:11px 16px; border-radius:14px; border:1.5px solid #AEBBB3; background:#fff; }
+	.form-input:focus { outline:0; border-color:var(--zaatar); box-shadow:0 0 0 3px var(--zaatar-soft); }
+	.form-input::placeholder { color:#75827A; }
+	.bad { border-color:var(--sumac) !important; background:var(--sumac-soft) !important; }
+	#f-phone { text-align:right; } [dir=ltr]#f-phone::placeholder { text-align:right; }
+	#location-btn { width:100%; min-height:56px; padding:10px 16px; border-radius:14px; border:1.5px dashed var(--zaatar); color:var(--zaatar); font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; }
+	#location-btn.set { background:var(--zaatar); color:#fff; border-style:solid; }
+	#location-btn:disabled { opacity:.6; }
+	.hint { font-size:.85rem; color:var(--ink-2); margin-top:6px; }
+	.sheet-foot { padding:12px 20px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
+	.form-error { color:var(--sumac); font-weight:700; font-size:.92rem; padding-bottom:10px; }
+	.cta { width:100%; min-height:58px; border-radius:99px; background:var(--sumac); color:#fff; font-weight:700; font-size:1.02rem; display:flex; align-items:center; justify-content:space-between; gap:12px; padding-inline:24px; text-decoration:none; }
+	.cta:disabled { opacity:.6; cursor:wait; }
+	.cta.mid { justify-content:center; }
+	.success { text-align:center; padding:12px 20px calc(24px + env(safe-area-inset-bottom)); }
+	.success .ok { width:84px; height:84px; border-radius:50%; margin:0 auto 14px; background:var(--zaatar); color:#fff; display:grid; place-items:center; font-size:1.9rem; }
+	.success h2 { font:800 1.3rem/1.5 var(--head); }
+	#success-order { font-weight:700; margin-top:10px; }
+	.success p { color:var(--ink-2); margin-bottom:20px; }
+	.plain { min-height:52px; width:100%; margin-top:8px; font-weight:700; color:var(--zaatar); }
+	@media (min-width:640px) { #sheet { bottom:auto; top:50%; border-radius:24px; transform:translateY(60%); opacity:0; } .sheet-open #sheet { transform:translateY(-50%); opacity:1; } }
+	@media (max-width:350px) { .card-media .step button { width:40px; } h1 { font-size:1.1rem; } }
+	@media (prefers-reduced-motion:reduce) { *,*::before { transition-duration:0s !important; animation:none !important; } }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+	<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+	<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+	<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+	<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+	<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+	<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.300-4A8 8 0 1 1 8.500 19Z"/></symbol>
+	<symbol id="i-again" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></symbol>
+  </svg>
 
-  <!-- HEADER -->
-  <header id="header">
-	<div class="header-brand">
-	  <div class="header-logo">
-		<i class="ri-restaurant-2-fill"></i>
-	  </div>
+  <header>
+	<div class="wrap">
 	  <div>
-		<div class="header-name" data-i18n="restaurantName">مناقیش جبل حلب</div>
-		<div class="header-subtitle" data-i18n="restaurantTagline">خواردنی تازە و خۆشتام</div>
+		<h1 data-i18n="restaurantName">مناقیش جبل حلب</h1>
+		<div class="tagline" data-i18n="restaurantTagline">خواردنی تازە و خۆشتام</div>
 	  </div>
-	</div>
-	<div class="lang-toggle">
-	  <button class="lang-btn active" id="btn-ku" onclick="setLang('ku')">کوردی</button>
-	  <button class="lang-btn"		id="btn-ar" onclick="setLang('ar')">عربي</button>
+	  <div class="lang" role="group" aria-label="زمان / اللغة">
+		<button class="active" id="btn-ku" onclick="setLang('ku')">کوردی</button>
+		<button id="btn-ar" onclick="setLang('ar')">عربي</button>
+	  </div>
 	</div>
   </header>
 
-  <!-- CATEGORY TABS -->
-  <div id="tabs-wrapper">
-	<div id="tabs"></div>
+  <nav id="nav">
+	<div class="wrap" id="cats"></div>
+	<div class="wrap" id="search" hidden>
+	  <label><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" data-i18n-placeholder="searchPH" oninput="applySearch()" /></label>
+	  <button onclick="closeSearch()" data-i18n="close">داخستن</button>
+	</div>
+  </nav>
+
+  <div class="wrap">
+	<button id="reorder" onclick="reorder()" hidden>
+	  <svg class="i"><use href="#i-again"/></svg>
+	  <div><b data-i18n="reorder">وەک جاری پێشوو داوا بکە</b><small id="reorder-items"></small></div>
+	</button>
+	<main id="main"></main>
   </div>
 
-  <!-- MAIN -->
-  <main id="main"></main>
-
-  <!-- FOOTER -->
-  <footer id="site-footer">
-    <div class="footer-inner">
-      <div class="footer-brand-name" data-i18n="restaurantName">مناقیش جبل حلب</div>
-      <div class="footer-tagline" data-i18n="footerTagline">بەخێربێن بۆ مناقیش جبل حلب — پابەندین بە پێشکەشکردنی خواردنی تازە وخۆش، بە کوالێتی بەرز. هەموو خواردنەکانمان بە باشترین پێکهاتە و لە کاتی داواکردندا ئامادە دەکرێن، بۆ ئەوەی باشترین تام و خزمەتگوزاری پێشکەش بە میوانەکانمان بکەین</div>
-
-      <div class="footer-links">
-        <a class="footer-chip chip-location" id="footer-map" target="_blank" rel="noopener">
-          <i class="ri-map-pin-2-line"></i>
-          <span id="footer-address">هەولێر، ئەندازیاران</span>
-        </a>
-        <a class="footer-chip chip-whatsapp" id="footer-wa" href="https://wa.me/9647517371460" target="_blank" rel="noopener">
-          <i class="ri-whatsapp-line"></i>
-          <span data-i18n="footerCallUs">پەیوەندیمان پێوەبکە</span>
-        </a>
-      </div>
-
-      <div class="footer-divider"></div>
-
-      <div class="footer-credit">
-        <span data-i18n="footerDevBy">دروستکراوە لەلایەن</span>
-        <a href="https://wa.me/9647509628683" target="_blank">DevMuhamad@</a>
-      </div>
-    </div>
+  <footer>
+	<div class="wrap">
+	  <p data-i18n="footerTagline"></p>
+	  <div class="links">
+		<a id="footer-map" target="_blank" rel="noopener"><svg class="i"><use href="#i-pin"/></svg><span id="footer-address">هەولێر، ئەندازیاران</span></a>
+		<a id="footer-wa" href="https://wa.me/9647517371460" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg><span data-i18n="footerCallUs">پەیوەندیمان پێوەبکە</span></a>
+	  </div>
+	  <div class="credit"><span data-i18n="footerDevBy">دروستکراوە لەلایەن</span> <a href="https://wa.me/9647509628683" target="_blank" rel="noopener" dir="ltr">@DevMuhamad</a></div>
+	</div>
   </footer>
 
-
-  <!-- BOTTOM CART BAR -->
-  <div id="cart-bar">
-	<div class="cart-bar-inner">
-	  <div class="cart-bar-info">
-		<div class="cart-count-badge" id="bar-count">0</div>
-		<div>
-		  <div class="cart-bar-label" data-i18n="yourCart">سەبەتەی کڕین</div>
-		  <div class="cart-bar-total" id="bar-total">0 IQD</div>
-		</div>
-	  </div>
-	  <button class="open-cart-btn" onclick="openCart()">
-		<i class="ri-shopping-cart-2-line"></i>
-		<span data-i18n="viewCart">سەبەتە ببینە</span>
-	  </button>
-	</div>
-  </div>
-
-  <!-- CART OVERLAY + DRAWER -->
-  <div id="cart-overlay" onclick="closeCart()"></div>
-  <div id="cart-drawer">
-	<div class="drawer-handle"></div>
-	<div class="drawer-header">
-	  <div class="drawer-title">
-		<i class="ri-shopping-cart-2-fill"></i>
-		<span data-i18n="cartTitle">سەبەتەی کڕین</span>
-	  </div>
-	  <button class="close-drawer-btn" onclick="closeCart()"><i class="ri-close-line"></i></button>
-	</div>
-	<div id="cart-items"></div>
-	<div class="drawer-footer">
-	  <div class="cart-total-row">
-		<span class="cart-total-label" data-i18n="totalLabel">کۆی گشتی</span>
-		<span class="cart-total-amount" id="drawer-total">0 IQD</span>
-	  </div>
-	  <button class="checkout-btn" onclick="openCheckout()">
-		<i class="ri-secure-payment-line"></i>
-		<span data-i18n="checkout">تەواوکردنی داواکاری</span>
-	  </button>
-	</div>
-  </div>
-
-  <!-- CHECKOUT MODAL -->
-  <div id="checkout-overlay">
-	<div id="checkout-modal">
-	  <div class="modal-handle"></div>
-	  <div class="modal-header">
-		<div class="modal-title" data-i18n="checkoutTitle">تەواوکردنی داواکاری</div>
-		<button class="close-modal-btn" onclick="closeCheckout()"><i class="ri-close-line"></i></button>
-	  </div>
-
-	  <!-- Form view -->
-	  <div class="modal-body" id="checkout-form-view">
-		<div class="order-summary">
-		  <div class="order-summary-title" data-i18n="orderSummary">پوختەی داواکاری</div>
-		  <div id="modal-order-items"></div>
-		  <div class="order-total-row">
-			<span data-i18n="totalLabel">کۆی گشتی</span>
-			<span id="modal-total">0 IQD</span>
-		  </div>
-		</div>
-
-		<div class="form-group">
-		  <label class="form-label" data-i18n="formName">ناوی کریار</label>
-		  <input type="text" id="f-name" class="form-input" maxlength="80" autocomplete="name" data-i18n-placeholder="formNamePH" />
-		</div>
-	<div class="form-group">
-  <label class="form-label" data-i18n="formPhone">ژمارەی مۆبایل</label>
-  <input type="tel" id="f-phone" class="form-input" maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="07XX XXX XXXX" />
-</div>
-
-<div class="form-group">
-  <label class="form-label" data-i18n="formAddress">ناونیشان</label>
-
-  <button type="button" id="location-btn" onclick="shareLocation()" style="width:100%;padding:11px;border-radius:var(--radius-btn);background:var(--accent-light);color:var(--accent);border:1.5px solid rgba(224,123,42,0.25);font-size:0.86rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:15px;cursor:pointer;transition:var(--transition);">
-    <i class="ri-map-pin-line" id="location-btn-icon"></i>
-<span id="location-btn-text" data-i18n="sendLocation">ناردنی لۆکەیشن</span>
+  <button id="cart-bar" onclick="openSheet()">
+	<span id="bar-count">0</span><span class="lbl" data-i18n="viewCart">سەبەتە ببینە</span><span id="bar-total"></span>
   </button>
-</div>
 
-
-
-
-		<div class="form-group">
-		  <label class="form-label">
-			<span data-i18n="formNote">تێبینی</span>
-			<span style="color:var(--text-faint);font-size:0.78rem;font-weight:400"> — <span data-i18n="optional">ئارەزووی</span></span>
-		  </label>
-		  <textarea id="f-note" class="form-textarea" maxlength="500" data-i18n-placeholder="formNotePH"></textarea>
+  <div id="scrim" onclick="closeSheet()"></div>
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" inert>
+	<div class="sheet-head">
+	  <h2 id="sheet-title" data-i18n="cartTitle">داواکارییەکەت</h2>
+	  <button class="icon-btn" onclick="closeSheet()" data-i18n-label="close" aria-label="داخستن"><svg class="i"><use href="#i-x"/></svg></button>
+	</div>
+	<div class="sheet-body" id="order-view">
+	  <div id="cart-items"></div>
+	  <div class="fields">
+		<h3 data-i18n="yourDetails">بۆ کوێی بهێنین؟</h3>
+		<div class="field"><label for="f-name" data-i18n="formName">ناو</label>
+		  <input id="f-name" class="form-input" maxlength="80" autocomplete="name" enterkeyhint="next" data-i18n-placeholder="formNamePH" /></div>
+		<div class="field"><label for="f-phone" data-i18n="formPhone">ژمارەی مۆبایل</label>
+		  <input id="f-phone" class="form-input" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" placeholder="0750 123 4567" /></div>
+		<div class="field">
+		  <button type="button" id="location-btn" onclick="shareLocation()"><svg class="i"><use id="loc-icon" href="#i-pin"/></svg><span id="location-btn-text" data-i18n="sendLocation"></span></button>
+		  <div class="hint" id="loc-hint" data-i18n="locHint"></div>
 		</div>
-    		<div class="wa-notice">
-		  <i class="ri-whatsapp-line"></i>
-		  <span><b data-i18n="waRequired">پێویستە واتسئەپت هەبێت</b> — <span data-i18n="waRequiredDesc">دوای پشتڕاستکردنەوە، داواکارییەکەت بە شێوەی پەیامی واتسئەپ دەنێردرێت بۆ خواردنگە.</span></span>
-		</div>
-		<div class="form-error hidden" id="form-error" role="alert"></div>
-		<button class="confirm-btn" id="confirm-btn" onclick="submitOrder()">
-		  <i class="ri-check-double-line"></i>
-		  <span data-i18n="confirmOrder">پشتڕاستکردنەوەی داواکاری</span>
-		</button>
-	  </div>
-
-	  <!-- Success view -->
-	  <div class="modal-body hidden" id="checkout-success-view">
-		<div class="success-state">
-		  <div class="success-icon"><i class="ri-check-line"></i></div>
-		  <div class="success-title" data-i18n="successTitle">داواکاریەکەت وەرگیرا!</div>
-		  <div class="success-sub" data-i18n="successSub">لەزووترین کاتدا بۆت دەگەیێنرێت.</div>
-		  <div class="success-sub" id="success-order" style="font-weight:800"></div>
-		  <a class="wa-send-btn" id="wa-send-btn" target="_blank" rel="noopener"><i class="ri-whatsapp-line"></i><span data-i18n="waSend">ناردن بە واتسئەپ</span></a>
-		  <button class="back-menu-btn" onclick="resetAfterOrder()" data-i18n="backToMenu">گەڕانەوە بۆ مینۆ</button>
-		</div>
+		<div class="field"><label for="f-note"><span data-i18n="formNote">تێبینی</span> <small data-i18n="optional"></small></label>
+		  <textarea id="f-note" class="form-input" rows="2" maxlength="500" data-i18n-placeholder="formNotePH"></textarea></div>
 	  </div>
 	</div>
-  </div>
+	<div class="sheet-foot" id="order-foot">
+	  <div class="form-error" id="form-error" role="alert" hidden></div>
+	  <button class="cta" id="confirm-btn" onclick="submitOrder()"><span id="confirm-text" data-i18n="confirmOrder">ناردنی داواکاری</span><span id="sheet-total"></span></button>
+	</div>
+	<div class="success" id="success-view" hidden>
+	  <div class="ok"><svg class="i"><use href="#i-check"/></svg></div>
+	  <h2 data-i18n="successTitle"></h2>
+	  <div id="success-order"></div>
+	  <p data-i18n="successSub"></p>
+	  <a class="cta mid" id="wa-send-btn" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg><span data-i18n="waSend"></span></a>
+	  <button class="plain" onclick="closeSheet()" data-i18n="backToMenu"></button>
+	</div>
+  </section>
 
-  <!-- ============================================================
-	   JAVASCRIPT
-  ============================================================ -->
   <script>
-	/* ---- TRANSLATIONS ---- */
 	const TRANSLATIONS = {
 	  ku: {
 		restaurantName:'مناقیش جبل حلب', restaurantTagline:'خواردنی تازە و خۆشتام',
-		yourCart:'سەبەتەی کڕین', viewCart:'سەبەتە ببینە', cartTitle:'سەبەتەی کڕین',
-		totalLabel:'کۆی گشتی', checkout:'تەواوکردنی داواکاری', checkoutTitle:'تەواوکردنی داواکاری',
-		orderSummary:'پوختەی داواکاری', formName:'ناوی کریار', formNamePH:'ناوی تەواوت بنووسە...',
-		formPhone:'ژمارەی مۆبایل', formAddress:'ناونیشان', formAddressPH:'ناونیشانی تەواوت بنووسە...',
-		formNote:'تێبینی', formNotePH:'هەر تێبینیەک هەیە؟', optional:'ئارەزووی',
-		confirmOrder:'پشتڕاستکردنەوەی داواکاری', successTitle:'داواکاریەکەت وەرگیرا!',
-		successSub:'زووترین کاتدا بۆت دەگەیێنرێت.', backToMenu:'گەڕانەوە بۆ مینۆ',
-		waSend:'ناردن بە واتسئەپ', orderNo:'ژمارەی داواکاری', retry:'دووبارە هەوڵبدەرەوە',
+		search:'گەڕان', searchPH:'ناوی خواردن بنووسە', close:'داخستن', noResult:'هیچ خواردنێک بەم ناوە نییە', showAll:'هەموو مینۆکە پیشان بدە',
+		reorder:'وەک جاری پێشوو داوا بکە', viewCart:'سەبەتە ببینە', cartTitle:'داواکارییەکەت',
+		yourDetails:'بۆ کوێی بهێنین؟', formName:'ناو', formNamePH:'ناوت بنووسە', formPhone:'ژمارەی مۆبایل',
+		sendLocation:'شوێنەکەم دیاری بکە', locationSet:'شوێنەکەت دیاری کرا', locating:'شوێنەکەت دەدۆزرێتەوە...',
+		locHint:'لەو شوێنەوە دایبگرە کە خواردنەکەت بۆ دەهێنین.', locAgain:'بۆ گۆڕینی شوێنەکە، دووبارە دایبگرە.',
+		formNote:'تێبینی', optional:'(ئارەزوومەندانە)', formNotePH:'بۆ نموونە: بێ پیاز',
+		confirmOrder:'ناردنی داواکاری', sendingOrder:'دەنێردرێت...', successTitle:'داواکارییەکەت گەیشت', successSub:'پەیامەکە لە واتسئەپ بنێرە تا داواکارییەکەت پشتڕاست بکرێتەوە.',
+		waSend:'ناردن بە واتسئەپ', backToMenu:'گەڕانەوە بۆ مینۆ', orderNo:'ژمارەی داواکاری', add:'زیادکردن', remove:'کەمکردنەوە', retry:'دووبارە هەوڵبدەرەوە',
 		menuError:'مینۆ بار نەبوو. ئینتەرنێتەکەت بپشکنە.', menuEmpty:'هێشتا خواردن دانەنراوە',
-		errName:'تکایە ناوت بنووسە', errPhone:'ژمارەی مۆبایل هەڵەیە. نموونە: 0750 123 4567',
-		errLocation:'تکایە پێش ناردن، لۆکەیشنەکەت بنێرە', errUnavailable:'خواردنێکی سەبەتەکەت ئێستا بەردەست نییە. سەبەتەکە نوێ کرایەوە، تکایە بیپشکنە.',
-		errRate:'داواکاریی زۆرت ناردووە. تکایە چەند خولەکێک چاوەڕێ بکە.', errSend:'داواکارییەکەت نەنێردرا. سەبەتەکەت پارێزراوە، تکایە دووبارە هەوڵبدەرەوە.',
+		errName:'ناوت بنووسە', errPhone:'ژمارەی مۆبایل هەڵەیە. نموونە: 0750 123 4567',
+		errLocation:'شوێنەکەت دیاری بکە تا بزانین بۆ کوێی بهێنین', errUnavailable:'خواردنێکی سەبەتەکەت ئێستا بەردەست نییە. سەبەتەکە نوێ کرایەوە، بیپشکنە.',
+		errRate:'داواکاریی زۆرت ناردووە. چەند خولەکێک چاوەڕێ بکە.', errSend:'داواکارییەکەت نەنێردرا. سەبەتەکەت پارێزراوە، دووبارە هەوڵبدەرەوە.',
 		geoNone:'وێبگەڕەکەت پشتگیری لۆکەیشن ناکات', geoDenied:'مۆڵەتی لۆکەیشن نەدراوە. لە ڕێکخستنی وێبگەڕ مۆڵەت بدە و دووبارە هەوڵبدەرەوە.',
 		geoOff:'لۆکەیشن نەدۆزرایەوە. GPS چالاک بکە.', geoTimeout:'کاتەکە بەسەرچوو. دووبارە هەوڵبدەرەوە.',
-		emptyCart:'سەبەتەکەت بەتاڵە', addItemsFirst:'خواردن زیاد بکە',
-		addToCart:'زیادکردن بۆ سەبەتە', added:'زیادکرا', allCategories:'هەموو',
-    sendLocation:'ناردنی لۆکەیشن', locationSet:'لۆکەیشنەکەت دانرا', locationUpdated:'لۆکەیشن نوێ کرایەوە',
-    waRequired:'پێویستە واتسئەپت هەبێت', waRequiredDesc:'دوای پشتڕاستکردنەوە، داواکارییەکەت بە شێوەی پەیامی واتسئەپ دەنێردرێت بۆ خواردنگە.',
-      footerTagline:'بەخێربێن بۆ مناقیش جبل حلب — پابەندین بە پێشکەشکردنی خواردنی تازە وخۆش، بە کوالێتی بەرز. هەموو خواردنەکانمان بە باشترین پێکهاتە و لە کاتی داواکردندا ئامادە دەکرێن، بۆ ئەوەی باشترین تام و خزمەتگوزاری پێشکەش بە میوانەکانمان بکەین', footerCallUs:'پەیوەندیمان پێوەبکە', footerDevBy:'دروستکراوە لەلایەن',
-
-
+		footerTagline:'بەخێربێن بۆ مناقیش جبل حلب — پابەندین بە پێشکەشکردنی خواردنی تازە وخۆش، بە کوالێتی بەرز. هەموو خواردنەکانمان بە باشترین پێکهاتە و لە کاتی داواکردندا ئامادە دەکرێن، بۆ ئەوەی باشترین تام و خزمەتگوزاری پێشکەش بە میوانەکانمان بکەین', footerCallUs:'پەیوەندیمان پێوەبکە', footerDevBy:'دروستکراوە لەلایەن'
 	  },
 	  ar: {
 		restaurantName:'مناقیش جبل حلب', restaurantTagline:'طعام طازج ولذيذ',
-		yourCart:'سلة المشتريات', viewCart:'عرض السلة', cartTitle:'سلة المشتريات',
-		totalLabel:'المجموع الكلي', checkout:'إتمام الطلب', checkoutTitle:'إتمام الطلب',
-		orderSummary:'ملخص الطلب', formName:'اسم العميل', formNamePH:'اكتب اسمك الكامل...',
-		formPhone:'رقم الجوال', formAddress:'العنوان', formAddressPH:'اكتب عنوانك الكامل...',
-		formNote:'ملاحظة', formNotePH:'هل لديك أي ملاحظة؟', optional:'اختياري',
-		confirmOrder:'تأكيد الطلب', successTitle:'تم استلام طلبك!',
-		successSub:'سيصلك في أقرب وقت ممكن.', backToMenu:'العودة إلى القائمة',
-		waSend:'إرسال عبر واتساب', orderNo:'رقم الطلب', retry:'إعادة المحاولة',
+		search:'بحث', searchPH:'اكتب اسم الصنف', close:'إغلاق', noResult:'لا يوجد صنف بهذا الاسم', showAll:'عرض القائمة كاملة',
+		reorder:'اطلب مثل المرة السابقة', viewCart:'عرض السلة', cartTitle:'طلبك',
+		yourDetails:'إلى أين نوصل الطلب؟', formName:'الاسم', formNamePH:'اكتب اسمك', formPhone:'رقم الجوال',
+		sendLocation:'حدد موقعي', locationSet:'تم تحديد موقعك', locating:'جارٍ تحديد موقعك...',
+		locHint:'اضغط الزر من المكان الذي نوصل إليه الطلب.', locAgain:'لتغيير الموقع اضغط مرة أخرى.',
+		formNote:'ملاحظة', optional:'(اختياري)', formNotePH:'مثال: بدون بصل',
+		confirmOrder:'إرسال الطلب', sendingOrder:'جارٍ الإرسال...', successTitle:'وصلنا طلبك', successSub:'أرسل الرسالة في واتساب لتأكيد طلبك.',
+		waSend:'إرسال عبر واتساب', backToMenu:'العودة إلى القائمة', orderNo:'رقم الطلب', add:'إضافة', remove:'تقليل', retry:'إعادة المحاولة',
 		menuError:'تعذر تحميل القائمة. تحقق من اتصالك بالإنترنت.', menuEmpty:'لا توجد أصناف بعد',
-		errName:'يرجى كتابة اسمك', errPhone:'رقم الجوال غير صحيح. مثال: 0750 123 4567',
-		errLocation:'يرجى إرسال موقعك قبل تأكيد الطلب', errUnavailable:'أحد الأصناف في سلتك غير متوفر الآن. تم تحديث السلة، يرجى مراجعتها.',
-		errRate:'أرسلت طلبات كثيرة. يرجى الانتظار بضع دقائق.', errSend:'لم يتم إرسال طلبك. سلتك محفوظة، يرجى المحاولة مرة أخرى.',
+		errName:'اكتب اسمك', errPhone:'رقم الجوال غير صحيح. مثال: 0750 123 4567',
+		errLocation:'حدد موقعك لنعرف أين نوصل الطلب', errUnavailable:'أحد الأصناف في سلتك غير متوفر الآن. تم تحديث السلة، يرجى مراجعتها.',
+		errRate:'أرسلت طلبات كثيرة. انتظر بضع دقائق.', errSend:'لم يتم إرسال طلبك. سلتك محفوظة، حاول مرة أخرى.',
 		geoNone:'متصفحك لا يدعم تحديد الموقع', geoDenied:'لم يتم السماح بالموقع. اسمح به من إعدادات المتصفح ثم حاول مجدداً.',
 		geoOff:'تعذر تحديد الموقع. فعّل GPS.', geoTimeout:'انتهت المهلة. حاول مرة أخرى.',
-		emptyCart:'سلتك فارغة', addItemsFirst:'أضف عناصر أولاً',
-    sendLocation:'إرسال الموقع', locationSet:'تم تحديد موقعك', locationUpdated:'تم تحديث الموقع',
-		addToCart:'أضف إلى السلة', added:'أُضيف', allCategories:'الكل',
-    waRequired:'يجب توفر واتساب', waRequiredDesc:'بعد التأكيد، سيتم إرسال طلبك كرسالة واتساب إلى المطعم.',
-        footerTagline:'مرحباً بكم في مناقيش جبل حلب — نلتزم بتقديم أشهى وأطعم المأكولات الطازجة بأعلى معايير الجودة. تُحضَّر جميع أطباقنا باستخدام أفضل المكونات وعند الطلب مباشرةً، لنضمن لكم مذاقاً مميزاً وتجربةً لا تُنسى مع أفضل خدمة لزبائننا.', footerCallUs:'تواصل معنا', footerDevBy:'تم التطوير بواسطة',
-
+		footerTagline:'مرحباً بكم في مناقيش جبل حلب — نلتزم بتقديم أشهى وأطعم المأكولات الطازجة بأعلى معايير الجودة. تُحضَّر جميع أطباقنا باستخدام أفضل المكونات وعند الطلب مباشرةً، لنضمن لكم مذاقاً مميزاً وتجربةً لا تُنسى مع أفضل خدمة لزبائننا.', footerCallUs:'تواصل معنا', footerDevBy:'تم التطوير بواسطة'
 	  }
 	};
-
-	/* ---- MENU DATA ---- */
-	let MENU_DATA = [];
+	const SUPABASE_URL = 'https://oqubjjvqtzagxsmrjatu.supabase.co';
+	const SUPABASE_KEY = 'sb_publishable_TO4SVTlqqB4fvCKd2KNK4w_Gmc9Ypxy';
+	const API_HEADERS = { 'apikey': SUPABASE_KEY };
 
 	/* ---- STATE ---- */
+	const $ = id => document.getElementById(id);
 	const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
-	let currentLang = 'ku';
-	const CART_KEY  = 'manaqish_cart';
-	let cart        = readCart();
-	let menuLoaded  = false;
-	let settings    = null;
-	let activeTab   = 'all';
-	let cardEls     = {};   // item.id -> card DOM element
-	let sectionEls  = {};   // category key -> {sectionEl, gridEl, headingEl}
-	let menuBuilt   = false;
+	const cleanCart = c => (Array.isArray(c)?c:[]).filter(i=>i&&Number.isInteger(i.id)&&Number.isInteger(i.qty)&&i.qty>0&&i.qty<100).map(i=>({id:i.id,qty:i.qty}));
+	let MENU_DATA = [], currentLang = 'ku', settings = null;
+	let cart = cleanCart(store.get('manaqish_cart'));   // تەنها ناسێنەر و ژمارە؛ نرخ هەمیشە لە مینۆوە دێت
+	let cardEls = {}, sectionEls = {}, menuBuilt = false, menuLoaded = false, menuFailed = false;
+	let orderToken = null, sending = false, geo = null;
 
-	const t   = k  => TRANSLATIONS[currentLang][k] || k;
-	const fmt = n  => Number(n).toLocaleString('en-US') + ' IQD';
-	const esc = v  => String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+	const t   = k => TRANSLATIONS[currentLang][k] || k;
+	const fmt = n => Number(n).toLocaleString('en-US') + ' IQD';
+	const money = n => Number(n).toLocaleString('en-US') + ' د.ع';
+	const esc = v => String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+	const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 	const findItem = id => MENU_DATA.find(m=>m.id===id);
+	const qtyOf = id => cart.find(c=>c.id===id)?.qty || 0;
+	const getCount = () => cart.reduce((s,i)=>s+i.qty,0);
+	const getTotal = () => cart.reduce((s,i)=>s+((findItem(i.id)?.price||0)*i.qty),0);
 	function uuid(){
 	  if (crypto.randomUUID) return crypto.randomUUID();
 	  const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=b[6]&15|64; b[8]=b[8]&63|128;
 	  return [...b].map((x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('');
 	}
-	// سەبەتە تەنها ناسێنەر و ژمارە هەڵدەگرێت؛ نرخ هەمیشە لە مینۆی ئێستاوە دێت
-	function readCart(){
-	  try{
-		const c=JSON.parse(localStorage.getItem('manaqish_cart')||'[]');
-		return (Array.isArray(c)?c:[]).filter(i=>i&&Number.isInteger(i.id)&&Number.isInteger(i.qty)&&i.qty>0&&i.qty<100).map(i=>({id:i.id,qty:i.qty}));
-	  }catch(e){ return []; }
-	}
 
 	/* ---- LANGUAGE ---- */
 	function setLang(lang) {
 	  currentLang = lang; store.set('manaqish_lang', lang);
-	  document.documentElement.lang = lang;
-	  document.getElementById('btn-ku').classList.toggle('active', lang==='ku');
-	  document.getElementById('btn-ar').classList.toggle('active', lang==='ar');
-	  document.querySelectorAll('[data-i18n]').forEach(el => {
-		const v = TRANSLATIONS[lang][el.dataset.i18n];
-		if (v) el.textContent = v;
-	  });
-	  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-		const v = TRANSLATIONS[lang][el.dataset.i18nPlaceholder];
-		if (v) el.placeholder = v;
-	  });
-	  // Language change touches every text string, so a full rebuild is needed here.
-	  renderTabs(); if(menuLoaded&&MENU_DATA.length) updateMenuLanguage(); else renderMenuState(); renderCartDrawer(); renderModalSummary(); applySettings(); showFormError('');
+	  document.documentElement.lang = lang==='ar' ? 'ar' : 'ckb';
+	  $('btn-ku').classList.toggle('active', lang==='ku');
+	  $('btn-ar').classList.toggle('active', lang==='ar');
+	  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+	  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));
+	  document.querySelectorAll('[data-i18n-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nLabel)));
+	  renderTabs();
+	  if (menuLoaded && MENU_DATA.length) updateMenuText(); else renderMenuState();
+	  applySettings(); renderCart(); renderReorder(); showFormError('');
 	}
 
-	/* ---- TABS ---- */
+	/* ---- CATEGORIES ---- */
+	let activeCat = null, jumping = 0;
 	function getCategories() {
-	  const seen=new Set(), cats=[];
-	  MENU_DATA.forEach(i=>{ if(!seen.has(i.cat)){ seen.add(i.cat); cats.push({key:i.cat,label:i.category}); }});
-	  return cats;
+	  const m = new Map();
+	  MENU_DATA.forEach(i=>{ const c=m.get(i.cat); if(!c) m.set(i.cat,{key:i.cat,label:i.category,img:i.img}); else if(!c.img) c.img=i.img; });
+	  return [...m.values()];
 	}
-
+	let tabsKey = '';
 	function renderTabs() {
-	  const w = document.getElementById('tabs');
-	  w.innerHTML = '';
-	  const all = document.createElement('button');
-	  all.className = 'tab-btn'+(activeTab==='all'?' active':'');
-	  all.textContent = t('allCategories');
-	  all.onclick = ()=>{ activeTab='all'; renderTabs(); filterMenuDisplay(); };
-	  w.appendChild(all);
-	  getCategories().forEach(({key,label})=>{
-		const b = document.createElement('button');
-		b.className = 'tab-btn'+(activeTab===key?' active':'');
-		b.textContent = label[currentLang];
-		b.onclick = ()=>{ activeTab=key; renderTabs(); filterMenuDisplay(); };
-		w.appendChild(b);
+	  const cats = getCategories(), key = JSON.stringify([currentLang,cats]);
+	  if (key===tabsKey || !cats.length) return;
+	  tabsKey = key;
+	  $('cats').innerHTML = `<button class="cat" onclick="openSearch()"><div class="disc">${icon('search')}</div><span>${t('search')}</span></button>` +
+		cats.map(c=>`<button class="cat" data-cat="${esc(c.key)}"><div class="disc">${c.img?`<img src="${esc(c.img)}" alt="" onerror="this.remove()">`:''}</div><span>${esc(c.label[currentLang])}</span></button>`).join('');
+	  $('cats').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>goTo(b.dataset.cat));
+	  if (!cats.some(c=>c.key===activeCat)) activeCat = cats[0].key;
+	  markCat(activeCat);
+	}
+	function markCat(key) {
+	  activeCat = key;
+	  $('cats').querySelectorAll('[data-cat]').forEach(b=>{
+		const on = b.dataset.cat===key; b.classList.toggle('active',on);
+		if (on) { b.setAttribute('aria-current','true');
+		  const c=$('cats'), r=b.getBoundingClientRect(), w=c.getBoundingClientRect();
+		  if (r.left<w.left||r.right>w.right) c.scrollBy({left:r.left-w.left-(w.width-r.width)/2,behavior:'smooth'});
+		} else b.removeAttribute('aria-current');
 	  });
 	}
+	function goTo(key) {
+	  const s = sectionEls[key]; if(!s) return;
+	  markCat(key); jumping = Date.now()+900;
+	  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+	  s.sectionEl.scrollIntoView({behavior:calm?'instant':'smooth',block:'start'});
+	}
+	let ticking = false;
+	addEventListener('scroll',()=>{
+	  if (ticking) return; ticking = true;
+	  requestAnimationFrame(()=>{
+		ticking = false;
+		if (Date.now()<jumping || !$('search').hidden) return;
+		const line = $('nav').getBoundingClientRect().bottom + 40;
+		let cur = null;
+		for (const [k,{sectionEl}] of Object.entries(sectionEls)) if (!cur || sectionEl.getBoundingClientRect().top<=line) cur = k;
+		if (innerHeight+scrollY >= document.documentElement.scrollHeight-4) cur = Object.keys(sectionEls).at(-1) || cur;
+		if (cur && cur!==activeCat) markCat(cur);
+	  });
+	},{passive:true});
 
-	/* ---- BUILD MENU (once, or when categories/order actually change) ---- */
-	function buildMenuDOM() {
-	  const main = document.getElementById('main');
-	  const y = window.scrollY;   // پێش جوڵاندنی کارتەکان
-	  const oldCards = cardEls;
-	  cardEls = {}; sectionEls = {};
-	  const groups = new Map();
-	  MENU_DATA.forEach(i=>{ if(!groups.has(i.cat)) groups.set(i.cat,[]); groups.get(i.cat).push(i); });
-	  const sections = [];
-	  groups.forEach((catItems, cat)=>{
-		const sec = document.createElement('section');
-		sec.className='menu-section';
-		sec.dataset.cat = cat;
-		const h=document.createElement('div');
-		h.className='section-heading';
-		h.textContent=catItems[0].category[currentLang];
-		const grid=document.createElement('div');
-		grid.className='menu-grid';
-		catItems.forEach(item=>{
-		  // کارتی کۆن دووبارە بەکاردێتەوە، بۆیە وێنەکەی جارێکی تر بار نابێتەوە
-		  const card = cardEls[item.id] = oldCards[item.id] || buildCard(item);
-		  setCardImage(card, item);
-		  grid.appendChild(card);
+	/* ---- SEARCH ---- */
+	const norm = s => s.toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640\u200c\u200f]/g,'').replace(/[يىێئ]/g,'ی').replace(/ك/g,'ک').replace(/[ةهھە]/g,'').replace(/[ڕ]/g,'ر').replace(/[ڵ]/g,'ل').replace(/[ۆؤ]/g,'و').replace(/[أإآ]/g,'ا').replace(/پ/g,'ب').replace(/ڤ/g,'ف');
+	function openSearch() { $('cats').hidden = true; $('search').hidden = false; $('q').focus(); }
+	function closeSearch() { $('q').value=''; applySearch(); $('search').hidden = true; $('cats').hidden = false; }
+	function applySearch() {
+	  const words = norm($('q').value).split(/\s+/).filter(Boolean), q = words.length; let any = false;
+	  Object.entries(sectionEls).forEach(([cat,{sectionEl}])=>{
+		let show = false;
+		MENU_DATA.filter(i=>i.cat===cat).forEach(i=>{
+		  const text = norm([i.name.ku,i.name.ar,i.desc.ku,i.desc.ar,i.category.ku,i.category.ar].join(' ')), hit = words.every(w=>text.includes(w));
+		  cardEls[i.id].hidden = !hit; show = show||hit;
 		});
-		sec.append(h, grid);
-		sections.push(sec);
-		sectionEls[cat] = { sectionEl: sec, gridEl: grid, headingEl: h };
+		sectionEl.hidden = !show; any = any||show;
 	  });
-	  main.replaceChildren(...sections);
-	  if (window.scrollY !== y) window.scrollTo({ top:y, behavior:'instant' });
-	  menuBuilt = true;
-	  filterMenuDisplay();
+	  document.getElementById('no-result')?.remove();
+	  if (!any && menuLoaded && MENU_DATA.length) $('main').insertAdjacentHTML('beforeend',`<div class="menu-state" id="no-result">${t('noResult')}<br><button onclick="closeSearch()">${t('showAll')}</button></div>`);
+	  if (q && scrollY > $('nav').offsetTop) scrollTo({top:$('nav').offsetTop,behavior:'instant'});
 	}
 
+	/* ---- MENU ---- */
+	function buildCard(item) {
+	  const card = document.createElement('article');
+	  card.className = 'menu-card'; card.dataset.id = item.id;
+	  card.innerHTML = `<div class="card-media"><div class="card-img-wrap no-img"></div>
+		<div class="step zero"><button class="minus" onclick="changeQty(${item.id},-1)">${icon('minus')}</button><output>0</output><button class="plus" onclick="changeQty(${item.id},1)">${icon('plus')}</button></div></div>
+		<div class="card-name"></div><div class="card-desc"></div><div class="card-price-badge"></div>`;
+	  return card;
+	}
+	function buildMenuDOM() {
+	  const y = window.scrollY;   // پێش جوڵاندنی کارتەکان
+	  const oldCards = cardEls, sections = [], groups = new Map();
+	  cardEls = {}; sectionEls = {};
+	  MENU_DATA.forEach(i=>{ if(!groups.has(i.cat)) groups.set(i.cat,[]); groups.get(i.cat).push(i); });
+	  groups.forEach((list,cat)=>{
+		const sec = document.createElement('section'); sec.className = 'menu-section';
+		const h = document.createElement('h2'); h.className = 'section-heading';
+		const grid = document.createElement('div'); grid.className = 'menu-grid';
+		list.forEach(item=>{ const c = cardEls[item.id] = oldCards[item.id] || buildCard(item); setCardImage(c,item); grid.appendChild(c); });
+		sec.append(h,grid); sections.push(sec); sectionEls[cat] = { sectionEl:sec, headingEl:h };
+	  });
+	  $('main').replaceChildren(...sections);
+	  if (window.scrollY!==y) window.scrollTo({top:y,behavior:'instant'});
+	  menuBuilt = true;
+	}
 	// وێنەی نوێ لە پشتەوە بار دەکرێت و دواتر جێی کۆنەکە دەگرێتەوە، بەبێ چاوترووکان
 	function setCardImage(card, item) {
 	  if (card.dataset.img === item.img) return;
@@ -1297,302 +444,188 @@
 		swap(); img.src = item.img;
 	  }
 	}
-
-	/* ---- SHOW/HIDE ONLY — no DOM rebuild, no image reload ---- */
-	function filterMenuDisplay() {
-	  Object.entries(sectionEls).forEach(([cat, {sectionEl}])=>{
-		const show = activeTab==='all' || activeTab===cat;
-		sectionEl.style.display = show ? '' : 'none';
+	function updateMenuText() {
+	  MENU_DATA.forEach(item=>{
+		const c = cardEls[item.id]; if(!c) return;
+		c.querySelector('.card-name').textContent = item.name[currentLang];
+		c.querySelector('.card-desc').textContent = item.desc[currentLang];
+		c.querySelector('.card-price-badge').textContent = money(item.price);
+		c.querySelector('.plus').setAttribute('aria-label', t('add')+' '+item.name[currentLang]);
+		c.querySelector('.minus').setAttribute('aria-label', t('remove')+' '+item.name[currentLang]);
 	  });
+	  Object.entries(sectionEls).forEach(([cat,{headingEl}])=>{ const i=MENU_DATA.find(m=>m.cat===cat); if(i) headingEl.textContent=i.category[currentLang]; });
 	}
-
-	/* ---- UPDATE — rebuild only when the structure changed, otherwise touch text only ---- */
-	const structure = d => JSON.stringify(d.map(i=>[i.id,i.cat,i.category.ku,i.category.ar,i.img]));
-	function applyMenu(newData, fromCache) {
-	  const first   = !menuBuilt || !menuLoaded || !MENU_DATA.length;
-	  const rebuild = first || structure(newData)!==structure(MENU_DATA);
-	  const same    = !first && JSON.stringify(newData)===JSON.stringify(MENU_DATA);
-	  MENU_DATA = newData; menuLoaded = true;
-	  if (!fromCache) store.set('manaqish_menu', newData);
-	  if (!same) {
-		if (activeTab!=='all' && !newData.some(i=>i.cat===activeTab)) activeTab='all';
-		if (rebuild) { renderTabs(); buildMenuDOM(); }
-		updateMenuLanguage();
-		if (!newData.length) renderMenuState();
-	  }
-	  // خواردنی سڕاوە لە سەبەتە لادەبرێت (تەنها بەپێی داتای نوێی سێرڤەر)
+	const structure = d => JSON.stringify(d.map(i=>[i.id,i.cat,i.img]));
+	function applyMenu(data, fromCache) {
+	  const first = !menuBuilt || !menuLoaded || !MENU_DATA.length;
+	  const same  = !first && JSON.stringify(data)===JSON.stringify(MENU_DATA);
+	  const rebuild = first || structure(data)!==structure(MENU_DATA);
+	  MENU_DATA = data; menuLoaded = true;
 	  if (!fromCache) {
-		const kept = cart.filter(c=>findItem(c.id));
-		if (kept.length!==cart.length) { cart=kept; saveCart(); renderCartDrawer(); renderModalSummary(); }
+		store.set('manaqish_menu', data);
+		const kept = cart.filter(c=>findItem(c.id));   // خواردنی سڕاوە لە سەبەتە لادەبرێت
+		if (kept.length!==cart.length) { cart = kept; saveCart(); renderCart(); }
 	  }
-	  if (!same || !fromCache) { updateCartBar(); if (!same) { renderCartDrawer(); renderModalSummary(); } }
+	  if (same) return;
+	  if (rebuild) buildMenuDOM();
+	  renderTabs(); updateMenuText(); renderCart(); renderReorder();
+	  if (!data.length) renderMenuState(); else if ($('q').value) applySearch();
 	}
 	function showSkeleton() {
-	  document.getElementById('main').innerHTML = '<div class="menu-grid" aria-hidden="true">' +
-		'<div class="menu-card skel"><div class="card-img-wrap"></div><div class="card-body"><i></i><i style="width:60%"></i></div></div>'.repeat(6) + '</div>';
+	  $('main').innerHTML = '<div class="menu-section"><div class="menu-grid" aria-hidden="true">'+'<div class="menu-card skel"><div class="card-img-wrap"></div><i></i><i style="width:45%"></i></div>'.repeat(6)+'</div></div>';
 	}
 	function renderMenuState() {
-	  const main=document.getElementById('main');
 	  if (menuLoaded && MENU_DATA.length) return;
-	  main.innerHTML = menuLoaded
-		? `<div class="menu-state">${t('menuEmpty')}</div>`
-		: menuFailed ? `<div class="menu-state"><div>${t('menuError')}</div><button onclick="refreshMenu()">${t('retry')}</button></div>` : main.innerHTML;
-	}
-function updateMenuLanguage() {
-  Object.entries(cardEls).forEach(([id, card]) => {
-    const item = MENU_DATA.find(m => m.id === Number(id));
-    if (!item) return;
-    const nameEl = card.querySelector('.card-name');
-    const descEl = card.querySelector('.card-desc');
-    const priceEl = card.querySelector('.card-price-badge');
-    if (priceEl) priceEl.textContent = fmt(item.price);
-    const btnSpan = card.querySelector('.add-btn span');
-    if (nameEl) nameEl.textContent = item.name[currentLang];
-    if (descEl) descEl.textContent = item.desc[currentLang];
-    if (btnSpan) btnSpan.textContent = t('addToCart');
-  });
-  Object.entries(sectionEls).forEach(([cat, {headingEl}]) => {
-    const item = MENU_DATA.find(m => m.cat === cat);
-    if (item && headingEl) headingEl.textContent = item.category[currentLang];
-  });
-}
-
-
-	function buildCard(item) {
-	  const card=document.createElement('div');
-	  card.className='menu-card';
-	  card.dataset.id = item.id;
-	  card.innerHTML=`
-		<div class="card-img-wrap${item.img?'':' no-img'}">
-		  <div class="card-price-badge">${fmt(item.price)}</div>
-		</div>
-		<div class="card-body">
-		  <div class="card-name">${esc(item.name[currentLang])}</div>
-		  <div class="card-desc">${esc(item.desc[currentLang])}</div>
-		  <button class="add-btn" id="add-btn-${item.id}" onclick="addToCart(${item.id})">
-			<i class="ri-add-circle-line"></i>
-			<span>${t('addToCart')}</span>
-		  </button>
-		</div>`;
-	  return card;
+	  if (menuLoaded) $('main').innerHTML = `<div class="menu-state">${t('menuEmpty')}</div>`;
+	  else if (menuFailed) $('main').innerHTML = `<div class="menu-state">${t('menuError')}<br><button onclick="refreshMenu()">${t('retry')}</button></div>`;
 	}
 
 	/* ---- CART ---- */
-	const saveCart	= ()=> { orderToken=null; try{ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }catch(e){} };
-	const getCount	= ()=> cart.reduce((s,i)=>s+i.qty, 0);
-	const getTotal	= ()=> cart.reduce((s,i)=>s+((findItem(i.id)?.price||0)*i.qty), 0);
-
-	function addToCart(id) {
-	  const item=MENU_DATA.find(m=>m.id===id); if(!item) return;
-	  const ex=cart.find(c=>c.id===id);
-	  ex ? (ex.qty=Math.min(99,ex.qty+1)) : cart.push({id,qty:1});
-	  saveCart(); updateCartBar(); renderCartDrawer(); flashAddBtn(id);
+	const saveCart = () => { orderToken = null; store.set('manaqish_cart', cart); };
+	function changeQty(id, d) {
+	  if (sending || !findItem(id)) return;
+	  const ex = cart.find(c=>c.id===id);
+	  if (ex) ex.qty = Math.min(99, ex.qty+d); else if (d>0) cart.push({id,qty:1});
+	  cart = cart.filter(c=>c.qty>0);
+	  saveCart(); renderCart();
+	  if (!cart.length && document.body.classList.contains('sheet-open')) closeSheet();
 	}
-
-	function changeQty(id,delta) {
-	  const ex=cart.find(c=>c.id===id); if(!ex) return;
-	  ex.qty=Math.min(99,ex.qty+delta);
-	  if(ex.qty<=0) cart=cart.filter(c=>c.id!==id);
-	  saveCart(); updateCartBar(); renderCartDrawer(); renderModalSummary();
-	}
-
-	function removeFromCart(id) {
-	  cart=cart.filter(c=>c.id!==id);
-	  saveCart(); updateCartBar(); renderCartDrawer(); renderModalSummary();
-	}
-
-	function flashAddBtn(id) {
-	  const btn=document.getElementById(`add-btn-${id}`); if(!btn) return;
-	  btn.classList.add('added');
-	  btn.querySelector('span').textContent=t('added');
-	  setTimeout(()=>{ btn.classList.remove('added'); btn.querySelector('span').textContent=t('addToCart'); },1300);
-	}
-
-	/* ---- CART BAR ---- */
-	function updateCartBar() {
-	  const c=getCount(), tot=getTotal();
-	  document.getElementById('bar-count').textContent=c;
-	  document.getElementById('bar-total').textContent=fmt(tot);
-	  document.getElementById('cart-bar').classList.toggle('visible',c>0);
-	}
-
-	/* ---- CART DRAWER ---- */
-	const openCart  = ()=>{ document.getElementById('cart-overlay').classList.add('open'); document.getElementById('cart-drawer').classList.add('open'); document.body.style.overflow='hidden'; };
-	const closeCart = ()=>{ document.getElementById('cart-overlay').classList.remove('open'); document.getElementById('cart-drawer').classList.remove('open'); document.body.style.overflow=''; };
-
-	function renderCartDrawer() {
-	  const con=document.getElementById('cart-items');
-	  document.getElementById('drawer-total').textContent=fmt(getTotal());
-	  if(cart.length===0){
-		con.innerHTML=`<div class="cart-empty"><i class="ri-shopping-basket-line"></i><p>${t('emptyCart')}</p><p style="font-size:.8rem">${t('addItemsFirst')}</p></div>`;
-		return;
-	  }
-	  con.innerHTML='';
-	  cart.forEach(ci=>{
-		const m=MENU_DATA.find(x=>x.id===ci.id); if(!m) return;
-		const row=document.createElement('div');
-		row.className='cart-item';
-		row.innerHTML=`
-		  ${m.img?`<img class="cart-item-img" src="${esc(m.img)}" alt=""/>`:'<div class="cart-item-img"></div>'}
-		  <div class="cart-item-info">
-			<div class="cart-item-name">${esc(m.name[currentLang])}</div>
-			<div class="cart-item-price">${fmt(m.price)}</div>
-		  </div>
-		  <div class="cart-item-controls">
-			<button class="qty-btn" onclick="changeQty(${ci.id},-1)"><i class="ri-subtract-line"></i></button>
-			<span class="qty-num">${ci.qty}</span>
-			<button class="qty-btn" onclick="changeQty(${ci.id},1)"><i class="ri-add-line"></i></button>
-			<button class="remove-btn" onclick="removeFromCart(${ci.id})"><i class="ri-delete-bin-6-line"></i></button>
-		  </div>`;
-		con.appendChild(row);
+	const addToCart = id => changeQty(id,1);
+	function renderCart() {
+	  const n = getCount(), known = cart.filter(c=>findItem(c.id));
+	  $('bar-count').textContent = n;
+	  $('bar-total').textContent = $('sheet-total').textContent = money(getTotal());
+	  $('cart-bar').classList.toggle('visible', known.length>0);
+	  document.body.classList.toggle('has-cart', known.length>0);
+	  Object.entries(cardEls).forEach(([id,c])=>{
+		const q = qtyOf(Number(id));
+		c.classList.toggle('in-cart', q>0); c.querySelector('.step').classList.toggle('zero', !q); c.querySelector('output').textContent = q;
 	  });
-	}
-
-	/* ---- CHECKOUT ---- */
-	function openCheckout() {
-  if(cart.length===0) return;
-  closeCart(); renderModalSummary(); showFormError('');
-  document.getElementById('checkout-overlay').classList.add('open');
-	  document.body.style.overflow='hidden';
-	}
-	function closeCheckout() {
-	  if(sending) return;
-	  document.getElementById('checkout-overlay').classList.remove('open');
-	  document.body.style.overflow='';
-	}
-
-	function renderModalSummary() {
-	  const con=document.getElementById('modal-order-items');
-	  document.getElementById('modal-total').textContent=fmt(getTotal());
-	  con.innerHTML='';
-	  cart.forEach(ci=>{
-		const m=MENU_DATA.find(x=>x.id===ci.id); if(!m) return;
-		const row=document.createElement('div');
-		row.className='order-item-row';
-		row.innerHTML=`<span>${esc(m.name[currentLang])} × ${ci.qty}</span><span>${fmt(m.price*ci.qty)}</span>`;
-		con.appendChild(row);
+	  // ڕیزەکانی سەبەتە دووبارە بەکاردێنەوە تا فۆکەس و وێنە نەپەڕن
+	  const box = $('cart-items'), rows = {};
+	  box.querySelectorAll('.cart-item').forEach(r=>rows[r.dataset.id]=r);
+	  known.forEach((ci,ix)=>{
+		const m = findItem(ci.id); let r = rows[ci.id];
+		if (!r) { r = document.createElement('div'); r.className='cart-item'; r.dataset.id=ci.id;
+		  r.innerHTML = `<div class="pic"></div><div class="t"><b></b><span></span></div><div class="step"><button onclick="changeQty(${ci.id},-1)">${icon('minus')}</button><output></output><button onclick="changeQty(${ci.id},1)">${icon('plus')}</button></div>`; }
+		delete rows[ci.id];
+		if (r.dataset.img!==m.img) { r.dataset.img=m.img; r.querySelector('.pic').innerHTML = m.img?`<img src="${esc(m.img)}" alt="" onerror="this.remove()">`:''; }
+		r.querySelector('b').textContent = m.name[currentLang]; r.querySelector('.t span').textContent = money(m.price*ci.qty); r.querySelector('output').textContent = ci.qty;
+		const [a,b] = r.querySelectorAll('button'); a.setAttribute('aria-label',t('remove')+' '+m.name[currentLang]); b.setAttribute('aria-label',t('add')+' '+m.name[currentLang]);
+		if (box.children[ix]!==r) box.insertBefore(r, box.children[ix]||null);
 	  });
+	  Object.values(rows).forEach(r=>r.remove());
 	}
 
-	const SUPABASE_URL = 'https://oqubjjvqtzagxsmrjatu.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_TO4SVTlqqB4fvCKd2KNK4w_Gmc9Ypxy';
+	/* ---- REORDER ---- */
+	const lastOrder = () => cleanCart(store.get('manaqish_last')).filter(c=>findItem(c.id));
+	function renderReorder() {
+	  const l = lastOrder();
+	  $('reorder').hidden = !l.length || cart.length>0;
+	  $('reorder-items').textContent = l.map(c=>`${findItem(c.id).name[currentLang]} × ${c.qty}`).join('، ');
+	}
+	function reorder() { cart = lastOrder(); saveCart(); renderCart(); renderReorder(); openSheet(); }
 
-const API_HEADERS = { 'apikey': SUPABASE_KEY };
+	/* ---- SHEET ---- */
+	let opener = null;
+	function openSheet() {
+	  if (!cart.length || document.body.classList.contains('sheet-open')) return;
+	  opener = document.activeElement;
+	  $('order-view').hidden = $('order-foot').hidden = false; $('success-view').hidden = true;
+	  $('sheet-title').hidden = false; showFormError('');
+	  $('sheet').inert = false; document.body.classList.add('sheet-open','locked');
+	  $('order-view').scrollTop = 0;
+	  history.pushState({sheet:1},'');          // دوگمەی گەڕانەوەی مۆبایل پەڕەکە دادەخات، نەک مینۆ
+	  $('sheet').querySelector('.icon-btn').focus({preventScroll:true});
+	}
+	function hideSheet() {
+	  if (!document.body.classList.contains('sheet-open')) return;
+	  $('sheet').inert = true; document.body.classList.remove('sheet-open','locked');
+	  renderReorder(); opener?.focus?.({preventScroll:true});
+	}
+	function closeSheet() { if (sending) return; const pushed = history.state?.sheet; hideSheet(); if (pushed) history.back(); }
+	addEventListener('popstate',()=>{ if (sending) history.pushState({sheet:1},''); else hideSheet(); });
+	addEventListener('keydown',e=>{ if (e.key==='Escape') closeSheet(); });
 
-let orderToken = null;   // هەمان ناسێنەر بۆ دووبارەهەوڵدان، تا داواکاری دوو جار تۆمار نەبێت
-let sending    = false;
-let geo        = null;   // {lat,lng}
-
-function showFormError(msg) {
-  const el = document.getElementById('form-error');
-  el.textContent = msg; el.classList.toggle('hidden', !msg);
-}
+	/* ---- ORDER ---- */
+	function showFormError(msg, id) {
+	  ['f-name','f-phone','location-btn'].forEach(f=>$(f).classList.toggle('bad', f===id));
+	  $('form-error').textContent = msg; $('form-error').hidden = !msg;
+	  if (id) { const el=$(id); el.scrollIntoView({block:'center'}); if (id!=='location-btn') el.focus({preventScroll:true}); }
+	}
 function normalizePhone(v) {
   let d = v.replace(/[٠-٩]/g, c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g, c=>c.charCodeAt(0)-0x6F0).replace(/\D/g,'');
   d = d.replace(/^(00964|964)/,'');
   if (d && d[0]!=='0') d = '0'+d;
   return /^07\d{9}$/.test(d) ? d : null;
 }
-function setSending(v) {
-  sending = v;
-  document.getElementById('confirm-btn').disabled = v;
-}
+	function setSending(v) { sending = v; $('confirm-btn').disabled = v; $('confirm-text').textContent = t(v?'sendingOrder':'confirmOrder'); }
 
-async function submitOrder() {
-  if (sending || !cart.length) return;
-  const name  = document.getElementById('f-name').value.trim();
-  const phone = normalizePhone(document.getElementById('f-phone').value);
-  const note  = document.getElementById('f-note').value.trim();
-  document.getElementById('f-name').style.borderColor  = name  ? '' : 'var(--danger)';
-  document.getElementById('f-phone').style.borderColor = phone ? '' : 'var(--danger)';
-  if (!name)  return showFormError(t('errName'));
-  if (!phone) return showFormError(t('errPhone'));
-  if (!geo)   return showFormError(t('errLocation'));
-  showFormError('');
-  setSending(true);
-  orderToken = orderToken || uuid();
+	async function submitOrder() {
+	  if (sending || !cart.length) return;
+	  const name = $('f-name').value.trim(), phone = normalizePhone($('f-phone').value), note = $('f-note').value.trim();
+	  if (!name)  return showFormError(t('errName'),'f-name');
+	  if (!phone) return showFormError(t('errPhone'),'f-phone');
+	  if (!geo)   return showFormError(t('errLocation'),'location-btn');
+	  showFormError(''); setSending(true);
+	  orderToken = orderToken || uuid();       // دووبارەهەوڵدان داواکاری دوو جار تۆمار ناکات
+	  const sent = cart.map(c=>({id:c.id,qty:c.qty}));
 
-  // پەنجەرەی واتسئەپ دەبێت ڕاستەوخۆ لە کلیکەکەدا بکرێتەوە، ئەگینا وێبگەڕ دایدەخات
-  let waWindow = null;
-  try { waWindow = window.open('', '_blank'); if (waWindow) waWindow.opener = null; } catch(e) {}
+	  // واتسئەپ دەبێت ڕاستەوخۆ لە کلیکەکەدا بکرێتەوە، ئەگینا وێبگەڕ دایدەخات
+	  let wa = null;
+	  try { wa = window.open('','_blank'); if (wa) wa.opener = null; } catch(e) {}
+	  const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(),20000);
+	  let order;
+	  try {
+		const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_order`, {
+		  method:'POST', signal:ctrl.signal, headers:{ ...API_HEADERS, 'Content-Type':'application/json' },
+		  body:JSON.stringify({ p_token:orderToken, p_name:name, p_phone:phone, p_lat:geo.lat, p_lng:geo.lng, p_note:note, p_items:sent })
+		});
+		const data = await res.json().catch(()=>null);
+		if (!res.ok || !data || !data.id) throw new Error(data && data.message || 'failed');
+		order = data;
+	  } catch(e) {
+		console.error('Order failed:', e);
+		if (wa) wa.close();
+		setSending(false);
+		const known = { item_unavailable:['errUnavailable'], rate_limited:['errRate'], bad_phone:['errPhone','f-phone'], bad_name:['errName','f-name'], bad_location:['errLocation','location-btn'] }[e.message] || ['errSend'];
+		if (e.message==='item_unavailable') await refreshMenu();
+		showFormError(t(known[0]), known[1]);
+		return;
+	  } finally { clearTimeout(timer); }
 
-  const ctrl  = new AbortController();
-  const timer = setTimeout(()=>ctrl.abort(), 20000);
-  let order;
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_order`, {
-      method: 'POST',
-      signal: ctrl.signal,
-      headers: { ...API_HEADERS, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_token: orderToken, p_name: name, p_phone: phone, p_lat: geo.lat, p_lng: geo.lng, p_note: note,
-                             p_items: cart.map(c=>({ id:c.id, qty:c.qty })) })
-    });
-    const data = await res.json().catch(()=>null);
-    if (!res.ok || !data || !data.id) throw new Error(data && data.message || 'failed');
-    order = data;
-  } catch(e) {
-    console.error('Order failed:', e);
-    if (waWindow) waWindow.close();
-    setSending(false);
-    const known = { item_unavailable:'errUnavailable', rate_limited:'errRate', bad_phone:'errPhone', bad_name:'errName', bad_location:'errLocation' };
-    if (e.message==='item_unavailable') await refreshMenu();
-    showFormError(t(known[e.message] || 'errSend'));
-    return;
-  } finally { clearTimeout(timer); }
+	  // نرخ و کۆی گشتی لە سێرڤەرەوە دێن
+	  const no = '#'+String(order.id).padStart(4,'0');
+	  const lines = order.items.map(i=>`• ${i.name_ar} × ${i.qty} — ${fmt(i.price*i.qty)}`).join('\n');
+	  const url = `https://wa.me/${settings?.whatsapp||'9647517371460'}?text=`+encodeURIComponent(
+		`🛵 طلب جديد! ${no}\n\n👤 الاسم: ${name}\n📞 الهاتف: ${phone}\n📍 العنوان: https://www.google.com/maps?q=${geo.lat},${geo.lng}\n`+
+		`${note?'📝 ملاحظة: '+note+'\n':''}\n🍽️ الطلبات:\n${lines}\n\n💰 المجموع الكلي: ${fmt(order.total)}`);
+	  $('wa-send-btn').href = url;
+	  $('success-order').textContent = `${t('orderNo')} \u2066${no}\u2069، ${money(order.total)}`;
+	  $('order-view').hidden = $('order-foot').hidden = true; $('success-view').hidden = false; $('sheet-title').hidden = true;
+	  store.set('manaqish_customer',{name,phone}); store.set('manaqish_last',sent);
+	  cart = []; saveCart(); renderCart();
+	  $('f-note').value=''; geo=null; setLocationButton(false); setSending(false);
+	  if (wa && !wa.closed) wa.location.href = url;
+	}
 
-  // نرخ و کۆی گشتی لە سێرڤەرەوە دێن
-  const no = '#' + String(order.id).padStart(4,'0');
-  const lines = order.items.map(i => `• ${i.name_ar} × ${i.qty} — ${fmt(i.price*i.qty)}`).join('\n');
-  const waUrl = `https://wa.me/${settings?.whatsapp || '9647517371460'}?text=` + encodeURIComponent(
-    `🛵 طلب جديد! ${no}\n\n👤 الاسم: ${name}\n📞 الهاتف: ${phone}\n📍 العنوان: https://www.google.com/maps?q=${geo.lat},${geo.lng}\n` +
-    `${note ? '📝 ملاحظة: ' + note + '\n' : ''}\n🍽️ الطلبات:\n${lines}\n\n💰 المجموع الكلي: ${fmt(order.total)}`);
-  document.getElementById('wa-send-btn').href = waUrl;
-  document.getElementById('success-order').textContent = `${t('orderNo')}: ${no} — ${fmt(order.total)}`;
-  document.getElementById('checkout-form-view').classList.add('hidden');
-  document.getElementById('checkout-success-view').classList.remove('hidden');
-  cart = []; saveCart(); updateCartBar(); renderCartDrawer();
-  setSending(false);
-  if (waWindow && !waWindow.closed) waWindow.location.href = waUrl;
-}
+	function setLocationButton(set) {
+	  $('location-btn').classList.toggle('set',set);
+	  $('loc-icon').setAttribute('href', set?'#i-check':'#i-pin');
+	  const a=$('location-btn-text'), b=$('loc-hint');
+	  a.textContent = t(a.dataset.i18n = set?'locationSet':'sendLocation');
+	  b.textContent = t(b.dataset.i18n = set?'locAgain':'locHint');
+	}
+	function shareLocation() {
+	  if (!navigator.geolocation) return showFormError(t('geoNone'),'location-btn');
+	  const btn = $('location-btn'); btn.disabled = true; $('location-btn-text').textContent = t('locating');
+	  navigator.geolocation.getCurrentPosition(
+		p => { btn.disabled=false; geo={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)}; setLocationButton(true); showFormError(''); },
+		e => { btn.disabled=false; setLocationButton(!!geo); showFormError(t(e.code===1?'geoDenied':e.code===2?'geoOff':'geoTimeout'),'location-btn'); },
+		{ timeout:15000, enableHighAccuracy:true });
+	}
 
-function setLocationButton(set) {
-  const btn = document.getElementById('location-btn');
-  btn.style.background  = set ? 'var(--success)' : 'var(--accent-light)';
-  btn.style.color       = set ? '#fff' : 'var(--accent)';
-  btn.style.borderColor = set ? 'var(--success)' : 'rgba(224,123,42,0.25)';
-  document.getElementById('location-btn-icon').className = set ? 'ri-check-double-line' : 'ri-map-pin-line';
-  const txt = document.getElementById('location-btn-text');
-  txt.dataset.i18n = set ? 'locationSet' : 'sendLocation';
-  txt.textContent = t(txt.dataset.i18n);
-}
-
-function shareLocation() {
-  if (!navigator.geolocation) return showFormError(t('geoNone'));
-  const btn = document.getElementById('location-btn');
-  btn.disabled = true;
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      btn.disabled = false;
-      geo = { lat:+pos.coords.latitude.toFixed(6), lng:+pos.coords.longitude.toFixed(6) };
-      setLocationButton(true); showFormError('');
-    },
-    err => { btn.disabled = false; showFormError(t(err.code===1 ? 'geoDenied' : err.code===2 ? 'geoOff' : 'geoTimeout')); },
-    { timeout: 15000, enableHighAccuracy: true }
-  );
-}
-
-function resetAfterOrder() {
-  // ناو و ژمارەی کڕیار دەمێننەوە؛ تێبینی و لۆکەیشن تایبەتن بە هەر داواکارییەک
-  document.getElementById('f-note').value='';
-  geo = null; setLocationButton(false);
-  document.getElementById('checkout-form-view').classList.remove('hidden');
-  document.getElementById('checkout-success-view').classList.add('hidden');
-  closeCheckout();
-}
-
-
-	/* ---- FETCH MENU ---- */
-	let menuFailed = false;
+	/* ---- SERVER ---- */
 	async function fetchMenu() {
 	  const res = await fetch(
 		`${SUPABASE_URL}/rest/v1/menu_items?select=*,menu_categories(key,label_ku,label_ar,sort_order)&active=eq.true&order=sort_order.asc,id.asc`,
@@ -1618,8 +651,6 @@ function resetAfterOrder() {
 	  try { const d = await fetchMenu(); menuFailed = false; applyMenu(d); return true; }
 	  catch(e) { console.error('Menu fetch failed:', e); menuFailed = true; if (!menuLoaded) renderMenuState(); return false; }
 	}
-
-	/* ---- SETTINGS ---- */
 	async function loadSettings() {
 	  try {
 		const res = await fetch(`${SUPABASE_URL}/rest/v1/restaurant_settings?select=*&id=eq.1`, { headers: API_HEADERS });
@@ -1630,13 +661,10 @@ function resetAfterOrder() {
 	  if (!settings) return;
 	  TRANSLATIONS.ku.restaurantName = settings.name_ku; TRANSLATIONS.ar.restaurantName = settings.name_ar;
 	  document.querySelectorAll('[data-i18n="restaurantName"]').forEach(el=>el.textContent=t('restaurantName'));
-	  document.getElementById('footer-address').textContent = currentLang==='ar' ? (settings.address_ar||settings.address_ku) : settings.address_ku;
-	  document.getElementById('footer-wa').href = 'https://wa.me/' + settings.whatsapp;
-	  const map = document.getElementById('footer-map');
-	  if (/^https:\/\//.test(settings.map_url||'')) map.href = settings.map_url; else map.removeAttribute('href');
+	  $('footer-address').textContent = currentLang==='ar' ? (settings.address_ar||settings.address_ku) : settings.address_ku;
+	  $('footer-wa').href = 'https://wa.me/'+settings.whatsapp;
+	  if (/^https:\/\//.test(settings.map_url||'')) $('footer-map').href = settings.map_url; else $('footer-map').removeAttribute('href');
 	}
-
-	/* ---- REALTIME ---- */
 	function startMenuRealtime() {
 	  const url = SUPABASE_URL.replace('https://','wss://') + '/realtime/v1/websocket?apikey=' + SUPABASE_KEY + '&vsn=1.0.0';
 	  let delay = 3000, first = true, pending;
@@ -1657,9 +685,7 @@ function resetAfterOrder() {
 		ws.onerror = () => ws.close();
 	  })();
 	}
-
 	/* ---- INIT ---- */
-	// دوای پیشاندانی مینۆ، هەموو وێنە بچووککراوەکان لە پشتەوە ئامادە دەکرێن تا سکرۆلکردن دەستبەجێ بێت
 	function warmImages() {
 	  if (navigator.connection?.saveData) return;
 	  const urls = MENU_DATA.map(i=>i.img).filter(u=>u.includes('/opt_'));
@@ -1668,13 +694,16 @@ function resetAfterOrder() {
 	  });
 	}
 	(async function init(){
-	  // ١) دەستبەجێ: دوا مینۆی هەڵگیراو، بەبێ چاوەڕوانیی ئینتەرنێت
+	  if (history.state?.sheet) history.replaceState(null,'');
+	  const who = store.get('manaqish_customer'); if (who) { $('f-name').value = who.name||''; $('f-phone').value = who.phone||''; }
 	  settings = store.get('manaqish_settings');
-	  const lang = store.get('manaqish_lang'), cached = store.get('manaqish_menu');
-	  if (lang==='ar') currentLang = 'ar';
-	  if (Array.isArray(cached) && cached.length) { try { applyMenu(cached, true); } catch(e) { console.error(e); MENU_DATA=[]; menuLoaded=false; } }
+	  const cached = store.get('manaqish_menu');
+	  if (store.get('manaqish_lang')==='ar') currentLang = 'ar';
+	  // ١) دەستبەجێ: دوا مینۆی هەڵگیراو، بەبێ چاوەڕوانیی ئینتەرنێت
+	  if (Array.isArray(cached) && cached.length) { try { applyMenu(cached,true); } catch(e) { console.error(e); MENU_DATA=[]; menuLoaded=false; } }
 	  if (!menuLoaded) showSkeleton();
-	  if (lang==='ar') setLang('ar'); else applySettings();
+	  setLang(currentLang);
+	  new ResizeObserver(()=>document.documentElement.style.setProperty('--nav-h',$('nav').offsetHeight+'px')).observe($('nav'));
 	  // ٢) لە پشتەوە: تەنها ئەوەی گۆڕاوە نوێ دەبێتەوە
 	  loadSettings();
 	  for (let i=0; !(await refreshMenu()) && i<2; i++) await new Promise(r=>setTimeout(r,1500*(i+1)));
@@ -1684,7 +713,6 @@ function resetAfterOrder() {
 	  if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch(e) { console.warn('sw', e); } }
 	  warmImages();
 	})();
-
   </script>
 </body>
 </html>
