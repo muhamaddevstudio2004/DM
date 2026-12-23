@@ -74,6 +74,14 @@ const Vault = {
     add('settings', [{ id: 'main', biz: 'DevMuhamad.com', phone: '07509628683', rate: RATE_DEFAULT, rateDay: '2026-12-22', hours: 12 }]);
   },
   fix() { for (const t of TABLES) this.state[t] ||= {}; this.state.local ||= {}; this.seed(); },
+  async rename() { // تەنها ئەو ناوانەی خۆت نەتگۆڕیون
+    if (this.state.local.ku) return;
+    for (const s of this.list('systems')) {
+      const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s.id + '|' + (s.alias || ''))), 'AES-GCM', false, ['decrypt']);
+      for (const box of RENAME) { let x; try { x = await open_(key, box); } catch { continue; } if (s.name === x.o) Object.assign(s, { alias: s.alias + ' ' + x.o, name: x.n, u: s.u + 1 }); break; }
+    }
+    this.state.local.ku = 1; await this.save(); Sync.soon();
+  },
   async create(pin) {
     this.salt = newSalt(); this.key = await deriveKey(pin, this.salt); this.state = {}; this.fix();
     await this.save(); await this.remember(); navigator.storage?.persist?.();

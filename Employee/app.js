@@ -76,7 +76,8 @@ function lockScreen() {
 addEventListener('keydown', e => { if (dlg.open && !$('#dots', dlg)) return; if (/^\d$/.test(latin(e.key))) pinKey(latin(e.key)); else if (e.key === 'Backspace') pinKey('del'); });
 
 // ═══ شاشەی سەرەکی ═══
-function start() {
+async function start() {
+  try { await Vault.rename(); } catch (e) { console.warn(e); }
   document.body.className = ''; Vault.onRemote = () => { if (!dlg.open) render(); }; Sync.onStatus = syncDot;
   V.kiosk = sessionStorage.getItem('emp_kiosk') === '1'; render(); Sync.run(); if (!V.kiosk) health(sysAll().filter(s => s.pin));
 }
