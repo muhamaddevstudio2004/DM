@@ -1,6 +1,6 @@
 // هەموو فایلەکان پێکەوە دادەگیرێن و پێکەوە دەگۆڕدرێن، بۆیە هەرگیز وەشانی کۆن و نوێ تێکەڵ نابن.
 // بۆ هەر گۆڕانکارییەک لە فایلەکان، ژمارەی V زیاد بکە.
-const V = 8, C = 'employee-v' + V, IMG = 'employee-img';
+const V = 9, C = 'employee-v' + V, IMG = 'employee-img';
 const FILES = ['./', 'app.css', 'data.js', 'films.js', 'core.js', 'receipt.js', 'app.js', 'app.webmanifest', 'setup.sql', 'icon-192.png', 'icon-180.png', 'fonts/Vazirmatn-arabic.woff2', 'fonts/Vazirmatn-latin.woff2', '/icon-192.png'];
 const abs = f => new URL(f, self.location).href;
 self.addEventListener('install', e => e.waitUntil((async () => {
