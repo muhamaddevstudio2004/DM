@@ -2,21 +2,38 @@
 <html lang="ckb" dir="rtl">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"/>
 <meta name="robots" content="noindex,nofollow"/>
 <meta name="referrer" content="no-referrer"/>
 <title>داشبۆردی بەڕێوەبردن | Menu </title>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js" defer></script>
+<meta name="theme-color" content="#F7F3EA"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="format-detection" content="telephone=no"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
+<link rel="preconnect" href="https://ucewvsqwiupuxcsefqpg.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'"/>
+<script>
+// داتای گشتی پێش هەموو شتێک داوا دەکرێت، تا کاتی نووسینی پین ئامادە بێت
+const SUPABASE_URL = "https://ucewvsqwiupuxcsefqpg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_tngbKw8nkcKTUF9XCxxY1A_nrPzPxRJ";
+const ADMIN_FN_URL = SUPABASE_URL + "/functions/v1/bright-function";
+async function fetchMenu(){
+  const get = async q => {
+    const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 15000);
+    try{ const res = await fetch(SUPABASE_URL+'/rest/v1/'+q+'&apikey='+SUPABASE_ANON_KEY, {signal:ctl.signal, cache:'no-store'}); if(!res.ok) throw new Error('HTTP '+res.status); return await res.json(); }
+    finally{ clearTimeout(timer); }
+  };
+  const [cats, meals, settings, links] = await Promise.all([get('categories?select=*&order=sort.asc,id.asc'), get('meals?select=*&order=sort.asc,id.asc'), get('site_settings?select=*&id=eq.1'), get('meal_categories?select=*')]);
+  return {cats, meals, settings:settings[0]||null, links};
+}
+window.EARLY = fetchMenu(); window.EARLY.catch(()=>{});
+</script>
 <style>
 :root{
   --ink:#3A2E1F; --bg:#F7F3EA; --layer1:#FFFFFF; --layer2:#EFE7D6; --layer3:#E3D8C0;
-  --gold:#B8862E; --gold-dim:#9C6F24; --cream:#3A2E1F; --muted:#6B5A42; --faint:#9C8A6E;
+  --gold:#B8862E; --gold-dim:#9C6F24; --cream:#3A2E1F; --muted:#5F4F39; --faint:#7D6B50;
   --ok:#3D9A5C; --danger:#D14545;
   --r-sm:8px; --r-md:14px; --r-lg:20px;
 }
@@ -63,8 +80,7 @@ img{max-width:100%}
   border-bottom:1px solid rgba(0,0,0,.08);
   padding:0 16px;height:58px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding-top:env(safe-area-inset-top);
-}
+  }
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--gold);font-size:16px;white-space:nowrap}
 .tabs{display:flex;gap:4px;overflow-x:auto;padding:10px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}
@@ -318,13 +334,170 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
   .card{padding:14px}
   .modal{padding:16px}
 }
+
+/* ═══════════ وەک ئەپ: شاشە جێگیرە، تەنها ناوەڕۆک دەجووڵێت ═══════════ */
+html{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+*{touch-action:manipulation}
+body{height:100vh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{font-size:16px!important;-webkit-user-select:text;user-select:text} /* کەمتر لە ١٦ لە iPhone زووم دەکات */
+[hidden]{display:none!important}
+i[class^="fa"]{min-width:1em;text-align:center}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input:focus-visible,textarea:focus-visible{outline:none}
+.field input,.field textarea,.field select,.search-box{border-color:rgba(58,46,31,.12)!important}
+.search-box:focus-within{border-color:var(--gold)!important}
+.search-box input{min-width:0;height:28px}
+#app{height:100%;flex-direction:column}
+.topbar{position:static;flex-shrink:0;height:auto;min-height:56px;background:var(--bg);backdrop-filter:none;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.brand{min-width:0}.brand span{overflow:hidden;text-overflow:ellipsis}
+.icon-circle-btn,.status-pill{width:40px;height:40px;padding:0;justify-content:center}
+.app-body{flex:1;min-height:0;display:flex}
+.scroller{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+main{padding-bottom:28px}
+.app-grid-wrap{padding:16px 16px 28px}
+.card,.list-item{content-visibility:visible}
+.panel{animation:none}
+.back-bar{padding:8px 2px}
+
+/* بەشەکان: خوارەوە لە مۆبایل، تەنیشت لە شاشەی گەورە */
+.tabs,.tabs.hidden-nav{display:none!important}
+.bottom-nav{flex-shrink:0;display:flex;background:var(--layer1);border-top:1px solid rgba(0,0,0,.08);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.bn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:12px;background:none;color:var(--faint);font-size:11px;font-weight:600}
+.bn i{font-size:18px}.bn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bn.on{color:var(--gold-dim)}.bn.on i{transform:translateY(-1px)}
+@media(min-width:900px){
+  .bottom-nav{display:none}
+  .tabs,.tabs.hidden-nav{display:flex!important;flex-direction:column;gap:6px;width:200px;flex-shrink:0;padding:16px 12px;overflow-y:auto;border-inline-end:1px solid rgba(0,0,0,.07)}
+  .tab{text-align:start;border-radius:12px;min-height:44px;background:none;color:var(--muted)}
+  .tab i{width:22px;margin-inline-end:6px}
+  .back-bar{display:none}
+  main{padding-top:16px}
+}
+@media(max-height:480px){.bn{flex-direction:row;justify-content:center;gap:6px;padding:6px 2px}.bn i{font-size:15px}.topbar{min-height:46px}}
+
+/* سەرەتا */
+.app-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+@media(max-width:560px){.app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.app-card{aspect-ratio:auto;min-height:104px;border-radius:18px;box-shadow:0 3px 10px rgba(0,0,0,.12);gap:8px}
+.app-card-icon{font-size:25px}
+.quick-add{width:100%;justify-content:center;min-height:54px;font-size:15.5px;margin-bottom:14px}
+.notices{display:grid;gap:8px;margin-bottom:18px}
+.notice{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--layer1);border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:12px 14px;color:var(--cream);font-size:13.5px;font-weight:600;min-height:48px}
+.notice>i:first-child{color:var(--gold);font-size:16px}.notice.warn>i:first-child{color:var(--danger)}
+.notice span{flex:1}.notice .go{color:var(--faint);font-size:12px}
+
+/* لیستی خواردن */
+.food-tools{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 4px;margin-bottom:6px}
+.food-tools .toolbar-row{flex-wrap:nowrap;margin-bottom:8px}
+.food-tools .search-box{min-width:0;background:var(--layer1)}
+.food-tools #addFoodBtn{flex-shrink:0}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:-16px;padding:2px 16px 8px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:7px 13px;min-height:36px;border-radius:99px;background:var(--layer1);border:1px solid rgba(0,0,0,.08);color:var(--muted);font-size:12.5px;font-weight:600}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
+#foodList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:1150px){#foodList{grid-template-columns:repeat(2,minmax(0,1fr))}main{max-width:1200px}}
+.list-item{margin:0;background:var(--layer1);border:1px solid rgba(0,0,0,.06);min-height:74px;gap:10px}
+#catList,#activityList{display:grid;gap:8px}
+#foodList .list-item,#catList .list-item{cursor:pointer}
+@media(hover:none){.list-item:active{background:var(--layer2)}}
+.li-img{display:flex;align-items:center;justify-content:center;color:var(--faint)}
+.li-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}
+.li-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-need{color:var(--danger);font-size:11.5px;font-weight:600}
+.li-drag{padding:14px 8px}
+.price-btn{flex-shrink:0;background:var(--layer2);color:var(--gold-dim);font-weight:700;font-size:14px;border-radius:10px;padding:0 11px;min-height:44px;display:flex;align-items:center;gap:6px}
+.price-btn i{font-size:10px;opacity:.6}
+.icon-btn{width:42px;height:42px}
+.sk{background:linear-gradient(100deg,var(--layer2) 35%,var(--layer1) 50%,var(--layer2) 65%) 0 0/300% 100%;animation:sk 1.3s linear infinite;border-radius:14px;height:74px}
+@keyframes sk{from{background-position:120% 0}to{background-position:-30% 0}}
+.save-bar{position:sticky;bottom:12px;z-index:15;width:100%;justify-content:center;min-height:50px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+
+/* پەنجەرەکان: لە مۆبایل لە خوارەوە دێنە سەرەوە */
+.overlay{visibility:hidden;backdrop-filter:none;background:rgba(30,20,8,.55);padding:0;align-items:flex-end;bottom:var(--kb,0px);transition:opacity .2s,visibility .2s}
+.overlay.open{visibility:visible;transition:opacity .2s}
+.overlay .modal{max-width:560px;max-height:min(94dvh,100%);padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:22px 22px 0 0;border:none;transform:translateY(30px);transition:transform .22s ease-out}
+.overlay.open .modal{transform:none}
+@media(min-width:640px){.overlay{align-items:center;padding:16px}.overlay .modal{border-radius:22px;max-height:min(90dvh,100%)}}
+.modal h3{margin:0;padding:14px 18px;border-bottom:1px solid rgba(0,0,0,.07);flex-shrink:0}
+.modal h3 .close{background:var(--layer2);width:40px;height:40px;border-radius:50%;margin:0;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.modal-scroll{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px;flex:1;min-height:0}
+.modal-foot{flex-shrink:0;margin:0;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(0,0,0,.07)}
+.modal-foot .btn{flex:1;justify-content:center;min-height:48px;padding-inline:10px}
+.modal-foot .btn-gold{flex:1.7}
+.photo-row{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.photo{position:relative;width:104px;height:104px;flex-shrink:0;border-radius:18px;overflow:hidden;background:var(--layer2);border:1.5px dashed rgba(184,134,46,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--gold-dim);font-size:12px;font-weight:600;cursor:pointer}
+.photo.round{border-radius:50%;width:88px;height:88px}
+.photo i{font-size:22px}.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo.busy::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.55)}
+.photo.busy::before{content:'';position:absolute;z-index:2;width:28px;height:28px;border:3px solid var(--gold);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.photo-side{flex:1;min-width:0;font-size:12.5px;color:var(--muted)}
+.link-btn{background:none;color:var(--danger);font-size:12.5px;font-weight:600;padding:8px 0;min-height:36px}
+.price-in{font-size:24px!important;font-weight:700;color:var(--gold-dim)!important;direction:ltr;text-align:center;min-height:54px!important}
+.steps{display:flex;gap:7px;margin-top:8px;direction:ltr}
+.steps button{flex:1;min-width:0;min-height:42px;border-radius:10px;background:var(--layer2);color:var(--cream);font-weight:700;font-size:13px}
+.steps button:active{background:var(--layer3)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{display:flex;align-items:center;min-height:42px;padding:0 15px;border-radius:99px;background:var(--layer2);color:var(--muted);font-size:13px;font-weight:600;margin:0;cursor:pointer;border:1.5px solid transparent}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick label:has(input:checked){background:rgba(184,134,46,.14);border-color:var(--gold);color:var(--gold-dim)}
+details.more{border:1px solid rgba(0,0,0,.08);border-radius:14px;margin-bottom:12px;overflow:hidden}
+details.more summary{list-style:none;cursor:pointer;padding:13px 14px;font-size:13.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:9px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:'';margin-inline-start:auto;width:8px;height:8px;border:solid var(--faint);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details.more[open] summary::after{transform:rotate(-135deg)}
+details.more>div{padding:2px 14px 4px}
+.edit-actions{display:flex;gap:8px}.edit-actions .btn{flex:1;justify-content:center;border-radius:12px;padding-inline:8px}
+#askOverlay{z-index:400}
+#askOverlay .modal{max-width:420px}
+.ask-text{font-size:14px;color:var(--muted);line-height:1.8;white-space:pre-line}
+.ask-title{font-size:16px;font-weight:700;margin-bottom:8px}
+#askOverlay input{width:100%;background:var(--layer2);border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:12px;margin-top:12px;text-align:center}
+.toast-wrap{bottom:calc(86px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;pointer-events:none}
+.toast{background:#3A2E1F;color:#fff;border-radius:16px;text-align:center}
+.undo-toast-wrap{bottom:calc(86px + env(safe-area-inset-bottom));width:min(420px,92vw)}
+.undo-toast{width:100%;min-width:0;background:#3A2E1F;color:#fff}
+.undo-toast-btn{min-height:40px}
+.ann-track{background:var(--layer3);border-color:rgba(0,0,0,.1)}
+#pinGate{overscroll-behavior:none}
+@media(max-width:350px){.food-tools #addFoodBtn span{display:none}.app-grid-wrap,main{padding-inline:12px}.chips{margin-inline:-12px;padding-inline:12px}.li-drag{display:none}.price-btn{padding:0 8px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.ic{display:inline-block;width:1.15em;height:1.15em;min-width:1.15em;flex-shrink:0;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic-x{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")}
+.ic-home{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
+.ic-out{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4H6a1.500 1.500 0 0 0-1.500 1.500v13A1.500 1.500 0 0 0 6 20h4M15 8l4 4-4 4M19 12H9.500'/%3E%3C/svg%3E")}
+.ic-plus{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.ic-cam{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 16.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z'/%3E%3C/svg%3E")}
+.ic-grip{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14M5 12h14M5 16h14'/%3E%3C/svg%3E")}
+.ic-find{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM20 20l-4.800-4.800'/%3E%3C/svg%3E")}
+.ic-food{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7c-2 0-3-2-3-5.500S15.500 3 17 3z'/%3E%3C/svg%3E")}
+.ic-cats{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z'/%3E%3C/svg%3E")}
+.ic-brush{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20c3 0 5-1 5-3.500A2.500 2.500 0 0 0 4.500 15c0 2-.5 3.500-.5 5zM9 14.500 18.500 4a1.500 1.500 0 0 1 2 2L10.500 16'/%3E%3C/svg%3E")}
+.ic-gear{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h9M18 7h1M5 17h1M10 17h9M16 9.200a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400zM8 19.200a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400z'/%3E%3C/svg%3E")}
+.ic-pen{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z'/%3E%3C/svg%3E")}
+.ic-bin{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 7h15M9 7V4.500h6V7M6.500 7l1 13h9l1-13M10.500 11v5.500M13.500 11v5.500'/%3E%3C/svg%3E")}
+.ic-ok{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E")}
+.ic-lock{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3'/%3E%3C/svg%3E")}
+.ic-go{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.500 5.500 8 12l6.500 6.500'/%3E%3C/svg%3E")}
+.ic-img{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v14H4zM4 16l4.500-4.500 4 4 3-3L20 17M15.500 9h.01'/%3E%3C/svg%3E")}
+.ic-bolt{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3 5.500 13.500H12L11 21l7.500-10.500H12z'/%3E%3C/svg%3E")}
+.ic-tag{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h8l8 8-8 8-8-8zM8 8h.01'/%3E%3C/svg%3E")}
+.ic-burger{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10a9 6 0 0 1 18 0zM3 14h18M4 18h16a3 3 0 0 1-3 2.500H7A3 3 0 0 1 4 18z'/%3E%3C/svg%3E")}
+.ic-save{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11l4 4v12H4V4zM8 4v5h7V4M8 20v-6h8v6'/%3E%3C/svg%3E")}
+.ic-lang{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h9M8.500 4v2M11 6c-1 4-3.500 6.500-7 8M6 9c1 2 3 4 5.500 5M12.500 20l4-10 4 10M14 16.500h5'/%3E%3C/svg%3E")}
+.ic-copy{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9h11v11H9zM5 15H4V4h11v1'/%3E%3C/svg%3E")}
+.ic-text{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M9 12h11M4 18h16'/%3E%3C/svg%3E")}
+.back-bar{display:none}
+main{padding-top:10px}
 </style>
 </head>
 <body>
 
 <!-- ═══════════ PIN GATE ═══════════ -->
 <div id="pinGate">
-  <i class="fa-solid fa-lock"></i>
+  <i class="ic ic-lock"></i>
   <form id="pinForm" style="display:flex;flex-direction:column;align-items:center;gap:14px">
     <p id="pinMsg" style="color:var(--muted)">پین کۆد بنووسە</p>
     <input id="pinInput" class="pin-in" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" aria-label="پین کۆد"/>
@@ -345,39 +518,54 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
 <!-- ═══════════ APP ═══════════ -->
 <div id="app">
   <div class="topbar">
-	<div class="brand"><i class="fa-solid fa-burger"></i> <span id="brandText">داشبۆرد</span></div>
+	<div class="brand"><i class="ic ic-burger"></i> <span id="brandText">داشبۆرد</span></div>
 	<div class="topbar-right">
 	  <span class="status-pill" id="statusPill" title="پەیوەندی نەکراوە">
 		<span class="status-dot" id="statusDot"></span>
 		<span id="statusText" class="sr-only">پەیوەندی نەکراوە</span>
 	  </span>
 	  <button class="icon-circle-btn home-btn" id="homeBtn" title="سەرەکی" style="display:none">
-		<i class="fa-solid fa-house"></i>
+		<i class="ic ic-home"></i>
 	  </button>
 	  <button class="icon-circle-btn lock-btn" id="lockBtn" title="دەرچوون">
-		<i class="fa-solid fa-right-from-bracket"></i>
+		<i class="ic ic-out"></i>
 	  </button>
 	</div>
   </div>
 
+  <div class="app-body">
+  <div class="tabs hidden-nav" id="tabs">
+	<button class="tab" data-tab="home"><i class="ic ic-home"></i> سەرەتا</button>
+	<button class="tab" data-tab="conn"><i class="ic ic-gear"></i> پەیوەندی</button>
+	<button class="tab" data-tab="design"><i class="ic ic-brush"></i> دیزاین</button>
+	<button class="tab" data-tab="food"><i class="ic ic-food"></i> خواردن</button>
+	<button class="tab" data-tab="cat"><i class="ic ic-cats"></i> کەتەگۆری</button>
+	<button class="tab" data-tab="footer"><i class="fa-solid fa-shoe-prints"></i> فوتەر</button>
+  <button class="tab" data-tab="security"><i class="fa-solid fa-shield-halved"></i> پاراستن</button>
+  <button class="tab" data-tab="activity"><i class="fa-solid fa-clock-rotate-left"></i> چالاکی</button>
+  <button class="tab" data-tab="qr"><i class="fa-solid fa-qrcode"></i> QR کۆد</button>
+  </div>
+  <div class="scroller" id="scroller">
   <div class="app-grid-wrap" id="appGridWrap">
+    <button class="btn btn-gold quick-add" id="quickAdd"><i class="ic ic-plus"></i> زیادکردنی خواردن</button>
+    <div class="notices" id="notices"></div>
     <div class="app-grid-title">هەموو بەشەکان</div>
     <div class="app-grid" id="appGrid">
       <button class="app-card" data-tab="conn" style="--acc:#3B6E8F">
-        <div class="app-card-icon"><i class="fa-solid fa-plug"></i></div>
+        <div class="app-card-icon"><i class="ic ic-gear"></i></div>
         <div class="app-card-label">پەیوەندی</div>
       </button>
       <button class="app-card" data-tab="design" style="--acc:#8E5DA6">
-        <div class="app-card-icon"><i class="fa-solid fa-palette"></i></div>
+        <div class="app-card-icon"><i class="ic ic-brush"></i></div>
         <div class="app-card-label">دیزاین</div>
       </button>
       <button class="app-card" data-tab="food" style="--acc:#D9822B">
-        <div class="app-card-icon"><i class="fa-solid fa-bowl-food"></i></div>
+        <div class="app-card-icon"><i class="ic ic-food"></i></div>
         <div class="app-card-label">خواردن</div>
         <div class="app-card-badge" id="badgeFood">0</div>
       </button>
       <button class="app-card" data-tab="cat" style="--acc:#4C8C5C">
-        <div class="app-card-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="app-card-icon"><i class="ic ic-cats"></i></div>
         <div class="app-card-label">کەتەگۆری</div>
         <div class="app-card-badge" id="badgeCat">0</div>
       </button>
@@ -400,16 +588,7 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
     </div>
   </div>
 
-  <div class="tabs hidden-nav" id="tabs">
-	<button class="tab" data-tab="conn"><i class="fa-solid fa-plug"></i> پەیوەندی</button>
-	<button class="tab" data-tab="design"><i class="fa-solid fa-palette"></i> دیزاین</button>
-	<button class="tab" data-tab="food"><i class="fa-solid fa-bowl-food"></i> خواردن</button>
-	<button class="tab" data-tab="cat"><i class="fa-solid fa-layer-group"></i> کەتەگۆری</button>
-	<button class="tab" data-tab="footer"><i class="fa-solid fa-shoe-prints"></i> فوتەر</button>
-  <button class="tab" data-tab="security"><i class="fa-solid fa-shield-halved"></i> پاراستن</button>
-  <button class="tab" data-tab="activity"><i class="fa-solid fa-clock-rotate-left"></i> چالاکی</button>
-  <button class="tab" data-tab="qr"><i class="fa-solid fa-qrcode"></i> QR کۆد</button>
-  </div>
+
 
   <main class="hidden-nav" id="mainContent">
 	<div class="back-bar">
@@ -424,15 +603,15 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
 <!-- ===== CONNECTION ===== -->
 <section class="panel on" id="panel-conn">
   <div class="card">
- <h2 data-h2="langTitle"><i class="fa-solid fa-language"></i> زمانی داشبۆرد</h2>
+ <h2 data-h2="langTitle"><i class="ic ic-lang"></i> زمانی داشبۆرد</h2>
     <div class="lang-opt-grid">
       <button class="lang-opt-card on" data-dlang="ckb">
-        <span class="lang-opt-check"><i class="fa-solid fa-check"></i></span>
+        <span class="lang-opt-check"><i class="ic ic-ok"></i></span>
         <span class="lang-opt-title">کوردی</span>
         <span class="lang-opt-sub">Kurdish Sorani</span>
       </button>
       <button class="lang-opt-card" data-dlang="ar">
-        <span class="lang-opt-check"><i class="fa-solid fa-check"></i></span>
+        <span class="lang-opt-check"><i class="ic ic-ok"></i></span>
         <span class="lang-opt-title">عربي</span>
         <span class="lang-opt-sub">Arabic</span>
       </button>
@@ -451,12 +630,12 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
     <div id="storageText" style="font-size:12px;color:var(--faint);text-align:left">---</div>
   </div>
   <div class="card" id="optCard" style="display:none">
-    <h2><i class="fa-solid fa-bolt"></i> خێراکردنی وێنەکان</h2>
+    <h2><i class="ic ic-bolt"></i> خێراکردنی وێنەکان</h2>
     <p class="hint" style="margin-bottom:14px" id="optText"></p>
     <button class="btn btn-gold" id="optBtn"><i class="fa-solid fa-compress"></i> بچووککردنەوەی وێنەکان</button>
   </div>
   <div class="card">
-    <h2 data-h2="deleteAllTitle"><i class="fa-solid fa-trash"></i> سڕینەوەی هەموو داتا</h2>
+    <h2 data-h2="deleteAllTitle"><i class="ic ic-bin"></i> سڕینەوەی هەموو داتا</h2>
     <p class="hint" style="margin-bottom:14px;color:var(--danger)" data-i18n="deleteAllHint">ئەم کردارە هەموو خواردن و کەتەگۆرییەکان دەسرێتەوە. ئەم کردارە گەڕاندنەوەی نییە.</p>
     <button class="btn btn-danger" id="deleteAllBtn"><i class="fa-solid fa-triangle-exclamation"></i> سڕینەوەی هەموو داتا</button>
   </div>
@@ -486,7 +665,7 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
 		<div class="preset-grid" id="presetGrid"></div>
 	  </div>
 	  <div class="card">
-		<h2 data-h2="colorPalette"><i class="fa-solid fa-palette"></i> پاڵێتی ڕەنگ</h2>
+		<h2 data-h2="colorPalette"><i class="ic ic-brush"></i> پاڵێتی ڕەنگ</h2>
 		<div class="row2">
 		  <div class="field"><label data-i18n="bgColorLabel">ڕەنگی پاشبنەما (Background)</label>
 			<div class="color-field"><input type="color" id="cBg"/><input type="text" id="cBgT"/></div></div>
@@ -523,16 +702,19 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
 		<div class="lang-pane" data-lp="en"><textarea id="annEn" rows="2" dir="ltr"></textarea></div>
 		<p class="hint" data-i18n="annHint">ئەگەر بۆشە بۆ زمانێک، بانەر بۆ ئەو زمانە دەرناکەوێت.</p>
 	  </div>
-	  <button class="btn btn-gold" id="saveDesign"><i class="fa-solid fa-floppy-disk"></i> پاشەکەوتکردنی دیزاین</button>
+	  <button class="btn btn-gold save-bar" id="saveDesign"><i class="ic ic-save"></i> پاشەکەوتکردنی دیزاین</button>
 	</section>
 
 	<!-- ===== FOOD ===== -->
 	<section class="panel" id="panel-food">
-	  <div class="toolbar-row">
-		<div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="foodSearch" placeholder="گەڕان بەناو خواردن..."/></div>
-		<button class="btn btn-gold" id="addFoodBtn"><i class="fa-solid fa-plus"></i> زیادکردنی خواردن</button>
+	  <div class="food-tools">
+	    <div class="toolbar-row">
+	      <label class="search-box"><i class="ic ic-find"></i><input type="search" id="foodSearch" enterkeyhint="search" autocomplete="off" placeholder="گەڕان بەناو خواردن..."/></label>
+	      <button class="btn btn-gold" id="addFoodBtn" aria-label="زیادکردنی خواردن"><i class="ic ic-plus"></i> <span data-i18n="addShort">زیادکردن</span></button>
+	    </div>
+	    <div class="chips" id="foodChips"></div>
 	  </div>
-	  <div id="foodList"></div>
+	  <div id="foodList"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
 	  <p class="empty-note" id="foodEmpty" style="display:none">هیچ خواردنێک نییە</p>
 	</section>
 
@@ -540,7 +722,7 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
 	<section class="panel" id="panel-cat">
 	  <div class="toolbar-row">
 		<div></div>
-		<button class="btn btn-gold" id="addCatBtn"><i class="fa-solid fa-plus"></i> زیادکردنی کەتەگۆری</button>
+		<button class="btn btn-gold" id="addCatBtn"><i class="ic ic-plus"></i> زیادکردنی کەتەگۆری</button>
 	  </div>
 	  <div id="catList"></div>
 	  <p class="empty-note" id="catEmpty" style="display:none">هیچ کەتەگۆرییەک نییە</p>
@@ -549,7 +731,7 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
 	<!-- ===== FOOTER ===== -->
 	<section class="panel" id="panel-footer">
 	  <div class="card">
-		<h2 data-h2="footerAbout"><i class="fa-solid fa-align-right"></i> دەربارەی خواردنگە (about)</h2>
+		<h2 data-h2="footerAbout"><i class="ic ic-text"></i> دەربارەی خواردنگە (about)</h2>
 		<div class="lang-tabs">
 		  <button class="lang-tab on" data-lt="ckb">کوردی</button>
 		  <button class="lang-tab" data-lt="ar">عربي</button>
@@ -590,19 +772,19 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
 </div>
 		</div>
 	  </div>
-	  <button class="btn btn-gold" id="saveFooter"><i class="fa-solid fa-floppy-disk"></i> پاشەکەوتکردنی فوتەر</button>
+	  <button class="btn btn-gold save-bar" id="saveFooter"><i class="ic ic-save"></i> پاشەکەوتکردنی فوتەر</button>
 	</section>
 
 <!-- ===== SECURITY ===== -->
 <section class="panel" id="panel-security">
   <div class="card">
-    <h2 data-h2="lockPinChange"><i class="fa-solid fa-lock"></i> گۆڕینی پین کۆدی داخستنەوە</h2>
+    <h2 data-h2="lockPinChange"><i class="ic ic-lock"></i> گۆڕینی پین کۆدی داخستنەوە</h2>
     <div class="field"><label data-i18n="currentPinLabel">پین کۆدی ئێستا</label><input type="password" id="currentPin" inputmode="numeric" maxlength="12" placeholder="پین کۆدی ئێستا بنووسە" data-i18n-ph="currentPinPh" autocomplete="off"/></div>
     <div class="row2">
       <div class="field"><label data-i18n="newPinLabel">پین کۆدی نوێ</label><input type="password" id="newPin" inputmode="numeric" maxlength="12" placeholder="پین کۆدی نوێ" data-i18n-ph="newPinPh" autocomplete="off"/></div>
       <div class="field"><label data-i18n="confirmPinLabel">دووبارە بنووسە</label><input type="password" id="newPinConfirm" inputmode="numeric" maxlength="12" placeholder="دووبارە بنووسە" data-i18n-ph="confirmPinPh" autocomplete="off"/></div>
     </div>
-    <button class="btn btn-gold" id="savePinBtn"><i class="fa-solid fa-floppy-disk"></i> پاشەکەوتکردنی پین</button>
+    <button class="btn btn-gold" id="savePinBtn"><i class="ic ic-save"></i> پاشەکەوتکردنی پین</button>
   </div>
   <div class="card">
     <h2 data-h2="deletePinChange"><i class="fa-solid fa-shield-halved"></i> گۆڕینی پین کۆدی سڕینەوەی داتا</h2>
@@ -611,7 +793,7 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
       <div class="field"><label data-i18n="newPinLabel">پین کۆدی نوێ</label><input type="password" id="newAdminPin" inputmode="numeric" maxlength="12" placeholder="پین کۆدی نوێ" data-i18n-ph="newPinPh" autocomplete="off"/></div>
       <div class="field"><label data-i18n="confirmPinLabel">دووبارە بنووسە</label><input type="password" id="newAdminPinConfirm" inputmode="numeric" maxlength="12" placeholder="دووبارە بنووسە" data-i18n-ph="confirmPinPh" autocomplete="off"/></div>
     </div>
-    <button class="btn btn-gold" id="saveAdminPinBtn"><i class="fa-solid fa-floppy-disk"></i> پاشەکەوتکردنی پین</button>
+    <button class="btn btn-gold" id="saveAdminPinBtn"><i class="ic ic-save"></i> پاشەکەوتکردنی پین</button>
   </div>
   </section>
   <!-- ===== ACTIVE ===== -->
@@ -634,7 +816,7 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
   </div>
 
   <div class="card">
-    <h2 data-h2="qrColors"><i class="fa-solid fa-palette"></i> ڕەنگەکان</h2>
+    <h2 data-h2="qrColors"><i class="ic ic-brush"></i> ڕەنگەکان</h2>
     <div class="qr-controls-grid">
       <div class="field"><label data-i18n="qrDotsColorLabel">ڕەنگی خاڵەکان</label>
         <div class="color-field"><input type="color" id="qrDotsColor"/><input type="text" id="qrDotsColorT"/></div>
@@ -679,7 +861,7 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
   </div>
 
   <div class="card">
-    <h2 data-h2="qrLogo"><i class="fa-solid fa-image"></i> لۆگۆی ناوەڕاست</h2>
+    <h2 data-h2="qrLogo"><i class="ic ic-img"></i> لۆگۆی ناوەڕاست</h2>
     <input type="file" id="qrLogoFile" accept="image/*" style="display:none"/>
     <input type="hidden" id="qrLogoUrl"/>
     <div id="qrLogoStatus">
@@ -702,97 +884,94 @@ main{max-width:980px;margin:0 auto;padding:0 16px 80px}
     <div class="qr-dl-row">
       <button class="btn btn-gold" id="qrDownloadPng"><i class="fa-solid fa-download"></i> داونلۆد PNG</button>
       <button class="btn btn-ghost" id="qrDownloadSvg"><i class="fa-solid fa-download"></i> داونلۆد SVG</button>
-      <button class="btn btn-gold" id="qrSaveSettings"><i class="fa-solid fa-floppy-disk"></i> پاشەکەوتکردنی ڕێکخستن</button>
+      <button class="btn btn-gold" id="qrSaveSettings"><i class="ic ic-save"></i> پاشەکەوتکردنی ڕێکخستن</button>
     </div>
   </div>
 </section>
   </main>
-</div>
-
-<!-- ═══════════ FOOD MODAL ═══════════ -->
-<div class="overlay" id="foodOverlay">
-  <div class="modal">
-	<h3><span id="foodModalTitle">زیادکردنی خواردن</span><i class="fa-solid fa-xmark close" id="foodModalClose"></i></h3>
-	<input type="hidden" id="foodId"/>
-<div class="field">
-  <label data-i18n="foodCatLabel">کەتەگۆری (یەک یان زیاتر هەڵبژێرە)</label>
-  <div id="foodCatChecks" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-</div>
-<div class="field"><label data-i18n="foodImgLabel">وێنە</label>
-  <input type="file" id="foodImgFile" accept="image/*" style="display:none"/>
-  <input type="hidden" id="foodImg"/>
-  <div id="foodImgStatus">
-    <label for="foodImgFile" class="upload-btn" data-i18n="uploadImgBtn">
-      <i class="fa-solid fa-cloud-arrow-up"></i> هەڵبژاردنی وێنە
-    </label>
   </div>
-  <img id="foodImgPreview" style="max-width:100%;border-radius:var(--r-md);margin-top:8px;display:none;max-height:120px;object-fit:cover"/>
-</div>
-
-	<div class="row3">
-	  <div class="field"><label data-i18n="priceLabel2">نرخ (دینار)</label><input type="number" id="foodPrice"/></div>
-	  <div class="field"><label data-i18n="calLabel">کالۆری</label><input type="number" id="foodCal"/></div>
-	  <div class="field"><label data-i18n="prepLabel">خولەک (ئامادەکردن)</label><input type="number" id="foodPrep"/></div>
-	</div>
-	<div class="lang-tabs">
-	  <button class="lang-tab on" data-flt="ckb">کوردی</button>
-	  <button class="lang-tab" data-flt="ar">عربي</button>
-	  <button class="lang-tab" data-flt="en">English</button>
-	</div>
-	<div class="lang-pane on" data-flp="ckb">
-	  <div class="field"><label>ناو (کوردی)</label><input type="text" id="foodNameCkb"/></div>
-	  <div class="field"><label>وەسف (کوردی)</label><textarea id="foodDescCkb" rows="2"></textarea></div>
-	</div>
-	<div class="lang-pane" data-flp="ar">
-	  <div class="field"><label>ناو (عربي)</label><input type="text" id="foodNameAr" dir="rtl"/></div>
-	  <div class="field"><label>وەسف (عربي)</label><textarea id="foodDescAr" rows="2" dir="rtl"></textarea></div>
-	</div>
-	<div class="lang-pane" data-flp="en">
-	  <div class="field"><label>Name (English)</label><input type="text" id="foodNameEn" dir="ltr"/></div>
-	  <div class="field"><label>Description (English)</label><textarea id="foodDescEn" rows="2" dir="ltr"></textarea></div>
-	</div>
-	<div class="modal-foot">
-	  <button class="btn btn-ghost" id="foodCancel">پاشگەزبوونەوە</button>
-	  <button class="btn btn-gold" id="foodSave"><i class="fa-solid fa-check"></i> پاشەکەوتکردن</button>
-	</div>
   </div>
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="bn on" data-tab="home"><i class="ic ic-home"></i><span>سەرەتا</span></button>
+    <button class="bn" data-tab="food"><i class="ic ic-food"></i><span>خواردن</span></button>
+    <button class="bn" data-tab="cat"><i class="ic ic-cats"></i><span>کەتەگۆری</span></button>
+    <button class="bn" data-tab="design"><i class="ic ic-brush"></i><span>دیزاین</span></button>
+    <button class="bn" data-tab="conn"><i class="ic ic-gear"></i><span>پەیوەندی</span></button>
+  </nav>
 </div>
 
-<!-- ═══════════ CATEGORY MODAL ═══════════ -->
-<div class="overlay" id="catOverlay">
-  <div class="modal">
-	<h3><span id="catModalTitle">زیادکردنی کەتەگۆری</span><i class="fa-solid fa-xmark close" id="catModalClose"></i></h3>
-	<input type="hidden" id="catRowId"/>
-<div class="field"><label data-i18n="catImgLabel">وێنەی بچووک</label>
-  <input type="file" id="catImgFile" accept="image/*" style="display:none"/>
-  <input type="hidden" id="catImg"/>
-  <div id="catImgStatus">
-    <label for="catImgFile" class="upload-btn" data-i18n="uploadImgBtn">
-      <i class="fa-solid fa-cloud-arrow-up"></i> هەڵبژاردنی وێنە
-    </label>
-  </div>
-  <img id="catImgPreview" style="max-width:80px;border-radius:50%;margin-top:8px;display:none"/>
+<div class="overlay" id="foodOverlay" role="dialog" aria-modal="true" aria-labelledby="foodModalTitle">
+  <form class="modal" id="foodForm" novalidate autocomplete="off">
+    <h3><span id="foodModalTitle">زیادکردنی خواردن</span><button type="button" class="close" id="foodModalClose" aria-label="داخستن"><i class="ic ic-x"></i></button></h3>
+    <div class="modal-scroll">
+      <input type="hidden" id="foodId"/><input type="hidden" id="foodImg"/>
+      <div class="photo-row">
+        <label class="photo" id="foodPhoto" for="foodImgFile"><i class="ic ic-cam"></i><span data-i18n="addPhoto">وێنە</span><img id="foodImgPreview" alt="" hidden/></label>
+        <input type="file" id="foodImgFile" accept="image/*" class="sr-only"/>
+        <div class="photo-side"><div data-i18n="photoHint">وێنەیەک بگرە یان هەڵیبژێرە. خۆکار بچووک دەکرێتەوە.</div>
+          <button type="button" class="link-btn" id="foodImgRemove" data-i18n="removePhoto" hidden>لابردنی وێنە</button></div>
+      </div>
+      <div class="field"><label for="foodNameCkb" data-i18n="nameCkb">ناوی خواردن</label><input type="text" id="foodNameCkb" maxlength="120" enterkeyhint="next"/></div>
+      <div class="field"><label for="foodPrice" data-i18n="priceLabel2">نرخ (دینار)</label><input type="text" class="price-in" id="foodPrice" inputmode="numeric" maxlength="11" placeholder="0" enterkeyhint="done"/>
+        <div class="steps" data-for="foodPrice"><button type="button" data-d="-500">−500</button><button type="button" data-d="250">+250</button><button type="button" data-d="500">+500</button><button type="button" data-d="1000">+1,000</button></div></div>
+      <div class="field"><label data-i18n="foodCatLabel">بەش (یەک یان زیاتر)</label><div id="foodCatChecks" class="pick"></div></div>
+      <details class="more" id="foodMoreDesc"><summary><i class="ic ic-text"></i><span data-i18n="moreDesc">وەسف و کات (ئارەزوومەندانە)</span></summary><div>
+        <div class="field"><label for="foodDescCkb" data-i18n="descCkb">وەسف (کوردی)</label><textarea id="foodDescCkb" rows="2" maxlength="400"></textarea></div>
+        <div class="row2"><div class="field"><label for="foodPrep" data-i18n="prepLabel">خولەک (ئامادەکردن)</label><input type="text" id="foodPrep" inputmode="numeric" maxlength="4"/></div>
+        <div class="field"><label for="foodCal" data-i18n="calLabel">کالۆری</label><input type="text" id="foodCal" inputmode="numeric" maxlength="5"/></div></div></div></details>
+      <details class="more" id="foodMoreLang"><summary><i class="ic ic-lang"></i><span data-i18n="moreLang">عەرەبی و ئینگلیزی</span></summary><div>
+        <div class="field"><label for="foodNameAr">الاسم (عربي)</label><input type="text" id="foodNameAr" dir="rtl" maxlength="120"/></div>
+        <div class="field"><label for="foodDescAr">الوصف (عربي)</label><textarea id="foodDescAr" rows="2" dir="rtl" maxlength="400"></textarea></div>
+        <div class="field"><label for="foodNameEn">Name (English)</label><input type="text" id="foodNameEn" dir="ltr" maxlength="120"/></div>
+        <div class="field"><label for="foodDescEn">Description (English)</label><textarea id="foodDescEn" rows="2" dir="ltr" maxlength="400"></textarea></div></div></details>
+      <button type="button" class="link-btn" id="foodClear" data-i18n="clearForm" hidden>پاککردنەوەی فۆرمەکە</button>
+      <div class="edit-actions" id="foodEditActions" hidden>
+        <button type="button" class="btn btn-ghost" id="foodDup"><i class="ic ic-copy"></i> <span data-i18n="dupBtn">کۆپیکردن</span></button>
+        <button type="button" class="btn btn-danger" id="foodDel"><i class="ic ic-bin"></i> <span data-i18n="delBtn">سڕینەوە</span></button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="foodSaveMore" data-i18n="saveMore">+ یەکێکی تر</button>
+      <button type="submit" class="btn btn-gold" id="foodSave"><i class="ic ic-ok"></i> پاشەکەوتکردن</button>
+    </div>
+  </form>
 </div>
 
-	<div class="field"><label data-i18n="catIconLabel">ئایکۆن Font Awesome (نموونە: fa-solid fa-fire)</label><input type="text" id="catIcon" dir="ltr"/></div>
-	<div class="lang-tabs">
-	  <button class="lang-tab on" data-clt="ckb">کوردی</button>
-	  <button class="lang-tab" data-clt="ar">عربي</button>
-	  <button class="lang-tab" data-clt="en">English</button>
-	</div>
-	<div class="lang-pane on" data-clp="ckb"><div class="field"><label>ناو (کوردی)</label><input type="text" id="catLabelCkb"/></div></div>
-	<div class="lang-pane" data-clp="ar"><div class="field"><label>ناو (عربي)</label><input type="text" id="catLabelAr" dir="rtl"/></div></div>
-	<div class="lang-pane" data-clp="en"><div class="field"><label>Name (English)</label><input type="text" id="catLabelEn" dir="ltr"/></div></div>
-	<div class="modal-foot">
-	  <button class="btn btn-ghost" id="catCancel">پاشگەزبوونەوە</button>
-	  <button class="btn btn-gold" id="catSave"><i class="fa-solid fa-check"></i> پاشەکەوتکردن</button>
-	</div>
-  </div>
+<div class="overlay" id="catOverlay" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+  <form class="modal" id="catForm" novalidate autocomplete="off">
+    <h3><span id="catModalTitle">زیادکردنی بەش</span><button type="button" class="close" id="catModalClose" aria-label="داخستن"><i class="ic ic-x"></i></button></h3>
+    <div class="modal-scroll">
+      <input type="hidden" id="catRowId"/><input type="hidden" id="catImg"/>
+      <div class="photo-row">
+        <label class="photo round" id="catPhoto" for="catImgFile"><i class="ic ic-cam"></i><span data-i18n="addPhoto">وێنە</span><img id="catImgPreview" alt="" hidden/></label>
+        <input type="file" id="catImgFile" accept="image/*" class="sr-only"/>
+        <div class="photo-side"><div data-i18n="photoHint">وێنەیەک بگرە یان هەڵیبژێرە. خۆکار بچووک دەکرێتەوە.</div>
+          <button type="button" class="link-btn" id="catImgRemove" data-i18n="removePhoto" hidden>لابردنی وێنە</button></div>
+      </div>
+      <div class="field"><label for="catLabelCkb" data-i18n="catNameCkb">ناوی بەش (کوردی)</label><input type="text" id="catLabelCkb" maxlength="60"/></div>
+      <div class="row2"><div class="field"><label for="catLabelAr">الاسم (عربي)</label><input type="text" id="catLabelAr" dir="rtl" maxlength="60"/></div>
+      <div class="field"><label for="catLabelEn">Name (English)</label><input type="text" id="catLabelEn" dir="ltr" maxlength="60"/></div></div>
+      <details class="more"><summary><i class="fa-solid fa-icons"></i><span data-i18n="catIconMore">ئایکۆن (ئەگەر وێنە نەبێت)</span></summary><div><div class="field"><label for="catIcon" data-i18n="catIconLabel">ئایکۆن Font Awesome (نموونە: fa-solid fa-fire)</label><input type="text" id="catIcon" dir="ltr"/></div></div></details>
+      <div class="edit-actions" id="catEditActions" hidden><button type="button" class="btn btn-danger" id="catDel"><i class="ic ic-bin"></i> <span data-i18n="delBtn">سڕینەوە</span></button></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="catCancel">پاشگەزبوونەوە</button>
+      <button type="submit" class="btn btn-gold" id="catSave"><i class="ic ic-ok"></i> پاشەکەوتکردن</button>
+    </div>
+  </form>
 </div>
 
-<div class="undo-toast-wrap" id="undoToastWrap"></div>
+<div class="overlay" id="askOverlay" role="alertdialog" aria-modal="true" aria-labelledby="askTitle">
+  <form class="modal" id="askForm" novalidate autocomplete="off">
+    <div class="modal-scroll"><div class="ask-title" id="askTitle"></div><div class="ask-text" id="askText"></div>
+      <input id="askInput" hidden/><div class="steps" data-for="askInput" id="askSteps" hidden><button type="button" data-d="-500">−500</button><button type="button" data-d="-250">−250</button><button type="button" data-d="250">+250</button><button type="button" data-d="500">+500</button></div></div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" id="askNo"></button><button type="submit" class="btn btn-gold" id="askYes"></button></div>
+  </form>
+</div>
 
-<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+<div class="undo-toast-wrap" id="undoToastWrap" aria-live="polite"></div>
+
+<div class="toast-wrap"><div class="toast" id="toast" role="status"></div></div>
 
 <script>
 'use strict';
@@ -848,7 +1027,7 @@ function showGate(msg=''){
 }
 function enter(){
   document.getElementById('pinGate').style.display='none';
-  document.getElementById('app').style.display='block';
+  document.getElementById('app').style.display='flex';
   boot();
 }
 document.getElementById('pinForm').addEventListener('submit', async e=>{
@@ -898,10 +1077,6 @@ function toast(msg, ok=true){
 /* ═══════════════════════════════════════════════════════════
    2. SUPABASE CONNECTION
 ═══════════════════════════════════════════════════════════ */
-const SUPABASE_URL = "https://ucewvsqwiupuxcsefqpg.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_tngbKw8nkcKTUF9XCxxY1A_nrPzPxRJ";
-const ADMIN_FN_URL = SUPABASE_URL + "/functions/v1/bright-function";
-
 async function adminCall(action, payload=null, extra={}){
   try{
     const res = await fetch(ADMIN_FN_URL, {
@@ -919,32 +1094,106 @@ async function adminCall(action, payload=null, extra={}){
     return { error: ERR.network, code:'network' };
   }
 }
+/* ═══════════════════════════════════════════════════════════
+   UI: پەنجەرەکان، دوگمەی گەڕانەوەی مۆبایل، پرسیارکردن
+═══════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const dashLang = () => localStorage.getItem('arash_admin_lang')==='ar' ? 'ar' : 'ckb';
+const tr = (k,a) => dashLang()==='ar' ? a : k;
+// هەر پەنجەرەیەک شوێنێکی لە مێژووی وێبگەڕدا هەیە، بۆیە دوگمەی Back تەنها ئەو دادەخات
+const layers = [];
+let _closing = null;
+function openLayer(id, onClose){
+  layers.push({id, onClose});
+  history.pushState({layer:layers.length, v:currentTab||'home'}, '');
+  $(id).classList.add('open');
+}
+async function closeLayer(id){
+  while(_closing) await _closing;
+  const top = layers[layers.length-1];
+  if(!top || top.id!==id) return;
+  const job = _closing = new Promise(ok=>{ top.done = ok; history.back(); setTimeout(()=>{ if(layers[layers.length-1]===top) popLayer(); ok(); }, 500); })
+    .then(()=>{ if(_closing===job) _closing = null; });
+  await job;
+}
+function popLayer(){
+  const l = layers.pop(); if(!l) return;
+  if(document.activeElement && $(l.id).contains(document.activeElement)) document.activeElement.blur();
+  $(l.id).classList.remove('open');
+  l.onClose && l.onClose(); l.done && l.done();
+}
+window.addEventListener('popstate', e=>{
+  if(layers.length){ popLayer(); return; }
+  if($('app').style.display==='none') return;
+  renderView((e.state && e.state.v) || 'home');
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && layers.length) closeLayer(layers[layers.length-1].id); });
+for(const id of ['foodOverlay','catOverlay','askOverlay']) $(id).addEventListener('click', e=>{ if(e.target===$(id)) closeLayer(id); });
+document.addEventListener('dblclick', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
+// کیبۆردی iPhone پەنجەرەکە دانەپۆشێت
+if(window.visualViewport){
+  const fit = () => { document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop))+'px'); if(scrollY) scrollTo(0,0); };
+  visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit);
+}
+/** پرسیار: true/نووسراو ئەگەر بەڵێ، null ئەگەر نەخێر */
+function ask({title, text='', yes, no, danger=false, input=null}){
+  return new Promise(async resolve=>{
+    let answer = null;
+    const inp = $('askInput');
+    $('askTitle').textContent = title; $('askText').textContent = text; $('askText').hidden = !text;
+    $('askYes').textContent = yes || tr('بەڵێ','نعم'); $('askNo').textContent = no || tr('نەخێر','لا');
+    $('askYes').className = 'btn ' + (danger ? 'btn-danger' : 'btn-gold');
+    inp.hidden = !input; $('askSteps').hidden = !(input && input.price);
+    inp.type = input && input.pin ? 'password' : 'text';
+    inp.inputMode = input ? 'numeric' : ''; inp.className = input && input.price ? 'price-in' : ''; inp.maxLength = 12;
+    inp.autocomplete = input && input.pin ? 'new-password' : 'off'; inp.setAttribute('aria-label', title);
+    inp.value = input && input.value!=null ? fmt(input.value) : '';
+    $('askForm').onsubmit = e=>{ e.preventDefault(); answer = input ? inp.value : true; closeLayer('askOverlay'); };
+    $('askNo').onclick = ()=>closeLayer('askOverlay');
+    openLayer('askOverlay', ()=>{ inp.value=''; resolve(answer); });
+    if(input){ inp.focus(); if(input.price) inp.select(); }
+  });
+}
+/* ---------- ژمارە: ٢٥٠٠ و ۲۵۰۰ و 2,500 هەموویان دەبنە 2500 ---------- */
+const digits = v => String(v??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[^0-9]/g,'');
+const num = v => Number(digits(v))||0;
+const fmt = v => { const d = digits(typeof v==='number' ? Math.round(v) : v); return d ? Number(d).toLocaleString('en-US') : ''; };
+function bindPriceInput(el){ el.addEventListener('input', ()=>{ if(el.id==='askInput' && !el.classList.contains('price-in')) return; el.value = fmt(el.value); }); }
+bindPriceInput($('foodPrice')); bindPriceInput($('askInput'));
+document.querySelectorAll('.steps').forEach(s=>s.addEventListener('click', e=>{
+  const b = e.target.closest('[data-d]'); if(!b) return;
+  const el = $(s.dataset.for); el.value = fmt(Math.max(0, num(el.value)+Number(b.dataset.d))) || '0';
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+}));
+
+/* ---------- کتێبخانە گەورەکان تەنها کاتێک پێویستن بار دەکرێن ---------- */
+const _libs = {};
+function lib(url){
+  return _libs[url] || (_libs[url] = new Promise((ok,no)=>{
+    const s = document.createElement('script'); s.src = url; s.onload = ok;
+    s.onerror = ()=>{ delete _libs[url]; s.remove(); no(new Error(ERR.network)); };
+    document.head.appendChild(s);
+  }));
+}
+const SORTABLE = 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js';
+const QRLIB = 'https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js';
 let sb = null;
+async function storage(){
+  if(!sb){ await lib('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); sb = sb || supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+  return sb.storage.from('images');
+}
+
 let CATS = [];
 let MEALS = [];
 let SETTINGS = null;
-
+let MEAL_CATS = []; // [{meal_id, cat_id}, ...]
+let loaded = false, lastLoad = 0;
+const isAllCat = c => !!c && ((c.label_en||'').trim().toLowerCase()==='all' || (c.label_ckb||'').trim()==='هەموو');
+const catName = c => (dashLang()==='ar' && c.label_ar) || c.label_ckb || '';
 
 function setStatus(ok, text){
-  document.getElementById('statusDot').className = 'status-dot ' + (ok?'ok':'bad');
-  document.getElementById('statusText').textContent = text;
-  const pill = document.getElementById('statusPill');
-  if(pill) pill.title = text;
-}
-
-async function connectSupabase(url, key){
-  try{
-	sb = supabase.createClient(url, key);
-	const { error } = await sb.from('site_settings').select('id').limit(1);
-	if(error) throw error;
-	setStatus(true, dt('statusConnected'));
-	await loadAll();
-	return true;
-  }catch(err){
-	setStatus(false, dt('statusError'));
-	sb = null;
-	return false;
-  }
+  $('statusDot').className = 'status-dot ' + (ok?'ok':'bad');
+  $('statusText').textContent = text; $('statusPill').title = text;
 }
 
 // سڕینەوە ١٠ چرکە چاوەڕێ دەکات (بۆ گەڕاندنەوە)؛ ئەگەر لاپەڕەکە دابخرێت دەستبەجێ ئەنجام دەدرێت
@@ -956,8 +1205,8 @@ function scheduleDelete(key, table, id, logTitle, name){
     const res = await adminCall('deleteRow', {table, id}, {keepalive:closing});
     delete pendingDeletes[key];
     if(res.error){ toast('نەسڕایەوە: '+res.error, false); await loadAll(); return; }
-    await logActivity(logTitle, `"${name}" سڕایەوە`);
-    if(table==='categories') await loadAll();
+    logActivity(logTitle, `"${name}" سڕایەوە`);
+    saveCache();
   };
   pendingDeletes[key] = { run, timer: setTimeout(run, 10000) };
 }
@@ -972,39 +1221,50 @@ async function flushDeletes(){
 window.addEventListener('pagehide', flushDeletes);
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') flushDeletes(); });
 
-let MEAL_CATS = []; // [{meal_id, cat_id}, ...]
-
-async function loadAll(){
-  if(!sb) return;
-  try{
-    const [{data:cats,error:e1}, {data:meals,error:e2}, {data:settings,error:e3}, {data:mealCats,error:e4}] = await Promise.all([
-      sb.from('categories').select('*').order('sort', {ascending:true}).order('id'),
-      sb.from('meals').select('*').order('sort', {ascending:true}).order('id'),
-      sb.from('site_settings').select('*').eq('id',1).single(),
-      sb.from('meal_categories').select('*')
-    ]);
-    if(e1||e2||e3||e4) throw (e1||e2||e3||e4);
-    // ئەوانەی چاوەڕێی سڕینەوەن دووبارە پیشان مەدە
-    CATS = (cats || []).filter(c=>!pendingDeletes['cat_'+c.id]);
-    MEALS = (meals || []).filter(m=>!pendingDeletes['food_'+m.id]);
-    SETTINGS = settings || null;
-    MEAL_CATS = mealCats || [];
-    rebuildMealCatIndex();
-  }catch(err){
-    toast('هەڵە لە هێنانی داتا، تکایە پەیوەندی ئینتەرنێت پشکنە', false);
-    return;
-  }
-  const el = document.getElementById('viewCountEl');
-  if(el) el.textContent = (SETTINGS?.view_count || 0).toLocaleString();
-  renderFoodList();
-  renderCatList();
-  if(SETTINGS) fillDesignForm();
-  if(SETTINGS) fillFooterForm();
-  if(SETTINGS) fillAnnouncementForm();
-  if(SETTINGS) fillQrForm();
-  updateAppBadges();
-  updateOptCard();
+const DCACHE = 'arash_dash_cache_v1';
+function useData(d){
+  // ئەوانەی چاوەڕێی سڕینەوەن دووبارە پیشان مەدە
+  CATS = d.cats.filter(c=>!pendingDeletes['cat_'+c.id]);
+  MEALS = d.meals.filter(m=>!pendingDeletes['food_'+m.id]);
+  MEAL_CATS = d.links; SETTINGS = d.settings;
+  loaded = true;
+  renderData(); fillForms();
 }
+function saveCache(){ try{ localStorage.setItem(DCACHE, JSON.stringify({cats:CATS, meals:MEALS, links:MEAL_CATS, settings:SETTINGS})); }catch(e){} }
+function renderData(){
+  rebuildMealCatIndex();
+  $('viewCountEl').textContent = (SETTINGS?.view_count || 0).toLocaleString('en-US');
+  renderFoodChips(); renderFoodList(); renderCatList(); updateAppBadges(); updateOptCard(); renderNotices();
+}
+// ئەگەر خەریکی دەستکاری بیت، نووسینەکەت بە داتای نوێ ناسڕدرێتەوە
+const dirty = new Set();
+for(const id of ['design','footer','qr']) for(const ev of ['input','change','click']) $('panel-'+id).addEventListener(ev, e=>{
+  if(ev==='click' ? e.target.closest('[data-preset],.qr-style-opt,#qrLogoRemove') : e.target.matches('input,textarea')) dirty.add(id);
+});
+window.addEventListener('beforeunload', e=>{ if(dirty.size && TOKEN){ e.preventDefault(); e.returnValue=''; } });
+function fillForms(){
+  if(!SETTINGS) return;
+  if(!dirty.has('design')){ fillDesignForm(); fillAnnouncementForm(); }
+  if(!dirty.has('footer')) fillFooterForm();
+  if(!dirty.has('qr')) fillQrForm();
+}
+async function loadAll(){
+  try{
+    const req = window.EARLY || fetchMenu(); window.EARLY = null;
+    const d = await req.catch(()=>fetchMenu());
+    lastLoad = Date.now();
+    useData(d); saveCache(); setStatus(true, dt('statusConnected'));
+    return true;
+  }catch(err){
+    console.error(err); setStatus(false, dt('statusError'));
+    toast(tr('ئینتەرنێت لاوازە، داتای نوێ نەهات','الإنترنت ضعيف، لم تصل البيانات الجديدة'), false);
+    if(!loaded) $('foodList').innerHTML = '';
+    return false;
+  }
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && TOKEN && loaded && !layers.length && Date.now()-lastLoad>20000) loadAll(); });
+window.addEventListener('online', ()=>{ if(TOKEN && !layers.length) loadAll(); });
+
 const _mealCatIndex = new Map();
 function rebuildMealCatIndex(){
   _mealCatIndex.clear();
@@ -1020,56 +1280,60 @@ function catsOfMeal(mealId){
    3. TABS
 ═══════════════════════════════════════════════════════════ */
 let currentTab = null;
-
-function openSection(tabName){
-  currentTab = tabName;
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.tab===tabName));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
-  document.getElementById('panel-'+tabName).classList.add('on');
-  document.getElementById('appGridWrap').style.display='none';
-  document.getElementById('mainContent').classList.remove('hidden-nav');
-  document.getElementById('homeBtn').style.display='flex';
-  const lang = localStorage.getItem('arash_admin_lang') || 'ckb';
-  document.getElementById('backBarCurrent').textContent = SECTION_TITLES[lang]?.[tabName] || '';
-  window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+function renderView(tabName){
+  const home = tabName==='home';
+  currentTab = home ? null : tabName;
+  document.querySelectorAll('.tab,.bn').forEach(t=>{ const on = t.dataset.tab===tabName; t.classList.toggle('on', on); on ? t.setAttribute('aria-current','page') : t.removeAttribute('aria-current'); });
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on', p.id==='panel-'+tabName));
+  $('appGridWrap').style.display = home ? 'block' : 'none';
+  $('mainContent').classList.toggle('hidden-nav', home);
+  $('homeBtn').style.display = home ? 'none' : 'flex';
+  $('brandText').textContent = home ? dt('brandText') : SECTION_TITLES[dashLang()]?.[tabName] || '';
+  $('backBarCurrent').textContent = home ? '' : SECTION_TITLES[dashLang()]?.[tabName] || '';
+  $('scroller').scrollTop = 0;
+  if(home){ updateAppBadges(); renderNotices(); }
   if(tabName==='activity') loadActivity();
+  if(tabName==='conn') checkConnection();
+  if(tabName==='qr') lib(QRLIB).then(renderQr).catch(e=>toast(e.message,false));
+  if(tabName==='food' || tabName==='cat') lib(SORTABLE).then(()=>tabName==='food' ? initFoodSortable() : initCatSortable()).catch(()=>{});
 }
-
-function goHome(){
-  document.getElementById('appGridWrap').style.display='block';
-  document.getElementById('tabs').classList.add('hidden-nav');
-  document.getElementById('mainContent').classList.add('hidden-nav');
-  document.getElementById('homeBtn').style.display='none';
-  updateAppBadges();
+function openSection(tabName){
+  if(tabName===currentTab){ $('scroller').scrollTo({top:0,behavior:'smooth'}); return; }
+  // لە سەرەتاوە بۆ بەشێک: Back دەگەڕێتەوە سەرەتا. لە بەشێکەوە بۆ بەشێکی تر: هەمان هەنگاو
+  currentTab ? history.replaceState({v:tabName},'') : history.pushState({v:tabName},'');
+  renderView(tabName);
 }
-
-document.getElementById('tabs').addEventListener('click', e=>{
-  const tab = e.target.closest('.tab');
-  if(!tab) return;
-  openSection(tab.dataset.tab);
+function goHome(){ if(currentTab){ history.replaceState({v:'home'},''); renderView('home'); } }
+for(const id of ['tabs','appGrid','bottomNav']) $(id).addEventListener('click', e=>{
+  const b = e.target.closest('[data-tab]'); if(!b) return;
+  b.dataset.tab==='home' ? goHome() : openSection(b.dataset.tab);
 });
+$('homeBtn').addEventListener('click', goHome);
+$('backBarBtn').addEventListener('click', goHome);
+$('quickAdd').addEventListener('click', ()=>{ openSection('food'); if(guardConnected()) openFoodModal(); });
 
-document.getElementById('appGrid').addEventListener('click', e=>{
-  const card = e.target.closest('.app-card');
-  if(!card) return;
-  openSection(card.dataset.tab);
-});
-
-document.getElementById('homeBtn').addEventListener('click', goHome);
-document.getElementById('backBarBtn').addEventListener('click', goHome);
-
-function updateAppBadges(){
-  const bf = document.getElementById('badgeFood');
-  const bc = document.getElementById('badgeCat');
-  if(bf) bf.textContent = MEALS.length;
-  if(bc) bc.textContent = CATS.length;
-}
-
-
+function updateAppBadges(){ $('badgeFood').textContent = MEALS.length; $('badgeCat').textContent = CATS.length; }
 function guardConnected(){
-  if(!sb){ toast('سەرەتا پەیوەندی بە Supabase بکە', false); return false; }
+  if(!loaded){ toast(tr('چاوەڕێبە، داتا بار دەبێت...','انتظر، جارٍ التحميل...'), false); return false; }
   return true;
 }
+// زیرەک: ئەو شتانە پیشان دەدات کە پێویستیان بە سەرنجە
+function renderNotices(){
+  if(!loaded) return;
+  const n = [], c = k => MEALS.filter(m=>needs(m).includes(k)).length;
+  const add = (k,icon,ck,ar,warn,go) => { if(k) n.push({icon,text:`${k} ${tr(ck,ar)}`,warn,go}); };
+  add(c('price'),'ic ic-tag','خواردن نرخیان نائاساییە','أطباق أسعارها غير معتادة',true,'price');
+  add(c('img'),'ic ic-img','خواردن بێ وێنەن','أطباق بلا صورة',true,'img');
+  add(heavyImages().length,'ic ic-bolt','وێنە قورسن، بچووکیان بکەرەوە','صور ثقيلة، اضغط لتصغيرها',true,'heavy');
+  add(c('lang'),'ic ic-lang','خواردن ناوی عەرەبی یان ئینگلیزییان نییە','أطباق ينقصها اسم عربي أو إنجليزي',false,'lang');
+  $('notices').innerHTML = n.map(x=>`<button class="notice${x.warn?' warn':''}" data-go="${x.go}"><i class="${x.icon}"></i><span>${escapeHtml(x.text)}</span><i class="ic ic-go go"></i></button>`).join('');
+}
+$('notices').addEventListener('click', e=>{
+  const b = e.target.closest('[data-go]'); if(!b) return;
+  if(b.dataset.go==='heavy'){ openSection('conn'); $('optCard').scrollIntoView({block:'center'}); return; }
+  foodFilter = 'need:'+b.dataset.go; $('foodSearch').value = '';
+  openSection('food'); renderFoodChips(); renderFoodList();
+});
 
 /* ═══════════════════════════════════════════════════════════
    4. DESIGN TAB
@@ -1117,7 +1381,7 @@ function renderPresets(){
     div.className = 'preset-card'+(isMatch?' on':'');
     div.dataset.preset = p.id;
     div.innerHTML = `
-      <span class="preset-check"><i class="fa-solid fa-check"></i></span>
+      <span class="preset-check"><i class="ic ic-ok"></i></span>
       <div class="preset-swatch">
         <span style="background:${p.bg}"></span><span style="background:${p.l2}"></span>
         <span style="background:${p.gold}"></span><span style="background:${p.cream}"></span>
@@ -1198,8 +1462,9 @@ document.getElementById('saveDesign').addEventListener('click', async ()=>{
   const {error} = await adminCall('saveSettings', payload);
   saveBtn.disabled = false;
   if(error){ toast('هەڵە: '+error, false); return; }
+  dirty.delete('design');
   toast('دیزاین پاشەکەوتکرا ✓');
-  await logActivity('گۆڕینی دیزاین', 'ڕەنگ، فۆنت و بانەر گۆڕدرا');
+  logActivity('گۆڕینی دیزاین', 'ڕەنگ، فۆنت و بانەر گۆڕدرا');
   await loadAll();
 });
 
@@ -1251,8 +1516,9 @@ document.getElementById('saveFooter').addEventListener('click', async ()=>{
   const {error} = await adminCall('saveSettings', payload);
   saveBtn.disabled = false;
   if(error){ toast('هەڵە: '+error, false); return; }
+  dirty.delete('footer');
   toast('فوتەر پاشەکەوتکرا ✓');
-  await logActivity('گۆڕینی فوتەر', 'زانیاری فوتەر نوێکرایەوە');
+  logActivity('گۆڕینی فوتەر', 'زانیاری فوتەر نوێکرایەوە');
   await loadAll();
 });
 
@@ -1278,17 +1544,16 @@ async function compressImage(file, maxDim=800){
   } finally { URL.revokeObjectURL(url); }
 }
 
-const ALLOWED_IMG_TYPES = ['image/jpeg','image/png','image/webp','image/gif'];
-const MAX_IMG_BYTES = 8 * 1024 * 1024; // 8MB پێش کۆمپرێس
+const MAX_IMG_BYTES = 25 * 1024 * 1024; // وێنەی کامێرا گەورەیە، پێش بارکردن بچووک دەکرێتەوە
 
 async function uploadImage(file, maxDim=800){
   if(!file) return null;
-  if(!ALLOWED_IMG_TYPES.includes(file.type)){
-    toast('تەنها وێنەی JPG, PNG, WEBP یان GIF ڕێگەپێدراوە', false);
+  if(file.type && !file.type.startsWith('image/')){
+    toast('تکایە وێنەیەک هەڵبژێرە', false);
     return null;
   }
   if(file.size > MAX_IMG_BYTES){
-    toast('قەبارەی وێنە زۆر گەورەیە (زۆرترین ٨ مێگابایت)', false);
+    toast('قەبارەی وێنە زۆر گەورەیە (زۆرترین ٢٥ مێگابایت)', false);
     return null;
   }
   let toUpload;
@@ -1297,7 +1562,9 @@ async function uploadImage(file, maxDim=800){
   const urlRes = await adminCall('getUploadUrl', {ext: toUpload.type==='image/webp' ? 'webp' : 'jpg'});
   if(urlRes.error){ toast('هەڵە: '+urlRes.error, false); return null; }
   const { path, token, publicUrl } = urlRes.data;
-  const {error} = await sb.storage.from('images').uploadToSignedUrl(path, token, toUpload, {contentType: toUpload.type, cacheControl:'31536000'});
+  let bucket;
+  try{ bucket = await storage(); }catch(e){ toast(e.message, false); return null; }
+  const {error} = await bucket.uploadToSignedUrl(path, token, toUpload, {contentType: toUpload.type, cacheControl:'31536000'});
   if(error){ toast('هەڵە لە بارکردنی وێنە: '+error.message, false); return null; }
   return publicUrl;
 }
@@ -1307,18 +1574,9 @@ async function uploadImage(file, maxDim=800){
    6. FOOD TAB
 ═══════════════════════════════════════════════════════════ */
 async function checkConnection(){
-  const dot = document.getElementById('connStatusDot');
-  const txt = document.getElementById('connStatusText');
-  try{
-    const {error} = await sb.from('site_settings').select('id').limit(1);
-    if(error) throw error;
-    dot.className='status-dot ok';
-    txt.textContent=dt('connectedOk');
-    loadStorageInfo();
-  }catch(e){
-    dot.className='status-dot bad';
-    txt.textContent=dt('connectedBad');
-  }
+  $('connStatusDot').className = 'status-dot ' + (loaded && lastLoad ? 'ok' : 'bad');
+  $('connStatusText').textContent = loaded && lastLoad ? dt('connectedOk') : dt('connectedBad');
+  loadStorageInfo();
 }
 
 async function loadStorageInfo(){
@@ -1350,7 +1608,7 @@ function updateOptCard(){
 }
 document.getElementById('optBtn').addEventListener('click', async ()=>{
   if(!guardConnected()) return;
-  if(!confirm('وێنەکان بچووک دەکرێنەوە و نوسخە گەورە کۆنەکان دەسڕدرێنەوە. تا تەواو دەبێت لاپەڕەکە دامەخە. بەردەوام بیت؟')) return;
+  if(!await ask({title:tr('وێنەکان بچووک بکرێنەوە؟','تصغير الصور؟'), text:tr('نوسخە گەورە کۆنەکان دەسڕدرێنەوە. تا تەواو دەبێت لاپەڕەکە دامەخە.','ستُحذف النسخ الكبيرة القديمة. لا تغلق الصفحة حتى تنتهي.'), yes:tr('دەستپێبکە','ابدأ'), no:tr('ئێستا نا','ليس الآن')})) return;
   const btn = document.getElementById('optBtn'), txt = document.getElementById('optText'), list = heavyImages();
   btn.disabled = true;
   let done = 0, failed = 0, saved = 0;
@@ -1360,7 +1618,7 @@ document.getElementById('optBtn').addEventListener('click', async ()=>{
       const res = await fetch(o.img); if(!res.ok) throw new Error('HTTP '+res.status);
       const old = await res.blob(), blob = await compressImage(old, dim);
       const up = await adminCall('getUploadUrl', {ext: blob.type==='image/webp' ? 'webp' : 'jpg'}); if(up.error) throw new Error(up.error);
-      const {error} = await sb.storage.from('images').uploadToSignedUrl(up.data.path, up.data.token, blob, {contentType:blob.type, cacheControl:'31536000'});
+      const {error} = await (await storage()).uploadToSignedUrl(up.data.path, up.data.token, blob, {contentType:blob.type, cacheControl:'31536000'});
       if(error) throw error;
       const pick = keys => Object.fromEntries(keys.map(k=>[k, o[k]]));
       const out = kind==='meal'
@@ -1372,392 +1630,337 @@ document.getElementById('optBtn').addEventListener('click', async ()=>{
   }
   btn.disabled = false;
   if(!TOKEN) return;
-  await logActivity('بچووککردنەوەی وێنەکان', `${done} وێنە`);
+  logActivity('بچووککردنەوەی وێنەکان', `${done} وێنە`);
   await loadAll();
   toast(failed ? `${done} وێنە تەواو بوو، ${failed} سەرکەوتوو نەبوو` : `${done} وێنە بچووک کرانەوە، ${(saved/1048576).toFixed(1)} MB کەم بووەوە ✓`, !failed);
 });
 
 document.getElementById('deleteAllBtn').addEventListener('click', async ()=>{
   if(!guardConnected()) return;
-  if(!confirm('دڵنیایت؟ هەموو خواردن و کەتەگۆرییەکان دەسرێتەوە!')) return;
-  const deletePin = prompt('تکایە پین کۆدی تایبەتی سڕینەوە بنووسە:');
+  const deletePin = await ask({title:tr('هەموو خواردن و بەشەکان بسڕدرێنەوە؟','حذف كل الأطباق والأقسام؟'), text:tr('گەڕاندنەوەی نییە. پینی سڕینەوە بنووسە:','لا يمكن التراجع. اكتب رمز الحذف:'), yes:tr('هەمووی بسڕەوە','احذف الكل'), danger:true, input:{pin:true}});
   if(!deletePin) return;
   const res = await adminCall('deleteAll', {deletePin});
   if(res.error){ toast('هەڵە: '+res.error, false); return; }
   toast('هەموو داتا سڕایەوە ✓');
-  await logActivity('سڕینەوەی گشتی', 'هەموو خواردن و کەتەگۆرییەکان سڕانەوە');
+  logActivity('سڕینەوەی گشتی', 'هەموو خواردن و کەتەگۆرییەکان سڕانەوە');
   await loadAll();
   loadStorageInfo();
 });
 
 
-function fillFoodCatSelect(selectedCats=[]){
-  const wrap = document.getElementById('foodCatChecks');
-  const frag = document.createDocumentFragment();
-  CATS.filter(c=>c.cat_id!=='all').forEach(c=>{
-    const label = document.createElement('label');
-    label.style.cssText = 'display:flex;align-items:center;gap:6px;background:var(--layer2);padding:7px 12px;border-radius:99px;font-size:12.5px;cursor:pointer';
-    const input = document.createElement('input');
-    input.type='checkbox'; input.value=c.cat_id;
-    input.checked = selectedCats.includes(c.cat_id);
-    label.appendChild(input);
-    label.appendChild(document.createTextNode(' '+ (c.label_ckb||'')));
-    frag.appendChild(label);
-  });
-  wrap.innerHTML='';
-  wrap.appendChild(frag);
+const norm = s => String(s||'').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ةە]/g,'ه').replace(/[أإآ]/g,'ا').replace(/ڕ/g,'ر').replace(/ڵ/g,'ل').replace(/[\u200c\u064b-\u0652]/g,'').replace(/\s+/g,' ').trim();
+// نرخی ئاسایی: ناوەندی نرخی هەمان بەش
+function usualPrice(cats, exceptId){
+  const real = cats.filter(id=>!isAllCat(CATS.find(c=>c.cat_id===id)));
+  const list = f => MEALS.filter(m=>m.id!==exceptId && Number(m.price)>0 && f(m)).map(m=>Number(m.price)).sort((a,b)=>a-b);
+  let p = list(m=>catsOfMeal(m.id).some(c=>real.includes(c)));
+  if(p.length<3) p = list(()=>true);
+  return p.length<3 ? 0 : p[Math.floor(p.length/2)];
 }
-
-
-function renderFoodList(filterText=''){
-  const list = document.getElementById('foodList');
-  const empty = document.getElementById('foodEmpty');
-  const q = filterText.trim().toLowerCase();
-  const rows = MEALS.filter(m => !q || (m.name_ckb||'').toLowerCase().includes(q) || (m.name_ar||'').toLowerCase().includes(q) || (m.name_en||'').toLowerCase().includes(q));
-  empty.style.display = rows.length ? 'none' : 'block';
-
-  const existing = {};
-  list.querySelectorAll('[data-id]').forEach(el => existing[el.dataset.id] = el);
-  const frag = document.createDocumentFragment();
-
-  rows.forEach(m=>{
-    const key = String(m.id);
-    let el = existing[key];
-    const subText = `${catsOfMeal(m.id).map(id=>CATS.find(c=>c.cat_id===id)?.label_ckb).filter(Boolean).join('، ')} · ${(m.price||0).toLocaleString()} دینار`;
-
-    if(el){
-      el.querySelector('.li-title').textContent = m.name_ckb || '';
-      el.querySelector('.li-sub').textContent = subText;
-
-      const imgWrap = el.querySelector('.li-img');
-      const currentImg = imgWrap.querySelector('img');
-      if(m.img && (!currentImg || currentImg.getAttribute('src') !== m.img)){
-        imgWrap.innerHTML = '';
-        const img = document.createElement('img');
-        img.loading='lazy'; img.decoding='async'; img.src=m.img;
-        imgWrap.appendChild(img);
-      } else if(!m.img && currentImg){
-        imgWrap.innerHTML = '';
-      }
-      delete existing[key];
-    } else {
-      el = document.createElement('div');
-      el.className = 'list-item';
-      el.dataset.id = m.id;
-      el.innerHTML = `
-        <div class="li-drag"><i class="fa-solid fa-grip-vertical"></i></div>
-        <div class="li-img">${m.img?`<img loading="lazy" decoding="async" src="${escapeHtml(m.img)}"/>`:''}</div>
-        <div class="li-body">
-          <div class="li-title"></div>
-          <div class="li-sub"></div>
-        </div>
-        <div class="li-actions">
-          <button class="icon-btn" data-edit-food="${m.id}"><i class="fa-solid fa-pen"></i></button>
-          <button class="icon-btn danger" data-del-food="${m.id}"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      `;
-      el.querySelector('.li-title').textContent = m.name_ckb || '';
-      el.querySelector('.li-sub').textContent = subText;
-    }
-    frag.appendChild(el); // ڕیزبەندی ڕاست دادەنێت
-  });
-
-  list.innerHTML='';
-  list.appendChild(frag);
-  Object.values(existing).forEach(el => el.remove());
-
-  initFoodSortable(!!q);
+function oddPrice(price, cats, id){
+  if(!price) return true;
+  const u = usualPrice(cats, id);
+  return !!u && (price>=u*7 || price<=u/7);
 }
-
+function needs(m){
+  const r = [];
+  if(oddPrice(Number(m.price), catsOfMeal(m.id), m.id)) r.push('price');
+  if(!m.img) r.push('img');
+  if(!m.name_ar || !m.name_en) r.push('lang');
+  return r;
+}
+let foodFilter = 'all';
+function renderFoodChips(){
+  const cats = CATS.filter(c=>!isAllCat(c)), need = {price:tr('نرخی نائاسایی','سعر غير معتاد'), img:tr('بێ وێنە','بلا صورة'), lang:tr('بێ وەرگێڕان','بلا ترجمة')};
+  const items = [['all', tr('هەموو','الكل'), MEALS.length], ...cats.map(c=>[c.cat_id, catName(c), MEALS.filter(m=>catsOfMeal(m.id).includes(c.cat_id)).length]),
+    ...Object.entries(need).map(([k,l])=>['need:'+k, l, MEALS.filter(m=>needs(m).includes(k)).length]).filter(x=>x[2])];
+  if(!items.some(x=>x[0]===foodFilter)) foodFilter = 'all';
+  const wrap = $('foodChips'); wrap.innerHTML='';
+  for(const [id,label,n] of items){
+    const b = document.createElement('button');
+    b.className = 'chip'+(id===foodFilter?' on':''); b.dataset.f = id; b.textContent = `${label} ${n}`;
+    b.setAttribute('aria-pressed', String(id===foodFilter)); wrap.appendChild(b);
+  }
+}
+$('foodChips').addEventListener('click', e=>{
+  const b = e.target.closest('[data-f]'); if(!b) return;
+  foodFilter = b.dataset.f; $('foodChips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b));
+  renderFoodList(); $('scroller').scrollTop = 0;
+});
+function renderFoodList(){
+  const list = $('foodList'), q = norm($('foodSearch').value);
+  let rows = MEALS;
+  if(q) rows = rows.filter(m=>norm([m.name_ckb,m.name_ar,m.name_en].join(' ')).includes(q));
+  else if(foodFilter.startsWith('need:')) rows = rows.filter(m=>needs(m).includes(foodFilter.slice(5)));
+  else if(foodFilter!=='all') rows = rows.filter(m=>catsOfMeal(m.id).includes(foodFilter));
+  $('foodEmpty').style.display = rows.length ? 'none' : 'block';
+  const canDrag = !q && foodFilter==='all', label = {price:tr('نرخ بپشکنە','راجع السعر'), img:tr('بێ وێنە','بلا صورة')};
+  list.innerHTML = rows.map(m=>{
+    const cats = catsOfMeal(m.id).map(id=>CATS.find(c=>c.cat_id===id)).filter(c=>c && !isAllCat(c)).map(catName).join('، ');
+    const bad = needs(m).filter(k=>label[k]).map(k=>label[k]).join(' · ');
+    return `<div class="list-item" data-id="${m.id}">
+      ${canDrag?`<div class="li-drag" aria-hidden="true"><i class="ic ic-grip"></i></div>`:''}
+      <div class="li-img">${m.img?`<img loading="lazy" decoding="async" src="${escapeHtml(m.img)}" alt=""/>`:'<i class="ic ic-food"></i>'}</div>
+      <div class="li-body"><div class="li-title">${escapeHtml(m.name_ckb)}</div>
+        ${bad?`<div class="li-need">${escapeHtml(bad)}</div>`:`<div class="li-sub">${escapeHtml(cats||'—')}</div>`}</div>
+      <button class="price-btn" data-price="${m.id}" aria-label="${tr('گۆڕینی نرخ','تغيير السعر')}: ${escapeHtml(m.name_ckb)}">${Number(m.price||0).toLocaleString('en-US')} <i class="ic ic-pen"></i></button>
+    </div>`;
+  }).join('');
+  initFoodSortable();
+}
 let _foodSearchDebounce;
-document.getElementById('foodSearch').addEventListener('input', e=>{
-  clearTimeout(_foodSearchDebounce);
-  const val = e.target.value;
-  _foodSearchDebounce = setTimeout(()=> renderFoodList(val), 180);
+$('foodSearch').addEventListener('input', ()=>{ clearTimeout(_foodSearchDebounce); _foodSearchDebounce = setTimeout(renderFoodList, 120); });
+$('foodList').addEventListener('click', e=>{
+  const p = e.target.closest('[data-price]'), row = e.target.closest('[data-id]');
+  if(p) quickPrice(Number(p.dataset.price));
+  else if(row && !e.target.closest('.li-drag')) openFoodModal(Number(row.dataset.id));
 });
-document.getElementById('foodList').addEventListener('click', e=>{
-  const ed = e.target.closest('[data-edit-food]');
-  const del = e.target.closest('[data-del-food]');
-  if(ed) openFoodModal(Number(ed.dataset.editFood));
-  if(del) deleteFood(Number(del.dataset.delFood));
-});
+document.addEventListener('error', e=>{ if(e.target.tagName==='IMG' && e.target.closest('.li-img')) e.target.outerHTML = '<i class="ic ic-img"></i>'; }, true);
 
-function openFoodModal(id=null){
-  if(!CATS.length){ toast('سەرەتا کەتەگۆرییەک زیاد بکە', false); return; }
-  fillFoodCatSelect();
-  const m = id ? MEALS.find(x=>x.id===id) : null;
-  document.getElementById('foodModalTitle').textContent = m ? dt('foodEditTitle') : dt('foodAddTitle');
-  document.getElementById('foodId').value = m ? m.id : '';
-  document.getElementById('foodImg').value = m ? (m.img||'') : '';
-  // ریسێتی وێنە
-  document.getElementById('foodImgFile').value = '';
-  const prev = document.getElementById('foodImgPreview');
-  if(m?.img){
-    prev.src = m.img;
-    prev.style.display = 'block';
-    document.getElementById('foodImgStatus').innerHTML = `<div class="upload-done"><i class="fa-solid fa-check"></i> وێنەی پێشوو <label for="foodImgFile" style="margin-inline-start:auto;color:var(--muted);cursor:pointer;font-size:12px">گۆڕین</label></div>`;
-  } else {
-    prev.src = '';
-    prev.style.display = 'none';
-    document.getElementById('foodImgStatus').innerHTML = `<label for="foodImgFile" class="upload-btn"><i class="fa-solid fa-cloud-arrow-up"></i> هەڵبژاردنی وێنە</label>`;
+/* ---------- نرخ: پشکنینی زیرەک ---------- */
+// null = پاشگەزبووەوە، ئەگەرنا نرخی کۆتایی
+async function checkPrice(price, cats, id){
+  const f = n => n.toLocaleString('en-US');
+  if(price>0 && price<250){
+    return await ask({title:tr(`مەبەستت ${f(price*1000)} دینارە؟`,`هل تقصد ${f(price*1000)} دينار؟`), text:tr(`تۆ ${price} دینارت نووسیوە.`,`لقد كتبت ${price} دينار.`), yes:f(price*1000), no:tr('دەیگۆڕم','سأعدّله')}) ? price*1000 : null;
   }
-
-  document.getElementById('foodPrice').value = m ? m.price : '';
-  document.getElementById('foodCal').value = m ? m.cal : '';
-  document.getElementById('foodPrep').value = m ? m.prep : '';
-  document.getElementById('foodNameCkb').value = m ? m.name_ckb : '';
-  document.getElementById('foodNameAr').value  = m ? m.name_ar  : '';
-  document.getElementById('foodNameEn').value  = m ? m.name_en  : '';
-  document.getElementById('foodDescCkb').value = m ? m.desc_ckb : '';
-  document.getElementById('foodDescAr').value  = m ? m.desc_ar  : '';
-  document.getElementById('foodDescEn').value  = m ? m.desc_en  : '';
-  fillFoodCatSelect(m ? catsOfMeal(m.id) : []);
-  document.getElementById('foodOverlay').classList.add('open');
+  if(oddPrice(price, cats, id)){
+    const u = usualPrice(cats, id);
+    const okd = await ask({title: price ? tr(`${f(price)} دینار دروستە؟`,`هل ${f(price)} دينار صحيح؟`) : tr('نرخت دانەناوە','لم تضع سعرًا'),
+      text: u ? tr(`نرخی ئاسایی لەم بەشەدا نزیکەی ${f(u)} دینارە.`,`السعر المعتاد في هذا القسم حوالي ${f(u)} دينار.`) : '', yes:tr('بەڵێ، پاشەکەوتی بکە','نعم، احفظه'), no:tr('دەیگۆڕم','سأعدّله')});
+    return okd ? price : null;
+  }
+  return price;
 }
-function closeFoodModal(){ document.getElementById('foodOverlay').classList.remove('open'); }
-document.getElementById('addFoodBtn').addEventListener('click', ()=> guardConnected() && openFoodModal());
-document.getElementById('foodModalClose').addEventListener('click', closeFoodModal);
-document.getElementById('foodCancel').addEventListener('click', closeFoodModal);
+const MEAL_COLS = ['img','price','cal','prep','name_ckb','name_ar','name_en','desc_ckb','desc_ar','desc_en'];
+const mealPayload = m => Object.fromEntries(MEAL_COLS.map(k=>[k, ['price','cal','prep'].includes(k) ? Number(m[k])||0 : m[k]||'']));
+async function saveMeal(id, meal, cats){
+  const res = await adminCall('saveMeal', {id, meal, cats});
+  if(res.error) return res;
+  const mid = res.data.id, at = MEALS.findIndex(m=>m.id===mid);
+  if(at>=0) MEALS[at] = {...MEALS[at], ...meal}; else MEALS.push({id:mid, sort:MEALS.length, ...meal});
+  MEAL_CATS = MEAL_CATS.filter(l=>l.meal_id!==mid).concat(cats.map(cat_id=>({meal_id:mid, cat_id})));
+  renderData(); saveCache();
+  return res;
+}
+async function quickPrice(id){
+  const m = MEALS.find(x=>x.id===id); if(!m) return;
+  const v = await ask({title:m.name_ckb, text:tr('نرخی نوێ (دینار)','السعر الجديد (دينار)'), yes:tr('پاشەکەوتکردن','حفظ'), no:tr('داخستن','إغلاق'), input:{price:true, value:Number(m.price)}});
+  if(v===null || num(v)===Number(m.price)) return;
+  const price = await checkPrice(num(v), catsOfMeal(id), id); if(price===null) return quickPrice(id);
+  const old = Number(m.price), show = p => { m.price = p; renderFoodList(); };
+  show(price); // دەستبەجێ دەردەکەوێت، ئەگەر سەرکەوتوو نەبێت دەگەڕێتەوە
+  const res = await saveMeal(id, {...mealPayload(m), price}, catsOfMeal(id));
+  if(res.error){ show(old); toast(tr('نرخ نەگۆڕدرا: ','لم يتغير السعر: ')+res.error, false); return; }
+  toast(`${m.name_ckb}: ${price.toLocaleString('en-US')} ✓`);
+  logActivity('گۆڕینی نرخ', `${m.name_ckb}: ${old.toLocaleString('en-US')} ← ${price.toLocaleString('en-US')}`);
+}
 
-let _foodSaveBusy = false;
-document.getElementById('foodSave').addEventListener('click', async ()=>{
-  if(!guardConnected() || _foodSaveBusy) return;
-  const id = document.getElementById('foodId').value;
-  const checkedCats = Array.from(document.querySelectorAll('#foodCatChecks input:checked')).map(c=>c.value);
-  if(!checkedCats.length){ toast('بەلایەنی کەم یەک کەتەگۆری هەڵبژێرە', false); return; }
+/* ---------- وێنە: لە پشتەوە بار دەبێت تا فۆرمەکە پڕ دەکەیتەوە ---------- */
+function photoField(prefix, maxDim){
+  const box=$(prefix+'Photo'), img=$(prefix+'ImgPreview'), file=$(prefix+'ImgFile'), hid=$(prefix+'Img'), rm=$(prefix+'ImgRemove');
+  let job = null, seq = 0, blobUrl = '';
+  const show = src => { if(src) img.src = src; else img.removeAttribute('src'); img.hidden = !src; rm.hidden = !src; };
+  const set = url => { seq++; job = null; box.classList.remove('busy'); file.value=''; hid.value = url||''; show(url); };
+  file.addEventListener('change', ()=>{
+    const f = file.files[0]; if(!f) return;
+    const mine = ++seq, before = hid.value;
+    if(blobUrl) URL.revokeObjectURL(blobUrl);
+    show(blobUrl = URL.createObjectURL(f)); box.classList.add('busy');
+    job = uploadImage(f, maxDim).then(url=>{
+      if(mine!==seq) return true;
+      job = null; box.classList.remove('busy'); file.value='';
+      if(!url){ hid.value = before; show(before); return false; }
+      hid.value = url; box.dispatchEvent(new Event('change',{bubbles:true})); return true;
+    });
+  });
+  rm.addEventListener('click', ()=>{ set(''); box.dispatchEvent(new Event('change',{bubbles:true})); });
+  return { set, ready: async ()=> job ? await job : true };
+}
+const foodPhoto = photoField('food', 800), catPhoto = photoField('cat', 240);
 
-  const price = Number(document.getElementById('foodPrice').value)||0;
-  const cal = Number(document.getElementById('foodCal').value)||0;
-  const prep = Number(document.getElementById('foodPrep').value)||0;
-  if(price < 0 || cal < 0 || prep < 0){ toast('ژمارەکان نابێت نەرێنی بن', false); return; }
-
-  const payload = {
-    img: document.getElementById('foodImg').value.trim(),
-    price, cal, prep,
-    name_ckb: document.getElementById('foodNameCkb').value.trim().slice(0,120),
-    name_ar:  document.getElementById('foodNameAr').value.trim().slice(0,120),
-    name_en:  document.getElementById('foodNameEn').value.trim().slice(0,120),
-    desc_ckb: document.getElementById('foodDescCkb').value.trim().slice(0,400),
-    desc_ar:  document.getElementById('foodDescAr').value.trim().slice(0,400),
-    desc_en:  document.getElementById('foodDescEn').value.trim().slice(0,400),
-  };
-  if(!payload.name_ckb){ toast('ناوی خواردن بنووسە (بەلایەنی کەم کوردی)', false); return; }
-
-  _foodSaveBusy = true;
-  const saveBtn = document.getElementById('foodSave');
-  saveBtn.disabled = true;
-  try{
-    const res = await adminCall('saveMeal', {id: id ? Number(id) : null, meal: payload, cats: checkedCats});
-    if(res.error){ toast('هەڵە: '+res.error, false); return; }
-
-    toast(id ? 'خواردنەکە نوێکرایەوە ✓' : 'خواردن زیادکرا ✓');
-    await logActivity(id ? 'دەستکاریکردنی خواردن' : 'زیادکردنی خواردن', payload.name_ckb);
-    closeFoodModal();
-    await loadAll();
-  } finally {
-    _foodSaveBusy = false;
-    saveBtn.disabled = false;
-  }
+/* ---------- فۆرمی خواردن ---------- */
+const F_TEXT = {name_ckb:'foodNameCkb',name_ar:'foodNameAr',name_en:'foodNameEn',desc_ckb:'foodDescCkb',desc_ar:'foodDescAr',desc_en:'foodDescEn'};
+const DRAFT = 'arash_food_draft';
+let _foodTouched = false, _foodSaveBusy = false;
+function fillFoodCatSelect(selected=[]){
+  const wrap = $('foodCatChecks'); wrap.innerHTML='';
+  CATS.filter(c=>!isAllCat(c)).forEach(c=>{
+    const l = document.createElement('label'), i = document.createElement('input');
+    i.type='checkbox'; i.value=c.cat_id; i.checked=selected.includes(c.cat_id);
+    l.append(i, catName(c)); wrap.appendChild(l);
+  });
+}
+const pickedCats = () => [...document.querySelectorAll('#foodCatChecks input:checked')].map(c=>c.value);
+function readFood(){
+  const m = {img:$('foodImg').value, price:num($('foodPrice').value), cal:num($('foodCal').value), prep:num($('foodPrep').value)};
+  for(const [k,id] of Object.entries(F_TEXT)) m[k] = $(id).value.trim();
+  return m;
+}
+function writeFood(id, m, cats){
+  $('foodId').value = id||''; foodPhoto.set(m.img||'');
+  $('foodPrice').value = m.price ? fmt(Number(m.price)) : ''; $('foodCal').value = Number(m.cal)||''; $('foodPrep').value = Number(m.prep)||'';
+  for(const [k,el] of Object.entries(F_TEXT)) $(el).value = m[k]||'';
+  fillFoodCatSelect(cats);
+  $('foodModalTitle').textContent = id ? dt('foodEditTitle') : dt('foodAddTitle');
+  $('foodEditActions').hidden = !id; $('foodSaveMore').hidden = !!id;
+  $('foodClear').hidden = true;
+  $('foodMoreDesc').open = false; $('foodMoreLang').open = false;
+  document.querySelector('#foodForm .modal-scroll').scrollTop = 0;
+  _foodTouched = false;
+}
+const readDraft = () => { try{ return JSON.parse(localStorage.getItem(DRAFT)); }catch(e){ return null; } };
+const dropDraft = () => { try{ localStorage.removeItem(DRAFT); }catch(e){} };
+for(const ev of ['input','change']) $('foodForm').addEventListener(ev, ()=>{
+  _foodTouched = true; // نووسینەکەت نافەوتێت تەنانەت ئەگەر پەنجەرەکە دابخرێت
+  try{ localStorage.setItem(DRAFT, JSON.stringify({id:$('foodId').value, m:readFood(), cats:pickedCats()})); }catch(e){}
 });
-
-
-
-
+function openFoodModal(id=null){
+  const m = id ? MEALS.find(x=>x.id===id) : null;
+  if(id && !m) return;
+  const d = readDraft(), mine = d && String(d.id||'')===String(id||'');
+  const start = !m && !foodFilter.startsWith('need:') && foodFilter!=='all' ? [foodFilter] : [];
+  if(mine) writeFood(id, d.m, d.cats); else writeFood(id, m||{prep:5}, m ? catsOfMeal(id) : start);
+  if(!layers.some(l=>l.id==='foodOverlay')) openLayer('foodOverlay');
+  if(mine){ _foodTouched = true; $('foodClear').hidden = !!id; toast(tr('نووسینە پاشەکەوت نەکراوەکەت گەڕێندرایەوە','تمت استعادة ما كتبته سابقًا')); }
+  if(!m && !mine && matchMedia('(hover:hover)').matches) $('foodNameCkb').focus();
+}
+async function closeFoodModal(){
+  if(_foodTouched && $('foodId').value){
+    const keep = await ask({title:tr('گۆڕانکارییەکان پاشەکەوت بکەم؟','هل أحفظ التغييرات؟'), yes:tr('پاشەکەوتکردن','حفظ'), no:tr('نەخێر','لا')});
+    if(keep) return saveFood(false);
+    dropDraft();
+  }
+  await closeLayer('foodOverlay');
+}
+$('addFoodBtn').addEventListener('click', ()=> guardConnected() && openFoodModal());
+$('foodModalClose').addEventListener('click', closeFoodModal);
+$('foodForm').addEventListener('submit', e=>{ e.preventDefault(); saveFood(false); });
+$('foodSaveMore').addEventListener('click', ()=>saveFood(true));
+$('foodNameCkb').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('foodPrice').focus(); } });
+$('foodClear').addEventListener('click', ()=>{ dropDraft(); writeFood(null, {prep:5}, []); });
+$('foodDup').addEventListener('click', ()=>{
+  const m = readFood(), cats = pickedCats(), name = m.name_ckb;
+  // وێنە هاوبەش دەبێت، بەڵام ناوەکان دەبێت بگۆڕدرێن
+  writeFood(null, {...m, name_ckb:name+' ', name_ar:'', name_en:''}, cats); dropDraft();
+  $('foodNameCkb').focus(); toast(tr('کۆپی ئامادەیە، ناو و نرخ بگۆڕە','النسخة جاهزة، غيّر الاسم والسعر'));
+});
+$('foodDel').addEventListener('click', async ()=>{
+  const id = Number($('foodId').value);
+  if(await deleteFood(id)){ dropDraft(); _foodTouched=false; await closeLayer('foodOverlay'); }
+});
+async function saveFood(more){
+  if(!guardConnected() || _foodSaveBusy) return;
+  const id = Number($('foodId').value) || null;
+  if(!$('foodNameCkb').value.trim()){ toast(tr('ناوی خواردن بنووسە','اكتب اسم الطبق'), false); $('foodNameCkb').focus(); return; }
+  _foodSaveBusy = true;
+  const btns = [$('foodSave'), $('foodSaveMore')]; btns.forEach(b=>b.disabled=true);
+  try{
+    let cats = pickedCats();
+    const meal = readFood(), all = CATS.find(isAllCat);
+    if(!cats.length && !all){ toast(tr('بەشێک هەڵبژێرە','اختر قسمًا'), false); return; }
+    const twin = MEALS.find(m=>m.id!==id && norm(m.name_ckb)===norm(meal.name_ckb));
+    if(twin && !await ask({title:tr('ئەم ناوە پێشتر هەیە','هذا الاسم موجود'), text:`${twin.name_ckb} — ${Number(twin.price).toLocaleString('en-US')}`, yes:tr('هەر پاشەکەوتی بکە','احفظه مع ذلك'), no:tr('دەیگۆڕم','سأعدّله')})) return;
+    const old = id && MEALS.find(m=>m.id===id);
+    if(!old || Number(old.price)!==meal.price){
+      const p = await checkPrice(meal.price, cats, id); if(p===null){ $('foodPrice').focus(); return; }
+      meal.price = p; $('foodPrice').value = fmt(p);
+    }
+    if(!await foodPhoto.ready()) return; // وێنەکە سەرکەوتوو نەبوو، پەیامەکەی پیشان دراوە
+    meal.img = $('foodImg').value;
+    if(all) cats = [...new Set([all.cat_id, ...cats])];
+    const res = await saveMeal(id, meal, cats);
+    if(res.error){ toast(tr('پاشەکەوت نەکرا: ','لم يُحفظ: ')+res.error, false); return; }
+    dropDraft(); _foodTouched = false;
+    toast(id ? tr('خواردنەکە نوێکرایەوە ✓','تم تحديث الطبق ✓') : tr('خواردن زیادکرا ✓','تمت إضافة الطبق ✓'));
+    logActivity(id ? 'دەستکاریکردنی خواردن' : 'زیادکردنی خواردن', meal.name_ckb);
+    if(more){ writeFood(null, {prep:meal.prep}, pickedCats()); $('foodNameCkb').focus(); }
+    else await closeLayer('foodOverlay');
+  } finally { _foodSaveBusy = false; btns.forEach(b=>b.disabled=false); }
+}
 
 /* ═══════════════════════════════════════════════════════════
    7. CATEGORY TAB
 ═══════════════════════════════════════════════════════════ */
 function renderCatList(){
-  rebuildMealCatIndex();
-  const list = document.getElementById('catList');
-  const empty = document.getElementById('catEmpty');
-  empty.style.display = CATS.length ? 'none' : 'block';
-  const frag = document.createDocumentFragment();
-  CATS.forEach(c=>{
-    const div = document.createElement('div');
-    div.className='list-item';
-    div.dataset.id=c.id;
-    const imgHtml = c.img
-      ? `<img loading="lazy" decoding="async" src="${escapeHtml(c.img)}"/>`
-      : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--gold)"><i class="${escapeHtml(safeIconClass(c.icon))}"></i></div>`;
-    div.innerHTML = `
-      <div class="li-drag"><i class="fa-solid fa-grip-vertical"></i></div>
-      <div class="li-img">${imgHtml}</div>
-      <div class="li-body">
-        <div class="li-title"></div>
-        <div class="li-sub"></div>
-      </div>
-      <div class="li-actions">
-        <button class="icon-btn" data-edit-cat="${c.id}"><i class="fa-solid fa-pen"></i></button>
-        <button class="icon-btn danger" data-del-cat="${c.id}"><i class="fa-solid fa-trash"></i></button>
-      </div>
-    `;
-    div.querySelector('.li-title').textContent = c.label_ckb || '';
-    div.querySelector('.li-sub').textContent = c.cat_id || '';
-    frag.appendChild(div);
-  });
-  list.innerHTML='';
-  list.appendChild(frag);
+  $('catEmpty').style.display = CATS.length ? 'none' : 'block';
+  $('catList').innerHTML = CATS.map(c=>{
+    const all = isAllCat(c), n = all ? MEALS.length : MEALS.filter(m=>catsOfMeal(m.id).includes(c.cat_id)).length;
+    return `<div class="list-item" data-id="${c.id}">
+      <div class="li-drag" aria-hidden="true"><i class="ic ic-grip"></i></div>
+      <div class="li-img">${c.img?`<img loading="lazy" decoding="async" src="${escapeHtml(c.img)}" alt=""/>`:`<i class="${escapeHtml(safeIconClass(c.icon))}"></i>`}</div>
+      <div class="li-body"><div class="li-title">${escapeHtml(catName(c))}</div><div class="li-sub">${n} ${tr('خواردن','طبق')}${all?tr(' · خۆکار',' · تلقائي'):''}</div></div>
+      <button class="icon-btn" aria-label="${tr('دەستکاری','تعديل')}"><i class="ic ic-pen"></i></button></div>`;
+  }).join('');
   initCatSortable();
 }
-document.getElementById('catList').addEventListener('click', e=>{
-  const ed = e.target.closest('[data-edit-cat]');
-  const del = e.target.closest('[data-del-cat]');
-  if(ed) openCatModal(Number(ed.dataset.editCat));
-  if(del) deleteCat(Number(del.dataset.delCat));
-});
-
-let catSortableInstance = null;
-function initCatSortable(){
-  if(catSortableInstance) catSortableInstance.destroy();
-  catSortableInstance = new Sortable(document.getElementById('catList'), {
-    handle: '.li-drag',
-    animation: 150,
-        onEnd: async ()=>{
-      const ids = [...document.querySelectorAll('#catList [data-id]')].map(el=>Number(el.dataset.id));
-      const res = await adminCall('reorder', {table:'categories', ids});
-      if(res.error) toast('ڕیزبەندی پاشەکەوت نەکرا: '+res.error, false);
-      else toast('ڕیزبەندی نوێکرایەوە ✓');
-      await loadAll();
-    }
-  });
+$('catList').addEventListener('click', e=>{ const r = e.target.closest('[data-id]'); if(r && !e.target.closest('.li-drag')) openCatModal(Number(r.dataset.id)); });
+const _sortables = {};
+function makeSortable(listId, table, enabled, apply){
+  if(_sortables[listId]){ _sortables[listId].destroy(); delete _sortables[listId]; }
+  if(!enabled || typeof Sortable==='undefined') return;
+  _sortables[listId] = new Sortable($(listId), { handle:'.li-drag', animation:150, onEnd: async ()=>{
+    const ids = [...$(listId).querySelectorAll('[data-id]')].map(el=>Number(el.dataset.id));
+    apply(ids); saveCache();
+    const res = await adminCall('reorder', {table, ids});
+    if(res.error){ toast(tr('ڕیزبەندی پاشەکەوت نەکرا: ','لم يُحفظ الترتيب: ')+res.error, false); await loadAll(); }
+    else toast(tr('ڕیزبەندی نوێکرایەوە ✓','تم حفظ الترتيب ✓'));
+  }});
 }
+const inOrder = (rows, ids) => ids.map(id=>rows.find(r=>r.id===id)).filter(Boolean);
+function initFoodSortable(){ makeSortable('foodList','meals', foodFilter==='all' && !$('foodSearch').value.trim(), ids=>{ MEALS = inOrder(MEALS, ids); }); }
+function initCatSortable(){ makeSortable('catList','categories', true, ids=>{ CATS = inOrder(CATS, ids); renderFoodChips(); }); }
 
 function openCatModal(id=null){
   const c = id ? CATS.find(x=>x.id===id) : null;
-  document.getElementById('catModalTitle').textContent = c ? dt('catEditTitle') : dt('catAddTitle');
-  document.getElementById('catRowId').value = c ? c.id : '';
-  document.getElementById('catImg').value = c ? (c.img||'') : '';
-  document.getElementById('catImgFile').value = '';
-  const prev = document.getElementById('catImgPreview');
-  prev.style.display = c?.img ? 'block' : 'none';
-  if(c?.img) prev.src = c.img; else prev.removeAttribute('src');
-  document.getElementById('catImgStatus').innerHTML = `<label for="catImgFile" class="upload-btn"><i class="fa-solid fa-cloud-arrow-up"></i> ${c?.img ? 'گۆڕینی وێنە' : 'هەڵبژاردنی وێنە'}</label>`;
-  document.getElementById('catIcon').value = c ? (c.icon||'') : '';
-  document.getElementById('catLabelCkb').value = c ? c.label_ckb : '';
-  document.getElementById('catLabelAr').value  = c ? c.label_ar  : '';
-  document.getElementById('catLabelEn').value  = c ? c.label_en  : '';
-  document.getElementById('catOverlay').classList.add('open');
+  $('catModalTitle').textContent = c ? dt('catEditTitle') : dt('catAddTitle');
+  $('catRowId').value = c ? c.id : ''; catPhoto.set(c ? c.img : '');
+  $('catIcon').value = c ? (c.icon||'') : '';
+  $('catLabelCkb').value = c ? c.label_ckb||'' : ''; $('catLabelAr').value = c ? c.label_ar||'' : ''; $('catLabelEn').value = c ? c.label_en||'' : '';
+  $('catEditActions').hidden = !c;
+  openLayer('catOverlay');
 }
-function closeCatModal(){ document.getElementById('catOverlay').classList.remove('open'); }
-document.getElementById('addCatBtn').addEventListener('click', ()=> guardConnected() && openCatModal());
-document.getElementById('catModalClose').addEventListener('click', closeCatModal);
-document.getElementById('catCancel').addEventListener('click', closeCatModal);
-
+$('addCatBtn').addEventListener('click', ()=> guardConnected() && openCatModal());
+$('catModalClose').addEventListener('click', ()=>closeLayer('catOverlay'));
+$('catCancel').addEventListener('click', ()=>closeLayer('catOverlay'));
+$('catDel').addEventListener('click', async ()=>{ if(await deleteCat(Number($('catRowId').value))) await closeLayer('catOverlay'); });
 let _catSaveBusy = false;
-document.getElementById('catSave').addEventListener('click', async ()=>{
+$('catForm').addEventListener('submit', async e=>{
+  e.preventDefault();
   if(!guardConnected() || _catSaveBusy) return;
-  const rowId = document.getElementById('catRowId').value;
-  const existingCat = rowId ? CATS.find(x=>x.id===Number(rowId)) : null;
-  const autoId = existingCat ? existingCat.cat_id : 'cat_' + Date.now();
-  const iconVal = document.getElementById('catIcon').value.trim();
-  const payload = {
-    cat_id: autoId,
-	img: document.getElementById('catImg').value.trim(),
-	icon: safeIconClass(iconVal),
-	label_ckb: document.getElementById('catLabelCkb').value.trim().slice(0,60),
-	label_ar:  document.getElementById('catLabelAr').value.trim().slice(0,60),
-	label_en:  document.getElementById('catLabelEn').value.trim().slice(0,60),
-  };
-  if(!payload.cat_id || !payload.label_ckb){ toast('ناوی کوردی پێویستە', false); return; }
-  _catSaveBusy = true;
-  const saveBtn = document.getElementById('catSave');
-  saveBtn.disabled = true;
+  const id = Number($('catRowId').value)||null, old = id && CATS.find(x=>x.id===id);
+  if(!$('catLabelCkb').value.trim()){ toast(tr('ناوی بەشەکە بنووسە','اكتب اسم القسم'), false); $('catLabelCkb').focus(); return; }
+  _catSaveBusy = true; $('catSave').disabled = true;
   try{
-    if(!rowId) payload.sort = CATS.length;
-    const res = await adminCall('saveCategory', {id: rowId ? Number(rowId) : null, row: payload});
-    if(res.error){ toast('هەڵە: '+res.error, false); return; }
-    toast(rowId ? 'کەتەگۆری نوێکرایەوە ✓' : 'کەتەگۆری زیادکرا ✓');
-    await logActivity(rowId ? 'دەستکاریکردنی کەتەگۆری' : 'زیادکردنی کەتەگۆری', payload.label_ckb);
-    closeCatModal();
-    await loadAll();
-  } finally {
-    _catSaveBusy = false;
-    saveBtn.disabled = false;
-  }
+    if(!await catPhoto.ready()) return;
+    const row = { cat_id: old ? old.cat_id : 'cat_'+Date.now(), img:$('catImg').value, icon:safeIconClass($('catIcon').value),
+      label_ckb:$('catLabelCkb').value.trim(), label_ar:$('catLabelAr').value.trim(), label_en:$('catLabelEn').value.trim() };
+    if(!id) row.sort = CATS.length;
+    const res = await adminCall('saveCategory', {id, row});
+    if(res.error){ toast(tr('پاشەکەوت نەکرا: ','لم يُحفظ: ')+res.error, false); return; }
+    toast(id ? tr('بەشەکە نوێکرایەوە ✓','تم تحديث القسم ✓') : tr('بەش زیادکرا ✓','تمت إضافة القسم ✓'));
+    logActivity(id ? 'دەستکاریکردنی کەتەگۆری' : 'زیادکردنی کەتەگۆری', row.label_ckb);
+    if(old){ Object.assign(old, row); renderData(); saveCache(); } else loadAll();
+    await closeLayer('catOverlay');
+  } finally { _catSaveBusy = false; $('catSave').disabled = false; }
 });
-
-
-document.getElementById('foodImgFile').addEventListener('change', async e=>{
-  const file = e.target.files[0];
-  if(!file || !guardConnected()) return;
-  document.getElementById('foodImgStatus').innerHTML = `<div class="upload-btn"><i class="fa-solid fa-spinner fa-spin"></i> بارکردن...</div>`;
-  const url = await uploadImage(file);
-  if(url){
-    document.getElementById('foodImg').value = url;
-    const status = document.getElementById('foodImgStatus');
-    status.innerHTML = `<div class="upload-done"><i class="fa-solid fa-check"></i> <span></span> <label for="foodImgFile" style="margin-inline-start:auto;color:var(--muted);cursor:pointer;font-size:12px">گۆڕین</label></div>`;
-    status.querySelector('span').textContent = file.name;
-    const prev = document.getElementById('foodImgPreview');
-    prev.src = url; prev.style.display='block';
-  } else {
-    document.getElementById('foodImgStatus').innerHTML = `<label for="foodImgFile" class="upload-btn"><i class="fa-solid fa-cloud-arrow-up"></i> هەڵبژاردنی وێنە</label>`;
-  }
-});
-
-document.getElementById('catImgFile').addEventListener('change', async e=>{
-  const file = e.target.files[0];
-  if(!file || !guardConnected()) return;
-  document.getElementById('catImgStatus').innerHTML = `<div class="upload-btn"><i class="fa-solid fa-spinner fa-spin"></i> بارکردن...</div>`;
-  const url = await uploadImage(file, 240);
-  if(url){
-    document.getElementById('catImg').value = url;
-    const status = document.getElementById('catImgStatus');
-    status.innerHTML = `<div class="upload-done"><i class="fa-solid fa-check"></i> <span></span> <label for="catImgFile" style="margin-inline-start:auto;color:var(--muted);cursor:pointer;font-size:12px">گۆڕین</label></div>`;
-    status.querySelector('span').textContent = file.name;
-    const prev = document.getElementById('catImgPreview');
-    prev.src = url; prev.style.display='block';
-  } else {
-    document.getElementById('catImgStatus').innerHTML = `<label for="catImgFile" class="upload-btn"><i class="fa-solid fa-cloud-arrow-up"></i> هەڵبژاردنی وێنە</label>`;
-  }
-});
-
-let foodSortableInstance = null;
-function initFoodSortable(isFiltered){
-  if(foodSortableInstance) foodSortableInstance.destroy();
-  if(isFiltered) return; // کاتێک گەڕان چالاکە، درگ ناکرێت
-  foodSortableInstance = new Sortable(document.getElementById('foodList'), {
-    handle: '.li-drag',
-    animation: 150,
-        onEnd: async ()=>{
-      const ids = [...document.querySelectorAll('#foodList [data-id]')].map(el=>Number(el.dataset.id));
-      const res = await adminCall('reorder', {table:'meals', ids});
-      if(res.error) toast('ڕیزبەندی پاشەکەوت نەکرا: '+res.error, false);
-      else toast('ڕیزبەندی نوێکرایەوە ✓');
-      await loadAll();
-    }
-  });
-}
-
 
 async function deleteFood(id){
-  if(!guardConnected()) return;
-  const m = MEALS.find(x=>x.id===id);
-  if(!m) return;
-  if(!confirm('دڵنیایت لە سڕینەوەی ئەم خواردنە؟')) return;
-
-  MEALS = MEALS.filter(x=>x.id!==id);
-  renderFoodList(document.getElementById('foodSearch').value);
-
-  const key = 'food_'+id;
-  scheduleDelete(key, 'meals', id, 'سڕینەوەی خواردن', m.name_ckb);
-  showUndoToast(`"${m.name_ckb}" سڕایەوە`, ()=>undoDelete(key));
-  updateAppBadges();
+  const m = MEALS.find(x=>x.id===id); if(!m || !guardConnected()) return false;
+  if(!await ask({title:tr('ئەم خواردنە بسڕدرێتەوە؟','حذف هذا الطبق؟'), text:m.name_ckb, yes:tr('سڕینەوە','حذف'), danger:true})) return false;
+  MEALS = MEALS.filter(x=>x.id!==id); renderData();
+  scheduleDelete('food_'+id, 'meals', id, 'سڕینەوەی خواردن', m.name_ckb);
+  showUndoToast(tr(`"${m.name_ckb}" سڕایەوە`,`تم حذف "${m.name_ckb}"`), ()=>undoDelete('food_'+id));
+  return true;
 }
-
 async function deleteCat(id){
-  if(!guardConnected()) return;
-  const c = CATS.find(x=>x.id===id);
-  if(!c) return;
-  if(!confirm('دڵنیایت لە سڕینەوەی ئەم کەتەگۆریە؟')) return;
-
-  CATS = CATS.filter(x=>x.id!==id);
-  renderCatList();
-
-  const key = 'cat_'+id;
-  scheduleDelete(key, 'categories', id, 'سڕینەوەی کەتەگۆری', c.label_ckb);
-  showUndoToast(`"${c.label_ckb}" سڕایەوە`, ()=>undoDelete(key));
-  updateAppBadges();
+  const c = CATS.find(x=>x.id===id); if(!c || !guardConnected()) return false;
+  const n = MEALS.filter(m=>catsOfMeal(m.id).includes(c.cat_id)).length;
+  if(!await ask({title:tr(`بەشی "${catName(c)}" بسڕدرێتەوە؟`,`حذف قسم "${catName(c)}"؟`), text: n ? tr(`${n} خواردنی تێدایە. خواردنەکان ناسڕدرێنەوە.`,`فيه ${n} طبق. لن تُحذف الأطباق.`) : '', yes:tr('سڕینەوە','حذف'), danger:true})) return false;
+  CATS = CATS.filter(x=>x.id!==id); renderData();
+  scheduleDelete('cat_'+id, 'categories', id, 'سڕینەوەی کەتەگۆری', c.label_ckb);
+  showUndoToast(tr(`"${c.label_ckb}" سڕایەوە`,`تم حذف "${catName(c)}"`), ()=>undoDelete('cat_'+id));
+  return true;
 }
 
 function showUndoToast(message, onUndo){
@@ -1769,7 +1972,7 @@ function showUndoToast(message, onUndo){
   msg.textContent = message;
   const btn = document.createElement('button');
   btn.className='undo-toast-btn';
-  btn.textContent='گەڕاندنەوە';
+  btn.textContent=tr('گەڕاندنەوە','تراجع');
   const bar = document.createElement('div');
   bar.className='undo-toast-bar';
   el.appendChild(msg); el.appendChild(btn); el.appendChild(bar);
@@ -1803,23 +2006,23 @@ async function logActivity(action, details){
 }
 
 async function loadActivity(){
-  if(!sb) return;
+  if(!$('activityList').children.length) $('activityList').innerHTML = '<div class="sk"></div>'.repeat(4);
   const { data, error } = await adminCall('activity');
-  if(error){ toast('هەڵە: '+error, false); return; }
+  if(error){ $('activityList').innerHTML=''; toast('هەڵە: '+error, false); return; }
   const list = document.getElementById('activityList');
   const empty = document.getElementById('activityEmpty');
   empty.style.display = (data&&data.length) ? 'none':'block';
   const frag = document.createDocumentFragment();
   (data||[]).forEach(a=>{
     const d = new Date(a.created_at);
-    const dateStr = d.toLocaleDateString('ckb-IQ');
-    const timeStr = d.toLocaleTimeString('ckb-IQ', {hour:'2-digit',minute:'2-digit'});
+    const dateStr = d.toLocaleDateString('en-GB');
+    const timeStr = d.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
     const div = document.createElement('div');
     div.className='list-item';
     div.style.alignItems='flex-start';
     div.innerHTML = `
       <div style="width:38px;height:38px;border-radius:10px;background:var(--layer3);display:flex;align-items:center;justify-content:center;color:var(--gold);flex-shrink:0">
-        <i class="fa-solid fa-pen"></i>
+        <i class="ic ic-pen"></i>
       </div>
       <div class="li-body">
         <div class="li-title"></div>
@@ -1929,7 +2132,7 @@ document.getElementById('qrLogoFile').addEventListener('change', async e=>{
   if(url){
     document.getElementById('qrLogoUrl').value = url;
     const status = document.getElementById('qrLogoStatus');
-    status.innerHTML = `<div class="upload-done"><i class="fa-solid fa-check"></i> <span></span> <label for="qrLogoFile" style="margin-inline-start:auto;color:var(--muted);cursor:pointer;font-size:12px">گۆڕین</label></div>`;
+    status.innerHTML = `<div class="upload-done"><i class="ic ic-ok"></i> <span></span> <label for="qrLogoFile" style="margin-inline-start:auto;color:var(--muted);cursor:pointer;font-size:12px">گۆڕین</label></div>`;
     status.querySelector('span').textContent = file.name;
     renderQr();
   } else {
@@ -1972,8 +2175,9 @@ document.getElementById('qrSaveSettings').addEventListener('click', async ()=>{
   const {error} = await adminCall('saveSettings', payload);
   saveBtn.disabled = false;
   if(error){ toast('هەڵە: '+error, false); return; }
+  dirty.delete('qr');
   toast('ڕێکخستنی QR پاشەکەوتکرا ✓');
-  await logActivity('گۆڕینی QR', 'ڕێکخستنی QR نوێکرایەوە');
+  logActivity('گۆڕینی QR', 'ڕێکخستنی QR نوێکرایەوە');
   await loadAll();
 });
 
@@ -1991,7 +2195,7 @@ function fillQrForm(){
   document.getElementById('qrCaption').value = SETTINGS.qr_caption || '';
 
   if(SETTINGS.qr_logo_url){
-    document.getElementById('qrLogoStatus').innerHTML = `<div class="upload-done"><i class="fa-solid fa-check"></i> لۆگۆی هەڵبژێردراو <label for="qrLogoFile" style="margin-inline-start:auto;color:var(--muted);cursor:pointer;font-size:12px">گۆڕین</label></div>`;
+    document.getElementById('qrLogoStatus').innerHTML = `<div class="upload-done"><i class="ic ic-ok"></i> لۆگۆی هەڵبژێردراو <label for="qrLogoFile" style="margin-inline-start:auto;color:var(--muted);cursor:pointer;font-size:12px">گۆڕین</label></div>`;
   }
 
   setActiveStyle('qrDotsType', SETTINGS.qr_dots_type || 'rounded');
@@ -2010,9 +2214,13 @@ function setActiveStyle(groupId, val){
    8. BOOT
 ═══════════════════════════════════════════════════════════ */
 function boot(){
-  connectSupabase(SUPABASE_URL, SUPABASE_ANON_KEY).then(()=>{
-    checkConnection();
-  });
+  if(!history.state || !history.state.v) history.replaceState({v:'home'}, '');
+  const v = history.state.v;
+  if(!loaded) try{ const c = JSON.parse(localStorage.getItem(DCACHE)); if(c && c.meals) useData(c); }catch(e){ console.error(e); }
+  renderView(v);
+  loadAll();
+  // کتێبخانەکان لە پشتەوە ئامادە دەکرێن، تا بارکردنی وێنە و ڕیزکردن دەستبەجێ بن
+  setTimeout(()=>{ storage().catch(()=>{}); lib(SORTABLE).then(()=>{ initFoodSortable(); initCatSortable(); }).catch(()=>{}); }, 1500);
 }
 const SECTION_TITLES = {
   ckb: { conn:'پەیوەندی', design:'دیزاین', food:'خواردن', cat:'کەتەگۆری', footer:'فوتەر', security:'پاراستن', activity:'چالاکی', qr:'QR کۆد' },
@@ -2096,11 +2304,14 @@ const DASH_I18N = {
     qrLogoSizeLabel:'ئەندازەی لۆگۆ (٪ لە گشتی QR)', qrLogoRemoveBtn:'سڕینەوەی لۆگۆ',
     qrCaptionLabel:'دەق (بەتاڵی بهێڵەرەوە ئەگەر نەتەوێت دەق دەربکەوێت)', qrCaptionPh:'بۆ نموونە: سکان بکە بۆ بینینی مێنوو',
     uploadLogoBtn:'هەڵبژاردنی لۆگۆ', uploadImgBtn:'هەڵبژاردنی وێنە',
-    foodCatLabel:'کەتەگۆری (یەک یان زیاتر هەڵبژێرە)', foodImgLabel:'وێنە',
+    foodCatLabel:'کەتەگۆری (یەک یان زیاتر)', foodImgLabel:'وێنە',
     priceLabel2:'نرخ (دینار)', calLabel:'کالۆری', prepLabel:'خولەک (ئامادەکردن)',
-    foodAddTitle:'زیادکردنی خواردن', foodEditTitle:'ئیدیتکردنی خواردن',
+    clearForm:'پاککردنەوەی فۆرمەکە', tab_home:'سەرەتا', addShort:'زیادکردن', addPhoto:'وێنە', photoHint:'وێنەیەک بگرە یان هەڵیبژێرە. خۆکار بچووک دەکرێتەوە.', removePhoto:'لابردنی وێنە',
+    nameCkb:'ناوی خواردن', descCkb:'وەسف (کوردی)', moreDesc:'وەسف و کات (ئارەزوومەندانە)', moreLang:'عەرەبی و ئینگلیزی', dupBtn:'کۆپیکردن', delBtn:'سڕینەوە', saveMore:'+ یەکێکی تر',
+    catNameCkb:'ناوی بەش (کوردی)', catIconMore:'ئایکۆن (ئەگەر وێنە نەبێت)',
+    foodAddTitle:'زیادکردنی خواردن', foodEditTitle:'دەستکاریکردنی خواردن',
     catImgLabel:'وێنەی بچووک', catIconLabel:'ئایکۆن Font Awesome (نموونە: fa-solid fa-fire)',
-    catAddTitle:'زیادکردنی کەتەگۆری', catEditTitle:'ئیدیتکردنی کەتەگۆری',
+    catAddTitle:'زیادکردنی کەتەگۆری', catEditTitle:'دەستکاریکردنی کەتەگۆری',
   },
   ar: {
     brandText:'لوحة التحكم', lockBtnText:'خروج', appGridTitle:'كل الأقسام',
@@ -2143,6 +2354,9 @@ const DASH_I18N = {
     uploadLogoBtn:'اختر الشعار', uploadImgBtn:'اختر صورة',
     foodCatLabel:'الفئة (اختر واحدة أو أكثر)', foodImgLabel:'الصورة',
     priceLabel2:'السعر (دينار)', calLabel:'السعرات الحرارية', prepLabel:'دقيقة (التحضير)',
+    clearForm:'مسح النموذج', tab_home:'الرئيسية', addShort:'إضافة', addPhoto:'صورة', photoHint:'التقط صورة أو اخترها. تُصغَّر تلقائيًا.', removePhoto:'إزالة الصورة',
+    nameCkb:'اسم الطبق (كردي)', descCkb:'الوصف (كردي)', moreDesc:'الوصف والوقت (اختياري)', moreLang:'العربية والإنجليزية', dupBtn:'نسخ', delBtn:'حذف', saveMore:'+ طبق آخر',
+    catNameCkb:'اسم القسم (كردي)', catIconMore:'أيقونة (إن لم توجد صورة)',
     foodAddTitle:'إضافة طبق', foodEditTitle:'تعديل الطبق',
     catImgLabel:'صورة صغيرة', catIconLabel:'أيقونة Font Awesome (مثال: fa-solid fa-fire)',
     catAddTitle:'إضافة فئة', catEditTitle:'تعديل الفئة',
@@ -2189,9 +2403,12 @@ function applyDashLang(lang){
   localStorage.setItem('arash_admin_lang', lang);
   document.querySelectorAll('.lang-opt-card[data-dlang]').forEach(b=> b.classList.toggle('on', b.dataset.dlang===lang));
 
-    document.getElementById('brandText').textContent = d.brandText;
+    document.getElementById('brandText').textContent = currentTab ? SECTION_TITLES[lang]?.[currentTab] || d.brandText : d.brandText;
   if(document.getElementById('lockBtnText')) document.getElementById('lockBtnText').textContent = d.lockBtnText;
   document.querySelector('.app-grid-title').textContent = d.appGridTitle;
+  document.querySelectorAll('.bn').forEach(b=>{ b.querySelector('span').textContent = d['tab_'+b.dataset.tab]; });
+  setIconText($('quickAdd'), d.addFoodBtn); $('addFoodBtn').setAttribute('aria-label', d.addFoodBtn);
+  if(loaded) renderData();
   document.getElementById('backBarText').textContent = lang==='ar' ? 'رجوع' : 'گەڕانەوە';
   if(currentTab) document.getElementById('backBarCurrent').textContent = SECTION_TITLES[lang]?.[currentTab] || '';
   document.querySelectorAll('.app-card[data-tab]').forEach(card=>{
@@ -2205,7 +2422,6 @@ function applyDashLang(lang){
   });
 
   setIconText(document.getElementById('deleteAllBtn'), d.deleteAllBtn);
-  setIconText(document.getElementById('addFoodBtn'), d.addFoodBtn);
   setIconText(document.getElementById('addCatBtn'), d.addCatBtn);
   setIconText(document.getElementById('saveDesign'), d.saveDesign);
   setIconText(document.getElementById('saveFooter'), d.saveFooter);
@@ -2219,7 +2435,6 @@ function applyDashLang(lang){
   document.getElementById('foodEmpty').textContent = d.foodEmpty;
   document.getElementById('catEmpty').textContent = d.catEmpty;
   document.getElementById('activityEmpty').textContent = d.activityEmpty;
-  document.getElementById('foodCancel').textContent = d.foodCancel;
   document.getElementById('catCancel').textContent = d.catCancel;
     setIconText(document.getElementById('foodSave'), d.foodSave);
   setIconText(document.getElementById('catSave'), d.catSave);
@@ -2232,13 +2447,8 @@ document.querySelectorAll('.lang-opt-card[data-dlang]').forEach(b=>{
 });
 
 applyDashLang(localStorage.getItem('arash_admin_lang') || 'ckb');
-// دوای refresh: چاوەڕێی کتێبخانەکان بکە، پاشان بەردەوام بە
-document.addEventListener('DOMContentLoaded', async ()=>{
-  if(!TOKEN) return;
-  const res = await adminCall('check');
-  if(!res.error) enter();
-  else if(res.code!=='no_session') showGate(res.error);
-});
+// دوای refresh: دەستبەجێ بیکەرەوە و لە هەمان کاتدا چوونەژوورەوەکە بپشکنە
+if(TOKEN){ enter(); adminCall('check'); } else if(matchMedia('(hover:hover)').matches) pinInput.focus();
 
 function bindPinChange(btnId, which, ids, okMsg){
   const btn = document.getElementById(btnId), f = ids.map(id=>document.getElementById(id));
