@@ -1,5 +1,6 @@
 'use strict';
 const ICON = {
+  film: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8.500 6 3.500-6 3.500z"/>',
   cust: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.800 3.500 2.700 3.500 5.500"/>', fees: '<path d="M20 11a8 8 0 0 0-14.500-3.500L3 10M3 4v6h6M4 13a8 8 0 0 0 14.500 3.500L21 14M21 20v-6h-6"/>',
   home: '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>', sys: '<rect x="3" y="4" width="18" height="6" rx="1.500"/><rect x="3" y="14" width="18" height="6" rx="1.500"/><path d="M17 7h.01M17 17h.01"/>',
   rec: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>', ord: '<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/>',
@@ -102,9 +103,9 @@ function render() {
   if (!Vault.state) return;
   if (V.kiosk) return kiosk();
   document.body.className = '';
-  const y = $('main')?.scrollTop || 0, body = { home, sys, rec, ord, price, gear, cust, fees }[V.tab]();
+  const y = $('main')?.scrollTop || 0, body = { home, sys, rec, ord, price, gear, cust, fees, film }[V.tab]();
   app.innerHTML = `<nav class="nav"><div class="brand"><img src="icon-192.png" width="34" height="34" alt="">Employee</div>${TABS.map(([k, t]) => `<button type="button" data-a="tab" data-v="${k}" ${V.tab === k ? 'aria-current="page"' : ''}>${i(k)}<span>${t}</span></button>`).join('')}
-    ${[['cust', 'کڕیارەکان'], ['fees', 'ئابوونەکان']].map(([k, t]) => `<button type="button" class="wide-i" data-a="tab" data-v="${k}" ${V.tab === k ? 'aria-current="page"' : ''}>${i(k)}<span>${t}</span></button>`).join('')}
+    ${[['cust', 'کڕیارەکان'], ['fees', 'ئابوونەکان'], ['film', 'ڤیدیۆکان']].map(([k, t]) => `<button type="button" class="wide-i" data-a="tab" data-v="${k}" ${V.tab === k ? 'aria-current="page"' : ''}>${i(k)}<span>${t}</span></button>`).join('')}
     <button type="button" class="only-wide" data-a="tab" data-v="gear" ${V.tab === 'gear' ? 'aria-current="page"' : ''}>${i('gear')}<span>ڕێکخستن</span></button></nav><main class="t-${V.tab}">${body}</main>`;
   $('main').scrollTop = y; syncDot(); if (V.tab === 'home') think();
 }
@@ -132,7 +133,7 @@ function home() {
     <label class="cmd"><span class="sr">چیت دەوێت؟</span><input id="cmd" type="text" enterkeyhint="go" autocomplete="off" value="${esc(V.q)}" placeholder="چیت دەوێت؟ بۆ نموونە: وەسڵ بۆ ئەحمەد ٢٥٠ هەزار مێنیو"></label>
     <div id="think"></div></header>
   <section class="boards">${sysAll().filter(s => s.pin).map(s => board(s)).join('') || `<p class="empty">هیچ سیستەمێک لێرە جێگیر نەکراوە. لە بەشی سیستەمەکان «زیاتر» دابگرە و جێگیری بکە.</p>`}</section>
-  <section class="quick">${btn('newRec', 'rec', 'وەسڵ', 'pri')}${btn('newOrd', 'ord', 'داواکاری')}${btn('newQuote', 'price', 'پێشنیار')}${btn('kiosk', 'show', 'پیشاندان')}</section>
+  <section class="quick">${btn('newRec', 'rec', 'وەسڵ', 'pri')}${btn('newOrd', 'ord', 'داواکاری')}${btn('newQuote', 'price', 'پێشنیار')}${btn('kiosk', 'show', 'پیشاندان')}${btn('tab', 'film', 'ڤیدیۆ', '', 'data-v="film"')}</section>
   ${canInstall() ? `<button type="button" class="inst" data-a="${installEvt ? 'install' : 'installView'}">${i('down')}<span><b>بیکە بە ئەپ لەسەر شاشەی مۆبایلەکەت</b><small>خێراتر دەکرێتەوە و بێ ئینتەرنێتیش کار دەکات</small></span></button>` : ''}
   <section class="money"><button type="button" data-a="goRec" data-v="all"><small>وەرگیراوی ئەم مانگە</small><b>${sum(got)}</b></button><button type="button" data-a="goRec" data-v="debt"><small>قەرزی کڕیار</small><b class="${Object.keys(left).length ? 'bad' : ''}">${sum(left)}</b></button><button type="button" data-a="tab" data-v="fees"><small>ئابوونەی ٣٠ ڕۆژ</small><b>${sum(due)}</b></button></section>
   <section class="todo"><h2>پێویستی بە سەرنجە</h2>${todo.length ? `<ul class="list">${todo.slice(0, 20).join('')}</ul>` : '<p class="empty">ئێستا هیچ شتێک چاوەڕێت ناکات.</p>'}</section><p class="foot sync"></p>`;
@@ -158,6 +159,7 @@ const svcName = id => Vault.get('prices', id)?.t || 'سیستەمی تایبەت
 const WORDS = {
   rec: 'وەسل وسل پسوله پسوولە فاتورە فاتوره receipt invoice', quote: 'پیشنیار عەرز عرض quote ئوفەر', ord: 'داواکاری داوا تەلەب طلب order', price: 'نرخ سعر چەندە بەچەند price', dash: 'داشبورد داشبۆرد لوحة dashboard',
   cust: 'کریارەکان زەبوون زبائن customers',
+  film: 'ڤیدیو ڤیدیۆ ڤیدیوکان فیدیو فيديو video',
   debt: 'قەرز قەرزەکان دەین دین debt', money: 'داهات قازانج پارە وەرگیراو', show: 'پیشان نیشان جورە جۆرە نموونە جورەکان', lock: 'قوفل داخستن lock', fee: 'نویکردنەوە تجدید ابونە',
   skip: 'بو بۆ لە و یەک من دەوێت دەویت دەویه سیستەم سیستەمی سیستەمیک نظام دروست بکە بنووسە بکەوە بکەرەوە کردنەوە نوی نوێ ی ناوی کریار مامه تکایە دانەیەک هەیە چ چی لای کەسیک دەلیت خاس خاص هەزار ملیون ملیۆن الف دینار دولار دۆلار iqd usd',
 };
@@ -195,6 +197,7 @@ function think() {
   const pre = `data-pre="${esc(JSON.stringify({ name: p.name, phone: p.phone, amount: p.amount, cur: p.cur, svc: p.svc }))}"`, sv = p.svc && Vault.get('prices', p.svc);
   const desc = [p.name && `بۆ ${esc(p.name)}`, p.phone, sv && esc(sv.t), p.amount && cash(p.amount, p.cur)].filter(Boolean).join('، ');
   if (p.has.lock) card('داخستنی بەرنامە', '', btn('lock', 'lock', 'ئێستا دایبخە', 'pri'));
+  if (p.has.film) out.push(`<div class="films">${FILMS.filter(f => !p.svc || f.svc === p.svc).map(filmTile).join('')}</div>`);
   if (p.has.cust) card('کڕیارەکان', `${people().length} کڕیار`, btn('tab', 'cust', 'لیستەکە بکەرەوە', 'pri', 'data-v="cust"'));
   if (p.has.rec) card('وەسڵی نوێ', desc, btn('newRec', 'rec', 'وەسڵەکە بکەرەوە', 'pri', pre));
   else if (p.has.quote) card('پێشنیاری نرخ', desc, btn('newQuote', 'price', 'پێشنیارەکە بکەرەوە', 'pri', pre));
@@ -204,7 +207,7 @@ function think() {
   else if (p.has.money) { const m = isoDay().slice(0, 7), t = {}; recs().forEach(r => (r.kind === 'receipt' ? r.pays : []).forEach(x => { if (x.d.startsWith(m)) t[r.cur] = (t[r.cur] || 0) + x.a; })); card('ئەم مانگە وەرتگرتووە', Object.entries(t).map(([c, n]) => cash(n, c)).join(' + ') || '0', btn('tab', 'rec', 'وەسڵەکان', '', 'data-v="rec"')); }
   if (!p.has.rec && !p.has.quote && !p.has.ord) {
     const ss = findSys(q).slice(0, 3); if (ss.length) out.push(`<div class="boards">${ss.map(s => board(s)).join('')}</div>`);
-    if (sv) { const eg = sysAll().filter(s => s.show && s.svc === sv.id && (s.demo || s.page)); card(esc(sv.t), `${show(sv.price)}${sv.fee ? `، پاشان ${show(sv.fee)} بۆ هەر ساڵێک` : ''}`, btn('sendSvc', 'wa', 'ناردنی زانیاری', 'pri', `data-id="${sv.id}"`) + eg.slice(0, 2).map(s => link(s.demo || s.page, 'open', esc(s.name))).join('') + btn('newOrd', 'ord', 'داواکاری', '', pre)); }
+    if (sv) { const eg = sysAll().filter(s => s.show && s.svc === sv.id && (s.demo || s.page)); card(esc(sv.t), `${show(sv.price)}${sv.fee ? `، پاشان ${show(sv.fee)} بۆ هەر ساڵێک` : ''}`, btn('sendSvc', 'wa', 'ناردنی زانیاری', 'pri', `data-id="${sv.id}"`) + filmBtn(sv.id) + eg.slice(0, 2).map(s => link(s.demo || s.page, 'open', esc(s.name))).join('') + btn('newOrd', 'ord', 'داواکاری', '', pre)); }
     if (p.has.show && !sv) card('هەموو جۆرەکان پیشانی کڕیار بدە', 'تەنها وێنە، ڕوونکردنەوە و نموونە دەبینێت، نەک زانیاری تایبەتت', btn('kiosk', 'show', 'پیشاندان بە کڕیار', 'pri') + btn('sendAll', 'wa', 'ناردنی لیست', ''));
     if (p.has.price && !sv) card('نرخی هەموو سیستەمەکان', '', btn('tab', 'price', 'نرخەکان ببینە', 'pri', 'data-v="price"'));
     const k = norm(p.name); if (k.length > 1 || p.phone) {
@@ -363,17 +366,31 @@ function priceForm(p) {
   F = p ? { type: 'price', ...p } : { type: 'price', isNew: true, id: uid(), g: 'sys', t: '', price: 0, fee: 0, src: [], kinds: ['other'], f: [], q: [] };
   sheet(p ? esc(p.t) : 'نرخی نوێ', `${field('t', 'ناو')}<div class="g2">${field('price', 'نرخی تۆ (دینار)', { mode: 'decimal', money: 1, dir: 'ltr' })}${F.g === 'sys' ? field('fee', 'نوێکردنەوەی ساڵانە', { mode: 'decimal', money: 1, dir: 'ltr' }) : ''}</div>${p ? '' : field('g', 'بەش', { opts: [['sys', 'سیستەم'], ['add', 'زیادکراو']] })}${F.g === 'sys' ? field('d', 'ڕوونکردنەوە بۆ کڕیار', { area: 2 }) : ''}
     ${p?.lo ? `<h3>بازاڕی عێراق</h3><p>${market(p)}</p>` : ''}${p?.src?.length ? `<ul class="plain">${p.src.map(s => `<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.n)}</a> ${esc(s.t)}</li>`).join('')}</ul>` : p ? '<p class="empty">بۆ ئەمە سەرچاوەی نرخی بازاڕ نەدۆزرایەوە؛ ژمارەکە خەمڵاندنە.</p>' : ''}
-    ${p ? `<div class="acts">${p.g === 'sys' ? btn('sendSvc', 'wa', 'ناردنی زانیاری', '', `data-id="${p.id}"`) : ''}${btn('delPrice', 'trash', 'سڕینەوە', 'danger', `data-id="${p.id}"`)}</div>` : ''}`, btn('savePrice', '', 'نرخەکە هەڵبگرە', 'pri wide'));
+    ${p ? `<div class="acts">${p.g === 'sys' ? btn('sendSvc', 'wa', 'ناردنی زانیاری', '', `data-id="${p.id}"`) + filmBtn(p.id) : ''}${btn('delPrice', 'trash', 'سڕینەوە', 'danger', `data-id="${p.id}"`)}</div>` : ''}`, btn('savePrice', '', 'نرخەکە هەڵبگرە', 'pri wide'));
 }
 const svcText = p => { const eg = sysAll().filter(s => s.show && s.svc === p.id && (s.demo || s.page)); return [`*${p.t}*`, p.d, '', ...(p.f || []).map(x => '• ' + x), '', `نرخ: ${cash(p.price)}`, ...(p.fee ? [`نوێکردنەوەی ساڵانە: ${cash(p.fee)}`] : []), ...(eg.length ? ['', 'نموونە:', ...eg.map(s => `${s.name}: ${absUrl(s.demo || s.page)}`)] : []), '', `${Vault.set.biz} ${Vault.set.phone}`].join('\n'); };
 const allText = () => [`*سیستەمەکانی ${Vault.set.biz}*`, '', ...prices('sys').map(p => `• ${p.t}`), '', 'نموونەی کارەکانم:', ...sysAll().filter(s => s.show && (s.demo || s.page)).map(s => `${s.name}: ${absUrl(s.demo || s.page)}`), '', `بۆ داواکاری: ${Vault.set.phone}`].join('\n');
+
+// ═══ ڤیدیۆکان ═══
+const filmBtn = svc => { const f = FILMS.find(x => x.svc === svc && (svc !== 'custom' || x.id === 'custom')); return f ? btn('filmView', 'film', 'ڤیدیۆ', '', `data-id="${f.id}"`) : ''; };
+const filmTile = f => `<button type="button" class="film" data-a="filmView" data-id="${f.id}"><img src="videos/${f.id}.jpg" alt="" loading="lazy" width="270" height="480"><span>${f.t}</span></button>`;
+function film() { return head('ڤیدیۆکان') + `<p class="note">ڤیدیۆیەک هەڵبژێرە، پاشان لە واتساپ بۆ خاوەن کار بینێرە.</p><div class="films">${FILMS.map(filmTile).join('')}</div>`; }
+let filmFile = null;
+async function filmView(id) {
+  const f = FILMS.find(x => x.id === id), src = `videos/${id}.mp4`; F = null; filmFile = null;
+  sheet(f.t, `<video class="vid" src="${src}" poster="videos/${id}.jpg" controls playsinline autoplay preload="auto"></video>`, V.kiosk ? btn('newOrd', 'ord', 'داوای بکە', 'pri wide', `data-pre='${JSON.stringify({ svc: f.svc })}'`)
+    : `<div class="fb">${btn('filmSend', 'wa', 'ئامادە دەبێت…', 'pri', `data-id="${id}" disabled`)}${btn('filmLink', 'copy', 'لینک', '', `data-id="${id}"`)}${btn('filmSave', 'down', 'داگرتن', '', `data-id="${id}"`)}</div>`);
+  if (V.kiosk) return; const b = $('[data-a=filmSend]', dlg), url = absUrl(new URL(src, location.href).pathname); let ok = false;
+  try { const r = await fetch(src); if (r.ok) { const x = new File([await r.blob()], `DevMuhamad-${id}.mp4`, { type: 'video/mp4' }); ok = !!navigator.canShare?.({ files: [x] }); if (b?.isConnected) filmFile = x; } } catch {}
+  if (b?.isConnected) { b.disabled = false; b.lastChild.textContent = ok ? 'ناردنی ڤیدیۆ' : 'ناردنی لینک'; b.dataset.url = url; b.dataset.ok = ok ? '1' : ''; }
+}
 
 // ═══ پیشاندان بە کڕیار ═══
 function kiosk() {
   document.body.className = 'kiosk'; const list = prices('sys').filter(p => !V.kKind || p.kinds?.includes(V.kKind));
   app.innerHTML = `<header class="khd"><div><b>${esc(Vault.set.biz)}</b><span dir="ltr">${esc(Vault.set.phone)}</span></div><button type="button" class="ic" data-a="kOut" aria-label="گەڕانەوە بۆ Employee">${i('lock')}</button></header>
   <main><h1>کارەکەت چییە؟</h1>${chips('kKind', [['', 'هەمووی'], ...Object.entries(KINDS)])}<section class="svcs">${list.map(p => { const eg = sysAll().filter(s => s.show && s.svc === p.id && (s.demo || s.page)); return `<article class="svc">${p.img ? `<img src="/img/${esc(p.img)}.webp" alt="" loading="lazy" width="768" height="512">` : ''}<div><h2>${esc(p.t)}</h2><p>${esc(p.d || '')}</p>${p.f?.length ? `<ul>${p.f.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${V.kPrice ? `<p class="kp">${show(p.price)}${p.fee ? ` <small>+ ${show(p.fee)} ساڵانە</small>` : ''}</p>` : ''}
-    <div class="bs">${btn('newOrd', 'ord', 'داوای بکە', 'pri', `data-pre='${esc(JSON.stringify({ svc: p.id }))}'`)}${eg.map(s => link(s.demo || s.page, 'open', 'نموونە: ' + esc(s.name))).join('')}</div></div></article>`; }).join('')}</section></main>`;
+    <div class="bs">${btn('newOrd', 'ord', 'داوای بکە', 'pri', `data-pre='${esc(JSON.stringify({ svc: p.id }))}'`)}${filmBtn(p.id)}${eg.map(s => link(s.demo || s.page, 'open', 'نموونە: ' + esc(s.name))).join('')}</div></div></article>`; }).join('')}</section></main>`;
 }
 
 // ═══ ڕێکخستن ═══
@@ -543,6 +560,9 @@ const A = {
   cartGo: d => { const c = cart(), cur = V.usd ? 'USD' : 'IQD', cv = n => V.usd ? Math.round(n / rate()) : n, fee = c.reduce((a, p) => a + (p.fee || 0), 0); F = { ...draft(d.v, { cur, items: c.map(p => ({ t: p.t, q: 1, p: cv(p.price) })) }), feeOn: !!fee, feeA: cv(fee) }; V.cart.clear(); recForm(); },
   sendSvc: d => shareText(svcText(Vault.get('prices', d.id))), sendAll: () => shareText(allText()), shareSys: d => { const s = Vault.get('systems', d.id); shareText(`${s.name}\n${absUrl(s.page || s.demo)}`); },
 
+  filmView: d => filmView(d.id), filmLink: d => copy(absUrl(new URL(`videos/${d.id}.mp4`, location.href).pathname)),
+  filmSave: d => filmFile ? (isIOS && isApp() ? shareFile(filmFile, filmFile.name) : save(filmFile)) : toast('ڤیدیۆکە هێشتا دادەبەزێت، چەند چرکەیەک چاوەڕێ بکە'),
+  filmSend: async d => { if (d.ok && filmFile) { $('.vid', dlg)?.pause(); try { return await navigator.share({ files: [filmFile] }); } catch (e) { if (e.name === 'AbortError') return; } } const f = FILMS.find(x => x.id === d.id); window.open(waLink('', `${f.t}\n${d.url}\n\n${Vault.set.biz} ${Vault.set.phone}`), '_blank', 'noopener'); },
   kiosk: () => { V.kiosk = true; V.kKind = ''; V.kPrice = !!Vault.set.kPrice; sessionStorage.setItem('emp_kiosk', '1'); render(); },
   kOut: () => askPin('گەڕانەوە', 'پینکۆدەکەت بنووسە', async p => { if (await Vault.check(p)) { V.kiosk = false; sessionStorage.removeItem('emp_kiosk'); closeSheet(true); } else pinWrong(); }),
 
