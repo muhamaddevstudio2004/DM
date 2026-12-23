@@ -1425,7 +1425,25 @@ async function decodeImage(blob){
   }
 }
 const encode=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
+// ئایفۆن کاتێک ئەپەکە دەچێتە پشتەوە دەتوانێت وێنەیەکی ڕەش/بەتاڵ بگەڕێنێتەوە؛ ئەنجامەکە هەمیشە دەپشکنرێت
+const whenVisible=()=>document.hidden?new Promise(r=>document.addEventListener('visibilitychange',function f(){ if(!document.hidden){ document.removeEventListener('visibilitychange',f); setTimeout(r,300); } })):Promise.resolve();
+async function looksBlank(blob){
+  const src=await decodeImage(blob), c=document.createElement('canvas'); c.width=c.height=16;
+  const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(src,0,0,16,16);
+  const d=g.getImageData(0,0,16,16).data; let lo=255,hi=0;
+  for(let i=0;i<d.length;i++) if(i%4!==3){ lo=Math.min(lo,d[i]); hi=Math.max(hi,d[i]); }
+  return hi-lo<12;
+}
 async function shrinkImage(blob){
+  for(let i=0;i<3;i++){
+	await whenVisible();
+	const out=await shrinkOnce(blob);
+	if(!document.hidden && !(await looksBlank(out))) return out;
+	await new Promise(r=>setTimeout(r,500));
+  }
+  throw new Error('blank image');
+}
+async function shrinkOnce(blob){
   const src=await decodeImage(blob), w=src.naturalWidth||src.width, h=src.naturalHeight||src.height;
   let best=null;
   for(const side of [IMG_MAX,640]){
