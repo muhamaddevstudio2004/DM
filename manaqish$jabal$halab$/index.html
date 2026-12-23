@@ -1,8 +1,17 @@
 <!DOCTYPE html>
+<!--
+  © 2026 DevMuhamad.Com. All rights reserved. هەموو مافەکان پارێزراون. جميع الحقوق محفوظة.
+  This design and source code may not be copied, reused or resold without written permission.
+-->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+	// لە چوارچێوەی سایتێکی تردا کار ناکات، و کۆپیی سەر دۆمەینێکی تر دەنێردرێتەوە بۆ سایتی ڕەسەن
+	(()=>{ const ok=/^(www\.)?devmuhamad\.com$|^localhost$/.test(location.hostname);
+	  if (self!==top || !ok) { document.documentElement.hidden = true; if (self===top) location.replace('https://devmuhamad.com/manaqish$jabal$halab$/'); throw new Error('blocked'); } })();
+  </script>
   <title>مناقیش جبل حلب</title>
   <meta name="description" content="قائمة مناقيش جبل حلب في أربيل. اطلب أونلاين." />
   <meta name="theme-color" content="#1F4D36" />
@@ -231,7 +240,7 @@
 		<a id="footer-map" target="_blank" rel="noopener"><svg class="i"><use href="#i-pin"/></svg><span id="footer-address">هەولێر، ئەندازیاران</span></a>
 		<a id="footer-wa" href="https://wa.me/9647517371460" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg><span data-i18n="footerCallUs">پەیوەندیمان پێوەبکە</span></a>
 	  </div>
-	  <div class="credit"><span data-i18n="footerDevBy">دروستکراوە لەلایەن</span> <a href="https://devmuhamad.com/" target="_blank" rel="noopener" dir="ltr">DevMuhamad.Com</a></div>
+	  <div class="credit"><span dir="ltr">© 2026</span> <span data-i18n="footerDevBy">دروستکراوە لەلایەن</span> <a href="https://devmuhamad.com/" target="_blank" rel="noopener" dir="ltr">DevMuhamad.Com</a></div>
 	</div>
   </footer>
 
@@ -281,6 +290,7 @@
   </section>
 
   <script>
+	if (document.documentElement.hidden) throw new Error('blocked');
 	const TRANSLATIONS = {
 	  ku: {
 		restaurantName:'مناقیش جبل حلب', restaurantTagline:'خواردنی تازە و خۆشتام',

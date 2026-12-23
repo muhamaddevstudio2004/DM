@@ -1,8 +1,17 @@
 <!DOCTYPE html>
+<!--
+  © 2026 DevMuhamad.Com. All rights reserved. هەموو مافەکان پارێزراون. جميع الحقوق محفوظة.
+  This design and source code may not be copied, reused or resold without written permission.
+-->
 <html lang="ckb" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+	// لە چوارچێوەی سایتێکی تردا کار ناکات، و کۆپیی سەر دۆمەینێکی تر دەنێردرێتەوە بۆ سایتی ڕەسەن
+	(()=>{ const ok=/^(www\.)?devmuhamad\.com$|^localhost$/.test(location.hostname);
+	  if (self!==top || !ok) { document.documentElement.hidden = true; if (self===top) location.replace('https://devmuhamad.com/manaqish$jabal$halab$/dashboard.html'); throw new Error('blocked'); } })();
+  </script>
   <title>داشبۆرد، مناقیش جبل حلب</title>
   <meta name="robots" content="noindex,nofollow" />
   <meta name="referrer" content="no-referrer" />
@@ -177,12 +186,19 @@
 
   <div id="boot">چاوەڕێ بکە...</div>
   <div id="login" hidden>
-	<form onsubmit="login(event)">
+	<form id="login-form" onsubmit="login(event)">
 	  <div><h1>داشبۆردی خواردنگە</h1><p>بە ئیمەیڵ و وشەی نهێنی بچۆ ژوورەوە</p></div>
 	  <div class="f"><label for="login-email">ئیمەیڵ</label><input class="inp" type="email" id="login-email" dir="ltr" autocomplete="username" required /></div>
 	  <div class="f"><label for="login-password">وشەی نهێنی</label><input class="inp" type="password" id="login-password" dir="ltr" autocomplete="current-password" required /></div>
 	  <div class="err" id="login-error" role="alert" hidden></div>
 	  <button class="btn go w" id="login-btn">چوونەژوورەوە</button>
+	</form>
+	<form id="code-form" onsubmit="verifyCode(event)" hidden>
+	  <div><h1>کۆدی دڵنیایی</h1><p>کۆدە 6 ژمارەییەکە لە ئەپی Passwords یان Authenticator بنووسە</p></div>
+	  <div class="f"><label for="code">کۆد</label><input class="inp num" id="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required /></div>
+	  <div class="err" id="code-error" role="alert" hidden></div>
+	  <button class="btn go w" id="code-btn">پشتڕاستکردنەوە</button>
+	  <button class="btn w" type="button" onclick="cancelCode()">گەڕانەوە</button>
 	</form>
   </div>
 
@@ -227,7 +243,12 @@
 		  <div class="f"><label for="old-password">وشەی نهێنیی ئێستا</label><input class="inp" type="password" id="old-password" dir="ltr" autocomplete="current-password" /></div>
 		  <div class="f"><label for="new-password">وشەی نهێنیی نوێ</label><input class="inp" type="password" id="new-password" dir="ltr" autocomplete="new-password" /><small>لانیکەم 10 پیت</small></div>
 		  <button class="btn line" id="password-btn" onclick="changePassword()">گۆڕینی وشەی نهێنی</button></div>
+		<div class="panel form"><h2>پاراستن</h2>
+		  <div class="opt"><div><b>چوونەژوورەوەی دوو هەنگاو</b><small id="mfa-state">...</small></div><button class="btn" id="mfa-btn" onclick="mfaClick()" disabled></button></div>
+		  <button class="btn" id="backup-btn" onclick="downloadBackup()">داگرتنی پاشەکەوتی داتا</button>
+		  <small style="color:var(--ink-2)">فایلەکە ناو و ژمارەی کڕیارانی تێدایە. لە شوێنێکی پارێزراو هەڵیبگرە.</small></div>
 		<button class="btn no" onclick="logout()">دەرچوون لە هەژمار</button>
+		<button class="btn no" onclick="askLogoutAll()">دەرچوون لە هەموو ئامێرەکان</button>
 	  </div>
 	</div></section>
 
@@ -243,8 +264,9 @@
   <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title" inert><div class="s-head"><h2 id="s-title"></h2><button class="x" onclick="closeSheet()" aria-label="داخستن"><svg class="i"><use href="#i-x"/></svg></button></div><div class="s-body" id="s-body"></div><div class="s-foot" id="s-foot"></div></section>
   <div id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=" crossorigin="anonymous"></script>
 <script>
+if(document.documentElement.hidden) throw new Error('blocked');
 const SUPABASE_URL='https://oqubjjvqtzagxsmrjatu.supabase.co', SUPABASE_KEY='sb_publishable_TO4SVTlqqB4fvCKd2KNK4w_Gmc9Ypxy';
 const db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const $=id=>document.getElementById(id);
@@ -263,7 +285,7 @@ const has=(text,q)=>norm(q).split(/\s+/).filter(Boolean).every(w=>norm(text).inc
 /* ---------- چوونەژوورەوە: دەسەڵات لە سێرڤەر دەپشکنرێت (RLS) ---------- */
 let appRunning=false;
 function show(id){ for(const k of ['boot','login','app']) $(k).hidden=k!==id; }
-function loginError(m){ show('login'); $('login-error').textContent=m; $('login-error').hidden=!m; }
+function loginError(m){ show('login'); $('login-form').hidden=false; $('code-form').hidden=true; $('login-error').textContent=m; $('login-error').hidden=!m; }
 const NET='پەیوەندی سەرکەوتوو نەبوو. ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵبدەرەوە.';
 async function login(ev){
   ev.preventDefault();
@@ -275,7 +297,22 @@ async function login(ev){
 	$('login-password').value=''; await enterApp();
   }catch(e){ console.error(e); loginError(NET); } finally{ b.disabled=false; }
 }
+// هەنگاوی دووەم: ئەگەر چالاک کرابێت، سێرڤەر بەبێ کۆد هیچ داتایەک نادات
+let factorId=null;
+async function needsCode(){
+  const {data,error}=await db.auth.mfa.getAuthenticatorAssuranceLevel(); if(error) throw error;
+  if(data.nextLevel!=='aal2'||data.currentLevel==='aal2') return false;
+  const f=await db.auth.mfa.listFactors(); if(f.error) throw f.error;
+  factorId=f.data.totp[0]?.id; show('login'); $('login-form').hidden=true; $('code-form').hidden=false; $('code-error').hidden=true; $('code').value=''; $('code').focus(); return true;
+}
+async function verifyCode(ev){
+  ev.preventDefault(); const b=$('code-btn'), code=digits($('code').value); b.disabled=true; unlockAudio(); $('code-error').hidden=true;
+  try{ const {error}=await db.auth.mfa.challengeAndVerify({factorId,code}); if(error){ $('code-error').textContent='کۆدەکە هەڵەیە یان بەسەرچووە. کۆدی نوێ بنووسە.'; $('code-error').hidden=false; $('code').value=''; $('code').focus(); } else await enterApp(); }
+  catch(e){ console.error(e); loginError(NET); } finally{ b.disabled=false; }
+}
+async function cancelCode(){ await db.auth.signOut({scope:'local'}); loginError(''); }
 async function enterApp(){
+  if(await needsCode()) return;
   const early=loadOrders().catch(()=>null);          // هاوکات لەگەڵ پشکنینی دەسەڵات، بۆ خێرایی
   const {data,error}=await db.rpc('is_admin');
   if(error) return loginError(NET);
@@ -293,10 +330,10 @@ async function startApp(early){
   tick=setInterval(()=>{ if(page==='orders'&&!document.hidden) updateAges(); },30000);
 }
 let poll,tick;
-async function logout(){
+async function logout(scope){
   appRunning=false; clearInterval(poll); clearInterval(tick); silence(); db.removeAllChannels();
   ORDERS=[]; loaded=false; $('o-list').innerHTML=''; $('r-body').innerHTML=''; $('today').innerHTML=''; hideSheet(); loginError('');
-  await db.auth.signOut({scope:'local'});
+  await db.auth.signOut({scope:scope==='global'?'global':'local'});
 }
 
 /* ---------- پەڕەکان ---------- */
@@ -658,7 +695,44 @@ function pick(e){ const b=e.target.closest('[data-i]'); if(b) readBar(+b.dataset
 function renderPrefs(){
   $('prefs').innerHTML=[['sound','دەنگی داواکاریی نوێ','تا نەیبینیت دووبارە دەبێتەوە'],['wa','واتسئەپ دوای قبوڵکردن','پەیامەکە بۆ کڕیار ئامادە دەکات'],['awake','شاشە نەکوژێتەوە','کاتێک داشبۆرد کراوەیە']].map(([k,t,d])=>`<div class="opt"><div><b>${t}</b><small>${d}</small></div><button class="sw" role="switch" aria-label="${t}" aria-checked="${pref(k)}" onclick="store.set('manaqish_pref_${k}',!pref('${k}'));renderPrefs();${k==='sound'?'beep()':k==='awake'?'keepAwake()':''}"></button></div>`).join('');
 }
+let mfa=null;
+async function loadMfa(){
+  const {data,error}=await db.auth.mfa.listFactors(); if(error){ console.error(error); return; }
+  mfa=data.totp[0]||null; $('mfa-state').textContent=mfa?'چالاکە: بەبێ کۆد کەس ناچێتە ژوورەوە':'ناچالاکە: تەنها وشەی نهێنی داوا دەکرێت'; $('mfa-btn').textContent=mfa?'لابردن':'چالاککردن'; $('mfa-btn').disabled=false;
+}
+async function mfaClick(){
+  if(mfa) return sheet('لابردنی دوو هەنگاو؟','<p>دوای ئەمە، هەر کەسێک وشەی نهێنییەکەت بزانێت دەتوانێت بچێتە داشبۆردەکە.</p>',`<button class="btn no w" onclick="mfaOff(this)">بەڵێ، لایببە</button><button class="btn go w" onclick="closeSheet()">نەخێر، با چالاک بێت</button>`);
+  $('mfa-btn').disabled=true;
+  try{
+	const all=await db.auth.mfa.listFactors(); for(const f of (all.data?.all||[]).filter(f=>f.status!=='verified')) await db.auth.mfa.unenroll({factorId:f.id});
+	const {data,error}=await db.auth.mfa.enroll({factorType:'totp',friendlyName:'dashboard',issuer:'Manaqish'}); if(error) throw error;
+	factorId=data.id; const uri=/^otpauth:\/\//.test(data.totp.uri)?data.totp.uri:'', qr=/^data:image\/svg\+xml/.test(data.totp.qr_code)?data.totp.qr_code:'';
+	sheet('چالاککردنی دوو هەنگاو',`<div class="form"><p><b>1.</b> ئەم کلیلە لە ئەپی Passwords (ئایفۆن) یان Google Authenticator زیاد بکە.</p>
+	  <a class="btn go" href="${esc(uri)}" style="text-decoration:none">کردنەوە لە ئەپی کۆد</a>
+	  ${qr?`<details><summary>لە ئامێرێکی ترەوە سکانی بکە</summary><img src="${esc(qr)}" alt="QR" width="200" height="200" style="margin:auto"></details>`:''}
+	  <div class="f"><span class="lb">یان بە دەست بینووسە</span><div class="inp num" dir="ltr" style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${esc(data.totp.secret)}</div></div>
+	  <div class="f"><label for="mfa-code"><b>2.</b> کۆدە 6 ژمارەییەکە بنووسە</label><input class="inp num" id="mfa-code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div></div>`,
+	  `<div class="err" id="f-err" role="alert" hidden></div><button class="btn hot w" id="f-save" onclick="mfaOn()">چالاککردن</button>`);
+  }catch(e){ console.error(e); toast('چالاک نەکرا. دووبارە هەوڵبدەرەوە.'); } finally{ $('mfa-btn').disabled=false; }
+}
+async function mfaOn(){
+  const b=$('f-save'); b.disabled=true;
+  try{ const {error}=await db.auth.mfa.challengeAndVerify({factorId,code:digits($('mfa-code').value)}); if(error) return formErr('کۆدەکە هەڵەیە. کۆدی نوێ لە ئەپەکەوە بنووسە.','mfa-code'); closeSheet(); await loadMfa(); toast('دوو هەنگاو چالاک کرا'); }
+  catch(e){ console.error(e); formErr(NET); } finally{ b.disabled=false; }
+}
+async function mfaOff(b){ b.disabled=true; const {error}=await db.auth.mfa.unenroll({factorId:mfa.id}); if(!error) await db.auth.refreshSession(); closeSheet(); await loadMfa(); toast(error?'لانەبرا. دووبارە هەوڵبدەرەوە.':'دوو هەنگاو لابرا'); }
+function askLogoutAll(){ sheet('دەرچوون لە هەموو ئامێرەکان؟','<p>ئەگەر مۆبایلێکت ون کردووە یان گومانت لە کەسێک هەیە، ئەمە بەکاربهێنە و پاشان وشەی نهێنی بگۆڕە. ئامێرەکانی تر لەوانەیە تا کاتژمێرێک بەردەوام بن.</p>',`<button class="btn hot w" onclick="closeSheet();logout('global')">بەڵێ، لە هەموویان</button><button class="btn w" onclick="closeSheet()">نەخێر</button>`); }
+async function downloadBackup(){
+  const b=$('backup-btn'); b.disabled=true;
+  try{
+	const q=t=>db.from(t).select('*').order('id'), [c,i,st]=await Promise.all([q('menu_categories'),q('menu_items'),q('restaurant_settings')]); if(c.error||i.error||st.error) throw c.error||i.error||st.error;
+	const orders=[]; for(let f=0;;f+=1000){ const {data,error}=await db.from('orders').select('*').order('id').range(f,f+999); if(error) throw error; orders.push(...data); if(data.length<1000) break; }
+	const url=URL.createObjectURL(new Blob([JSON.stringify({taken_at:new Date().toISOString(),categories:c.data,items:i.data,settings:st.data,orders},null,1)],{type:'application/json'}));
+	const a=document.createElement('a'); a.href=url; a.download=`manaqish-backup-${localDate(Date.now())}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),60000); toast(`پاشەکەوت ئامادەیە: ${orders.length} داواکاری`);
+  }catch(e){ console.error(e); toast('پاشەکەوت دانەگیرا. دووبارە هەوڵبدەرەوە.'); } finally{ b.disabled=false; }
+}
 async function loadSettings(){
+  loadMfa();
   const {data,error}=await db.from('restaurant_settings').select('*').eq('id',1).single();
   if(error){ console.error(error); return toast('زانیارییەکان بار نەبوون. دووبارە هەوڵبدەرەوە.'); }
   if($('p-settings').contains(document.activeElement)&&document.activeElement.matches('input')) return;
@@ -676,7 +750,7 @@ async function changePassword(){
   const o=$('old-password').value, n=$('new-password').value; if(n.length<10) return toast('وشەی نهێنیی نوێ دەبێت لانیکەم 10 پیت بێت');
   const b=$('password-btn'); b.disabled=true;
   try{
-	const {data:{user}}=await db.auth.getUser(), c=await db.auth.signInWithPassword({email:user.email,password:o}); if(c.error) return toast('وشەی نهێنیی ئێستا هەڵەیە');
+	const {data:{user}}=await db.auth.getUser(), probe=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'pw-check'}}), c=await probe.auth.signInWithPassword({email:user.email,password:o}); if(!c.error) await probe.auth.signOut({scope:'local'}); if(c.error) return toast('وشەی نهێنیی ئێستا هەڵەیە');
 	const {error}=await db.auth.updateUser({password:n}); if(error){ console.error(error); return toast('نەگۆڕدرا. وشەیەکی بەهێزتر تاقی بکەرەوە.'); }
 	$('old-password').value=$('new-password').value=''; toast('وشەی نهێنی گۆڕدرا');
   }catch(e){ console.error(e); toast(NET); } finally{ b.disabled=false; }
