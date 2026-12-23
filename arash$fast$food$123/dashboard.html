@@ -1031,20 +1031,27 @@ async function decodeImage(file){
 async function compressImage(file, maxDim=800){
   const img = await decodeImage(file), w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
   const k = Math.min(1, maxDim/Math.min(w,h), maxDim*1.5/Math.max(w,h)); // لای کورت = maxDim، چونکە مێنوو چوارگۆشە پیشان دەدات
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(w*k)); canvas.height = Math.max(1, Math.round(h*k));
-  const ctx = canvas.getContext('2d'); ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height); img.close && img.close();
-  const toBlob = (type,q) => new Promise(ok=>canvas.toBlob(ok,type,q)), limit = maxDim>300 ? 80*1024 : 20*1024;
-  let type = 'image/webp', blob = await toBlob(type, .76);
-  if(!blob || blob.type!==type){ // iPhone وێنەی WebP دروست ناکات
-    type = 'image/jpeg'; ctx.globalCompositeOperation='destination-over'; ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
-    blob = await toBlob(type, .76);
+  const limit = imgLimit(maxDim), toBlob = (c,type,q) => new Promise(ok=>c.toBlob(ok,type,q));
+  let type = 'image/webp', best = null;
+  for(const size of [1,.85,.7,.58]){ // سەرەتا کوالێتی، پاشان قەبارە، تا دەگاتە سنوورەکە
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w*k*size)); canvas.height = Math.max(1, Math.round(h*k*size));
+    const ctx = canvas.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const fill = () => { ctx.globalCompositeOperation='destination-over'; ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height); };
+    if(type==='image/jpeg') fill();
+    for(const q of [.76,.66,.56]){
+      let blob = await toBlob(canvas, type, q);
+      if(!blob || blob.type!==type){ type = 'image/jpeg'; fill(); blob = await toBlob(canvas, type, q); } // iPhone وێنەی WebP دروست ناکات
+      if(blob && (!best || blob.size<best.size)) best = blob;
+      if(best && best.size<=limit){ img.close && img.close(); return best; }
+    }
   }
-  for(const q of [.64,.52]) if(blob && blob.size>limit) blob = await toBlob(type, q) || blob; // قەبارە هەمیشە کەم دەبێت
-  if(!blob) throw new Error('compress failed');
-  return blob;
+  img.close && img.close();
+  if(!best) throw new Error('compress failed');
+  return best;
 }
+const imgLimit = maxDim => maxDim>300 ? 80*1024 : 20*1024;
 async function putImage(blob){
   const [up, bucket] = await Promise.all([adminCall('getUploadUrl', {ext: blob.type==='image/webp' ? 'webp' : 'jpg'}), storage()]);
   if(up.error) throw new Error(up.error);
@@ -1065,22 +1072,31 @@ async function uploadImage(file, maxDim=800){
 /* ═══ وێنە کۆنە قورسەکان خۆکار و بێ دەنگ بچووک دەبنەوە. وێنە ئەسڵییەکە ناسڕدرێتەوە ═══ */
 const isLight = u => /_[0-9a-f]{12}\.(webp|jpg)$/i.test(u);
 const _skipShrink = new Set();
+const CHECKED = 'arash_img_checked'; // ئەو وێنانەی پشتڕاست کراون کە سووکن
+let _checked = new Set(); try{ _checked = new Set(JSON.parse(localStorage.getItem(CHECKED))||[]); }catch(e){}
+const markChecked = u => { _checked.add(u); try{ localStorage.setItem(CHECKED, JSON.stringify([..._checked].slice(-400))); }catch(e){} };
 let _shrinking = false;
 async function autoShrink(){
   if(_shrinking || !TOKEN || !loaded) return;
   _shrinking = true;
   let done = 0;
   try{
-    const jobs = [...MEALS.map(o=>['meals',o,800]), ...CATS.map(o=>['categories',o,240])].filter(([,o])=>o.img && !isLight(o.img) && !_skipShrink.has(o.img));
+    const jobs = [...MEALS.map(o=>['meals',o,800]), ...CATS.map(o=>['categories',o,240])].filter(([,o])=>o.img && !_checked.has(o.img) && !_skipShrink.has(o.img))
+      .sort((a,b)=>isLight(a[1].img)-isLight(b[1].img)); // قورسەکان یەکەم
     for(const [table,o,dim] of jobs){
       if(!TOKEN) break;
       while(layers.length || document.visibilityState==='hidden') await new Promise(ok=>setTimeout(ok,1500)); // کاتێک خەریکیت چاوەڕێ دەکات
       const from = o.img;
       try{
         const res = await fetch(from); if(!res.ok) throw new Error('HTTP '+res.status);
-        const to = await putImage(await compressImage(await res.blob(), dim));
+        const old = await res.blob();
+        if(isLight(from) && old.size <= imgLimit(dim)*1.25){ markChecked(from); continue; }
+        const small = await compressImage(old, dim);
+        if(small.size >= old.size*.92){ markChecked(from); continue; }
+        const to = await putImage(small);
         const out = await adminCall('setImage', {table, id:o.id, from, to}); if(out.error) throw new Error(out.error);
         if(!out.data) continue;
+        markChecked(to);
         const now = (table==='meals' ? MEALS : CATS).find(x=>x.id===o.id); if(now && now.img===from) now.img = to;
         document.querySelectorAll('.li-img img').forEach(i=>{ if(i.closest(table==='meals'?'#foodList':'#catList') && i.closest('[data-id]').dataset.id===String(o.id)) i.src = to; });
         done++; saveCache();
