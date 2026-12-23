@@ -128,7 +128,10 @@ img.in{opacity:1!important}
 /* ---------- خوارەوە ---------- */
 .footer{border-top:1px solid var(--line);padding:26px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;font-size:13.5px;color:var(--muted)}
 .footer>*{max-width:620px;margin-inline:auto}
-.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:8px 18px;border-radius:15px;background:var(--layer1);color:var(--cream);font-weight:600;font-size:14.5px}
+.addr{display:flex;align-items:flex-start;justify-content:center;gap:8px;margin-bottom:14px;color:var(--cream);font-size:14.5px;font-weight:600}
+.addr .icon{color:var(--gold);font-size:16px;margin-top:2px}
+.wa{display:flex;align-items:center;gap:12px;max-width:400px!important;min-height:56px;padding:8px 18px;border-radius:16px;background:var(--layer1);color:var(--cream);font-size:14.5px;text-align:start}
+.wa span{flex:1;color:var(--muted)}.wa b{font-size:16px;font-weight:700;white-space:nowrap;letter-spacing:.3px}
 .wa .icon{color:var(--gold);font-size:17px}.wa:active{background:var(--layer2)}
 #footerAbout{margin-top:18px;line-height:1.9}
 .credit{margin-top:18px;font-size:12px;color:var(--faint)}.credit a{color:var(--gold);font-weight:700;padding:8px 2px}
@@ -155,7 +158,7 @@ img.in{opacity:1!important}
   .nav{height:48px}.cats-wrap{position:static}.overlay{align-items:center}
   .modal{flex-direction:row;max-width:min(760px,94vw);height:min(330px,92dvh);border-radius:22px}.modal-img-wrap{width:46%;height:auto}.modal-act-btn{inset-inline:14px auto}.modal-img-wrap::before{display:none}
 }
-@media(max-width:350px){.nav{gap:6px;padding-inline:12px}.nav-brand{font-size:16px}.lpb{min-width:38px;padding:0 5px;font-size:12px}.search{margin-inline:12px}.cats-track,.toolbar,.menu-wrap{padding-inline:12px}.grid-view{gap:16px 10px}}
+@media(max-width:350px){.wa{gap:8px;padding-inline:12px}.wa b{font-size:14px;letter-spacing:0}.wa span{font-size:13px}.nav{gap:6px;padding-inline:12px}.nav-brand{font-size:16px}.lpb{min-width:38px;padding:0 5px;font-size:12px}.search{margin-inline:12px}.cats-track,.toolbar,.menu-wrap{padding-inline:12px}.grid-view{gap:16px 10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
@@ -171,6 +174,7 @@ img.in{opacity:1!important}
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/></symbol>
 <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 1.500.8 2.500 2 2.500 0-3 0-6 2-9z"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.500 11.500a8.500 8.500 0 0 1-12.600 7.500L3.500 20.500l1.500-4.400a8.500 8.500 0 1 1 15.500-4.600z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
 <symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l9 4.500v-13L7 10zM19 9.500a4 4 0 0 1 0 5M8 14l1.500 5"/></symbol>
 </svg>
 
@@ -223,7 +227,8 @@ img.in{opacity:1!important}
 </main>
 
 <footer class="footer">
-  <a class="wa" href="#" id="footerBranchLink" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><bdi id="footerBranchText"></bdi></a>
+  <p class="addr" id="footerAddr" hidden><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="footerBranchText"></span></p>
+  <a class="wa" href="#" id="footerBranchLink" target="_blank" rel="noopener" hidden><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span id="waLabel">واتساپ</span><b id="waNumber" dir="ltr"></b></a>
   <p id="footerAbout"></p>
   <p class="credit"><a href="https://devmuhamad.com" target="_blank" rel="noopener">DevMuhamad.com</a> · <span id="footerRights">هەموو مافەکان پارێزراون</span> &copy; 2026</p>
 </footer>
@@ -368,10 +373,15 @@ function applySettings(){
   $('annBannerText').textContent = ann;
   $('annBanner').style.display = s.announcement_active && ann ? 'flex' : 'none';
   $('footerAbout').textContent = loc(s,'footer_about_');
-  $('footerBranchText').textContent = loc(s,'branch_text_');
   const digits = (s.branch_phone||'').replace(/[^0-9]/g,'');
+  // ئەگەر ژمارەکە لەناو ناونیشانیشدا نووسرابێت، لێی دەردەهێنرێت تا تێکەڵ نەبن
+  const addr = loc(s,'branch_text_').replace(/\+?\d[\d\s-]{7,}\d/g,'').replace(/^[\s\-–—|:،,]+|[\s\-–—|:،,]+$/g,'');
+  $('footerBranchText').textContent = addr; $('footerAddr').hidden = !addr;
+  const local = digits.replace(/^(00)?964/,'0');
+  $('waNumber').textContent = /^0\d{10}$/.test(local) ? local.replace(/(\d{4})(\d{3})(\d{4})/,'$1 $2 $3') : digits;
+  $('waLabel').textContent = {ckb:'واتساپ',ar:'واتساب',en:'WhatsApp'}[S.lang];
   $('footerBranchLink').hidden = !digits;
-  $('footerBranchLink').href = digits ? 'https://wa.me/'+digits : '#';
+  $('footerBranchLink').href = digits ? 'https://wa.me/'+digits.replace(/^00/,'').replace(/^0/,'964') : '#';
 }
 let catsHtml = '';
 // ئایکۆنی تایبەتی داشبۆرد (Font Awesome) تەنها ئەگەر بەکارهاتبێت بار دەکرێت
