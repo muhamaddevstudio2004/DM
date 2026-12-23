@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>داشبۆردی خاوەنی خواردنگە</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://oqubjjvqtzagxsmrjatu.supabase.co; connect-src https://oqubjjvqtzagxsmrjatu.supabase.co wss://oqubjjvqtzagxsmrjatu.supabase.co; base-uri 'none'; form-action 'none'" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -51,18 +54,12 @@
 	.pin-logo i{font-size:30px;color:#fff}
 	.pin-title{font-size:1.25rem;font-weight:800;color:var(--text-primary)}
 	.pin-sub{font-size:0.82rem;color:var(--text-muted);margin-top:-16px}
-	.pin-dots{display:flex;gap:12px;justify-content:center}
-	.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--card-border);background:transparent;transition:var(--transition)}
-	.pin-dot.filled{background:var(--accent);border-color:var(--accent)}
-	.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
-	.pin-key{aspect-ratio:1;border-radius:14px;background:var(--accent-light);
-	  border:1.5px solid rgba(224,123,42,0.18);font-size:1.2rem;font-weight:700;
-	  color:var(--text-primary);transition:background var(--transition),transform 0.1s;
-	  display:flex;align-items:center;justify-content:center}
-	.pin-key:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
-	.pin-key:active{transform:scale(0.93)}
-	.pin-key.del{background:rgba(214,69,69,0.08);border-color:rgba(214,69,69,0.18);color:var(--danger)}
-	.pin-key.del:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+	#login-form{width:100%;display:flex;flex-direction:column;gap:14px;text-align:start}
+	#login-form .save-btn{width:100%;justify-content:center}
+	.save-btn:disabled{opacity:.55;cursor:wait}
+	.status-btn:disabled{opacity:.5;cursor:wait}
+	#conn-banner{background:var(--danger-light);color:var(--danger);border:1px solid rgba(214,69,69,.25);border-radius:12px;padding:11px 14px;margin-bottom:16px;font-size:.86rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}
+	#conn-banner button{color:var(--danger);font-weight:800;text-decoration:underline;background:none;border:none;cursor:pointer}
 	.pin-error{font-size:0.82rem;color:var(--danger);background:var(--danger-light);
 	  border:1px solid rgba(214,69,69,0.2);border-radius:8px;padding:7px 14px;animation:shake 0.35s ease}
 	@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -352,27 +349,14 @@
 	<div class="pin-logo"><i class="ri-lock-password-fill"></i></div>
 	<div>
 	  <div class="pin-title">داشبۆردی خاوەنی خواردنگە</div>
-	  <div class="pin-sub" style="margin-top:6px">پین کۆدت بنووسە بۆ چوونەژوورەوە</div>
+	  <div class="pin-sub" style="margin-top:6px">بە ئیمەیڵ و وشەی نهێنی بچۆ ژوورەوە</div>
 	</div>
-	<div class="pin-dots">
-	  <div class="pin-dot" id="d0"></div><div class="pin-dot" id="d1"></div>
-	  <div class="pin-dot" id="d2"></div><div class="pin-dot" id="d3"></div>
-	</div>
-	<div class="pin-pad">
-	  <button class="pin-key" onclick="pinKey('1')">1</button>
-	  <button class="pin-key" onclick="pinKey('2')">2</button>
-	  <button class="pin-key" onclick="pinKey('3')">3</button>
-	  <button class="pin-key" onclick="pinKey('4')">4</button>
-	  <button class="pin-key" onclick="pinKey('5')">5</button>
-	  <button class="pin-key" onclick="pinKey('6')">6</button>
-	  <button class="pin-key" onclick="pinKey('7')">7</button>
-	  <button class="pin-key" onclick="pinKey('8')">8</button>
-	  <button class="pin-key" onclick="pinKey('9')">9</button>
-	  <div></div>
-	  <button class="pin-key" onclick="pinKey('0')">0</button>
-	  <button class="pin-key del" onclick="pinDel()"><i class="ri-delete-back-2-line"></i></button>
-	</div>
-	<div id="pin-error" class="pin-error hidden">پین کۆد هەڵەیە. دووبارە هەوڵبدەرەوە.</div>
+	<form id="login-form" onsubmit="login(event)">
+	  <div class="form-group"><label class="form-label" for="login-email">ئیمەیڵ</label><input type="email" id="login-email" class="form-input" dir="ltr" autocomplete="username" required/></div>
+	  <div class="form-group"><label class="form-label" for="login-password">وشەی نهێنی</label><input type="password" id="login-password" class="form-input" dir="ltr" autocomplete="current-password" required/></div>
+	  <button class="save-btn" id="login-btn" type="submit"><i class="ri-login-box-line"></i>چوونەژوورەوە</button>
+	</form>
+	<div id="pin-error" class="pin-error hidden" role="alert"></div>
   </div>
 </div>
 
@@ -447,6 +431,7 @@
   </div>
 
   <div id="content">
+	<div id="conn-banner" class="hidden"><span>پەیوەندی لەگەڵ داتابەیس نییە. ئەوەی دەیبینیت لەوانەیە کۆن بێت.</span><button onclick="refreshOrders()">نوێکردنەوە</button></div>
 
 	<!-- DASHBOARD -->
 	<div class="page active" id="page-dashboard">
@@ -474,6 +459,7 @@
 		  <option value="all">هەموو دۆخەکان</option>
 		  <option value="pending">چاوەڕوان</option>
 		  <option value="preparing">ئامادەکردن</option>
+		  <option value="done">تەواوبوو</option>
 		  <option value="cancelled">هەڵوەشێندراو</option>
 		</select>
 	  </div>
@@ -492,6 +478,9 @@
 	  <div class="section-heading">خواردنەکان<span class="count" id="menu-items-count">0 خواردن</span></div>
 	  <button class="save-btn" style="margin-bottom:14px" onclick="openItemForm()">
 		<i class="ri-add-line"></i>خواردنی نوێ
+	  </button>
+	  <button class="save-btn" style="margin-bottom:14px;background:var(--info)" id="compress-btn" onclick="compressExistingImages()">
+		<i class="ri-image-line"></i>بچووککردنەوەی وێنە گەورەکان
 	  </button>
 	  <div class="orders-list" id="menu-items-list"></div>
 	</div>
@@ -554,42 +543,30 @@
 		<div class="settings-card">
 		  <div class="settings-card-header"><i class="ri-store-3-line"></i><div class="settings-card-title">زانیاری خواردنگە</div></div>
 		  <div class="settings-card-body">
-			<div class="form-group"><label class="form-label">ناوی خواردنگە</label><input type="text" class="form-input" value="مناقئش جبل حلب"/></div>
-			<div class="form-group"><label class="form-label">ژمارەی تەلەفۆن</label><input type="tel" class="form-input" dir="ltr" value="0771 000 0000"/></div>
-			<div class="form-group"><label class="form-label">ناونیشان</label><input type="text" class="form-input" value="سلێمانی، گەڕەکی ئازادی"/></div>
-			<button class="save-btn" onclick="showToast('زانیاریەکان پاشەکەوت کران ✓')"><i class="ri-save-line"></i>پاشەکەوتکردن</button>
+			<div class="form-group"><label class="form-label">ناو بە کوردی</label><input type="text" class="form-input" id="set-name-ku" maxlength="80"/></div>
+			<div class="form-group"><label class="form-label">ناو بە عەرەبی</label><input type="text" class="form-input" id="set-name-ar" maxlength="80"/></div>
+			<div class="form-group"><label class="form-label">ژمارەی واتسئەپ (داواکارییەکان بۆ ئێرە دەچن)</label><input type="tel" class="form-input" dir="ltr" id="set-whatsapp" maxlength="20"/></div>
+			<div class="form-group"><label class="form-label">ناونیشان بە کوردی</label><input type="text" class="form-input" id="set-address-ku" maxlength="200"/></div>
+			<div class="form-group"><label class="form-label">ناونیشان بە عەرەبی</label><input type="text" class="form-input" id="set-address-ar" maxlength="200"/></div>
+			<div class="form-group"><label class="form-label">بەستەری گووگڵ ماپ</label><input type="url" class="form-input" dir="ltr" id="set-map" maxlength="500" placeholder="https://maps.app.goo.gl/..."/></div>
+			<button class="save-btn" id="settings-btn" onclick="saveSettings()"><i class="ri-save-line"></i>پاشەکەوتکردن</button>
 		  </div>
 		</div>
 		<div class="settings-card">
 		  <div class="settings-card-header"><i class="ri-notification-3-line"></i><div class="settings-card-title">ئاگادارکردنەوەکان</div></div>
 		  <div class="settings-card-body">
 			<div class="toggle-row">
-			  <div><div class="toggle-label">ئاگادارکردنەوەی داواکاری نوێ</div><div class="toggle-sub">دەنگی ئاگادارکردنەوە لەکاتی داواکاری نوێدا</div></div>
-			  <button class="toggle on" onclick="this.classList.toggle('on')"></button>
-			</div>
-			<div class="toggle-row">
-			  <div><div class="toggle-label">داواکارییە گواستراوەکان</div><div class="toggle-sub">ئاگادارکردنەوەی گۆڕینی دۆخی داواکاری</div></div>
-			  <button class="toggle" onclick="this.classList.toggle('on')"></button>
+			  <div><div class="toggle-label">دەنگی داواکاری نوێ</div><div class="toggle-sub">تەنها لەسەر ئەم ئامێرە</div></div>
+			  <button class="toggle" id="sound-toggle" onclick="toggleSound()"></button>
 			</div>
 		  </div>
 		</div>
 		<div class="settings-card">
-		  <div class="settings-card-header"><i class="ri-lock-password-line"></i><div class="settings-card-title">گۆڕینی پین کۆد</div></div>
+		  <div class="settings-card-header"><i class="ri-lock-password-line"></i><div class="settings-card-title">گۆڕینی وشەی نهێنی</div></div>
 		  <div class="settings-card-body">
-			<div class="form-group"><label class="form-label">پین کۆدی نوێ (4 ژمارە)</label><input type="password" class="form-input" maxlength="4" placeholder="••••" id="new-pin-input"/></div>
-			<button class="save-btn" onclick="changePin()"><i class="ri-key-line"></i>گۆڕینی پین کۆد</button>
-		  </div>
-		</div>
-		<div class="settings-card">
-		  <div class="settings-card-header"><i class="ri-palette-line"></i><div class="settings-card-title">ڕووکار</div></div>
-		  <div class="settings-card-body">
-			<div class="form-group"><label class="form-label">زمان</label>
-			  <select class="form-input form-select"><option>کوردی سۆرانی</option><option>عربي</option></select>
-			</div>
-			<div class="toggle-row">
-			  <div><div class="toggle-label">دۆخی شەو</div><div class="toggle-sub">گۆڕین بۆ تەما تاریک (بەزوودی)</div></div>
-			  <button class="toggle" onclick="this.classList.toggle('on')"></button>
-			</div>
+			<div class="form-group"><label class="form-label">وشەی نهێنیی ئێستا</label><input type="password" class="form-input" dir="ltr" autocomplete="current-password" id="old-password"/></div>
+			<div class="form-group"><label class="form-label">وشەی نهێنیی نوێ (لانیکەم 10 پیت)</label><input type="password" class="form-input" dir="ltr" autocomplete="new-password" id="new-password"/></div>
+			<button class="save-btn" id="password-btn" onclick="changePassword()"><i class="ri-key-line"></i>گۆڕین</button>
 		  </div>
 		</div>
 	  </div>
@@ -606,274 +583,154 @@
 
 <div id="toast"></div>
 
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script>
 
 	const SUPABASE_URL = 'https://oqubjjvqtzagxsmrjatu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TO4SVTlqqB4fvCKd2KNK4w_Gmc9Ypxy';
 
-/* ── PIN ── */
-const CORRECT_PIN = '1991';
-let pinInput = '', currentPin = CORRECT_PIN;
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ = 'Asia/Baghdad';
+const localDate = d => new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});           // YYYY-MM-DD بە کاتی عێراق
+const localTime = d => new Date(d).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+const addDays = (ymd,n) => { const d=new Date(ymd+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
 
-function pinKey(k){ if(pinInput.length>=4)return; pinInput+=k; updateDots(); if(pinInput.length===4)setTimeout(checkPin,150); }
-function pinDel(){ pinInput=pinInput.slice(0,-1); updateDots(); document.getElementById('pin-error').classList.add('hidden'); }
-function updateDots(){ for(let i=0;i<4;i++) document.getElementById('d'+i).classList.toggle('filled',i<pinInput.length); }
-function checkPin(){
-  if(pinInput===currentPin){
-	document.getElementById('pin-screen').style.display='none';
-	document.getElementById('app').style.display='block';
-	initApp();
-  } else {
-	document.getElementById('pin-error').classList.remove('hidden');
-	pinInput=''; updateDots();
-	const err=document.getElementById('pin-error');
-	err.style.animation='none'; err.offsetHeight; err.style.animation='';
-  }
+/* ── LOGIN ── */
+// دەسەڵات لە سێرڤەر دەپشکنرێت (RLS). ئەم شاشەیە تەنها ڕووکارە.
+let appRunning = false;
+function loginError(msg){ const e=$('pin-error'); e.textContent=msg; e.classList.toggle('hidden',!msg); }
+
+async function login(ev){
+  ev.preventDefault();
+  if(!db) return loginError('کتێبخانەی داتابەیس بار نەبوو. لاپەڕەکە نوێ بکەرەوە.');
+  const btn=$('login-btn'); btn.disabled=true; loginError('');
+  try{
+	const {error}=await db.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});
+	if(error){
+	  loginError(error.status===429?'هەوڵی زۆر درا. چەند خولەکێک چاوەڕێ بکە.':error.status===400?'ئیمەیڵ یان وشەی نهێنی هەڵەیە.':'پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵبدەرەوە.');
+	  return;
+	}
+	$('login-password').value='';
+	await enterApp();
+  }catch(e){ console.error(e); loginError('پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵبدەرەوە.'); }
+  finally{ btn.disabled=false; }
 }
-function changePin(){
-  const v=document.getElementById('new-pin-input').value.trim();
-  if(v.length!==4||!/^\d{4}$/.test(v)){showToast('پین کۆد دەبێت 4 ژمارە بێت');return;}
-  currentPin=v; document.getElementById('new-pin-input').value='';
-  showToast('پین کۆد گۆڕدرا ✓');
+
+async function enterApp(){
+  const {data,error}=await db.rpc('is_admin');
+  if(error){ loginError('پەیوەندی سەرکەوتوو نەبوو. دووبارە هەوڵبدەرەوە.'); return; }
+  if(data!==true){ await db.auth.signOut({scope:'local'}); loginError('ئەم هەژمارە دەسەڵاتی داشبۆردی نییە.'); return; }
+  $('pin-screen').style.display='none';
+  $('app').style.display='block';
+  await initApp();
+}
+
+async function logout(){
+  stopApp();
+  $('app').style.display='none'; $('pin-screen').style.display='flex'; loginError('');
+  await db.auth.signOut({scope:'local'});
 }
 
 /* ── DATA ── */
-// Read from localStorage (written by index.html) OR fall back to demo data
-const STORAGE_KEY = 'arash_cart'; // index.html key for cart
-// For orders, index.html saves cart — we simulate a richer orders store:
-const ORDERS_KEY = 'arash_orders';
+let ORDERS = [];
+const toOrder = r => ({
+  id:'#'+String(r.id).padStart(4,'0'), _dbId:r.id, status:r.status,
+  time:localTime(r.created_at), date:localDate(r.created_at),
+  customer:{name:r.customer_name||'',phone:r.customer_phone||'',address:r.customer_address||''},
+  note:r.note||'',
+  items:(Array.isArray(r.items)?r.items:[]).map(i=>({name:String(i?.name??''),qty:Number(i?.qty)||0,price:Number(i?.price)||0}))
+});
 
-// Demo orders (used when no real orders exist yet)
-const DEMO_ORDERS = [
-  { id:'#0001', status:'pending',   time:'10:15', date:'2025-06-29',
-	customer:{name:'ئەحمەد کەریم', phone:'07701112233', address:'گەڕەکی ئازادی، کۆچەی 5'},
-	note:'تکایە زووتر بنێرە',
-	items:[{name:'پیتزای مارگاریتا',qty:2,price:7500},{name:'شەربەتی لیمۆی سارد',qty:2,price:2500}]
-  },
-  { id:'#0002', status:'preparing', time:'10:02', date:'2025-06-29',
-	customer:{name:'سارا عەلی', phone:'07502223344', address:'شەقامی 60 مەتری'},
-	note:'',
-	items:[{name:'بەرگەری کلاسیک',qty:3,price:6000}]
-  },
-  { id:'#0003', status:'done',	  time:'09:48', date:'2025-06-28',
-	customer:{name:'ئومێد رەزا', phone:'07713334455', address:'گەڕەکی بەختیاری'},
-	note:'بێ پیاز',
-	items:[{name:'پیتزای مارگاریتا',qty:1,price:7500},{name:'بەرگەری کلاسیک',qty:1,price:6000},{name:'شەربەتی لیمۆی سارد',qty:3,price:2500}]
-  },
-  { id:'#0004', status:'cancelled', time:'09:30', date:'2025-06-28',
-	customer:{name:'خاوین محەمەد', phone:'07724445566', address:'کۆچەی گولستان'},
-	note:'',
-	items:[{name:'بەرگەری کلاسیک',qty:2,price:6000}]
-  },
-  { id:'#0005', status:'done',	  time:'10:22', date:'2025-06-27',
-	customer:{name:'لاڤین کاکە', phone:'07735556677', address:'گەڕەکی راپەرین'},
-	note:'لایم زیادی',
-	items:[{name:'شەربەتی لیمۆی سارد',qty:4,price:2500},{name:'پیتزای مارگاریتا',qty:1,price:7500}]
-  },
-  { id:'#0006', status:'done',	  time:'14:10', date:'2025-06-27',
-	customer:{name:'بینا ئەحمەد', phone:'07746667788', address:'سەردەم'},
-	note:'',
-	items:[{name:'پیتزای مارگاریتا',qty:2,price:7500},{name:'بەرگەری کلاسیک',qty:2,price:6000}]
-  },
-  { id:'#0007', status:'done',	  time:'19:05', date:'2025-06-26',
-	customer:{name:'شیرکۆ ئەمین', phone:'07757778899', address:'خەباتی یەکەم'},
-	note:'',
-	items:[{name:'بەرگەری کلاسیک',qty:4,price:6000},{name:'شەربەتی لیمۆی سارد',qty:4,price:2500}]
-  },
-  { id:'#0008', status:'done',	  time:'12:30', date:'2025-06-25',
-	customer:{name:'ناریمان حەسەن', phone:'07768889900', address:'گەڕەکی نوێ'},
-	note:'',
-	items:[{name:'پیتزای مارگاریتا',qty:3,price:7500}]
-  },
-];
-
-async function loadOrders() {
-  try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc`,
-      {
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_KEY
-        }
-      }
-    );
-    if (!res.ok) throw new Error();
-    const rows = await res.json();
-    // transform to the shape dashboard expects
-    return rows.map(r => ({
-      id: '#' + String(r.id).padStart(4,'0'),
-      status: r.status,
-      time: new Date(r.created_at).toLocaleTimeString('ku',{hour:'2-digit',minute:'2-digit'}),
-      date: r.created_at.slice(0,10),
-      customer: {
-        name:    r.customer_name,
-        phone:   r.customer_phone,
-        address: r.customer_address
-      },
-      note:  r.note || '',
-      items: r.items || [],
-      _dbId: r.id   // keep real id for status updates
-    }));
-  } catch(e) {
-    console.error('Supabase fetch failed:', e);
-    return DEMO_ORDERS;
+async function loadOrders(){
+  const all=[], size=1000;                    // سێرڤەر هەر جارە زۆرترین 1000 ڕیز دەدات
+  for(let from=0;;from+=size){
+	const {data,error}=await db.from('orders').select('*').order('id',{ascending:false}).range(from,from+size-1);
+	if(error) throw error;
+	all.push(...data);
+	if(data.length<size) return all.map(toOrder);
   }
 }
 
-
-function saveOrders(orders){
-  try{ localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); }catch(e){}
+function setConnection(ok){
+  $('conn-banner').classList.toggle('hidden',ok);
+  $('db-dot').style.background = ok?'#2E8B57':'#D64545';
+  $('db-label').style.color    = ok?'rgba(46,139,87,0.9)':'rgba(214,69,69,0.8)';
+  $('db-label').textContent    = ok?'داتابەیس پەیوەستە':'پەیوەندی نییە';
 }
 
-// Also pull pending cart from index.html localStorage and convert to a new order
-function importCartOrder(){
+// notify: داواکارییە نوێیەکانی کاتی پچڕان ئاگادار بکاتەوە
+async function refreshOrders(notify){
   try{
-	const cart = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
-	if(!cart || cart.length===0) return;
-	const MENU = [
-	  {id:1,name:'پیتزای مارگاریتا',price:7500},
-	  {id:2,name:'بەرگەری کلاسیک',price:6000},
-	  {id:3,name:'شەربەتی لیمۆی سارد',price:2500},
-	];
-	const items = cart.map(c=>{
-	  const m=MENU.find(x=>x.id===c.id);
-	  return m ? {name:m.name,qty:c.qty,price:m.price} : null;
-	}).filter(Boolean);
-	if(items.length===0) return;
-	const orders = loadOrders();
-	const maxId = orders.reduce((m,o)=>Math.max(m,parseInt(o.id.replace('#',''))||0),0);
-	const newOrder = {
-	  id:'#'+String(maxId+1).padStart(4,'0'),
-	  status:'pending',
-	  time: new Date().toLocaleTimeString('ku',{hour:'2-digit',minute:'2-digit'}),
-	  date: new Date().toISOString().slice(0,10),
-	  customer:{name:'کریاری نوێ (ئەپ)',phone:'',address:''},
-	  note:'داواکاری لە index.html هاتووە',
-	  items
-	};
-	orders.unshift(newOrder);
-	saveOrders(orders);
-	localStorage.removeItem(STORAGE_KEY); // clear cart after import
-  }catch(e){}
+	const known=new Set(ORDERS.map(o=>o._dbId));
+	const fresh=await loadOrders();
+	const added=fresh.filter(o=>!known.has(o._dbId)).length;
+	ORDERS=fresh; setConnection(true); renderAll();
+	if(notify===true && added){ playNotifSound(); showToast(added+' داواکاری نوێ هات!'); }
+	return true;
+  }catch(e){ console.error('Orders load failed:',e); setConnection(false); return false; }
 }
-
-let ORDERS = [];
+function renderAll(){
+  renderDashboard(); renderOrders();
+  if($('page-reports').classList.contains('active')) renderReports(currentPeriod);
+}
 
 const STATUS_LABELS = {pending:'چاوەڕوان',preparing:'ئامادەکردن',done:'تەواوبوو',cancelled:'هەڵوەشێندراو'};
-const fmt = n => n.toLocaleString() + ' IQD';
+const fmt = n => Number(n).toLocaleString('en-US') + ' IQD';
+const num = n => Number(n).toLocaleString('en-US');
 const orderTotal = o => o.items.reduce((s,i)=>s+i.price*i.qty,0);
 
 /* ── INIT ── */
+let channel=null, menuChannel=null, clockTimer=null, pollTimer=null;
 async function initApp(){
-  ORDERS = await loadOrders();
-  startClock();
-  renderDashboard();
-  renderOrders();
-  updateSidebarBadge();
-  renderReports('daily');
-		startRealtime();
-		checkDbConnection();
+  if(appRunning) return;
+  appRunning=true;
+  startClock(); updateSoundToggle();
+  renderAll();
+  await refreshOrders();
+  if(!appRunning) return;
+  startRealtime(); loadSettings();
+  // پاڵپشت: ئەگەر پەیوەندیی ڕاستەوخۆ بپچڕێت، هەر خولەکێک جارێک نوێ دەبێتەوە
+  pollTimer=setInterval(()=>refreshOrders(true),60000);
+}
+function stopApp(){
+  appRunning=false;
+  clearInterval(clockTimer); clearInterval(pollTimer);
+  if(db) db.removeAllChannels();
+  channel=menuChannel=null; ORDERS=[]; menuPageLoaded=false;
+  $('orders-list').innerHTML=''; $('recent-orders-list').innerHTML='';
 }
 
 /* ── REALTIME ── */
-function startRealtime() {
-  const ws_url = SUPABASE_URL.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' + SUPABASE_KEY + '&vsn=1.0.0';
-  
-  let ws;
-  let heartbeatTimer;
-  let reconnectTimer;
-
-  function connect() {
-    ws = new WebSocket(ws_url);
-
-    ws.onopen = () => {
-      console.log('Realtime connected');
-
-      // Join channel
-      ws.send(JSON.stringify({
-        topic: 'realtime:public:orders',
-        event: 'phx_join',
-        payload: {},
-        ref: '1'
-      }));
-
-      // Heartbeat هەر ٣٠ چرکە
-      heartbeatTimer = setInterval(() => {
-        ws.send(JSON.stringify({
-          topic: 'phoenix',
-          event: 'heartbeat',
-          payload: {},
-          ref: '2'
-        }));
-      }, 30000);
-    };
-
-    ws.onmessage = async (e) => {
-      const msg = JSON.parse(e.data);
-      
-      // داواکاری نوێ هات
-      if (msg.event === 'INSERT' && msg.topic === 'realtime:public:orders') {
-        const row = msg.payload.record;
-        const newOrder = {
-          id: '#' + String(row.id).padStart(4, '0'),
-          status: row.status,
-          time: new Date(row.created_at).toLocaleTimeString('ku', {hour:'2-digit', minute:'2-digit'}),
-          date: row.created_at.slice(0, 10),
-          customer: {
-            name:    row.customer_name,
-            phone:   row.customer_phone,
-            address: row.customer_address
-          },
-          note:  row.note || '',
-          items: row.items || [],
-          _dbId: row.id
-        };
-
-        // زیادکردن بۆ سەرەوەی لیستەکە
-        ORDERS.unshift(newOrder);
-        renderDashboard();
-        renderOrders();
-
-        // دەنگی ئاگادارکردنەوە
-        playNotifSound();
-        showToast('داواکاری نوێ هات! ' + newOrder.customer.name);
-      }
-
-      // دۆخی داواکاری گۆڕدرا
-      if (msg.event === 'UPDATE' && msg.topic === 'realtime:public:orders') {
-        const row = msg.payload.record;
-        const orderId = '#' + String(row.id).padStart(4, '0');
-        const existing = ORDERS.find(o => o.id === orderId);
-        if (existing) {
-          existing.status = row.status;
-          renderDashboard();
-          renderOrders();
-        }
-      }
-    };
-
-    ws.onclose = () => {
-      console.log('Realtime disconnected — reconnecting...');
-      clearInterval(heartbeatTimer);
-      // دووبارە بەستنەوە دوای ٣ چرکە
-      reconnectTimer = setTimeout(connect, 3000);
-    };
-
-    ws.onerror = (err) => {
-      console.error('Realtime error:', err);
-      ws.close();
-    };
-  }
-
-  connect();
+function startRealtime(){
+  let joined=false;
+  channel=db.channel('orders-live')
+	.on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},({new:row})=>{
+	  if(ORDERS.some(o=>o._dbId===row.id)) return;
+	  const o=toOrder(row);
+	  ORDERS.unshift(o); renderAll();
+	  playNotifSound(); showToast('داواکاری نوێ هات! '+o.customer.name);
+	})
+	.on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders'},({new:row})=>{
+	  const o=ORDERS.find(x=>x._dbId===row.id);
+	  if(o && o.status!==row.status){ o.status=row.status; renderAll(); }
+	})
+	.subscribe(st=>{
+	  if(st==='SUBSCRIBED'){ if(joined) refreshOrders(true); joined=true; }
+	});
 }
 
 /* ── دەنگی ئاگادارکردنەوە ── */
+const soundOn = () => { try{ return localStorage.getItem('manaqish_sound')!=='off'; }catch(e){ return true; } };
+function updateSoundToggle(){ $('sound-toggle').classList.toggle('on',soundOn()); }
+function toggleSound(){ try{ localStorage.setItem('manaqish_sound',soundOn()?'off':'on'); }catch(e){} updateSoundToggle(); playNotifSound(); }
+let audioCtx=null;
 function playNotifSound() {
+  if(!soundOn()) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain);
@@ -890,8 +747,8 @@ function playNotifSound() {
 /* ── CLOCK ── */
 function startClock(){
   const el=document.getElementById('clock');
-  const tick=()=>{ el.textContent=new Date().toLocaleTimeString('ku',{hour:'2-digit',minute:'2-digit'}); };
-  tick(); setInterval(tick,1000);
+  const tick=()=>{ el.textContent=localTime(Date.now()); };
+  tick(); clearInterval(clockTimer); clockTimer=setInterval(tick,1000);
 }
 
 /* ── NAV ── */
@@ -915,10 +772,10 @@ function showPage(key,navEl){
   if(key==='dashboard') renderDashboard();
   if(key==='menu') renderMenuPage();
   if(key==='reports') renderReports(currentPeriod);
+  if(key==='settings') loadSettings();
 }
 function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebar-overlay').classList.toggle('open'); }
 function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebar-overlay').classList.remove('open'); }
-function logout(){ document.getElementById('app').style.display='none'; document.getElementById('pin-screen').style.display='flex'; pinInput=''; updateDots(); document.getElementById('pin-error').classList.add('hidden'); }
 
 /* ── DASHBOARD ── */
 function renderDashboard(){
@@ -932,8 +789,8 @@ function renderDashboard(){
   document.getElementById('stats-grid').innerHTML=`
 	<div class="stat-card"><div class="stat-icon orange"><i class="ri-file-list-3-line"></i></div><div class="stat-info"><div class="stat-value">${total}</div><div class="stat-label">کۆی داواکارییەکان</div></div></div>
 	<div class="stat-card"><div class="stat-icon orange"><i class="ri-time-line"></i></div><div class="stat-info"><div class="stat-value">${pending}</div><div class="stat-label">چاوەڕوانی وەڵام</div></div></div>
-	<div class="stat-card"><div class="stat-icon green"><i class="ri-checkbox-circle-line"></i></div><div class="stat-info"><div class="stat-value">${cancelled}</div><div class="stat-label">تەواوبوو</div></div></div>
-	<div class="stat-card"><div class="stat-icon blue"><i class="ri-money-dollar-circle-line"></i></div><div class="stat-info"><div class="stat-value">${(revenue/1000).toFixed(0)}K</div><div class="stat-label">داهاتی IQD</div><div class="stat-trend">تەنها داواکارییە تەواوبووەکان</div></div></div>
+	<div class="stat-card"><div class="stat-icon green"><i class="ri-checkbox-circle-line"></i></div><div class="stat-info"><div class="stat-value">${done}</div><div class="stat-label">تەواوبوو</div></div></div>
+	<div class="stat-card"><div class="stat-icon blue"><i class="ri-money-dollar-circle-line"></i></div><div class="stat-info"><div class="stat-value">${num(revenue)}</div><div class="stat-label">داهاتی IQD</div><div class="stat-trend">تەنها داواکارییە تەواوبووەکان</div></div></div>
   `;
 
   const statusData=[
@@ -955,7 +812,7 @@ function renderDashboard(){
 	: recent.map(o=>`
 	  <div class="recent-order-row">
 		<div class="ror-icon"><i class="ri-user-line"></i></div>
-		<div class="ror-info"><div class="ror-name">${o.customer.name}</div><div class="ror-time">${o.id} · ${o.time}</div></div>
+		<div class="ror-info"><div class="ror-name">${esc(o.customer.name)}</div><div class="ror-time">${o.id} · ${o.time}</div></div>
 		<span class="status-badge ${o.status}">${STATUS_LABELS[o.status]}</span>
 	  </div>`).join('');
   updateSidebarBadge();
@@ -975,13 +832,20 @@ function filterOrders(){
   if(q) f=f.filter(o=>o.customer.name.toLowerCase().includes(q)||o.customer.phone.includes(q)||o.id.includes(q));
   renderOrdersList(f);
 }
-function renderOrders(){ renderOrdersList(ORDERS); }
+function renderOrders(){ filterOrders(); }   // فلتەر و گەڕان دەپارێزێت
+let ordersShown=100;
 function renderOrdersList(list){
   document.getElementById('orders-count-label').textContent=list.length+' داواکاری';
   const con=document.getElementById('orders-list');
   if(list.length===0){ con.innerHTML=`<div class="empty-state"><i class="ri-inbox-line"></i><p>هیچ داواکاریەک نەدۆزرایەوە</p></div>`; return; }
-  con.innerHTML='';
-  list.forEach(order=>con.appendChild(buildOrderCard(order)));
+  const open=new Set([...con.querySelectorAll('.order-card.expanded')].map(c=>c.id));
+  const frag=document.createDocumentFragment();
+  list.slice(0,ordersShown).forEach(order=>{ const c=buildOrderCard(order); if(open.has(c.id)) c.classList.add('expanded'); frag.appendChild(c); });
+  if(list.length>ordersShown){
+	const more=document.createElement('button'); more.className='save-btn'; more.textContent='زیاتر نیشان بدە ('+(list.length-ordersShown)+')';
+	more.onclick=()=>{ ordersShown+=100; filterOrders(); }; frag.appendChild(more);
+  }
+  con.replaceChildren(frag);
 }
 
 function buildOrderCard(order){
@@ -990,19 +854,18 @@ function buildOrderCard(order){
   div.className='order-card'; div.id='oc-'+order.id;
 
 	const addr = order.customer.address;
-const isMap = addr && addr.includes('google.com/maps');
+const isMap = /^https:\/\/(www\.)?google\.com\/maps[?\/]/.test(addr||'');
 
 const addressHTML = isMap
-  ? `<a href="${addr}" target="_blank" 
+  ? `<a href="${esc(addr)}" target="_blank" rel="noopener" 
        style="color:var(--accent);font-weight:700;display:flex;align-items:center;gap:4px">
        <i class="ri-map-pin-line"></i> لۆکەیشن ببینە لە ماپ
      </a>`
-  : addr || '—';
+  : esc(addr) || '—';
 
 
   // WhatsApp link — clean phone (remove spaces/dashes, add 964 country code)
-  let phone = order.customer.phone.replace(/[\s\-\(\)]/g,'');
-  if(phone.startsWith('0')) phone='964'+phone.slice(1);
+  const phone = waPhone(order);
   const waMsg = encodeURIComponent(
 	`سڵاو ${order.customer.name} 👋\nداواکارییەکەت ${order.id} وەرگیرا و ئێستا ئامادەی دەکەین.\nکۆی گشتی: ${fmt(total)}`
   );
@@ -1012,8 +875,8 @@ const addressHTML = isMap
 	<div class="order-card-header" onclick="toggleOrder('${order.id}')">
 	  <span class="order-id">${order.id}</span>
 	  <div class="order-customer">
-		<div class="order-cust-name">${order.customer.name}</div>
-		<div class="order-cust-phone">${order.customer.phone||'—'}</div>
+		<div class="order-cust-name">${esc(order.customer.name)}</div>
+		<div class="order-cust-phone">${esc(order.customer.phone)||'—'}</div>
 	  </div>
 	  <span class="order-total-badge">${fmt(total)}</span>
 	  <span class="status-badge ${order.status}">${STATUS_LABELS[order.status]}</span>
@@ -1022,20 +885,20 @@ const addressHTML = isMap
 	<div class="order-card-body">
 	  <div class="order-details-grid">
 		<div class="order-detail-item"><div class="detail-label">ناونیشان</div><div class="detail-value">${addressHTML}</div></div>
-		<div class="order-detail-item"><div class="detail-label">کاتی داواکاری</div><div class="detail-value">${order.time}</div></div>
-		${order.note?`<div class="order-detail-item" style="grid-column:1/-1"><div class="detail-label">تێبینی</div><div class="detail-value">${order.note}</div></div>`:''}
+		<div class="order-detail-item"><div class="detail-label">کاتی داواکاری</div><div class="detail-value">${order.date} · ${order.time}</div></div>
+		${order.note?`<div class="order-detail-item" style="grid-column:1/-1"><div class="detail-label">تێبینی</div><div class="detail-value">${esc(order.note)}</div></div>`:''}
 	  </div>
 	  <div class="order-items-list">
 		<div class="order-items-title">خواردنەکان</div>
 		${order.items.map(i=>`
 		  <div class="order-item-row">
-			<span class="oir-name">${i.name}</span>
+			<span class="oir-name">${esc(i.name)}</span>
 			<span class="oir-qty">× ${i.qty}</span>
 			<span class="oir-price">${fmt(i.price*i.qty)}</span>
 		  </div>`).join('')}
 	  </div>
 	  <div class="order-actions">
-		${phone.length>6?`<a href="${waLink}" target="_blank" class="wa-btn"><i class="ri-whatsapp-line"></i>واتساپ بکە</a>`:''}
+		${phone?`<a href="${waLink}" target="_blank" class="wa-btn"><i class="ri-whatsapp-line"></i>واتساپ بکە</a>`:''}
 	  </div>
 	  <div>
 		<div class="detail-label" style="margin-bottom:8px">گۆڕینی دۆخ</div>
@@ -1043,6 +906,10 @@ const addressHTML = isMap
   <button class="status-btn s-preparing ${order.status==='preparing'?'current':''}" 
     onclick="setStatus('${order.id}','preparing')">
     <i class="ri-check-double-line"></i> قبوڵکردن و ئامادەکردن
+  </button>
+  <button class="status-btn s-done ${order.status==='done'?'current':''}" 
+    onclick="setStatus('${order.id}','done')">
+    <i class="ri-checkbox-circle-line"></i> تەواوبوو
   </button>
   <button class="status-btn s-cancelled ${order.status==='cancelled'?'current':''}" 
     onclick="setStatus('${order.id}','cancelled')">
@@ -1056,61 +923,43 @@ const addressHTML = isMap
 }
 
 function toggleOrder(id){ const c=document.getElementById('oc-'+id); if(c) c.classList.toggle('expanded'); }
+function waPhone(order){
+  let d=order.customer.phone.replace(/\D/g,'').replace(/^00/,'');
+  if(d.startsWith('0')) d='964'+d.slice(1);
+  else if(/^7\d{9}$/.test(d)) d='964'+d;
+  return /^\d{10,15}$/.test(d)?d:'';
+}
+const savingStatus=new Set();
 async function setStatus(id, status) {
   const order = ORDERS.find(o => o.id === id);
-  if (!order) return;
+  if (!order || order.status===status || savingStatus.has(id)) return;
+  if (status==='cancelled' && !confirm('دڵنیایت لە هەڵوەشاندنەوەی داواکاری '+id+'؟')) return;
+  savingStatus.add(id);
 
-  // update in Supabase using real db id
-  if (order._dbId) {
-    await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${order._dbId}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify({ status })
-    });
+  // پەنجەرە لە کاتی کلیکدا دەکرێتەوە و دوای پاشەکەوتبوون دەچێتە واتسئەپ
+  const phone=waPhone(order);
+  let win=null;
+  if(phone && status!=='done'){ win=window.open('','_blank'); if(win) win.opener=null; }
+  let failed=true;
+  try{
+	const {data,error}=await db.from('orders').update({status}).eq('id',order._dbId).select('id');
+	failed=!!error||!data||data.length!==1;
+	if(error) console.error('Status save failed:',error);
+  }catch(e){ console.error(e); }
+  finally{ savingStatus.delete(id); }
+  if(failed){
+	if(win) win.close();
+	showToast('دۆخەکە پاشەکەوت نەبوو. دووبارە هەوڵبدەرەوە.');
+	return;
   }
-
-  order.status = status;
-		
-		// WhatsApp ئاگادارکردنەوەی کریار
-let waMsg = '';
-let custPhone = order.customer.phone.replace(/[\s\-\(\)]/g, '');
-if (custPhone.startsWith('0')) custPhone = '964' + custPhone.slice(1);
-
-if (status === 'preparing') {
-  waMsg = encodeURIComponent(
-
-    `سڵاو ${order.customer.name}\n` +
-    `داواکارییەکەت ${order.id} قبوڵکرا\n` +
-    `ئێستا ئامادەی دەکەین\n` +
-    `کۆی گشتی: ${fmt(orderTotal(order))}`
-  );
-} else if (status === 'cancelled') {
-  waMsg = encodeURIComponent(
-    `سڵاو ${order.customer.name}\n` +
-    `داواکارییەکەت ${order.id} هەڵوەشێندراوە\n` +
-    `تکایە پەیوەندیمان پێوە بکە بۆ زانیاری زیاتر.`
-  );
-}
-if (waMsg && custPhone.length > 6) {
-  window.open(`https://wa.me/${custPhone}?text=${waMsg}`, '_blank');
-}
-
-
-		
-  const existing = document.getElementById('oc-' + id);
-  if (existing) {
-    const was = existing.classList.contains('expanded');
-    const nc  = buildOrderCard(order);
-    if (was) nc.classList.add('expanded');
-    existing.replaceWith(nc);
+  (ORDERS.find(o=>o.id===id)||order).status = status;
+  if(win && !win.closed){
+	const msg = status==='preparing'
+	  ? `سڵاو ${order.customer.name}\nداواکارییەکەت ${order.id} قبوڵکرا\nئێستا ئامادەی دەکەین\nکۆی گشتی: ${fmt(orderTotal(order))}`
+	  : `سڵاو ${order.customer.name}\nداواکارییەکەت ${order.id} هەڵوەشێندراوە\nتکایە پەیوەندیمان پێوە بکە بۆ زانیاری زیاتر.`;
+	win.location.href=`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
   }
-  updateSidebarBadge();
-  renderDashboard();
+  renderAll();
   showToast('دۆخی داواکاری گۆڕدرا بۆ «' + STATUS_LABELS[status] + '»');
 }
 
@@ -1128,60 +977,37 @@ function setPeriod(p, btn){
 }
 
 function getDateRange(period){
-  const now = new Date();
-  const today = now.toISOString().slice(0,10);
+  const today = localDate(Date.now());
 
   if(period==='daily'){
-	// Last 7 days, one bar per day
-	const days=[];
-	for(let i=6;i>=0;i--){
-	  const d=new Date(); d.setDate(d.getDate()-i);
-	  days.push(d.toISOString().slice(0,10));
-	}
-	return { labels: days.map(d=>{ const dd=new Date(d); return (dd.getMonth()+1)+'/'+dd.getDate(); }), keys: days };
+	const days=[]; for(let i=6;i>=0;i--) days.push(addDays(today,-i));
+	return { labels: days.map(d=>Number(d.slice(5,7))+'/'+Number(d.slice(8))), keys: days };
   }
   if(period==='weekly'){
-	// Last 8 weeks
-	const weeks=[];
-	for(let i=7;i>=0;i--){
-	  const start=new Date(); start.setDate(start.getDate()-i*7-start.getDay());
-	  weeks.push(start.toISOString().slice(0,10));
-	}
-	return { labels: weeks.map((_,i)=>'هەفت '+(8-i)), keys: weeks, type:'weekly' };
+	const start=addDays(today,-new Date(today+'T00:00:00Z').getUTCDay());
+	const weeks=[]; for(let i=7;i>=0;i--) weeks.push(addDays(start,-7*i));
+	return { labels: weeks.map(d=>Number(d.slice(5,7))+'/'+Number(d.slice(8))), keys: weeks, type:'weekly' };
   }
   if(period==='monthly'){
-	const months=[];
-	for(let i=11;i>=0;i--){
-	  const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-i);
-	  months.push(d.toISOString().slice(0,7));
-	}
+	const months=[], y=Number(today.slice(0,4)), m=Number(today.slice(5,7))-1;
+	for(let i=11;i>=0;i--) months.push(new Date(Date.UTC(y,m-i,1)).toISOString().slice(0,7));
 	const KU_MONTHS=['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم'];
 	return { labels: months.map(m=>KU_MONTHS[parseInt(m.split('-')[1])-1]), keys: months, type:'monthly' };
   }
   // yearly — last 5 years
   const years=[];
-  for(let i=4;i>=0;i--) years.push(String(now.getFullYear()-i));
+  for(let i=4;i>=0;i--) years.push(String(Number(today.slice(0,4))-i));
   return { labels: years, keys: years, type:'yearly' };
 }
 
+const inPeriod = (o,period,key) => period==='daily' ? o.date===key
+  : period==='weekly' ? (o.date>=key && o.date<addDays(key,7)) : o.date.startsWith(key);
+const doneInRange = period => { const keys=getDateRange(period).keys; return ORDERS.filter(o=>o.status==='done' && keys.some(k=>inPeriod(o,period,k))); };
+
 function getSalesData(period){
-  const range = getDateRange(period);
-  return range.keys.map(key=>{
-	const filtered = ORDERS.filter(o=>{
-	  if(!o.date) return false;
-	  if(period==='daily') return o.date===key;
-	  if(period==='weekly'){
-		const od=new Date(o.date), kd=new Date(key);
-		const diff=(od-kd)/(1000*60*60*24);
-		return diff>=0 && diff<7;
-	  }
-	  if(period==='monthly') return o.date.startsWith(key);
-	  if(period==='yearly') return o.date.startsWith(key);
-	  return false;
-	});
-	const revenue = filtered.filter(o=>o.status==='done').reduce((s,o)=>s+orderTotal(o),0);
-	const count   = filtered.length;
-	return {revenue, count};
+  return getDateRange(period).keys.map(key=>{
+	const f=ORDERS.filter(o=>inPeriod(o,period,key));
+	return { revenue:f.filter(o=>o.status==='done').reduce((s,o)=>s+orderTotal(o),0), count:f.length };
   });
 }
 
@@ -1195,10 +1021,10 @@ function renderReports(period){
   const maxRevDay	= data.reduce((m,d)=>d.revenue>m.revenue?d:m,{revenue:0,count:0});
 
   document.getElementById('report-stats').innerHTML=`
-	<div class="report-stat"><div class="report-stat-val">${(totalRevenue/1000).toFixed(0)}K</div><div class="report-stat-label">داهاتی گشتی (IQD)</div><div class="report-stat-sub">داواکارییە تەواوبووەکان</div></div>
+	<div class="report-stat"><div class="report-stat-val">${num(totalRevenue)}</div><div class="report-stat-label">داهاتی گشتی (IQD)</div><div class="report-stat-sub">داواکارییە تەواوبووەکان</div></div>
 	<div class="report-stat"><div class="report-stat-val">${totalOrders}</div><div class="report-stat-label">کۆی داواکارییەکان</div></div>
-	<div class="report-stat"><div class="report-stat-val">${(avgOrder/1000).toFixed(0)}K</div><div class="report-stat-label">تێکڕای داهاتی هەر بەشێک</div></div>
-	<div class="report-stat"><div class="report-stat-val">${(maxRevDay.revenue/1000).toFixed(0)}K</div><div class="report-stat-label">باشترین داهاتی یەک بەشێک</div></div>
+	<div class="report-stat"><div class="report-stat-val">${num(avgOrder)}</div><div class="report-stat-label">تێکڕای داهاتی هەر بەشێک</div></div>
+	<div class="report-stat"><div class="report-stat-val">${num(maxRevDay.revenue)}</div><div class="report-stat-label">باشترین داهاتی یەک بەشێک</div></div>
   `;
 
 drawBarChart(range.labels, data);          // ← زیاد بکە
@@ -1303,14 +1129,7 @@ function drawOrdersChart(labels, data) {
 }
 
 function renderTopItems(period){
-  const range = getDateRange(period);
-  const filtered = ORDERS.filter(o=>{
-	if(!o.date) return false;
-	if(period==='daily') return range.keys.includes(o.date);
-	if(period==='monthly') return range.keys.some(k=>o.date.startsWith(k));
-	if(period==='yearly') return range.keys.some(k=>o.date.startsWith(k));
-	return true;
-  }).filter(o=>o.status==='done');
+  const filtered = doneInRange(period);
 
   const itemMap={};
   filtered.forEach(o=>o.items.forEach(i=>{
@@ -1326,9 +1145,9 @@ function renderTopItems(period){
 	: sorted.map((it,i)=>`
 	  <tr>
 		<td><span class="rank-badge ${rankClass[i]||''}">${i+1}</span></td>
-		<td>${it.name}</td>
+		<td>${esc(it.name)}</td>
 		<td style="color:var(--text-secondary);font-weight:700">${it.qty}</td>
-		<td style="color:var(--accent);font-weight:800">${(it.revenue/1000).toFixed(0)}K</td>
+		<td style="color:var(--accent);font-weight:800">${num(it.revenue)}</td>
 	  </tr>`).join('');
 }
 
@@ -1377,9 +1196,8 @@ function drawDonut(){
 }
 
 function drawTopItemsChart(period) {   // ← period زیاد بکە
-  const range = getDateRange(period); // داتا کۆبکەرەوە
   const itemMap = {};
-  ORDERS.filter(o => o.status === 'done').forEach(o => {
+  doneInRange(period).forEach(o => {
     o.items.forEach(i => {
       if (!itemMap[i.name]) itemMap[i.name] = { qty: 0, revenue: 0 };
       itemMap[i.name].qty += i.qty;
@@ -1395,7 +1213,7 @@ function drawTopItemsChart(period) {   // ← period زیاد بکە
   return sorted.map(([name, d], i) => `
     <div style="margin-bottom:14px">
       <div style="display:flex;justify-content:space-between;margin-bottom:5px">
-        <span style="font-size:.85rem;font-weight:700;color:var(--text-primary)">${name}</span>
+        <span style="font-size:.85rem;font-weight:700;color:var(--text-primary)">${esc(name)}</span>
         <span style="font-size:.82rem;font-weight:800;color:${colors[i]}">${d.qty} دانە</span>
       </div>
       <div style="background:var(--bg-section);border-radius:8px;height:10px;overflow:hidden">
@@ -1405,32 +1223,42 @@ function drawTopItemsChart(period) {   // ← period زیاد بکە
     </div>`).join('');
 }
 
-function checkDbConnection() {
-  const dot   = document.getElementById('db-dot');
-  const label = document.getElementById('db-label');
-
-  fetch(`${SUPABASE_URL}/rest/v1/orders?limit=1`, {
-    headers: {
-      'apikey': SUPABASE_KEY,
-      'Authorization': 'Bearer ' + SUPABASE_KEY
-    }
-  })
-  .then(res => {
-    if (res.ok) {
-      dot.style.background   = '#2E8B57';
-      dot.style.boxShadow    = '0 0 6px rgba(46,139,87,0.7)';
-      label.style.color      = 'rgba(46,139,87,0.9)';
-      label.textContent      = 'داتابەیس پەیوەستە';
-    } else {
-      throw new Error();
-    }
-  })
-  .catch(() => {
-    dot.style.background  = '#D64545';
-    dot.style.boxShadow   = '0 0 6px rgba(214,69,69,0.7)';
-    label.style.color     = 'rgba(214,69,69,0.8)';
-    label.textContent     = 'پەیوەندی نییە';
-  });
+/* ── SETTINGS ── */
+async function loadSettings(){
+  const {data,error}=await db.from('restaurant_settings').select('*').eq('id',1).single();
+  if(error){ console.error(error); return showToast('ڕێکخستنەکان بار نەبوون'); }
+  $('set-name-ku').value=data.name_ku; $('set-name-ar').value=data.name_ar;
+  $('set-whatsapp').value='0'+data.whatsapp.slice(3);
+  $('set-address-ku').value=data.address_ku; $('set-address-ar').value=data.address_ar;
+  $('set-map').value=data.map_url||'';
+}
+async function saveSettings(){
+  const name_ku=$('set-name-ku').value.trim(), name_ar=$('set-name-ar').value.trim(), map=$('set-map').value.trim();
+  const phone=$('set-whatsapp').value.replace(/\D/g,'').replace(/^(00964|964|0)/,'');
+  if(!name_ku||!name_ar) return showToast('ناوی خواردنگە بنووسە');
+  if(!/^7\d{9}$/.test(phone)) return showToast('ژمارەی واتسئەپ هەڵەیە');
+  if(map && !/^https:\/\/[^\s"<>]+$/.test(map)) return showToast('بەستەری ماپ دەبێت بە https:// دەست پێبکات');
+  const btn=$('settings-btn'); btn.disabled=true;
+  const {data,error}=await db.from('restaurant_settings').update({name_ku,name_ar,whatsapp:'964'+phone,
+	address_ku:$('set-address-ku').value.trim(),address_ar:$('set-address-ar').value.trim(),map_url:map||null,updated_at:new Date().toISOString()}).eq('id',1).select('id');
+  btn.disabled=false;
+  if(error||!data.length){ console.error(error); return showToast('پاشەکەوت نەبوو. دووبارە هەوڵبدەرەوە.'); }
+  showToast('زانیارییەکان پاشەکەوت کران ✓');
+}
+async function changePassword(){
+  const oldP=$('old-password').value, newP=$('new-password').value;
+  if(newP.length<10) return showToast('وشەی نهێنی دەبێت لانیکەم 10 پیت بێت');
+  const btn=$('password-btn'); btn.disabled=true;
+  try{
+	const {data:{user}}=await db.auth.getUser();
+	const check=await db.auth.signInWithPassword({email:user.email,password:oldP});
+	if(check.error) return showToast('وشەی نهێنیی ئێستا هەڵەیە');
+	const {error}=await db.auth.updateUser({password:newP});
+	if(error){ console.error(error); return showToast('نەگۆڕدرا: '+error.message.slice(0,80)); }
+	$('old-password').value=$('new-password').value='';
+	showToast('وشەی نهێنی گۆڕدرا ✓');
+  }catch(e){ console.error(e); showToast('هەڵەیەک ڕوویدا'); }
+  finally{ btn.disabled=false; }
 }
 
 /* ══════════════════════════════════════════
@@ -1448,24 +1276,20 @@ async function renderMenuPage(){
 }
 
 async function loadMenuData(){
-  try{
-    const catRes = await fetch(`${SUPABASE_URL}/rest/v1/menu_categories?select=*&order=sort_order.asc`, {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-    });
-    const catJson = await catRes.json();
-    console.log('CATEGORIES RESPONSE:', catRes.status, catJson);
-
-    const itemRes = await fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*,menu_categories(key,label_ku)&order=sort_order.asc`, {
-      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-    });
-    const itemJson = await itemRes.json();
-    console.log('ITEMS RESPONSE:', itemRes.status, itemJson);
-
-    MENU_CATEGORIES = Array.isArray(catJson) ? catJson : [];
-    MENU_ITEMS = Array.isArray(itemJson) ? itemJson : [];
-  }catch(e){ console.error('Menu load failed:', e); }
+  const [c,i]=await Promise.all([
+	db.from('menu_categories').select('*').order('sort_order').order('id'),
+	db.from('menu_items').select('*,menu_categories(key,label_ku)').order('sort_order').order('id')
+  ]);
+  if(c.error||i.error){ console.error('Menu load failed:',c.error||i.error); showToast('مینۆ بار نەبوو. دووبارە هەوڵبدەرەوە.'); return false; }
+  MENU_CATEGORIES=c.data; MENU_ITEMS=i.data; return true;
 }
-
+const nextSort = list => list.reduce((m,x)=>Math.max(m,x.sort_order||0),0)+1;
+// پاشەکەوت/سڕینەوە: سەرکەوتن تەنها کاتێک ڕادەگەیەنرێت کە ڕیزێک بەڕاستی گۆڕابێت
+async function mutate(query,okMsg){
+  let r; try{ r=await query.select('id'); }catch(e){ r={error:e}; }
+  if(r.error||!r.data||!r.data.length){ console.error('Menu change failed:',r.error); showToast('هەڵە: پاشەکەوت نەبوو. دووبارە هەوڵبدەرەوە.'); return false; }
+  await loadMenuData(); renderMenuCategories(); renderMenuItems(); showToast(okMsg); return true;
+}
 
 function renderMenuCategories(){
   document.getElementById('menu-cat-count').textContent = MENU_CATEGORIES.length + ' کەتەگۆری';
@@ -1474,10 +1298,9 @@ function renderMenuCategories(){
   con.innerHTML = MENU_CATEGORIES.map(cat => `
     <div class="order-card">
       <div class="order-card-header" style="cursor:default">
-        <span class="order-id">${cat.key}</span>
-        <div class="order-customer">
-          <div class="order-cust-name">${cat.label_ku}</div>
-          <div class="order-cust-phone">${cat.label_ar}</div>
+                <div class="order-customer">
+          <div class="order-cust-name">${esc(cat.label_ku)}</div>
+          <div class="order-cust-phone">${esc(cat.label_ar)}</div>
         </div>
         <button class="status-btn s-preparing" style="flex:0 0 auto;min-width:44px" onclick="openCategoryForm(${cat.id})"><i class="ri-edit-line"></i></button>
         <button class="status-btn s-cancelled" style="flex:0 0 auto;min-width:44px" onclick="deleteCategory(${cat.id})"><i class="ri-delete-bin-6-line"></i></button>
@@ -1492,10 +1315,10 @@ function renderMenuItems(){
   con.innerHTML = MENU_ITEMS.map(item => `
     <div class="order-card">
       <div class="order-card-header" style="cursor:default">
-        <img src="${item.img||''}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--accent-light)" onerror="this.style.visibility='hidden'"/>
+        <img src="${esc(item.img||'data:,')}" loading="lazy" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--accent-light)" onerror="this.style.visibility='hidden'"/>
         <div class="order-customer">
-          <div class="order-cust-name">${item.name_ku}</div>
-          <div class="order-cust-phone">${fmt(item.price)} · ${item.menu_categories ? item.menu_categories.label_ku : '—'}</div>
+          <div class="order-cust-name">${esc(item.name_ku)}</div>
+          <div class="order-cust-phone">${fmt(item.price)} · ${item.menu_categories ? esc(item.menu_categories.label_ku) : '—'}</div>
         </div>
         <button class="status-btn s-preparing" style="flex:0 0 auto;min-width:44px" onclick="openItemForm(${item.id})"><i class="ri-edit-line"></i></button>
         <button class="status-btn s-cancelled" style="flex:0 0 auto;min-width:44px" onclick="deleteItem(${item.id})"><i class="ri-delete-bin-6-line"></i></button>
@@ -1510,9 +1333,9 @@ function openCategoryForm(id){
   const cat = id ? MENU_CATEGORIES.find(c=>c.id===id) : null;
   document.getElementById('menu-modal-body').innerHTML = `
     <div class="settings-card-title" style="margin-bottom:16px">${cat?'دەستکاریکردنی کەتەگۆری':'کەتەگۆری نوێ'}</div>
-    <div class="form-group"><label class="form-label">ناو بە کوردی</label><input type="text" class="form-input" id="cat-label-ku" value="${cat?cat.label_ku:''}"/></div>
+    <div class="form-group"><label class="form-label">ناو بە کوردی</label><input type="text" class="form-input" id="cat-label-ku" value="${cat?esc(cat.label_ku):''}"/></div>
 
-    <div class="form-group"><label class="form-label">ناو بە عەرەبی</label><input type="text" class="form-input" id="cat-label-ar" value="${cat?cat.label_ar:''}"/></div>
+    <div class="form-group"><label class="form-label">ناو بە عەرەبی</label><input type="text" class="form-input" id="cat-label-ar" value="${cat?esc(cat.label_ar):''}"/></div>
     <div style="display:flex;gap:10px;margin-top:6px">
       <button class="save-btn" onclick="saveCategory(${cat?cat.id:'null'})"><i class="ri-save-line"></i>پاشەکەوتکردن</button>
       <button class="save-btn" style="background:var(--card-border);color:var(--text-primary)" onclick="closeMenuModal()">پاشگەزبوونەوە</button>
@@ -1524,69 +1347,36 @@ async function saveCategory(id){
   const label_ku = document.getElementById('cat-label-ku').value.trim();
   const label_ar = document.getElementById('cat-label-ar').value.trim();
   if(!label_ku || !label_ar){ showToast('هەموو خانەکان پڕبکەرەوە'); return; }
-  const body = { label_ku, label_ar };
-  if(!id){ body.key = 'cat_' + Date.now(); }
-  try{
-    let res;
-    if(id){
-      res = await fetch(`${SUPABASE_URL}/rest/v1/menu_categories?id=eq.${id}`, {
-        method:'PATCH',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'return=minimal'},
-        body: JSON.stringify(body)
-      });
-    } else {
-      body.sort_order = MENU_CATEGORIES.length + 1;
-      res = await fetch(`${SUPABASE_URL}/rest/v1/menu_categories`, {
-        method:'POST',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'return=minimal'},
-        body: JSON.stringify(body)
-      });
-    }
-    if(!res.ok){
-      const errText = await res.text();
-      console.error('SAVE CATEGORY FAILED:', res.status, errText);
-      showToast('هەڵە: ' + errText.slice(0,80));
-      return;
-    }
-    closeMenuModal();
-    await loadMenuData(); renderMenuCategories(); renderMenuItems();
-    showToast('کەتەگۆری پاشەکەوت کرا ✓');
-  }catch(e){
-    console.error('SAVE CATEGORY ERROR:', e);
-    showToast('هەڵەیەک ڕوویدا');
-  }
+  const q = id ? db.from('menu_categories').update({label_ku,label_ar}).eq('id',id)
+			   : db.from('menu_categories').insert({label_ku,label_ar,key:'cat_'+Date.now(),sort_order:nextSort(MENU_CATEGORIES)});
+  if(await busy(()=>mutate(q,'کەتەگۆری پاشەکەوت کرا ✓'))) closeMenuModal();
 }
-
+let menuBusy=false;
+async function busy(fn){ if(menuBusy) return false; menuBusy=true; try{ return await fn(); } finally{ menuBusy=false; } }
 
 async function deleteCategory(id){
-  if(!confirm('دڵنیایت لە سڕینەوەی ئەم کەتەگۆریە؟ خواردنەکانی ناوی دەسڕدرێنەوە.')) return;
-  try{
-    await fetch(`${SUPABASE_URL}/rest/v1/menu_categories?id=eq.${id}`, {
-      method:'DELETE',
-      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}
-    });
-    await loadMenuData(); renderMenuCategories(); renderMenuItems();
-    showToast('کەتەگۆری سڕدرایەوە');
-  }catch(e){ showToast('هەڵەیەک ڕوویدا'); }
+  const n=MENU_ITEMS.filter(i=>i.category_id===id).length;
+  if(!confirm(n?`ئاگاداربە: ${n} خواردنی ناو ئەم کەتەگۆرییەش بۆ هەمیشە دەسڕێنەوە. دڵنیایت؟`:'دڵنیایت لە سڕینەوەی ئەم کەتەگۆرییە؟')) return;
+  await busy(()=>mutate(db.from('menu_categories').delete().eq('id',id),'کەتەگۆری سڕدرایەوە'));
 }
 
 /* ---- ITEM FORM ---- */
 function openItemForm(id){
   const item = id ? MENU_ITEMS.find(i=>i.id===id) : null;
-  const catOptions = MENU_CATEGORIES.map(c=>`<option value="${c.id}" ${item&&item.category_id===c.id?'selected':''}>${c.label_ku}</option>`).join('');
+  const catOptions = MENU_CATEGORIES.map(c=>`<option value="${c.id}" ${item&&item.category_id===c.id?'selected':''}>${esc(c.label_ku)}</option>`).join('');
   document.getElementById('menu-modal-body').innerHTML = `
     <div class="settings-card-title" style="margin-bottom:16px">${item?'دەستکاریکردنی خواردن':'خواردنی نوێ'}</div>
     <div class="form-group"><label class="form-label">کەتەگۆری</label><select class="form-input form-select" id="item-cat">${catOptions}</select></div>
-    <div class="form-group"><label class="form-label">ناو بە کوردی</label><input type="text" class="form-input" id="item-name-ku" value="${item?item.name_ku:''}"/></div>
-    <div class="form-group"><label class="form-label">ناو بە عەرەبی</label><input type="text" class="form-input" id="item-name-ar" value="${item?item.name_ar:''}"/></div>
-    <div class="form-group"><label class="form-label">وەسف بە کوردی</label><input type="text" class="form-input" id="item-desc-ku" value="${item?item.desc_ku||'':''}"/></div>
-    <div class="form-group"><label class="form-label">وەسف بە عەرەبی</label><input type="text" class="form-input" id="item-desc-ar" value="${item?item.desc_ar||'':''}"/></div>
-    <div class="form-group"><label class="form-label">نرخ (IQD)</label><input type="number" class="form-input" id="item-price" value="${item?item.price:''}"/></div>
+    <div class="form-group"><label class="form-label">ناو بە کوردی</label><input type="text" class="form-input" id="item-name-ku" value="${item?esc(item.name_ku):''}"/></div>
+    <div class="form-group"><label class="form-label">ناو بە عەرەبی</label><input type="text" class="form-input" id="item-name-ar" value="${item?esc(item.name_ar):''}"/></div>
+    <div class="form-group"><label class="form-label">وەسف بە کوردی</label><input type="text" class="form-input" id="item-desc-ku" value="${item?esc(item.desc_ku):''}"/></div>
+    <div class="form-group"><label class="form-label">وەسف بە عەرەبی</label><input type="text" class="form-input" id="item-desc-ar" value="${item?esc(item.desc_ar):''}"/></div>
+    <div class="form-group"><label class="form-label">نرخ (IQD)</label><input type="number" min="1" step="1" inputmode="numeric" class="form-input" id="item-price" value="${item?item.price:''}"/></div>
     <div class="form-group">
       <label class="form-label">وێنەی خواردن</label>
       <input type="file" accept="image/*" id="item-img-file" class="form-input" style="padding:8px"/>
-      <div id="item-img-preview" style="margin-top:8px">${item&&item.img?`<img src="${item.img}" style="width:70px;height:70px;border-radius:10px;object-fit:cover"/>`:''}</div>
-      <input type="hidden" id="item-img" value="${item?item.img||'':''}"/>
+      <div id="item-img-preview" style="margin-top:8px">${item&&item.img?`<img src="${esc(item.img)}" style="width:70px;height:70px;border-radius:10px;object-fit:cover"/>`:''}</div>
+      <input type="hidden" id="item-img" value="${item?esc(item.img):''}"/>
     </div>
     <div style="display:flex;gap:10px;margin-top:6px">
       <button class="save-btn" onclick="saveItem(${item?item.id:'null'})"><i class="ri-save-line"></i>پاشەکەوتکردن</button>
@@ -1599,100 +1389,80 @@ function openItemForm(id){
     if(!file) return;
     const preview = document.getElementById('item-img-preview');
     preview.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted)">بارکردن...</span>';
+    uploading=true;
     try{
-      const ext = file.name.split('.').pop();
-      const fileName = `item_${Date.now()}.${ext}`;
-      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/menu-images/${fileName}`, {
-        method:'POST',
-        headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+SUPABASE_KEY, 'Content-Type': file.type },
-        body: file
-      });
-      if(!res.ok) throw new Error(await res.text());
-      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/menu-images/${fileName}`;
-      document.getElementById('item-img').value = publicUrl;
-      preview.innerHTML = `<img src="${publicUrl}" style="width:70px;height:70px;border-radius:10px;object-fit:cover"/>`;
+      const publicUrl = await uploadImage(await shrinkImage(file));
+      const field=document.getElementById('item-img'); if(field) field.value = publicUrl;
+      preview.innerHTML = `<img src="${esc(publicUrl)}" style="width:70px;height:70px;border-radius:10px;object-fit:cover"/>`;
     }catch(err){
       console.error('IMAGE UPLOAD ERROR:', err);
-      preview.innerHTML = '<span style="color:var(--danger);font-size:0.8rem">هەڵە لە بارکردنی وێنە</span>';
-    }
+      preview.innerHTML = '<span style="color:var(--danger);font-size:0.8rem">وێنەکە بار نەبوو. JPG یان PNG هەڵبژێرە.</span>';
+    }finally{ uploading=false; }
   });
 }
 
 
+let uploading=false;
+// وێنە بۆ زۆرترین 1000px بچووک دەکرێتەوە تا مینۆ لەسەر مۆبایل خێرا بێت
+async function shrinkImage(blob){
+  const bmp=await createImageBitmap(blob);
+  const k=Math.min(1,1000/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas'); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
+  const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp,0,0,c.width,c.height);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('encode')),'image/jpeg',0.82));
+}
+async function uploadImage(blob){
+  const name=`item_${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
+  const {error}=await db.storage.from('menu-images').upload(name,blob,{contentType:'image/jpeg',cacheControl:'31536000'});
+  if(error) throw error;
+  return db.storage.from('menu-images').getPublicUrl(name).data.publicUrl;
+}
+async function compressExistingImages(){
+  if(!confirm('وێنە گەورەکان (زیاتر لە 300KB) بچووک دەکرێنەوە. وێنە کۆنەکان ناسڕدرێنەوە. دەست پێبکەم؟')) return;
+  const btn=$('compress-btn'); btn.disabled=true;
+  let done=0, failed=0;
+  for(const it of MENU_ITEMS.filter(i=>i.img)){
+	try{
+	  const r=await fetch(it.img); if(!r.ok) throw new Error(r.status);
+	  const b=await r.blob(); if(b.size<=300*1024) continue;
+	  const small=await shrinkImage(b); if(small.size>=b.size) continue;
+	  const {data,error}=await db.from('menu_items').update({img:await uploadImage(small)}).eq('id',it.id).select('id');
+	  if(error||!data.length) throw error||new Error('no row');
+	  showToast(`${++done} وێنە بچووک کرایەوە...`);
+	}catch(e){ failed++; console.error('compress',it.id,e); }
+  }
+  btn.disabled=false; await loadMenuData(); renderMenuItems();
+  showToast(`${done} وێنە بچووک کرایەوە`+(failed?`، ${failed} سەرکەوتوو نەبوو`:' ✓'));
+}
+
 async function saveItem(id){
-  const category_id = document.getElementById('item-cat').value;
+  if(uploading) return showToast('چاوەڕێ بکە تا وێنەکە بار دەبێت');
+  const category_id = Number(document.getElementById('item-cat').value);
   const name_ku = document.getElementById('item-name-ku').value.trim();
   const name_ar = document.getElementById('item-name-ar').value.trim();
   const desc_ku = document.getElementById('item-desc-ku').value.trim();
   const desc_ar = document.getElementById('item-desc-ar').value.trim();
   const price = parseFloat(document.getElementById('item-price').value) || 0;
   const img = document.getElementById('item-img').value.trim();
-  if(!category_id || !name_ku || !name_ar || !price){ showToast('هەموو خانە پێویستەکان پڕبکەرەوە'); return; }
+  if(!category_id || !name_ku || !name_ar || !(price>0)){ showToast('هەموو خانە پێویستەکان پڕبکەرەوە'); return; }
   const body = { category_id, name_ku, name_ar, desc_ku, desc_ar, price, img };
-  try{
-    let res;
-    if(id){
-      res = await fetch(`${SUPABASE_URL}/rest/v1/menu_items?id=eq.${id}`, {
-        method:'PATCH',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'return=minimal'},
-        body: JSON.stringify(body)
-      });
-    } else {
-      body.sort_order = MENU_ITEMS.length + 1;
-      res = await fetch(`${SUPABASE_URL}/rest/v1/menu_items`, {
-        method:'POST',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'return=minimal'},
-        body: JSON.stringify(body)
-      });
-    }
-    if(!res.ok){
-      const errText = await res.text();
-      console.error('SAVE ITEM FAILED:', res.status, errText);
-      showToast('هەڵە: ' + errText.slice(0,80));
-      return;
-    }
-    closeMenuModal();
-    await loadMenuData(); renderMenuItems();
-    showToast('خواردن پاشەکەوت کرا ✓');
-  }catch(e){
-    console.error('SAVE ITEM ERROR:', e);
-    showToast('هەڵەیەک ڕوویدا');
-  }
+  const q = id ? db.from('menu_items').update(body).eq('id',id)
+			   : db.from('menu_items').insert({...body,sort_order:nextSort(MENU_ITEMS)});
+  if(await busy(()=>mutate(q,'خواردن پاشەکەوت کرا ✓'))) closeMenuModal();
 }
-
 
 async function deleteItem(id){
   if(!confirm('دڵنیایت لە سڕینەوەی ئەم خواردنە؟')) return;
-  try{
-    await fetch(`${SUPABASE_URL}/rest/v1/menu_items?id=eq.${id}`, {
-      method:'DELETE',
-      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}
-    });
-    await loadMenuData(); renderMenuItems();
-    showToast('خواردن سڕدرایەوە');
-  }catch(e){ showToast('هەڵەیەک ڕوویدا'); }
+  await busy(()=>mutate(db.from('menu_items').delete().eq('id',id),'خواردن سڕدرایەوە'));
 }
 
 function startMenuRealtimeAdmin(){
-  const ws_url = SUPABASE_URL.replace('https://','wss://') + '/realtime/v1/websocket?apikey=' + SUPABASE_KEY + '&vsn=1.0.0';
-  let ws;
-  function connect(){
-    ws = new WebSocket(ws_url);
-    ws.onopen = () => {
-      ws.send(JSON.stringify({ topic:'realtime:public:menu_items', event:'phx_join', payload:{}, ref:'m1' }));
-      ws.send(JSON.stringify({ topic:'realtime:public:menu_categories', event:'phx_join', payload:{}, ref:'m2' }));
-      setInterval(()=>{ if(ws.readyState===1) ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:'m3'})); }, 30000);
-    };
-    ws.onmessage = async (e)=>{
-      const msg = JSON.parse(e.data);
-      if((msg.topic==='realtime:public:menu_items'||msg.topic==='realtime:public:menu_categories') && ['INSERT','UPDATE','DELETE'].includes(msg.event)){
-        await loadMenuData(); renderMenuCategories(); renderMenuItems();
-      }
-    };
-    ws.onclose = ()=> setTimeout(connect, 3000);
-    ws.onerror = ()=> ws.close();
-  }
-  connect();
+  let timer;
+  const soon=()=>{ clearTimeout(timer); timer=setTimeout(async()=>{ if(appRunning && await loadMenuData()){ renderMenuCategories(); renderMenuItems(); } },400); };
+  menuChannel=db.channel('menu-live')
+	.on('postgres_changes',{event:'*',schema:'public',table:'menu_items'},soon)
+	.on('postgres_changes',{event:'*',schema:'public',table:'menu_categories'},soon)
+	.subscribe();
 }
 
 /* ── TOAST ── */
@@ -1703,6 +1473,14 @@ function showToast(msg){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
 }
+
+/* ── START: ئەگەر پێشتر چووبیتە ژوورەوە ── */
+(async()=>{
+  if(!db) return loginError('کتێبخانەی داتابەیس بار نەبوو. لاپەڕەکە نوێ بکەرەوە.');
+  db.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT' && appRunning) setTimeout(logout,0); });
+  const {data}=await db.auth.getSession();
+  if(data.session) await enterApp();
+})();
 </script>
 </body>
 </html>
