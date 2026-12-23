@@ -1,5 +1,6 @@
 'use strict';
 const ICON = {
+  cust: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.800 3.500 2.700 3.500 5.500"/>', fees: '<path d="M20 11a8 8 0 0 0-14.500-3.500L3 10M3 4v6h6M4 13a8 8 0 0 0 14.500 3.500L21 14M21 20v-6h-6"/>',
   home: '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>', sys: '<rect x="3" y="4" width="18" height="6" rx="1.500"/><rect x="3" y="14" width="18" height="6" rx="1.500"/><path d="M17 7h.01M17 17h.01"/>',
   rec: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>', ord: '<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/>',
   price: '<path d="M3 12V4h8l10 10-8 8z"/><path d="M7.500 8.500h.01"/>', gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
@@ -85,8 +86,9 @@ function render() {
   if (!Vault.state) return;
   if (V.kiosk) return kiosk();
   document.body.className = '';
-  const y = $('main')?.scrollTop || 0, body = { home, sys, rec, ord, price, gear }[V.tab]();
+  const y = $('main')?.scrollTop || 0, body = { home, sys, rec, ord, price, gear, cust, fees }[V.tab]();
   app.innerHTML = `<nav class="nav"><div class="brand"><img src="icon-192.png" width="34" height="34" alt="">Employee</div>${TABS.map(([k, t]) => `<button type="button" data-a="tab" data-v="${k}" ${V.tab === k ? 'aria-current="page"' : ''}>${i(k)}<span>${t}</span></button>`).join('')}
+    ${[['cust', 'کڕیارەکان'], ['fees', 'ئابوونەکان']].map(([k, t]) => `<button type="button" class="wide-i" data-a="tab" data-v="${k}" ${V.tab === k ? 'aria-current="page"' : ''}>${i(k)}<span>${t}</span></button>`).join('')}
     <button type="button" class="only-wide" data-a="tab" data-v="gear" ${V.tab === 'gear' ? 'aria-current="page"' : ''}>${i('gear')}<span>ڕێکخستن</span></button></nav><main class="t-${V.tab}">${body}</main>`;
   $('main').scrollTop = y; syncDot(); if (V.tab === 'home') think();
 }
@@ -105,27 +107,29 @@ function board(s, full) {
 }
 const hello = () => { const h = new Date().getHours(); return h < 5 ? 'شەوت باش' : h < 12 ? 'بەیانیت باش' : h < 17 ? 'ڕۆژت باش' : h < 21 ? 'ئێوارەت باش' : 'شەوت باش'; };
 
+const sum = o => Object.entries(o).filter(([, n]) => n).map(([c, n]) => cash(n, c)).join(' + ') || '0';
 function home() {
-  const m = isoDay().slice(0, 7), got = {}, left = {};
-  for (const r of recs()) if (r.kind === 'receipt') { for (const p of r.pays || []) if (p.d.startsWith(m)) got[r.cur] = (got[r.cur] || 0) + p.a; const l = totals(r).left; if (l) left[r.cur] = (left[r.cur] || 0) + l; }
-  const sum = o => Object.entries(o).filter(([, n]) => n).map(([c, n]) => cash(n, c)).join(' + ') || '0';
+  const m = isoDay().slice(0, 7), got = {}, left = {}, due = {};
+  for (const r of recs()) if (r.kind === 'receipt') { for (const p of r.pays || []) if (p.d.startsWith(m)) got[r.cur] = (got[r.cur] || 0) + p.a; const l = totals(r).left; if (l) left[r.cur] = (left[r.cur] || 0) + l; if (r.fee?.a && r.fee.next && dayDiff(r.fee.next) <= 30) due[r.cur] = (due[r.cur] || 0) + r.fee.a; }
   const todo = attention();
-  return `<header class="top"><div class="row"><h1>${hello()}</h1><button type="button" class="ic" data-a="tab" data-v="gear" aria-label="ڕێکخستن">${i('gear')}</button></div>
+  return `<header class="top"><div class="row"><h1>${hello()}</h1><span class="tools"><button type="button" class="tb" data-a="tab" data-v="cust">${i('cust')}کڕیارەکان</button><button type="button" class="ic" data-a="tab" data-v="gear" aria-label="ڕێکخستن">${i('gear')}</button></span></div>
     <label class="cmd"><span class="sr">چیت دەوێت؟</span><input id="cmd" type="text" enterkeyhint="go" autocomplete="off" value="${esc(V.q)}" placeholder="چیت دەوێت؟ بۆ نموونە: وەسڵ بۆ ئەحمەد ٢٥٠ هەزار مێنیو"></label>
     <div id="think"></div></header>
   <section class="boards">${sysAll().filter(s => s.pin).map(s => board(s)).join('') || `<p class="empty">هیچ سیستەمێک لێرە جێگیر نەکراوە. لە بەشی سیستەمەکان «زیاتر» دابگرە و جێگیری بکە.</p>`}</section>
   <section class="quick">${btn('newRec', 'rec', 'وەسڵ', 'pri')}${btn('newOrd', 'ord', 'داواکاری')}${btn('newQuote', 'price', 'پێشنیار')}${btn('kiosk', 'show', 'پیشاندان')}</section>
-  <section class="money"><h2>${MONTHS[new Date().getMonth()]}</h2><dl><div><dt>وەرگیراو</dt><dd>${sum(got)}</dd></div><div><dt>قەرزی ماوە لای کڕیار</dt><dd class="${Object.keys(left).length ? 'bad' : ''}">${sum(left)}</dd></div></dl></section>
+  <section class="money"><button type="button" data-a="goRec" data-v="all"><small>وەرگیراوی ئەم مانگە</small><b>${sum(got)}</b></button><button type="button" data-a="goRec" data-v="debt"><small>قەرزی کڕیار</small><b class="${Object.keys(left).length ? 'bad' : ''}">${sum(left)}</b></button><button type="button" data-a="tab" data-v="fees"><small>ئابوونەی ٣٠ ڕۆژ</small><b>${sum(due)}</b></button></section>
   <section class="todo"><h2>پێویستی بە سەرنجە</h2>${todo.length ? `<ul class="list">${todo.slice(0, 20).join('')}</ul>` : '<p class="empty">ئێستا هیچ شتێک چاوەڕێت ناکات.</p>'}</section><p class="foot sync"></p>`;
 }
 const li = (title, sub, a, id, side = '', cls = '') => `<li><button type="button" class="li" data-a="${a}" data-id="${esc(id)}"><span class="a"><b dir="auto">${title}</b><small>${sub}</small></span><span class="z ${cls}">${side}</span></button></li>`;
 const inDays = n => n < 0 ? `${-n} ڕۆژ درەنگ کەوتووە` : n === 0 ? 'ئەمڕۆ' : n === 1 ? 'سبەی' : `${n} ڕۆژی ماوە`;
+const waiting = r => r.kind === 'quote' && !r.out;
 function attention() {
   const out = [];
   for (const r of recs()) if (r.kind === 'receipt') {
     if (r.fee?.a && r.fee.next && dayDiff(r.fee.next) <= 14) out.push([dayDiff(r.fee.next), li(esc(r.name), 'کاتی نوێکردنەوە: ' + inDays(dayDiff(r.fee.next)), 'viewRec', r.id, cash(r.fee.a, r.cur))]);
     const l = totals(r).left; if (l) out.push([dayDiff(r.date) - 0.5, li(esc(r.name), 'قەرز لە وەسڵی ' + fmtDay(r.date), 'viewRec', r.id, cash(l, r.cur), 'bad')]);
   }
+  for (const r of recs()) if (waiting(r)) { const d = -dayDiff(r.date), f = r.fu ? -dayDiff(r.fu) : 99; if (d >= 3 && d <= 30 && f >= 4) out.push([-d / 10, li(esc(r.name), `پێشنیارەکە ${d} ڕۆژە وەڵامی نییە`, 'viewRec', r.id, cash(totals(r).total, r.cur))]); }
   for (const o of ords()) if (['new', 'talk', 'work'].includes(o.st)) {
     const d = o.due ? dayDiff(o.due) : null; if (o.st === 'new' || (d !== null && d <= 7)) out.push([d ?? 0, li(esc(o.name || 'بێ ناو'), esc(svcName(o.svc)) + (d !== null ? '، ' + inDays(d) : ''), 'viewOrd', o.id, STATUS[o.st])]);
   }
@@ -136,6 +140,7 @@ const svcName = id => Vault.get('prices', id)?.t || 'سیستەمی تایبەت
 // ═══ یاریدەدەر: تێگەیشتن لە نووسین ═══
 const WORDS = {
   rec: 'وەسل وسل پسوله پسوولە فاتورە فاتوره receipt invoice', quote: 'پیشنیار عەرز عرض quote ئوفەر', ord: 'داواکاری داوا تەلەب طلب order', price: 'نرخ سعر چەندە بەچەند price', dash: 'داشبورد داشبۆرد لوحة dashboard',
+  cust: 'کریارەکان زەبوون زبائن customers',
   debt: 'قەرز قەرزەکان دەین دین debt', money: 'داهات قازانج پارە وەرگیراو', show: 'پیشان نیشان جورە جۆرە نموونە جورەکان', lock: 'قوفل داخستن lock', fee: 'نویکردنەوە تجدید ابونە',
   skip: 'بو بۆ لە و یەک من دەوێت دەویت دەویه سیستەم سیستەمی سیستەمیک نظام دروست بکە بنووسە بکەوە بکەرەوە کردنەوە نوی نوێ ی ناوی کریار مامه تکایە دانەیەک هەیە چ چی لای کەسیک دەلیت خاس خاص هەزار ملیون ملیۆن الف دینار دولار دۆلار iqd usd',
 };
@@ -173,11 +178,12 @@ function think() {
   const pre = `data-pre="${esc(JSON.stringify({ name: p.name, phone: p.phone, amount: p.amount, cur: p.cur, svc: p.svc }))}"`, sv = p.svc && Vault.get('prices', p.svc);
   const desc = [p.name && `بۆ ${esc(p.name)}`, p.phone, sv && esc(sv.t), p.amount && cash(p.amount, p.cur)].filter(Boolean).join('، ');
   if (p.has.lock) card('داخستنی بەرنامە', '', btn('lock', 'lock', 'ئێستا دایبخە', 'pri'));
+  if (p.has.cust) card('کڕیارەکان', `${people().length} کڕیار`, btn('tab', 'cust', 'لیستەکە بکەرەوە', 'pri', 'data-v="cust"'));
   if (p.has.rec) card('وەسڵی نوێ', desc, btn('newRec', 'rec', 'وەسڵەکە بکەرەوە', 'pri', pre));
   else if (p.has.quote) card('پێشنیاری نرخ', desc, btn('newQuote', 'price', 'پێشنیارەکە بکەرەوە', 'pri', pre));
   else if (p.has.ord) card('داواکاری نوێ', desc, btn('newOrd', 'ord', 'داواکارییەکە بکەرەوە', 'pri', pre));
   else if (p.has.debt) { const d = recs().filter(r => r.kind === 'receipt' && totals(r).left); out.push(d.length ? `<ul class="list">${d.slice(0, 8).map(recLi).join('')}</ul>` : '<p class="empty">هیچ کەسێک قەرزدارت نییە.</p>'); }
-  else if (p.has.fee) { const d = recs().filter(r => r.kind === 'receipt' && r.fee?.a && r.fee.next).sort((a, b) => a.fee.next.localeCompare(b.fee.next)); out.push(d.length ? `<ul class="list">${d.slice(0, 8).map(r => li(esc(r.name), fmtDay(r.fee.next) + '، ' + inDays(dayDiff(r.fee.next)), 'viewRec', r.id, cash(r.fee.a, r.cur))).join('')}</ul>` : '<p class="empty">هیچ نوێکردنەوەیەک تۆمار نەکراوە.</p>'); }
+  else if (p.has.fee) { const d = recs().filter(r => r.kind === 'receipt' && r.fee?.a && r.fee.next).sort((a, b) => a.fee.next.localeCompare(b.fee.next)); out.push(d.length ? `<ul class="list">${d.slice(0, 8).map(r => li(esc(r.name), fmtDay(r.fee.next) + '، ' + inDays(dayDiff(r.fee.next)), 'viewRec', r.id, cash(r.fee.a, r.cur))).join('')}</ul>` : '<p class="empty">هیچ نوێکردنەوەیەک تۆمار نەکراوە.</p>'); if (d.length) out.push(btn('tab', 'fees', 'هەموو ئابوونەکان', '', 'data-v="fees"')); }
   else if (p.has.money) { const m = isoDay().slice(0, 7), t = {}; recs().forEach(r => (r.kind === 'receipt' ? r.pays : []).forEach(x => { if (x.d.startsWith(m)) t[r.cur] = (t[r.cur] || 0) + x.a; })); card('ئەم مانگە وەرتگرتووە', Object.entries(t).map(([c, n]) => cash(n, c)).join(' + ') || '0', btn('tab', 'rec', 'وەسڵەکان', '', 'data-v="rec"')); }
   if (!p.has.rec && !p.has.quote && !p.has.ord) {
     const ss = findSys(q).slice(0, 3); if (ss.length) out.push(`<div class="boards">${ss.map(s => board(s)).join('')}</div>`);
@@ -185,8 +191,7 @@ function think() {
     if (p.has.show && !sv) card('هەموو جۆرەکان پیشانی کڕیار بدە', 'تەنها وێنە، ڕوونکردنەوە و نموونە دەبینێت، نەک زانیاری تایبەتت', btn('kiosk', 'show', 'پیشاندان بە کڕیار', 'pri') + btn('sendAll', 'wa', 'ناردنی لیست', ''));
     if (p.has.price && !sv) card('نرخی هەموو سیستەمەکان', '', btn('tab', 'price', 'نرخەکان ببینە', 'pri', 'data-v="price"'));
     const k = norm(p.name); if (k.length > 1 || p.phone) {
-      const hit = r => (k && norm(r.name).includes(k)) || (p.phone && phoneIntl(r.phone) === phoneIntl(p.phone));
-      const a = recs().filter(hit).slice(0, 4).map(recLi), b = ords().filter(hit).slice(0, 4).map(ordLi); if (a.length + b.length) out.push(`<ul class="list">${a.join('')}${b.join('')}</ul>`);
+      const a = people().filter(c => (k.length > 1 && norm(c.name).includes(k)) || (p.phone && c.key === phoneIntl(p.phone))).slice(0, 5); if (a.length) out.push(`<ul class="list">${a.map(custLi).join('')}</ul>`);
       if (!ss.length && !out.length) card('بۆ ' + (esc(p.name) || p.phone), 'چی دروست بکەم؟', btn('newRec', 'rec', 'وەسڵ', '', pre) + btn('newOrd', 'ord', 'داواکاری', '', pre) + btn('newQuote', 'price', 'پێشنیاری نرخ', '', pre));
     }
   }
@@ -210,7 +215,7 @@ async function health(list) {
 function paintDots() { if (dlg.open || V.kiosk || !['home', 'sys'].includes(V.tab)) return; const y = document.activeElement?.id === 'cmd'; const map = new Map(sysAll().map(s => [s.name, s])); $$('.board').forEach(b => { const s = map.get($('.nm', b).textContent), d = $('.dot', b); if (s && d) d.outerHTML = dot(s); }); return y; }
 
 // ═══ وەسڵ ═══
-const recLi = r => { const t = totals(r); return li(esc(r.name || 'بێ ناو'), `${fmtDay(r.date)}، ${esc(r.items[0]?.t || '')}`, 'viewRec', r.id, r.kind === 'quote' ? `${cash(t.total, r.cur)}<small>پێشنیار</small>` : `${cash(t.total, r.cur)}<small class="${t.left ? 'bad' : 'good'}">${t.left ? 'ماوە ' + cash(t.left, r.cur) : 'دراوە'}</small>`); };
+const recLi = r => { const t = totals(r); return li(esc(r.name || 'بێ ناو'), `${fmtDay(r.date)}، ${esc(r.items[0]?.t || '')}`, 'viewRec', r.id, r.kind === 'quote' ? `${cash(t.total, r.cur)}<small class="${r.out === 'won' ? 'good' : r.out ? 'bad' : ''}">${r.out === 'won' ? 'پەسەند کرا' : r.out ? 'نەیویست' : 'چاوەڕێی وەڵام'}</small>` : `${cash(t.total, r.cur)}<small class="${t.left ? 'bad' : 'good'}">${t.left ? 'ماوە ' + cash(t.left, r.cur) : 'دراوە'}</small>`); };
 function rec() {
   const f = V.recF, list = recs().filter(r => f === 'all' || (f === 'quote' ? r.kind === 'quote' : r.kind === 'receipt' && (f === 'debt' ? totals(r).left : r.fee?.a)));
   return head('وەسڵ', btn('newQuote', 'price', 'پێشنیار') + btn('newRec', 'plus', 'وەسڵی نوێ', 'pri')) + chips('recF', [['all', 'هەموو'], ['debt', 'قەرزدار'], ['fee', 'نوێکردنەوە'], ['quote', 'پێشنیارەکان']])
@@ -223,7 +228,7 @@ function nextNo(kind, date) {
 }
 function draft(kind, pre = {}) {
   const s = pre.svc && Vault.get('prices', pre.svc), cur = pre.cur || 'IQD', conv = n => cur === 'USD' ? Math.round(n / rate()) : n;
-  return { type: 'rec', isNew: true, id: uid(), kind, date: isoDay(), name: pre.name || '', phone: pre.phone || '', cur, lang: 'ku', disc: 0, note: '', items: pre.items || [{ t: s?.t || '', q: 1, p: pre.amount || (s ? conv(s.price) : 0) }], paidNow: 0, how: PAY[0], feeA: s?.fee ? conv(s.fee) : pre.feeA || 0, feeE: 'year', feeOn: false, ord: pre.ord, renews: pre.renews, pays: [] };
+  return { type: 'rec', isNew: true, id: uid(), kind, date: isoDay(), name: pre.name || '', phone: pre.phone || '', cur, lang: 'ku', disc: 0, note: '', items: pre.items || [{ t: s?.t || '', q: 1, p: pre.amount || (s ? conv(s.price) : 0) }], paidNow: 0, how: PAY[0], feeA: s?.fee ? conv(s.fee) : pre.feeA || 0, feeE: 'year', feeOn: false, ord: pre.ord, renews: pre.renews, from: pre.from, pays: [] };
 }
 function recForm() {
   const names = [...new Map([...recs(), ...ords()].filter(r => r.name).map(r => [r.name, r])).keys()];
@@ -245,10 +250,11 @@ function drawItems() {
 }
 function drawTot() { const e = $('#tot'); if (!e || F?.type !== 'rec') return; const t = totals({ ...F, pays: F.isNew ? [{ a: F.paidNow || 0 }] : F.pays }); e.innerHTML = `<span>کۆی گشتی</span><b>${cash(t.total, F.cur)}</b>${F.kind === 'receipt' && t.total ? `<small class="${t.left ? 'bad' : 'good'}">${t.left ? 'دەمێنێت ' + cash(t.left, F.cur) : 'درا بە تەواوی'}</small>` : ''}`; }
 async function viewRec(id) {
+  people();
   const r = Vault.get('receipts', id); if (!r) return; F = null; shot = null; const t = totals(r), q = r.kind === 'quote';
   sheet(`${q ? 'پێشنیار' : 'وەسڵ'} ${r.no}`, `<div class="shot"><p class="empty">وێنەکە ئامادە دەکرێت…</p></div>
     <div class="acts">${btn('dlRec', 'down', 'داگرتنی وێنە')}${btn('prRec', 'print', 'چاپ / PDF')}${r.phone ? link(waLink(r.phone, receiptText(r, Vault.set)), 'wa', 'نووسین لە واتساپ') : btn('cpRec', 'copy', 'کۆپی دەق', '', `data-id="${id}"`)}
-    ${q ? btn('toRec', 'rec', 'بیکە بە وەسڵ', '', `data-id="${id}"`) : ''}${!q && t.left ? btn('payForm', 'plus', 'پارەی نوێ وەرگیرا', '', `data-id="${id}"`) : ''}${!q && r.fee?.a ? btn('renew', 'rec', 'نوێکردنەوە', '', `data-id="${id}"`) : ''}${!q && r.phone && t.left ? link(waLink(r.phone, debtText(r, t.left)), 'wa', 'بیرخستنەوەی قەرز') : ''}${!q && r.phone && r.fee?.a && dayDiff(r.fee.next) <= 30 ? link(waLink(r.phone, feeText(r)), 'wa', 'بیرخستنەوەی نوێکردنەوە') : ''}
+    ${q ? btn('toRec', 'rec', 'پەسەندی کرد', '', `data-id="${id}"`) : ''}${q && !r.out && r.phone ? `<a class="b" href="${esc(waLink(r.phone, followText(r)))}" target="_blank" rel="noopener noreferrer" data-a="followed" data-id="${id}">${i('wa')}بەدواداچوون</a>` : ''}${q && r.out !== 'won' ? btn('quoteNo', 'x', r.out ? 'دووبارە بیکەرەوە' : 'نەیویست', '', `data-id="${id}"`) : ''}${keyOf(r) ? btn('viewCust', 'cust', 'پەڕەی کڕیار', '', `data-id="${esc(keyOf(r))}"`) : ''}${!q && t.left ? btn('payForm', 'plus', 'پارەی نوێ وەرگیرا', '', `data-id="${id}"`) : ''}${!q && r.fee?.a ? btn('renew', 'rec', 'نوێکردنەوە', '', `data-id="${id}"`) : ''}${!q && r.phone && t.left ? link(waLink(r.phone, debtText(r, t.left)), 'wa', 'بیرخستنەوەی قەرز') : ''}${!q && r.phone && r.fee?.a && dayDiff(r.fee.next) <= 30 ? link(waLink(r.phone, feeText(r)), 'wa', 'بیرخستنەوەی نوێکردنەوە') : ''}
     ${btn('editRec', 'edit', 'گۆڕین', '', `data-id="${id}"`)}${btn('delRec', 'trash', 'سڕینەوە', 'danger', `data-id="${id}"`)}</div>
     ${r.pays?.length ? `<h3>پارەدانەکان</h3><ul class="plain">${r.pays.map(p => `<li>${fmtDay(p.d)}، ${esc(p.m)} <b>${cash(p.a, r.cur)}</b></li>`).join('')}</ul>` : ''}`, btn('shRec', 'share', 'ناردن وەک وێنە', 'pri wide'));
   dlg.dataset.rec = id;
@@ -256,6 +262,7 @@ async function viewRec(id) {
   catch (e) { console.warn(e); const s = $('.shot', dlg); if (s) s.innerHTML = '<p class="empty">وێنەکە دروست نەکرا. «نووسین لە واتساپ» بەکاربهێنە.</p>'; }
 }
 const debtText = (r, l) => r.lang === 'ar' ? `مرحباً ${r.name}، للتذكير: المتبقي من الوصل ${r.no} هو ${cash(l, r.cur)}. شكراً لكم.\n${Vault.set.biz}` : `سڵاو ${r.name}، بۆ بیرخستنەوە: لە وەسڵی ${r.no} بڕی ${cash(l, r.cur)} ماوە. سوپاس.\n${Vault.set.biz}`;
+const followText = r => r.lang === 'ar' ? `مرحباً ${r.name}، أرسلنا لكم عرض السعر ${r.no} لـ (${r.items[0].t}) بقيمة ${cash(totals(r).total, r.cur)}. هل لديكم أي سؤال أو تعديل؟\n${Vault.set.biz}` : `سڵاو ${r.name}، پێشنیاری نرخی ${r.no} مان بۆ ناردن بۆ (${r.items[0].t}) بە ${cash(totals(r).total, r.cur)}. ئەگەر پرسیار یان گۆڕانکارییەکتان هەیە، لە خزمەتداین.\n${Vault.set.biz}`;
 const feeText = r => r.lang === 'ar' ? `مرحباً ${r.name}، موعد تجديد نظامكم ${fmtDay(r.fee.next)} والمبلغ ${cash(r.fee.a, r.cur)}. شكراً لكم.\n${Vault.set.biz}` : `سڵاو ${r.name}، کاتی نوێکردنەوەی سیستەمەکەتان ${fmtDay(r.fee.next)} ـە و بڕەکەی ${cash(r.fee.a, r.cur)} ـە. سوپاس.\n${Vault.set.biz}`;
 async function shareFile(file, title) {
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title }); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -263,6 +270,41 @@ async function shareFile(file, title) {
 }
 function save(file) { const u = URL.createObjectURL(file), a = Object.assign(document.createElement('a'), { href: u, download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast('کۆپی کرا'); } catch { toast('کۆپی نەکرا. وێبگەڕەکە ڕێگەی نەدا'); } }
+
+// ═══ کڕیارەکان ═══ (لە وەسڵ، داواکاری و خاوەنی سیستەمەکانەوە کۆدەکرێنەوە)
+const okPhone = p => { const d = phoneIntl(p || ''); return d.length >= 10 ? d : ''; };
+let phoneBook = {};
+const keyOf = r => okPhone(r.phone) || phoneBook[norm(r.name)] || norm(r.name);
+function people() {
+  const all = [...recs().map(r => ['recs', r, r]), ...ords().map(o => ['ords', o, o]), ...sysAll().filter(s => s.owner || s.ownerPhone).map(s => ['syss', s, { name: s.owner || '', phone: s.ownerPhone || '' }])];
+  phoneBook = {}; for (const [, , w] of all) { const n = norm(w.name), p = okPhone(w.phone); if (n && p) phoneBook[n] = phoneBook[n] && phoneBook[n] !== p ? '' : p; } // هەمان ناو بە دوو ژمارە تێکەڵ ناکرێت
+  const m = new Map();
+  for (const [t, x, w] of all) { const k = keyOf(w); if (!k) continue; const c = m.get(k) || { key: k, name: '', phone: '', recs: [], ords: [], syss: [], buy: {}, left: {}, last: '' }; m.set(k, c); c[t].push(x); c.name ||= w.name; c.phone ||= okPhone(w.phone) ? latin(w.phone) : '';
+    const d = x.date || (x.at ? isoDay(new Date(x.at)) : ''); if (d > c.last) c.last = d; if (t === 'recs' && x.kind === 'receipt') { const q = totals(x); c.buy[x.cur] = (c.buy[x.cur] || 0) + q.total; if (q.left) c.left[x.cur] = (c.left[x.cur] || 0) + q.left; } }
+  return [...m.values()].sort((a, b) => b.last.localeCompare(a.last));
+}
+const custLi = c => li(esc(c.name || c.phone), [c.syss.length && `${c.syss.length} سیستەم`, c.recs.some(r => r.kind === 'receipt') && `${c.recs.filter(r => r.kind === 'receipt').length} وەسڵ`, c.recs.some(r => r.kind === 'quote') && `${c.recs.filter(r => r.kind === 'quote').length} پێشنیار`, c.ords.length && `${c.ords.length} داواکاری`].filter(Boolean).join('، '), 'viewCust', c.key, Object.keys(c.left).length ? `<span class="bad">${sum(c.left)}</span><small class="bad">قەرز</small>` : `${sum(c.buy)}<small>کۆی کڕین</small>`);
+function cust() {
+  const q = norm(V.cq || ''), list = people().filter(c => !q || norm(c.name).includes(q) || c.key.includes(q.replace(/^0/, '')));
+  return head('کڕیارەکان', btn('newRec', 'plus', 'وەسڵی نوێ', 'pri')) + `<input id="cq" class="find" type="search" aria-label="گەڕان بەناو کڕیارەکاندا" placeholder="ناو یان مۆبایل بنووسە" autocomplete="off" value="${esc(V.cq || '')}"><div id="cl">${custList(list, q)}</div>`;
+}
+const custList = (l, q) => l.length ? `<ul class="list">${l.map(custLi).join('')}</ul>` : `<p class="empty">${q ? 'کەس بەم ناوە نەدۆزرایەوە.' : 'هێشتا کڕیار نییە. هەر کەسێک وەسڵ یان داواکاری بۆ بکەیت، خۆکار لێرە دەردەکەوێت.'}</p>`;
+const statement = c => { const o = c.recs.filter(r => r.kind === 'receipt'); return [`*${Vault.set.biz}*`, `حیسابی ${c.name}، ${fmtDay(isoDay())}`, '', ...o.slice().reverse().map(r => { const t = totals(r); return `• ${fmtDay(r.date)}، ${r.items[0].t}: ${cash(t.total, r.cur)}${t.left ? ` (ماوە ${cash(t.left, r.cur)})` : ' ✓'}`; }), '', `*کۆی ماوە: ${sum(c.left)}*`].join('\n'); };
+function viewCust(key) {
+  const c = people().find(x => x.key === key); if (!c) return toast('کڕیارەکە نەدۆزرایەوە'); F = null;
+  const pre = `data-pre="${esc(JSON.stringify({ name: c.name, phone: c.phone }))}"`, fee = c.recs.filter(r => r.kind === 'receipt' && r.fee?.a && r.fee.next).sort((a, b) => a.fee.next.localeCompare(b.fee.next))[0], none = t => `<p class="empty">${t}</p>`;
+  sheet(esc(c.name || c.phone), `<div class="money in"><div><small>کۆی کڕین</small><b>${sum(c.buy)}</b></div><div><small>قەرز</small><b class="${Object.keys(c.left).length ? 'bad' : ''}">${sum(c.left)}</b></div><div><small>نوێکردنەوە</small><b>${fee ? fmtDay(fee.fee.next) : 'نییە'}</b></div></div>
+    <div class="acts">${c.phone ? link(waLink(c.phone, `سڵاو ${c.name}،\n`), 'wa', 'واتساپ') : ''}${btn('newOrd', 'ord', 'داواکاری', '', pre)}${btn('newQuote', 'price', 'پێشنیار', '', pre)}${c.recs.some(r => r.kind === 'receipt') ? (c.phone ? link(waLink(c.phone, statement(c)), 'share', 'ناردنی حیساب') : btn('cpCust', 'copy', 'کۆپی حیساب', '', `data-id="${esc(c.key)}"`)) : ''}${btn('linkSys', 'sys', 'بەستنەوەی سیستەم', '', `data-id="${esc(c.key)}"`)}</div>
+    ${segs([`وەسڵ ${c.recs.length || ''}`, `سیستەم ${c.syss.length || ''}`, `داواکاری ${c.ords.length || ''}`], [c.recs.length ? `<ul class="list flat">${c.recs.map(recLi).join('')}</ul>` : none('وەسڵی نییە.'), c.syss.length ? `<ul class="list flat">${c.syss.map(s => li(esc(s.name), esc(KINDS[s.kind] || ''), 'sysMore', s.id)).join('')}</ul>` : none('هیچ سیستەمێکی پێوە نەبەستراوە. «بەستنەوەی سیستەم» دابگرە.'), c.ords.length ? `<ul class="list flat">${c.ords.map(ordLi).join('')}</ul>` : none('داواکاری نییە.')])}`, btn('newRec', 'rec', 'وەسڵ بۆ ئەم کڕیارە', 'pri wide', pre));
+}
+
+// ═══ ئابوونەکان ═══
+function fees() {
+  const l = recs().filter(r => r.kind === 'receipt' && r.fee?.a && r.fee.next).sort((a, b) => a.fee.next.localeCompare(b.fee.next)), year = {}, late = {}, g = new Map();
+  for (const r of l) { year[r.cur] = (year[r.cur] || 0) + r.fee.a * (r.fee.every === 'month' ? 12 : 1); const od = dayDiff(r.fee.next) < 0; if (od) late[r.cur] = (late[r.cur] || 0) + r.fee.a; const k = od ? 'late' : r.fee.next.slice(0, 7); g.set(k, [...(g.get(k) || []), r]); }
+  return head('ئابوونەکان') + (l.length ? `<div class="money in"><div><small>داهاتی ساڵێک</small><b>${sum(year)}</b></div><div><small>درەنگ کەوتووە</small><b class="${Object.keys(late).length ? 'bad' : ''}">${sum(late)}</b></div><div><small>ژمارەی ئابوونە</small><b>${l.length}</b></div></div>` + [...g].map(([k, rs]) => { const t = {}; rs.forEach(r => t[r.cur] = (t[r.cur] || 0) + r.fee.a); return `<h2 class="mo"><span>${k === 'late' ? 'درەنگ کەوتووە' : MONTHS[+k.slice(5) - 1] + ' ' + k.slice(0, 4)}</span><span>${sum(t)}</span></h2><ul class="list">${rs.map(r => li(esc(r.name), `${fmtDay(r.fee.next)}، ${inDays(dayDiff(r.fee.next))}`, 'viewRec', r.id, `${cash(r.fee.a, r.cur)}<small>${r.fee.every === 'month' ? 'مانگانە' : 'ساڵانە'}</small>`)).join('')}</ul>`; }).join('')
+    : '<p class="empty">هێشتا ئابوونە نییە. لە دروستکردنی وەسڵدا بڕۆ «زیاتر» و «نوێکردنەوەی هەیە» هەڵبژێرە؛ لێرە کۆ دەبنەوە و پێش کاتەکە بیرت دەخاتەوە.</p>');
+}
 
 // ═══ داواکاری ═══
 const ordLi = o => li(esc(o.name || 'بێ ناو'), `${esc(svcName(o.svc))}${o.due ? '، ' + inDays(dayDiff(o.due)) : ''}`, 'viewOrd', o.id, `<em class="st ${o.st}">${STATUS[o.st]}</em>`);
@@ -401,6 +443,7 @@ const askPin = (title, sub, done) => { sheet(title, pinView('', sub)); $('.lock 
 
 document.addEventListener('input', e => {
   const t = e.target; if (t.id === 'cmd') { V.q = t.value; return think(); }
+  if (t.id === 'cq') { V.cq = t.value; const q = norm(t.value); $('#cl').innerHTML = custList(people().filter(c => !q || norm(c.name).includes(q) || c.key.includes(q.replace(/^0/, ''))), q); return; }
   if (t.matches('[data-money]')) { const raw = latin(t.value).replace(/[^\d.]/g, ''), end = t.value.length - t.selectionEnd; if (raw && !raw.endsWith('.') && !/\.\d*0$/.test(raw)) { t.value = nf.format(+raw); const p = Math.max(0, t.value.length - end); t.setSelectionRange(p, p); } }
   if (!F) return; if (dlg.open) dlg.dataset.dirty = '1';
   if (t.dataset.f) { const k = t.dataset.f; F[k] = t.type === 'checkbox' ? t.checked : 'money' in t.dataset ? num(t.value) : t.value; if (k === 'paste') paste(t.value); if (k === 'cur' || k === 'disc' || k === 'paidNow') drawTot(); if (k === 'svc' && F.type === 'ord') drawQs(); if (k === 'lang') { const [a, b] = F.lang === 'ar' ? ['t', 'ar'] : ['ar', 't']; F.items.forEach(x => { const p = prices().find(p => p[a] && p[a] === x.t); if (p?.[b]) x.t = p[b]; }); drawItems(); } if (k === 'feeA' && F.feeA && !F.feeOn) { F.feeOn = true; $('[data-f=feeOn]').checked = true; } }
@@ -438,12 +481,13 @@ const A = {
   saveRec: async (d, b) => {
     const items = F.items.filter(x => x.t.trim() || x.p); if (!F.name.trim()) { $('[data-f=name]').focus(); return toast('ناوی کڕیار بنووسە'); } if (!items.length || !totals({ ...F, items }).sub) return toast('لانیکەم یەک بڕگە و نرخەکەی بنووسە'); if (!F.date) return toast('بەروار دیاری بکە');
     const T = totals({ ...F, items }); if (F.paidNow > T.total) return toast('پارەی وەرگیراو لە کۆی گشتی زیاترە');
-    b.disabled = true; const { paidNow, how, feeOn, feeA, feeE, renews, ord, ...r } = strip(F), old = Vault.get('receipts', r.id);
+    b.disabled = true; const { paidNow, how, feeOn, feeA, feeE, renews, from, ord, ...r } = strip(F), old = Vault.get('receipts', r.id);
     r.items = items.map(x => ({ ...x, t: x.t.trim() || 'بڕگە', q: x.q || 1 })); r.name = r.name.trim(); r.no ||= nextNo(r.kind, r.date);
     if (F.isNew) r.pays = paidNow ? [{ d: r.date, a: paidNow, m: how }] : [];
     r.fee = feeOn && feeA ? { a: feeA, every: feeE, next: old?.fee?.next && old.fee.every === feeE ? old.fee.next : addPeriod(r.date, feeE) } : null; if (ord) r.ord = ord;
     await Vault.put('receipts', r); V.q = '';
     if (renews) { const o = Vault.get('receipts', renews); if (o?.fee) await Vault.put('receipts', { ...o, fee: { ...o.fee, next: addPeriod(o.fee.next, o.fee.every) } }); }
+    if (from) { const o = Vault.get('receipts', from); if (o) await Vault.put('receipts', { ...o, out: 'won' }); }
     viewRec(r.id);
   },
   viewRec: d => viewRec(d.id), editRec: d => { const r = Vault.get('receipts', d.id); F = { type: 'rec', ...structuredClone(r), feeOn: !!r.fee, feeA: r.fee?.a || 0, feeE: r.fee?.every || 'year' }; recForm(); },
@@ -451,8 +495,14 @@ const A = {
   big: (d, b) => b.closest('.shot').classList.toggle('full'),
   shRec: () => shot ? shareFile(shot.file, shot.file.name) : toast('وێنەکە هێشتا ئامادە نییە'), dlRec: () => shot ? save(shot.file) : toast('وێنەکە هێشتا ئامادە نییە'),
   prRec: () => { if (!shot) return toast('وێنەکە هێشتا ئامادە نییە'); $('#print')?.remove(); const p = Object.assign(document.createElement('img'), { id: 'print', src: shot.url }); p.onload = () => { print(); }; document.body.append(p); },
+  cpCust: d => copy(statement(people().find(c => c.key === d.id))),
   cpRec: d => copy(receiptText(Vault.get('receipts', d.id), Vault.set)),
-  toRec: d => { const r = Vault.get('receipts', d.id); F = { ...draft('receipt', { name: r.name, phone: r.phone, cur: r.cur, items: structuredClone(r.items), ord: r.ord }), disc: r.disc, lang: r.lang, note: r.note, feeOn: !!r.fee, feeA: r.fee?.a || 0, feeE: r.fee?.every || 'year' }; recForm(); },
+  toRec: d => { const r = Vault.get('receipts', d.id); F = { ...draft('receipt', { name: r.name, phone: r.phone, cur: r.cur, items: structuredClone(r.items), ord: r.ord, from: r.id }), disc: r.disc, lang: r.lang, note: r.note, feeOn: !!r.fee, feeA: r.fee?.a || 0, feeE: r.fee?.every || 'year' }; recForm(); },
+  followed: async d => { await Vault.put('receipts', { ...Vault.get('receipts', d.id), fu: isoDay() }); toast('تۆمار کرا. ٤ ڕۆژی تر بیرت دەخاتەوە'); },
+  quoteNo: async d => { const r = Vault.get('receipts', d.id); await Vault.put('receipts', { ...r, out: r.out ? '' : 'lost' }); viewRec(d.id); },
+  goRec: d => { V.recF = d.v; A.tab({ v: 'rec' }); }, viewCust: d => viewCust(d.id),
+  linkSys: d => { const c = people().find(x => x.key === d.id); F = null; sheet('کام سیستەم هی ئەوە؟', `<ul class="list flat">${sysAll().map(s => li(esc(s.name), s.owner || s.ownerPhone ? 'خاوەن: ' + esc(s.owner || s.ownerPhone) : 'خاوەنی نەنووسراوە', 'linkTo', s.id)).join('')}</ul>`); dlg.dataset.cust = JSON.stringify({ name: c.name, phone: c.phone }); },
+  linkTo: async d => { const c = JSON.parse(dlg.dataset.cust), s = Vault.get('systems', d.id); if ((s.owner || s.ownerPhone) && !await ask('خاوەنەکەی بگۆڕدرێت؟', `${esc(s.name)} ئێستا بە ناوی ${esc(s.owner || s.ownerPhone)} ـەوەیە.`, 'بیگۆڕە')) return; await Vault.put('systems', { ...s, ord: s.ord ?? s.u, owner: c.name, ownerPhone: c.phone }); const k = keyOf(c); viewCust(k); toast('بەسترایەوە'); },
   payForm: d => { const r = Vault.get('receipts', d.id); F = { type: 'pay', id: r.id, a: totals(r).left, d: isoDay(), m: PAY[0] }; sheet('پارەی نوێ وەرگیرا', `<p>${esc(r.name)}، ماوە ${cash(F.a, r.cur)}</p><div class="g2">${field('a', 'بڕ', { mode: 'decimal', money: 1, dir: 'ltr' })}${field('m', 'شێواز', { opts: PAY.map(p => [p, p]) })}${field('d', 'بەروار', { type: 'date' })}</div>`, btn('savePay', '', 'پارەکە تۆمار بکە', 'pri wide')); },
   savePay: async () => { const r = structuredClone(Vault.get('receipts', F.id)); if (!F.a) return toast('بڕی پارەکە بنووسە'); if (F.a > totals(r).left) return toast('لە بڕی ماوە زیاترە'); r.pays.push({ d: F.d || isoDay(), a: F.a, m: F.m }); await Vault.put('receipts', r); viewRec(r.id); },
   renew: d => { const r = Vault.get('receipts', d.id), L = RL[r.lang] || RL.ku; F = { ...draft('receipt', { name: r.name, phone: r.phone, cur: r.cur, items: [{ t: `${L.fee[r.fee.every]}: ${r.items[0].t}`, q: 1, p: r.fee.a }], renews: r.id }), lang: r.lang }; recForm(); },
