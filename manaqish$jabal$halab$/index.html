@@ -2,9 +2,17 @@
 <html lang="ku" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FDF6EC" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="جبل حلب" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://oqubjjvqtzagxsmrjatu.supabase.co" crossorigin />
   <title>مینۆی خواردنگە</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https://oqubjjvqtzagxsmrjatu.supabase.co; connect-src https://oqubjjvqtzagxsmrjatu.supabase.co wss://oqubjjvqtzagxsmrjatu.supabase.co; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https://oqubjjvqtzagxsmrjatu.supabase.co; connect-src https://oqubjjvqtzagxsmrjatu.supabase.co wss://oqubjjvqtzagxsmrjatu.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
 
   <!-- Noto Sans Arabic — بەهترین فۆنت بۆ کوردی سۆرانی و عەرەبی -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -830,7 +838,7 @@
 #site-footer {
   background: var(--bg-section);
   border-top: 1px solid var(--divider);
-  padding: 32px 16px 90px;
+  padding: 32px 16px calc(90px + env(safe-area-inset-bottom));
   margin-top: 20px;
   text-align: center;
 }
@@ -922,11 +930,22 @@
 
 	.card-img-wrap.no-img { display:flex; align-items:center; justify-content:center; background:var(--accent-light); min-height:120px; }
 	.card-img-wrap.no-img::before { content:'🍽️'; font-size:2.4rem; }
+	.skel { pointer-events:none; }
+	.skel .card-img-wrap, .skel i { background:linear-gradient(90deg,var(--accent-light) 25%,#fff6e8 50%,var(--accent-light) 75%); background-size:200% 100%; animation:skel 1.2s linear infinite; }
+	.skel i { display:block; height:14px; border-radius:7px; margin:6px 0; }
+	@keyframes skel { to { background-position:-200% 0; } }
 	.menu-state { text-align:center; padding:60px 20px; color:var(--text-muted); }
 	.menu-state button { margin-top:14px; padding:11px 26px; border-radius:var(--radius-btn); background:var(--accent); color:#fff; font-weight:700; border:none; cursor:pointer; }
 	.form-error { background:rgba(214,69,69,0.08); border:1px solid rgba(214,69,69,0.25); color:var(--danger); border-radius:12px; padding:11px 14px; font-size:0.86rem; font-weight:700; margin-bottom:12px; }
 	.confirm-btn:disabled { opacity:0.55; cursor:wait; }
 	.wa-send-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:13px; margin-bottom:12px; border-radius:var(--radius-btn); background:#1FA855; color:#fff; font-weight:800; text-decoration:none; }
+	/* ---- هەستی ئەپ: بێ ڕاکێشانی زیادە، بێ زوومی دەبڵ تاپ ---- */
+	html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+	* { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+	button, .tab-btn, .nav-item, .cart-item-controls, .card-price-badge { -webkit-user-select: none; user-select: none; }
+	img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+	#cart-items, #checkout-modal, #tabs { overscroll-behavior: contain; }
+	@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }  /* iOS لە کاتی نووسیندا زووم ناکات */
   </style>
 </head>
 <body>
@@ -1156,6 +1175,7 @@
 	let MENU_DATA = [];
 
 	/* ---- STATE ---- */
+	const store = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 	let currentLang = 'ku';
 	const CART_KEY  = 'manaqish_cart';
 	let cart        = readCart();
@@ -1185,7 +1205,7 @@
 
 	/* ---- LANGUAGE ---- */
 	function setLang(lang) {
-	  currentLang = lang;
+	  currentLang = lang; store.set('manaqish_lang', lang);
 	  document.documentElement.lang = lang;
 	  document.getElementById('btn-ku').classList.toggle('active', lang==='ku');
 	  document.getElementById('btn-ar').classList.toggle('active', lang==='ar');
@@ -1228,37 +1248,54 @@
 	/* ---- BUILD MENU (once, or when categories/order actually change) ---- */
 	function buildMenuDOM() {
 	  const main = document.getElementById('main');
-	  main.innerHTML = '';
-	  cardEls = {};
-	  sectionEls = {};
-
-	  const groups = {};
-	  MENU_DATA.forEach(i=>{ if(!groups[i.cat]) groups[i.cat]=[]; groups[i.cat].push(i); });
-
-	  Object.entries(groups).forEach(([cat, catItems])=>{
+	  const y = window.scrollY;   // پێش جوڵاندنی کارتەکان
+	  const oldCards = cardEls;
+	  cardEls = {}; sectionEls = {};
+	  const groups = new Map();
+	  MENU_DATA.forEach(i=>{ if(!groups.has(i.cat)) groups.set(i.cat,[]); groups.get(i.cat).push(i); });
+	  const sections = [];
+	  groups.forEach((catItems, cat)=>{
 		const sec = document.createElement('section');
 		sec.className='menu-section';
 		sec.dataset.cat = cat;
-
 		const h=document.createElement('div');
 		h.className='section-heading';
 		h.textContent=catItems[0].category[currentLang];
-		sec.appendChild(h);
-
 		const grid=document.createElement('div');
 		grid.className='menu-grid';
 		catItems.forEach(item=>{
-		  const card = buildCard(item);
-		  cardEls[item.id] = card;
+		  // کارتی کۆن دووبارە بەکاردێتەوە، بۆیە وێنەکەی جارێکی تر بار نابێتەوە
+		  const card = cardEls[item.id] = oldCards[item.id] || buildCard(item);
+		  setCardImage(card, item);
 		  grid.appendChild(card);
 		});
-		sec.appendChild(grid);
-		main.appendChild(sec);
+		sec.append(h, grid);
+		sections.push(sec);
 		sectionEls[cat] = { sectionEl: sec, gridEl: grid, headingEl: h };
 	  });
-
+	  main.replaceChildren(...sections);
+	  if (window.scrollY !== y) window.scrollTo({ top:y, behavior:'instant' });
 	  menuBuilt = true;
 	  filterMenuDisplay();
+	}
+
+	// وێنەی نوێ لە پشتەوە بار دەکرێت و دواتر جێی کۆنەکە دەگرێتەوە، بەبێ چاوترووکان
+	function setCardImage(card, item) {
+	  if (card.dataset.img === item.img) return;
+	  card.dataset.img = item.img;
+	  const wrap = card.querySelector('.card-img-wrap'), old = wrap.querySelector('img');
+	  if (!item.img) { old?.remove(); wrap.classList.add('no-img'); return; }
+	  const img = new Image();
+	  img.alt = item.name[currentLang]; img.decoding = 'async';
+	  const swap = () => { if (card.dataset.img !== item.img) return; wrap.querySelector('img')?.remove(); wrap.classList.remove('no-img'); wrap.prepend(img); };
+	  img.onerror = () => { if (card.dataset.img !== item.img) return; img.remove(); if (!wrap.querySelector('img')) wrap.classList.add('no-img'); };
+	  if (old) { img.onload = swap; img.src = item.img; }
+	  else {
+		const n = Object.keys(cardEls).length;
+		img.loading = n <= 6 ? 'eager' : 'lazy';
+		if (n <= 4) img.fetchPriority = 'high';
+		swap(); img.src = item.img;
+	  }
 	}
 
 	/* ---- SHOW/HIDE ONLY — no DOM rebuild, no image reload ---- */
@@ -1271,24 +1308,35 @@
 
 	/* ---- UPDATE — rebuild only when the structure changed, otherwise touch text only ---- */
 	const structure = d => JSON.stringify(d.map(i=>[i.id,i.cat,i.category.ku,i.category.ar,i.img]));
-	function applyMenu(newData) {
-	  const rebuild = !menuBuilt || !menuLoaded || structure(newData)!==structure(MENU_DATA);
+	function applyMenu(newData, fromCache) {
+	  const first   = !menuBuilt || !menuLoaded || !MENU_DATA.length;
+	  const rebuild = first || structure(newData)!==structure(MENU_DATA);
+	  const same    = !first && JSON.stringify(newData)===JSON.stringify(MENU_DATA);
 	  MENU_DATA = newData; menuLoaded = true;
-	  if (activeTab!=='all' && !newData.some(i=>i.cat===activeTab)) activeTab='all';
-	  if (rebuild) { renderTabs(); buildMenuDOM(); }
-	  else { updateMenuLanguage(); }
-	  if (!newData.length) renderMenuState();
-	  // خواردنی سڕاوە لە سەبەتە لادەبرێت
-	  const kept = cart.filter(c=>findItem(c.id));
-	  if (kept.length!==cart.length) { cart=kept; saveCart(); }
-	  updateCartBar(); renderCartDrawer(); renderModalSummary();
+	  if (!fromCache) store.set('manaqish_menu', newData);
+	  if (!same) {
+		if (activeTab!=='all' && !newData.some(i=>i.cat===activeTab)) activeTab='all';
+		if (rebuild) { renderTabs(); buildMenuDOM(); }
+		updateMenuLanguage();
+		if (!newData.length) renderMenuState();
+	  }
+	  // خواردنی سڕاوە لە سەبەتە لادەبرێت (تەنها بەپێی داتای نوێی سێرڤەر)
+	  if (!fromCache) {
+		const kept = cart.filter(c=>findItem(c.id));
+		if (kept.length!==cart.length) { cart=kept; saveCart(); renderCartDrawer(); renderModalSummary(); }
+	  }
+	  if (!same || !fromCache) { updateCartBar(); if (!same) { renderCartDrawer(); renderModalSummary(); } }
+	}
+	function showSkeleton() {
+	  document.getElementById('main').innerHTML = '<div class="menu-grid" aria-hidden="true">' +
+		'<div class="menu-card skel"><div class="card-img-wrap"></div><div class="card-body"><i></i><i style="width:60%"></i></div></div>'.repeat(6) + '</div>';
 	}
 	function renderMenuState() {
 	  const main=document.getElementById('main');
 	  if (menuLoaded && MENU_DATA.length) return;
 	  main.innerHTML = menuLoaded
 		? `<div class="menu-state">${t('menuEmpty')}</div>`
-		: menuFailed ? `<div class="menu-state"><div>${t('menuError')}</div><button onclick="refreshMenu()">${t('retry')}</button></div>` : '';
+		: menuFailed ? `<div class="menu-state"><div>${t('menuError')}</div><button onclick="refreshMenu()">${t('retry')}</button></div>` : main.innerHTML;
 	}
 function updateMenuLanguage() {
   Object.entries(cardEls).forEach(([id, card]) => {
@@ -1316,7 +1364,6 @@ function updateMenuLanguage() {
 	  card.dataset.id = item.id;
 	  card.innerHTML=`
 		<div class="card-img-wrap${item.img?'':' no-img'}">
-		  ${item.img?`<img src="${esc(item.img)}" alt="${esc(item.name[currentLang])}" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('no-img');this.remove()"/>`:''}
 		  <div class="card-price-badge">${fmt(item.price)}</div>
 		</div>
 		<div class="card-body">
@@ -1576,7 +1623,7 @@ function resetAfterOrder() {
 	async function loadSettings() {
 	  try {
 		const res = await fetch(`${SUPABASE_URL}/rest/v1/restaurant_settings?select=*&id=eq.1`, { headers: API_HEADERS });
-		if (res.ok) { settings = (await res.json())[0] || null; applySettings(); }
+		if (res.ok) { settings = (await res.json())[0] || null; store.set('manaqish_settings', settings); applySettings(); }
 	  } catch(e) { console.error('Settings fetch failed:', e); }
 	}
 	function applySettings() {
@@ -1612,11 +1659,30 @@ function resetAfterOrder() {
 	}
 
 	/* ---- INIT ---- */
+	// دوای پیشاندانی مینۆ، هەموو وێنە بچووککراوەکان لە پشتەوە ئامادە دەکرێن تا سکرۆلکردن دەستبەجێ بێت
+	function warmImages() {
+	  if (navigator.connection?.saveData) return;
+	  const urls = MENU_DATA.map(i=>i.img).filter(u=>u.includes('/opt_'));
+	  (window.requestIdleCallback || (f=>setTimeout(f,1200)))(async ()=>{
+		for (const u of urls) await new Promise(r=>{ const i=new Image(); i.onload=i.onerror=r; i.src=u; });
+	  });
+	}
 	(async function init(){
+	  // ١) دەستبەجێ: دوا مینۆی هەڵگیراو، بەبێ چاوەڕوانیی ئینتەرنێت
+	  settings = store.get('manaqish_settings');
+	  const lang = store.get('manaqish_lang'), cached = store.get('manaqish_menu');
+	  if (lang==='ar') currentLang = 'ar';
+	  if (Array.isArray(cached) && cached.length) { try { applyMenu(cached, true); } catch(e) { console.error(e); MENU_DATA=[]; menuLoaded=false; } }
+	  if (!menuLoaded) showSkeleton();
+	  if (lang==='ar') setLang('ar'); else applySettings();
+	  // ٢) لە پشتەوە: تەنها ئەوەی گۆڕاوە نوێ دەبێتەوە
 	  loadSettings();
 	  for (let i=0; !(await refreshMenu()) && i<2; i++) await new Promise(r=>setTimeout(r,1500*(i+1)));
 	  startMenuRealtime();
-	  window.addEventListener('online', ()=>{ if(!menuLoaded||menuFailed) refreshMenu(); });
+	  window.addEventListener('online', refreshMenu);
+	  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refreshMenu(); });
+	  if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch(e) { console.warn('sw', e); } }
+	  warmImages();
 	})();
 
   </script>

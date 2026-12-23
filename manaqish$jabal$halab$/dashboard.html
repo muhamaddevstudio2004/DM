@@ -2,11 +2,19 @@
 <html lang="ku" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FDF6EC" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="داشبۆرد" />
+  <link rel="manifest" href="dashboard.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://oqubjjvqtzagxsmrjatu.supabase.co" crossorigin />
   <title>داشبۆردی خاوەنی خواردنگە</title>
   <meta name="robots" content="noindex,nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://oqubjjvqtzagxsmrjatu.supabase.co; connect-src https://oqubjjvqtzagxsmrjatu.supabase.co wss://oqubjjvqtzagxsmrjatu.supabase.co; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://oqubjjvqtzagxsmrjatu.supabase.co; connect-src https://oqubjjvqtzagxsmrjatu.supabase.co wss://oqubjjvqtzagxsmrjatu.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -339,6 +347,13 @@
 	  .period-tabs{width:100%}
 	  .period-btn{flex:1;text-align:center}
 	}
+	/* ---- هەستی ئەپ: بێ ڕاکێشانی زیادە، بێ زوومی دەبڵ تاپ ---- */
+	html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+	* { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+	button, .tab-btn, .nav-item, .cart-item-controls, .card-price-badge { -webkit-user-select: none; user-select: none; }
+	img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+	#sidebar, #menu-modal-overlay > div { overscroll-behavior: contain; }
+	@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }  /* iOS لە کاتی نووسیندا زووم ناکات */
   </style>
 </head>
 <body>
@@ -478,9 +493,6 @@
 	  <div class="section-heading">خواردنەکان<span class="count" id="menu-items-count">0 خواردن</span></div>
 	  <button class="save-btn" style="margin-bottom:14px" onclick="openItemForm()">
 		<i class="ri-add-line"></i>خواردنی نوێ
-	  </button>
-	  <button class="save-btn" style="margin-bottom:14px;background:var(--info)" id="compress-btn" onclick="compressExistingImages()">
-		<i class="ri-image-line"></i>بچووککردنەوەی وێنە گەورەکان
 	  </button>
 	  <div class="orders-list" id="menu-items-list"></div>
 	</div>
@@ -1272,7 +1284,7 @@ async function renderMenuPage(){
   await loadMenuData();
   renderMenuCategories();
   renderMenuItems();
-  if(!menuPageLoaded){ menuPageLoaded = true; startMenuRealtimeAdmin(); }
+  if(!menuPageLoaded){ menuPageLoaded = true; startMenuRealtimeAdmin(); optimizeOldImages(); }
 }
 
 async function loadMenuData(){
@@ -1391,9 +1403,9 @@ function openItemForm(id){
     preview.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted)">بارکردن...</span>';
     uploading=true;
     try{
-      const publicUrl = await uploadImage(await shrinkImage(file));
+      const publicUrl = await uploadImage(await shrinkImage(file));   // گۆڕین و بچووککردنەوە پێش ناردن
       const field=document.getElementById('item-img'); if(field) field.value = publicUrl;
-      preview.innerHTML = `<img src="${esc(publicUrl)}" style="width:70px;height:70px;border-radius:10px;object-fit:cover"/>`;
+      preview.innerHTML = `<img src="${esc(publicUrl)}" style="width:70px;height:70px;border-radius:10px;object-fit:cover"/> <span style="font-size:.78rem;color:var(--success);font-weight:700">بچووک کرایەوە ✓</span>`;
     }catch(err){
       console.error('IMAGE UPLOAD ERROR:', err);
       preview.innerHTML = '<span style="color:var(--danger);font-size:0.8rem">وێنەکە بار نەبوو. JPG یان PNG هەڵبژێرە.</span>';
@@ -1403,36 +1415,63 @@ function openItemForm(id){
 
 
 let uploading=false;
-// وێنە بۆ زۆرترین 1000px بچووک دەکرێتەوە تا مینۆ لەسەر مۆبایل خێرا بێت
+// هەر وێنەیەک خۆکارانە دەکرێتە WebP (یان JPEG ئەگەر وێبگەڕ پشتگیری نەکات)، زۆرترین 800px و نزیکەی 90KB
+const IMG_MAX=800, IMG_TARGET=90*1024;
+async function decodeImage(blob){
+  try{ return await createImageBitmap(blob,{imageOrientation:'from-image'}); }
+  catch(e){
+	const url=URL.createObjectURL(blob);
+	try{ const i=new Image(); i.src=url; await i.decode(); return i; } finally{ setTimeout(()=>URL.revokeObjectURL(url),5000); }
+  }
+}
+const encode=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
 async function shrinkImage(blob){
-  const bmp=await createImageBitmap(blob);
-  const k=Math.min(1,1000/Math.max(bmp.width,bmp.height));
-  const c=document.createElement('canvas'); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
-  const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp,0,0,c.width,c.height);
-  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('encode')),'image/jpeg',0.82));
+  const src=await decodeImage(blob), w=src.naturalWidth||src.width, h=src.naturalHeight||src.height;
+  let best=null;
+  for(const side of [IMG_MAX,640]){
+	const k=Math.min(1,side/Math.max(w,h));
+	const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k));
+	const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height);
+	for(const q of [0.8,0.7,0.6]){
+	  let b=await encode(c,'image/webp',q);
+	  if(!b||b.type!=='image/webp') b=await encode(c,'image/jpeg',q);
+	  if(!b) throw new Error('encode');
+	  if(!best||b.size<best.size) best=b;
+	  if(best.size<=IMG_TARGET) return best;
+	}
+  }
+  return best;
 }
 async function uploadImage(blob){
-  const name=`item_${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
-  const {error}=await db.storage.from('menu-images').upload(name,blob,{contentType:'image/jpeg',cacheControl:'31536000'});
+  const ext=blob.type==='image/webp'?'webp':'jpg';
+  const name=`opt_${Date.now()}_${Math.random().toString(36).slice(2,8)}.${ext}`;   // opt_ = بچووککراوە
+  const {error}=await db.storage.from('menu-images').upload(name,blob,{contentType:blob.type,cacheControl:'31536000'});
   if(error) throw error;
   return db.storage.from('menu-images').getPublicUrl(name).data.publicUrl;
 }
-async function compressExistingImages(){
-  if(!confirm('وێنە گەورەکان (زیاتر لە 300KB) بچووک دەکرێنەوە. وێنە کۆنەکان ناسڕدرێنەوە. دەست پێبکەم؟')) return;
-  const btn=$('compress-btn'); btn.disabled=true;
-  let done=0, failed=0;
-  for(const it of MENU_ITEMS.filter(i=>i.img)){
-	try{
-	  const r=await fetch(it.img); if(!r.ok) throw new Error(r.status);
-	  const b=await r.blob(); if(b.size<=300*1024) continue;
-	  const small=await shrinkImage(b); if(small.size>=b.size) continue;
-	  const {data,error}=await db.from('menu_items').update({img:await uploadImage(small)}).eq('id',it.id).select('id');
-	  if(error||!data.length) throw error||new Error('no row');
-	  showToast(`${++done} وێنە بچووک کرایەوە...`);
-	}catch(e){ failed++; console.error('compress',it.id,e); }
-  }
-  btn.disabled=false; await loadMenuData(); renderMenuItems();
-  showToast(`${done} وێنە بچووک کرایەوە`+(failed?`، ${failed} سەرکەوتوو نەبوو`:' ✓'));
+// وێنە کۆنەکان یەک جار خۆکارانە بچووک دەکرێنەوە. فایلە ڕەسەنەکان ناسڕدرێنەوە.
+let optimizing=false;
+async function optimizeOldImages(){
+  const todo=MENU_ITEMS.filter(i=>i.img && !i.img.includes('/opt_'));
+  if(optimizing||!todo.length) return;
+  optimizing=true;
+  let done=0;
+  showToast(`${todo.length} وێنەی کۆن بچووک دەکرێنەوە. تکایە لاپەڕەکە دامەخە.`);
+  try{
+	for(const it of todo){
+	  if(!appRunning) return;
+	  try{
+		const r=await fetch(it.img); if(!r.ok) throw new Error('HTTP '+r.status);
+		const url=await uploadImage(await shrinkImage(await r.blob()));
+		// تەنها ئەگەر لەم کاتەدا وێنەکە نەگۆڕدرابێت
+		const {error}=await db.from('menu_items').update({img:url}).eq('id',it.id).eq('img',it.img).select('id');
+		if(error) throw error;
+		done++;
+	  }catch(e){ console.error('optimize',it.id,e); }
+	}
+	await loadMenuData(); renderMenuItems();
+	showToast(done===todo.length?`${done} وێنە بچووک کرانەوە ✓`:`${done} لە ${todo.length} وێنە بچووک کرانەوە. جاری داهاتوو تەواو دەبێت.`);
+  }finally{ optimizing=false; }
 }
 
 async function saveItem(id){
@@ -1474,6 +1513,7 @@ function showToast(msg){
   toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
 }
 
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));
 /* ── START: ئەگەر پێشتر چووبیتە ژوورەوە ── */
 (async()=>{
   if(!db) return loginError('کتێبخانەی داتابەیس بار نەبوو. لاپەڕەکە نوێ بکەرەوە.');
