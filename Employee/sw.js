@@ -1,17 +1,24 @@
-// تەنها فایلەکانی خودی بەرنامەکە کاش دەکات: تۆڕ یەکەم جار، بێ ئینتەرنێت لە کاشەوە
-const C = 'employee-v6', FILES = ['./', 'app.css', 'data.js', 'core.js', 'receipt.js', 'app.js', 'app.webmanifest', 'icon-192.png', 'fonts/Vazirmatn-arabic.woff2', 'fonts/Vazirmatn-latin.woff2', '/icon-192.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
-self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('employee-') && k !== C) await caches.delete(k); await clients.claim(); })()));
+// هەموو فایلەکان پێکەوە دادەگیرێن و پێکەوە دەگۆڕدرێن، بۆیە هەرگیز وەشانی کۆن و نوێ تێکەڵ نابن.
+// بۆ هەر گۆڕانکارییەک لە فایلەکان، ژمارەی V زیاد بکە.
+const V = 7, C = 'employee-v' + V, IMG = 'employee-img';
+const FILES = ['./', 'app.css', 'data.js', 'core.js', 'receipt.js', 'app.js', 'app.webmanifest', 'setup.sql', 'icon-192.png', 'icon-180.png', 'fonts/Vazirmatn-arabic.woff2', 'fonts/Vazirmatn-latin.woff2', '/icon-192.png'];
+const abs = f => new URL(f, self.location).href;
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(C);
+  await Promise.all(FILES.map(async f => { const r = await fetch(abs(f) + '?v=' + V, { cache: 'reload' }); if (!r.ok) throw new Error(f); await c.put(abs(f), r); }));
+})()));
+self.addEventListener('message', e => { if (e.data === 'go') self.skipWaiting(); });
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('employee-') && k !== C && k !== IMG) await caches.delete(k); await clients.claim(); })()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  const home = new URL('./', self.location).pathname;
   e.respondWith((async () => {
-    const c = await caches.open(C);
-    if (u.pathname.endsWith('.woff2') || u.pathname.startsWith('/img/')) { const hit = await c.match(e.request); if (hit) return hit; }
-    try {
-      const r = await Promise.race([fetch(e.request, { cache: 'no-cache' }), new Promise((_, no) => setTimeout(no, 4000))]);
-      if (r.ok && r.status === 200) c.put(e.request, r.clone());
-      return r;
-    } catch { return (await c.match(e.request, { ignoreSearch: true })) || fetch(e.request); }
+    const page = e.request.mode === 'navigate' && (u.pathname === home || u.pathname === home + 'index.html');
+    const hit = await (await caches.open(C)).match(page ? abs('./') : e.request, { ignoreSearch: true });
+    if (hit) return hit;
+    if (!u.pathname.startsWith('/img/')) return fetch(e.request);
+    const c = await caches.open(IMG), old = await c.match(e.request); if (old) return old;
+    const r = await fetch(e.request); if (r.status === 200) c.put(e.request, r.clone()); return r;
   })());
 });

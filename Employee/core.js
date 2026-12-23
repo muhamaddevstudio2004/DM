@@ -95,11 +95,12 @@ const Vault = {
     try {
       const k = await idb(s => s.get('key')), v = this.raw();
       if (!k || k.exp < Date.now() || k.salt !== v.salt) return false;
-      this.state = await open_(k.key, v); this.key = k.key; this.salt = v.salt; this.fix(); return true;
+      this.state = await open_(k.key, v); this.key = k.key; this.salt = v.salt; this.exp = k.exp; this.fix(); return true;
     } catch { return false; }
   },
   async remember() {
     const h = this.state.settings.main.hours;
+    this.exp = Date.now() + h * 36e5;
     try { await idb(s => h ? s.put({ key: this.key, salt: this.salt, exp: Date.now() + h * 36e5 }, 'key') : s.delete('key')); } catch { /* وێبگەڕی تایبەت */ }
   },
   async lock() { try { await this.queue; } catch {} try { await idb(s => s.delete('key')); } catch {} location.reload(); },

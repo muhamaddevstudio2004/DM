@@ -33,6 +33,20 @@ const field = (f, label, o = {}) => `<label class="f ${o.cls || ''}"><span>${lab
   : `<input data-f="${f}" type="${o.type || 'text'}" ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.list ? `list="${o.list}"` : ''} ${o.dir ? `dir="${o.dir}"` : ''} autocomplete="off" placeholder="${esc(o.ph || '')}" value="${esc(o.money ? (F[f] ? nf.format(F[f]) : '') : F[f])}" ${o.money ? 'data-money' : ''}>`}</label>`;
 const check = (f, label) => `<label class="ck"><input type="checkbox" data-f="${f}" ${F[f] ? 'checked' : ''}><span>${label}</span></label>`;
 
+// ═══ دامەزراندن وەک ئەپ ═══
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!dlg.open && Vault.state) render(); });
+addEventListener('appinstalled', () => { installEvt = null; toast('ئەپەکە لەسەر شاشەکەت دانرا'); if (Vault.state && !dlg.open) render(); });
+const canInstall = () => !isApp() && (installEvt || isIOS || /Android/.test(navigator.userAgent));
+const hasData = () => Vault.state && (Vault.list('receipts').length || Vault.list('orders').length);
+function installView() {
+  F = null; const ios = `<ol class="steps"><li>لە <b>Safari</b> بیکەرەوە. لەناو ئینستاگرام یان ئەپی تر کار ناکات.</li><li>دوگمەی <b>Share</b> ${i('share')} دابگرە. ئەگەر نەتبینی، لەناو دوگمەی ••• ـە.</li><li><b>Add to Home Screen</b> هەڵبژێرە، پاشان <b>Add</b>.</li></ol>`,
+    and = `<ol class="steps"><li>لە <b>Chrome</b> بیکەرەوە.</li><li>لە سەرەوە دوگمەی ⋮ دابگرە.</li><li><b>Install app</b> یان <b>Add to Home screen</b> هەڵبژێرە.</li></ol>`;
+  sheet('بیکە بە ئەپ', `${isIOS ? ios : and}${isIOS ? `<p class="say">${hasData() ? '<b>پێشتر باکئەپ دابگرە.</b> لە ئایفۆن ئەپی سەر شاشە شوێنی داتای جیایە لە Safari. دوای دامەزراندن «باکئەپم هەیە» دابگرە، داتاکەت دەگەڕێتەوە.' : 'سەرەتا دایمەزرێنە، پاشان لەناو ئەپەکەدا کۆد و پینکۆد دابنێ.'}</p>` : ''}`, isIOS && hasData() ? btn('backup', 'down', 'باکئەپ دابگرە', 'pri wide') : installEvt ? btn('install', 'down', 'ئێستا دایمەزرێنە', 'pri wide') : '');
+}
+
 const segs = (names, panes) => `<div class="seg" role="tablist">${names.map((t, n) => `<button type="button" role="tab" data-a="seg" data-n="${n}" aria-selected="${!n}">${t}</button>`).join('')}</div><div class="panes">${panes.map((p, n) => `<div class="pane" role="tabpanel" ${n ? 'hidden' : ''}>${p}</div>`).join('')}</div>`;
 
 // ═══ قوفڵ ═══
@@ -63,7 +77,7 @@ function lockScreen() {
     pinDone = null;
     app.innerHTML = `<div class="lock"><img src="icon-192.png" width="72" height="72" alt=""><h1>Employee</h1><p id="pin-m">ئەم بەرنامەیە تایبەتە. کۆدی خاوەن بنووسە</p>
       <input id="owner" class="own" dir="ltr" aria-label="کۆدی خاوەن" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
-      <button type="button" class="b" data-a="owner">بەردەوام بە</button><button type="button" class="t" data-a="restore">باکئەپم هەیە</button></div>`;
+      <button type="button" class="b" data-a="owner">بەردەوام بە</button>${canInstall() ? '<button type="button" class="t" data-a="installView">سەرەتا بیکە بە ئەپ</button>' : ''}<button type="button" class="t" data-a="restore">باکئەپم هەیە</button></div>`;
   } else {
     pinFirst = '';
     app.innerHTML = pinView('بەخێربێیت', 'پینکۆدێکی ٦ ژمارەیی بۆ خۆت دابنێ', `<button type="button" class="t" data-a="restore">باکئەپم هەیە</button>`);
@@ -80,7 +94,9 @@ addEventListener('keydown', e => { if (dlg.open && !$('#dots', dlg)) return; if 
 async function start() {
   try { await Vault.rename(); } catch (e) { console.warn(e); }
   document.body.className = ''; Vault.onRemote = () => { if (!dlg.open) render(); }; Sync.onStatus = syncDot;
-  V.kiosk = sessionStorage.getItem('emp_kiosk') === '1'; render(); Sync.run(); if (!V.kiosk) health(sysAll().filter(s => s.pin));
+  V.kiosk = sessionStorage.getItem('emp_kiosk') === '1'; render(); Sync.run(); navigator.storage?.persist?.(); const go = new URLSearchParams(location.search).get('go'); if (location.search) history.replaceState(history.state, '', location.pathname);
+  if (!openDraft() && !V.kiosk) ({ rec: () => A.newRec({}), ord: () => A.newOrd({}), cust: () => A.tab({ v: 'cust' }), show: () => A.kiosk() })[go]?.();
+  if (!V.kiosk) health(sysAll().filter(s => s.pin));
 }
 function render() {
   if (!Vault.state) return;
@@ -111,12 +127,13 @@ const sum = o => Object.entries(o).filter(([, n]) => n).map(([c, n]) => cash(n, 
 function home() {
   const m = isoDay().slice(0, 7), got = {}, left = {}, due = {};
   for (const r of recs()) if (r.kind === 'receipt') { for (const p of r.pays || []) if (p.d.startsWith(m)) got[r.cur] = (got[r.cur] || 0) + p.a; const l = totals(r).left; if (l) left[r.cur] = (left[r.cur] || 0) + l; if (r.fee?.a && r.fee.next && dayDiff(r.fee.next) <= 30) due[r.cur] = (due[r.cur] || 0) + r.fee.a; }
-  const todo = attention();
+  const todo = attention(); try { (todo.length ? navigator.setAppBadge?.(todo.length) : navigator.clearAppBadge?.())?.catch?.(() => {}); } catch {}
   return `<header class="top"><div class="row"><h1>${hello()}</h1><span class="tools"><button type="button" class="tb" data-a="tab" data-v="cust">${i('cust')}کڕیارەکان</button><button type="button" class="ic" data-a="tab" data-v="gear" aria-label="ڕێکخستن">${i('gear')}</button></span></div>
     <label class="cmd"><span class="sr">چیت دەوێت؟</span><input id="cmd" type="text" enterkeyhint="go" autocomplete="off" value="${esc(V.q)}" placeholder="چیت دەوێت؟ بۆ نموونە: وەسڵ بۆ ئەحمەد ٢٥٠ هەزار مێنیو"></label>
     <div id="think"></div></header>
   <section class="boards">${sysAll().filter(s => s.pin).map(s => board(s)).join('') || `<p class="empty">هیچ سیستەمێک لێرە جێگیر نەکراوە. لە بەشی سیستەمەکان «زیاتر» دابگرە و جێگیری بکە.</p>`}</section>
   <section class="quick">${btn('newRec', 'rec', 'وەسڵ', 'pri')}${btn('newOrd', 'ord', 'داواکاری')}${btn('newQuote', 'price', 'پێشنیار')}${btn('kiosk', 'show', 'پیشاندان')}</section>
+  ${canInstall() ? `<button type="button" class="inst" data-a="${installEvt ? 'install' : 'installView'}">${i('down')}<span><b>بیکە بە ئەپ لەسەر شاشەی مۆبایلەکەت</b><small>خێراتر دەکرێتەوە و بێ ئینتەرنێتیش کار دەکات</small></span></button>` : ''}
   <section class="money"><button type="button" data-a="goRec" data-v="all"><small>وەرگیراوی ئەم مانگە</small><b>${sum(got)}</b></button><button type="button" data-a="goRec" data-v="debt"><small>قەرزی کڕیار</small><b class="${Object.keys(left).length ? 'bad' : ''}">${sum(left)}</b></button><button type="button" data-a="tab" data-v="fees"><small>ئابوونەی ٣٠ ڕۆژ</small><b>${sum(due)}</b></button></section>
   <section class="todo"><h2>پێویستی بە سەرنجە</h2>${todo.length ? `<ul class="list">${todo.slice(0, 20).join('')}</ul>` : '<p class="empty">ئێستا هیچ شتێک چاوەڕێت ناکات.</p>'}</section><p class="foot sync"></p>`;
 }
@@ -265,8 +282,8 @@ const debtText = (r, l) => r.lang === 'ar' ? `مرحباً ${r.name}، للتذ�
 const followText = r => r.lang === 'ar' ? `مرحباً ${r.name}، أرسلنا لكم عرض السعر ${r.no} لـ (${r.items[0].t}) بقيمة ${cash(totals(r).total, r.cur)}. هل لديكم أي سؤال أو تعديل؟\n${Vault.set.biz}` : `سڵاو ${r.name}، پێشنیاری نرخی ${r.no} مان بۆ ناردن بۆ (${r.items[0].t}) بە ${cash(totals(r).total, r.cur)}. ئەگەر پرسیار یان گۆڕانکارییەکتان هەیە، لە خزمەتداین.\n${Vault.set.biz}`;
 const feeText = r => r.lang === 'ar' ? `مرحباً ${r.name}، موعد تجديد نظامكم ${fmtDay(r.fee.next)} والمبلغ ${cash(r.fee.a, r.cur)}. شكراً لكم.\n${Vault.set.biz}` : `سڵاو ${r.name}، کاتی نوێکردنەوەی سیستەمەکەتان ${fmtDay(r.fee.next)} ـە و بڕەکەی ${cash(r.fee.a, r.cur)} ـە. سوپاس.\n${Vault.set.biz}`;
 async function shareFile(file, title) {
-  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  save(file); toast('فایلەکە داگیرا، ئێستا دەتوانیت بینێریت');
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title }); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+  save(file); toast('فایلەکە داگیرا، ئێستا دەتوانیت بینێریت'); return true;
 }
 function save(file) { const u = URL.createObjectURL(file), a = Object.assign(document.createElement('a'), { href: u, download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast('کۆپی کرا'); } catch { toast('کۆپی نەکرا. وێبگەڕەکە ڕێگەی نەدا'); } }
@@ -363,7 +380,7 @@ function kiosk() {
 const setRow = (a, icon, t, sub) => `<li><button type="button" class="li" data-a="${a}">${i(icon)}<span class="a"><b>${t}</b><small>${sub}</small></span></button></li>`;
 function gear() {
   const L = Vault.state.local, h = { 0: 'هەر جارێک', 1: '١ کاتژمێر', 12: '١٢ کاتژمێر', 168: '٧ ڕۆژ' }[Vault.set.hours];
-  return head('ڕێکخستن') + `<ul class="list set">${setRow('setForm', 'rec', 'زانیاری سەر وەسڵ و دۆلار', `${esc(Vault.set.biz)}، $1 = ${nf.format(rate())}`)}${setRow('backupView', 'down', 'باکئەپ', L.backup ? 'دوا جار: ' + fmtDay(L.backup) : '<span class="bad">هێشتا باکئەپت نییە</span>')}${setRow('syncView', 'db', 'هاوکاتکردنی ئامێرەکان', L.sync ? `<span class="sync">${esc(L.sync.email)}</span>` : 'نەبەستراوەتەوە')}${setRow('newPin', 'edit', 'گۆڕینی پینکۆد', 'خۆکار دادەخرێت دوای: ' + h)}
+  return head('ڕێکخستن') + `<ul class="list set">${canInstall() ? setRow('installView', 'down', 'بیکە بە ئەپ', 'لەسەر شاشەی مۆبایلەکەت دایبنێ') : ''}${setRow('setForm', 'rec', 'زانیاری سەر وەسڵ و دۆلار', `${esc(Vault.set.biz)}، $1 = ${nf.format(rate())}`)}${setRow('backupView', 'down', 'باکئەپ', L.backup ? 'دوا جار: ' + fmtDay(L.backup) : '<span class="bad">هێشتا باکئەپت نییە</span>')}${setRow('syncView', 'db', 'هاوکاتکردنی ئامێرەکان', L.sync ? `<span class="sync">${esc(L.sync.email)}</span>` : 'نەبەستراوەتەوە')}${setRow('newPin', 'edit', 'گۆڕینی پینکۆد', 'خۆکار دادەخرێت دوای: ' + h)}
     <li><label class="li sw">${i('show')}<span class="a"><b>نرخ لە پیشاندان بە کڕیار</b><small>کڕیار نرخەکانت ببینێت</small></span><input type="checkbox" role="switch" data-kprice ${Vault.set.kPrice ? 'checked' : ''}></label></li>${setRow('lock', 'lock', 'ئێستا دایبخە', 'جاری داهاتوو پینکۆد دەوێت')}</ul>`;
 }
 function setForm() {
@@ -391,9 +408,13 @@ function sysMore(s) {
 const hTxt = h => h.busy ? 'دەپشکنرێت…' : h.ok ? `کار دەکات (${h.ms}ms)` : h.code ? `کێشەی هەیە (کۆدی ${h.code})` : 'وەڵام ناداتەوە؛ لەوانەیە پڕۆژەکە وەستێنرابێت';
 
 // ═══ پەنجەرە ═══
+// ئەگەر لە ناوەڕاستی نووسیندا ئەپەکە بەجێ بهێڵیت، نووسینەکەت (کۆدکراو) هەڵدەگیرێت
+function keepDraft() { if (dlg.open && dlg.dataset.dirty && !V.kiosk && ['rec', 'ord'].includes(F?.type)) { Vault.state.local.draft = structuredClone(F); Vault.save(); } }
+function dropDraft() { if (Vault.state?.local.draft) { delete Vault.state.local.draft; Vault.save(); } }
+function openDraft() { const d = Vault.state.local.draft; if (!d || V.kiosk) return false; F = structuredClone(d); d.type === 'rec' ? recForm() : ordForm(); dlg.dataset.dirty = '1'; toast('لەو شوێنەوە درێژەی پێ بدە کە وازت لێ هێنا'); return true; }
 let closeT = 0;
 function sheet(title, body, foot = '') {
-  clearTimeout(closeT); dlg.classList.remove('closing'); dlg.style.transform = '';
+  clearTimeout(closeT); dlg.classList.remove('closing'); dlg.style.transform = ''; dropDraft();
   delete dlg.dataset.rec; dlg.dataset.dirty = ''; if (shot) { URL.revokeObjectURL(shot.url); shot = null; }
   dlg.innerHTML = `<div class="sh"><header><i class="grab"></i><h2 id="sheet-t">${title}</h2><button type="button" class="ic" data-a="close" aria-label="داخستن">${i('x')}</button></header><div class="bd">${body}</div>${foot ? `<footer>${foot}</footer>` : ''}</div>`;
   if (!dlg.open) dlg.showModal(); $('.bd', dlg).scrollTop = 0;
@@ -401,7 +422,7 @@ function sheet(title, body, foot = '') {
 async function closeSheet(force) {
   if (!dlg.open || dlg.classList.contains('closing')) return;
   if (!force && dlg.dataset.dirty && !await ask('هەڵنەگیراوە', 'ئەوەی نووسیوتە لەدەست دەچێت. دابخرێت؟', 'دایبخە', 'بگەڕێوە')) { dlg.style.transform = ''; return; }
-  dlg.dataset.dirty = ''; delete dlg.dataset.rec; F = null; pinDone = null; document.activeElement?.blur?.(); dlg.classList.add('closing');
+  dlg.dataset.dirty = ''; delete dlg.dataset.rec; dropDraft(); F = null; if (Vault.state) pinDone = null; document.activeElement?.blur?.(); dlg.classList.add('closing');
   closeT = setTimeout(() => { dlg.classList.remove('closing'); dlg.style.transform = ''; dlg.close(); dlg.innerHTML = ''; }, 170);
   render();
 }
@@ -459,7 +480,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 document.addEventListener('click', e => {
   const k = e.target.closest('[data-k]'); if (k && k.closest('.pad')) return pinKey(k.dataset.k);
   const b = e.target.closest('[data-a]'); if (!b || !A[b.dataset.a]) return;
-  Promise.resolve(A[b.dataset.a](b.dataset, b)).catch(x => { console.error(x); toast(x?.name === 'QuotaExceededError' ? 'شوێنی هەڵگرتن پڕ بووە' : 'نەکرا، دووبارە هەوڵ بدەوە'); });
+  if (b.busy) return; b.busy = true; // دوو جار داگرتن دوو تۆمار دروست ناکات
+  Promise.resolve().then(() => A[b.dataset.a](b.dataset, b)).finally(() => { b.busy = false; }).catch(x => { console.error(x); toast(x?.name === 'QuotaExceededError' ? 'شوێنی هەڵگرتن پڕ بووە' : 'نەکرا، دووبارە هەوڵ بدەوە'); });
 });
 const preOf = d => d.pre ? JSON.parse(d.pre) : {};
 const strip = ({ type, isNew, paste, ...r }) => r;
@@ -467,6 +489,8 @@ const strip = ({ type, isNew, paste, ...r }) => r;
 const A = {
   tab: d => { V.tab = d.v; F = null; render(); $('main').scrollTop = 0; }, chip: (d, b) => { V[d.k] = d.v; const x = b.parentNode.scrollLeft; render(); const c = $('main .chips'); if (c) c.scrollLeft = x; }, close: () => closeSheet(), seg: (d, b) => { $$('[data-a=seg]', dlg).forEach(x => x.setAttribute('aria-selected', x === b)); $$('.pane', dlg).forEach((p, n) => p.hidden = n !== +d.n); $('.bd', dlg).scrollTop = 0; },
   lock: () => Vault.lock(),
+  installView: () => installView(),
+  install: async () => { if (!installEvt) return installView(); const e = installEvt; installEvt = null; await e.prompt(); closeSheet(true); },
   owner: async (d, b) => {
     const code = $('#owner').value.replace(/\s/g, '').toLowerCase(); if (!code) return pinSay('کۆدەکە بنووسە', true);
     b.disabled = true; pinSay('چاوەڕێ بە…');
@@ -493,7 +517,7 @@ const A = {
   viewRec: d => viewRec(d.id), editRec: d => { const r = Vault.get('receipts', d.id); F = { type: 'rec', ...structuredClone(r), feeOn: !!r.fee, feeA: r.fee?.a || 0, feeE: r.fee?.every || 'year' }; recForm(); },
   delRec: async d => { if (await ask('سڕینەوەی وەسڵ', 'ئەم وەسڵە بۆ هەمیشە بسڕدرێتەوە؟', 'بیسڕەوە')) { await Vault.del('receipts', d.id); closeSheet(true); toast('سڕایەوە'); } },
   big: (d, b) => b.closest('.shot').classList.toggle('full'),
-  shRec: () => shot ? shareFile(shot.file, shot.file.name) : toast('وێنەکە هێشتا ئامادە نییە'), dlRec: () => shot ? save(shot.file) : toast('وێنەکە هێشتا ئامادە نییە'),
+  shRec: () => shot ? shareFile(shot.file, shot.file.name) : toast('وێنەکە هێشتا ئامادە نییە'), dlRec: () => shot ? (isIOS && isApp() ? shareFile(shot.file, shot.file.name) : save(shot.file)) : toast('وێنەکە هێشتا ئامادە نییە'),
   prRec: () => { if (!shot) return toast('وێنەکە هێشتا ئامادە نییە'); $('#print')?.remove(); const p = Object.assign(document.createElement('img'), { id: 'print', src: shot.url }); p.onload = () => { print(); }; document.body.append(p); },
   cpCust: d => copy(statement(people().find(c => c.key === d.id))),
   cpRec: d => copy(receiptText(Vault.get('receipts', d.id), Vault.set)),
@@ -535,7 +559,7 @@ const A = {
 
   setForm: () => setForm(), backupView: () => backupView(), syncView: () => syncView(),
   saveSet: async () => { const s = strip(F); if (s.rate < 500 || s.rate > 5000) return toast('نرخی دۆلار بۆ یەک دۆلار بنووسە، وەک 1,680'); s.hours = +s.hours; if (s.rate !== Vault.set.rate) s.rateDay = isoDay(); await Vault.put('settings', s); await Vault.remember(); closeSheet(true); toast('هەڵگیرا'); },
-  backup: async () => { await Vault.queue; const day = isoDay(); await shareFile(new File([localStorage.getItem(Vault.KEY)], `employee-backup-${day}.json`, { type: 'application/json' }), 'Employee backup'); Vault.state.local.backup = day; await Vault.save(); closeSheet(true); },
+  backup: async () => { await Vault.queue; const day = isoDay(); const done = await shareFile(new File([localStorage.getItem(Vault.KEY)], `employee-backup-${day}.json`, { type: 'application/json' }), 'Employee backup'); if (!done) return; Vault.state.local.backup = day; await Vault.save(); closeSheet(true); },
   restore: () => { const f = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' }); f.onchange = async () => { let v; try { v = JSON.parse(await f.files[0].text()); if (!v.salt || !v.iv || !v.data) throw 0; } catch { return toast('ئەم فایلە باکئەپی Employee نییە'); }
       if (!Vault.state) { localStorage.setItem(Vault.KEY, JSON.stringify(v)); lockScreen(); return pinSay('پینکۆدی باکئەپەکە بنووسە'); }
       askPin('گەڕاندنەوەی باکئەپ', 'پینکۆدی باکئەپەکە بنووسە', async p => { let s; try { s = await open_(await deriveKey(p, v.salt), v); } catch { return pinWrong(); } mergeInto(Vault.state, s); await Vault.save(); Sync.soon(); closeSheet(true); toast('باکئەپەکە گەڕێنرایەوە'); }); }; f.click(); },
@@ -549,11 +573,31 @@ const A = {
 async function shareText(t) { if (navigator.share) { try { return await navigator.share({ text: t }); } catch (e) { if (e.name === 'AbortError') return; } } window.open(waLink('', t), '_blank', 'noopener'); }
 addEventListener('afterprint', () => $('#print')?.remove());
 addEventListener('online', () => Vault.state && Sync.run());
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Vault.state) Sync.soon(); });
+let away = 0, today = isoDay();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { away = Date.now(); if (Vault.state) keepDraft(); return applyUpdate(); }
+  swReg?.update().catch(() => {}); if (!Vault.state) return;
+  const h = Vault.set.hours; if (h ? Date.now() > Vault.exp : Date.now() - away > 60000) return V.kiosk ? null : Vault.lock();
+  if (today !== isoDay()) { today = isoDay(); if (!dlg.open) render(); } Sync.soon();
+});
+addEventListener('pagehide', () => { if (Vault.state) keepDraft(); });
+document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input,textarea,select')) scrollTo(0, 0); }, 60));
+// وەشانی نوێ خۆی دادەبەزێت و کاتێک کارت بە ئەپەکە نییە دەگۆڕدرێت
+let swReg = null, reloading = false;
+const idle = () => !dlg.open && !askEnd && !V.kiosk && !document.activeElement?.matches('input,textarea');
+function applyUpdate() { if (swReg?.waiting && idle()) swReg.waiting.postMessage('go'); }
+async function initSW() {
+  if (!('serviceWorker' in navigator)) return; const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || reloading) return; if (!idle()) return; reloading = true; Vault.queue.catch(() => {}).then(() => location.reload()); });
+  try { swReg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch { return; }
+  const watch = w => w?.addEventListener('statechange', () => { if (w.state === 'installed' && had && !Vault.state) applyUpdate(); }); // لە شاشەی قوفڵدا دەستبەجێ
+  watch(swReg.installing); swReg.addEventListener('updatefound', () => watch(swReg.installing)); if (!Vault.state || Date.now() - boot < 3000) applyUpdate();
+}
+const boot = Date.now();
 
 (async () => {
   if (top !== self) { document.documentElement.hidden = true; return; }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  initSW();
   if (!crypto.subtle) { app.innerHTML = '<p class="empty">ئەم پەڕەیە تەنها لە https کار دەکات.</p>'; return; }
   if (Vault.exists() && await Vault.resume()) start(); else lockScreen();
 })();
