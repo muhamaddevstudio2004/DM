@@ -1,10 +1,21 @@
 <!DOCTYPE html>
+<!--
+  © 2026 DevMuhamad.com — هەموو مافەکان پارێزراون / All rights reserved.
+  کۆپیکردن، بڵاوکردنەوە یان بەکارهێنانی ئەم کۆد و دیزاینە بەبێ مۆڵەتی نووسراو قەدەغەیە.
+  Copying, redistributing or reusing this code or design without written permission is prohibited.
+-->
 <html lang="ckb" dir="rtl">
 <head>
 <meta charset="UTF-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/ https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/ https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://ucewvsqwiupuxcsefqpg.supabase.co; connect-src https://ucewvsqwiupuxcsefqpg.supabase.co data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'"/>
+<meta name="referrer" content="no-referrer"/>
+<script>
+// ئەم لاپەڕەیە تەنها لەسەر ناونیشانی خۆی کار دەکات، و ناخرێتە ناو چوارچێوەی ماڵپەڕی تر
+if(!['devmuhamad.com','www.devmuhamad.com','localhost','127.0.0.1',''].includes(location.hostname)) location.replace('https://devmuhamad.com/arash$fast$food$123/');
+if(window.top!==window.self){ document.documentElement.hidden = true; try{ window.top.location = window.self.location.href; }catch(e){} window.stop(); throw new Error('framed'); }
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"/>
 <meta name="robots" content="noindex,nofollow"/>
-<meta name="referrer" content="no-referrer"/>
 <title>داشبۆردی بەڕێوەبردن | Menu </title>
 <meta name="theme-color" content="#F5F5F2"/>
 <meta name="mobile-web-app-capable" content="yes"/>
@@ -279,6 +290,9 @@ details[open] summary::after{transform:rotate(-135deg)}
 .btn{text-align:center}
 .ic-branch{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.500 12 4l8 5.500M12 4v6M12 10H6.500v3.500M12 10h5.500v3.500M4 13.500h5V20H4zM15 13.500h5V20h-5z'/%3E%3C/svg%3E")}
 .ic-send{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h12M11.500 7l5 5-5 5M20 5v14'/%3E%3C/svg%3E")}
+.nav-row small{display:block;font-size:12px;color:var(--faint);font-weight:400}.nav-row:has(small){height:auto;min-height:64px;padding-block:8px}
+.ask-text{white-space:pre-line}
+.ic-undo{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 5v5h5M5 10a7.500 7.500 0 1 1-.5 4'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -320,6 +334,7 @@ details[open] summary::after{transform:rotate(-135deg)}
       <button class="tab" data-tab="footer"><i class="ic ic-shop"></i><span data-i18n="tab_footer"></span></button>
       <button class="tab" data-tab="qr"><i class="ic ic-qr"></i><span data-i18n="tab_qr"></span></button>
       <button class="tab" data-tab="activity"><i class="ic ic-clock"></i><span data-i18n="tab_activity"></span></button>
+      <button class="tab" data-tab="backups"><i class="ic ic-undo"></i><span data-i18n="tab_backups"></span></button>
       <button class="tab" data-tab="security"><i class="ic ic-lock"></i><span data-i18n="tab_security"></span></button>
       <button class="tab" data-tab="conn"><i class="ic ic-gear"></i><span data-i18n="tab_conn"></span></button>
       <button class="tab out" data-out><i class="ic ic-out"></i><span data-i18n="logout"></span></button>
@@ -375,6 +390,7 @@ details[open] summary::after{transform:rotate(-135deg)}
     <button class="nav-row" data-tab="footer"><i class="ic ic-shop"></i><span data-i18n="tab_footer"></span><i class="ic ic-go"></i></button>
     <button class="nav-row" data-tab="qr"><i class="ic ic-qr"></i><span data-i18n="tab_qr"></span><i class="ic ic-go"></i></button>
     <button class="nav-row" data-tab="activity"><i class="ic ic-clock"></i><span data-i18n="tab_activity"></span><i class="ic ic-go"></i></button>
+    <button class="nav-row" data-tab="backups"><i class="ic ic-undo"></i><span data-i18n="tab_backups"></span><i class="ic ic-go"></i></button>
     <button class="nav-row" data-tab="security"><i class="ic ic-lock"></i><span data-i18n="tab_security"></span><i class="ic ic-go"></i></button>
     <button class="nav-row" data-tab="conn"><i class="ic ic-gear"></i><span data-i18n="tab_conn"></span><i class="ic ic-go"></i></button>
   </div><div class="gap"></div>
@@ -405,6 +421,8 @@ details[open] summary::after{transform:rotate(-135deg)}
 </section>
 
 <section class="panel" id="panel-activity"><div class="rows" id="activityList"></div><p class="empty-note" id="activityEmpty" data-i18n="empty" style="display:none"></p></section>
+
+<section class="panel" id="panel-backups"><div class="rows" id="backupList"></div><p class="empty-note" id="backupEmpty" data-i18n="empty" style="display:none"></p></section>
 
 <section class="panel" id="panel-security">
   <div class="card"><h2 data-i18n="pinDash"></h2><div class="field"><input type="password" id="currentPin" inputmode="numeric" maxlength="12" autocomplete="off" data-i18n-ph="pinNow"/></div>
@@ -536,6 +554,8 @@ try{
   ['arash_pin','arash_pin_hash','arash_admin_pin','arash_admin_pin_hash','arash_pin_attempts','arash_pin_lock_until'].forEach(k=>localStorage.removeItem(k));
   ['arash_pin_plain_cache','arash_dash_unlocked'].forEach(k=>sessionStorage.removeItem(k));
 }catch(e){}
+let DEVICE = ''; try{ DEVICE = localStorage.getItem('arash_device') || ''; }catch(e){}
+function signedIn(d){ if(d.device){ DEVICE = d.device; try{ localStorage.setItem('arash_device', DEVICE); }catch(e){} } setToken(d.token); enter(); }
 function setToken(t){ TOKEN = t; try{ t ? sessionStorage.setItem('arash_token',t) : sessionStorage.removeItem('arash_token'); }catch(e){} }
 
 const pinInput = document.getElementById('pinInput');
@@ -558,7 +578,7 @@ document.getElementById('pinForm').addEventListener('submit', async e=>{
   const btn = document.getElementById('pinBtn'), pin = pinInput.value;
   if(!pin || btn.disabled) return;
   btn.disabled = true; pinErr.textContent='';
-  const res = await adminCall('login', null, {pin});
+  const res = await adminCall('login', {about:getDeviceInfo()}, {pin});
   btn.disabled = false; pinInput.value='';
   if(res.error){ pinErr.textContent = res.error; pinInput.focus(); return; }
   if(res.data.setup){
@@ -567,18 +587,25 @@ document.getElementById('pinForm').addEventListener('submit', async e=>{
     document.getElementById('setupForm').style.display='flex';
     return;
   }
-  setToken(res.data.token); enter();
+  signedIn(res.data);
 });
 document.getElementById('setupForm').addEventListener('submit', async e=>{
   e.preventDefault();
   const v = id => document.getElementById(id).value, btn = document.getElementById('setupBtn');
   if(v('setPin1')!==v('setPin2') || v('setDel1')!==v('setDel2')){ pinErr.textContent='پینەکان وەک یەک نین'; return; }
   btn.disabled = true; pinErr.textContent='';
-  const res = await adminCall('setup', {newPin:v('setPin1'), newDeletePin:v('setDel1')}, {pin:_firstPin});
+  const res = await adminCall('setup', {newPin:v('setPin1'), newDeletePin:v('setDel1'), about:getDeviceInfo()}, {pin:_firstPin});
   btn.disabled = false;
   if(res.error){ pinErr.textContent = res.error; return; }
-  _firstPin=''; e.target.reset(); setToken(res.data.token); enter();
+  _firstPin=''; e.target.reset(); signedIn(res.data);
 });
+// داشبۆردی بەجێهێڵراو: دوای کاتژمێرێک بێ بەکارهێنان دادەخرێت
+let _lastUse = Date.now();
+for(const ev of ['pointerdown','keydown']) document.addEventListener(ev, ()=>{ if(idle()) return lockIdle(); _lastUse = Date.now(); }, true);
+const idle = () => TOKEN && Date.now()-_lastUse > 3600e3;
+function lockIdle(){ dirty.clear(); adminCall('logout', null, {keepalive:true}); setToken(''); location.reload(); }
+setInterval(()=>{ if(idle()) lockIdle(); }, 30000);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && idle()) lockIdle(); });
 async function logout(){
   await flushDeletes();
   adminCall('logout', null, {keepalive:true});
@@ -606,7 +633,7 @@ async function adminCall(action, payload=null, extra={}){
     const res = await fetch(ADMIN_FN_URL, {
       method:'POST', keepalive: !!extra.keepalive,
       headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
-      body: JSON.stringify({ action, payload, pin: extra.pin, token: TOKEN || undefined, branch: extra.branch || BRANCH })
+      body: JSON.stringify({ action, payload, pin: extra.pin, token: TOKEN || undefined, branch: extra.branch || BRANCH, device: ['login','setup','changePin'].includes(action) ? DEVICE||undefined : undefined })
     });
     const out = await res.json().catch(()=>({error:'server_error'}));
     if(out.error){
@@ -709,19 +736,26 @@ document.querySelectorAll('.stepper').forEach(s=>s.addEventListener('click', e=>
 }));
 
 /* ---------- کتێبخانە گەورەکان تەنها کاتێک پێویستن بار دەکرێن ---------- */
+// پەنجەمۆری هەر کتێبخانەیەک: ئەگەر یەک پیتی گۆڕابێت، وێبگەڕ کاری پێ ناکات
+const SRI = {
+  'supabase.js':'sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=',
+  'Sortable.min.js':'sha256-ymhDBwPE9ZYOkHNYZ8bpTSm1o943EH2BAOWjAQB+nm4=',
+  'qr-code-styling.js':'sha256-W16Bb7n/aUtvEycQWj5/ICyEJHoRQCkfUa9GZtmiIXo='
+};
 const _libs = {};
 function lib(url){
   return _libs[url] || (_libs[url] = new Promise((ok,no)=>{
-    const s = document.createElement('script'); s.src = url; s.onload = ok;
+    const s = document.createElement('script'); s.src = url; s.integrity = SRI[url.split('/').pop()]; s.crossOrigin = 'anonymous'; s.onload = ok;
     s.onerror = ()=>{ delete _libs[url]; s.remove(); no(new Error(ERR.network)); };
     document.head.appendChild(s);
   }));
 }
+const SUPALIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
 const SORTABLE = 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js';
 const QRLIB = 'https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js';
 let sb = null;
 async function storage(){
-  if(!sb){ await lib('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); sb = sb || supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+  if(!sb){ await lib(SUPALIB); sb = sb || supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
   return sb.storage.from('images');
 }
 
@@ -949,7 +983,7 @@ function catsOfMeal(mealId){
 /* ═══════════════════════════════════════════════════════════
    3. TABS
 ═══════════════════════════════════════════════════════════ */
-const ROOTS = ['food','cat','design','more'], VIEWS = [...ROOTS,'footer','qr','activity','security','conn','branches'];
+const ROOTS = ['food','cat','design','more'], VIEWS = [...ROOTS,'footer','qr','activity','security','conn','branches','backups'];
 const wide = matchMedia('(min-width:900px)');
 let currentTab = null;
 function renderView(v){
@@ -966,6 +1000,7 @@ function renderView(v){
   $('scroller').scrollTop = 0;
   if(v==='activity') loadActivity();
   if(v==='conn') loadStorageInfo();
+  if(v==='backups') loadBackups();
   if(v==='qr') lib(QRLIB).then(renderQr).catch(e=>toast(e.message,false));
 }
 function openSection(v){
@@ -1286,7 +1321,7 @@ async function loadStorageInfo(){
 
 document.getElementById('deleteAllBtn').addEventListener('click', async ()=>{
   if(!guardConnected()) return;
-  const deletePin = await ask({title: BRANCHES.length>1 ? tr(`هەموو خواردنەکانی «${branchName(BRANCH)}» بسڕدرێنەوە؟`,`حذف كل أطباق «${branchName(BRANCH)}»؟`) : tr('هەموو خواردن و بەشەکان بسڕدرێنەوە؟','حذف كل الأطباق والأقسام؟'), text:tr('گەڕاندنەوەی نییە. پینی سڕینەوە بنووسە:','لا يمكن التراجع. اكتب رمز الحذف:'), yes:tr('هەمووی بسڕەوە','احذف الكل'), danger:true, input:{pin:true}});
+  const deletePin = await ask({title: BRANCHES.length>1 ? tr(`هەموو خواردنەکانی «${branchName(BRANCH)}» بسڕدرێنەوە؟`,`حذف كل أطباق «${branchName(BRANCH)}»؟`) : tr('هەموو خواردن و بەشەکان بسڕدرێنەوە؟','حذف كل الأطباق والأقسام؟'), text:tr('لە «باکئەپ» دەتوانیت بیگەڕێنیتەوە. پینی سڕینەوە بنووسە:','اكتب رمز الحذف:'), yes:tr('هەمووی بسڕەوە','احذف الكل'), danger:true, input:{pin:true}});
   if(!deletePin) return;
   const res = await adminCall('deleteAll', {deletePin});
   if(res.error){ toast('هەڵە: '+res.error, false); return; }
@@ -1653,6 +1688,25 @@ async function logActivity(action, details){
   }catch(e){ console.error(e); }
 }
 
+const BK = {login:['چوونەژوورەوە','تسجيل الدخول'],'before edit':['پێش گۆڕین','قبل التعديل'],'before delete':['پێش سڕینەوە','قبل الحذف'],'before delete all':['پێش سڕینەوەی هەموو','قبل حذف الكل'],'before replace menu':['پێش گۆڕینی مینۆ','قبل استبدال القائمة'],'before copy':['پێش کۆپی','قبل النسخ'],'before delete branch':['پێش سڕینەوەی لق','قبل حذف الفرع'],'before restore':['پێش گەڕاندنەوە','قبل الاستعادة']};
+const when = d => new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','');
+async function loadBackups(){
+  if(!$('backupList').children.length) $('backupList').innerHTML = '<div class="sk"></div>'.repeat(3);
+  const {data, error} = await adminCall('backups');
+  if(error){ $('backupList').innerHTML=''; toast(error, false); return; }
+  $('backupEmpty').style.display = data.length ? 'none' : 'block';
+  $('backupList').innerHTML = data.map(b=>`<button class="nav-row" data-backup="${Number(b.id)}" data-when="${when(b.created_at)}"><i class="ic ic-clock"></i><span><bdi dir="ltr">${when(b.created_at)}</bdi><small>${escapeHtml(BK[b.reason] ? tr(...BK[b.reason]) : b.reason)} · ${Number(b.meals)} ${tr('خواردن','طبق')}</small></span><i class="ic ic-undo"></i></button>`).join('');
+}
+$('backupList').addEventListener('click', async e=>{
+  const b = e.target.closest('[data-backup]'); if(!b || b.disabled) return;
+  const deletePin = await ask({title:tr('مینۆ بگەڕێندرێتەوە بۆ ئەم کاتە؟','استعادة القائمة إلى هذا الوقت؟'), text:`${b.dataset.when}\n`+tr('هەموو لقەکان دەگەڕێنەوە. دۆخی ئێستاش پاشەکەوت دەکرێت. پینی سڕینەوە بنووسە:','تعود كل الفروع، ويُحفظ الوضع الحالي أيضًا. اكتب رمز الحذف:'), yes:tr('گەڕاندنەوە','استعادة'), input:{pin:true}});
+  if(!deletePin) return;
+  await flushDeletes(); b.disabled = true;
+  const res = await adminCall('restore', {id:Number(b.dataset.backup), deletePin}); b.disabled = false;
+  if(res.error){ toast(res.error, false); return; }
+  dirty.clear(); logActivity('گەڕاندنەوەی باکئەپ', b.dataset.when);
+  toast(tr('گەڕێندرایەوە ✓','تمت الاستعادة ✓')); await loadAll(); loadBackups();
+});
 async function loadActivity(){
   if(!$('activityList').children.length) $('activityList').innerHTML = '<div class="sk"></div>'.repeat(4);
   const { data, error } = await adminCall('activity');
@@ -1861,13 +1915,13 @@ function boot(){
 }
 /* ═══ زمان: هەموو نووسینەکان لە یەک شوێن ═══ */
 const DASH_I18N = {
-  ckb:{ tab_food:'خواردن', tab_cat:'بەشەکان', tab_design:'دیزاین', tab_more:'زیاتر', tab_footer:'زانیاری خواردنگە', tab_qr:'QR کۆد', tab_activity:'چالاکی', tab_security:'پین کۆد', tab_conn:'ڕێکخستن', tab_branches:'لقەکان', newBranch:'لقی نوێ', branchOpen:'کراوەیە بۆ میوان', copyAll:'دەستپێکردنەوەی مینۆ لە لقی یەکەم',
+  ckb:{ tab_food:'خواردن', tab_cat:'بەشەکان', tab_design:'دیزاین', tab_more:'زیاتر', tab_footer:'زانیاری خواردنگە', tab_qr:'QR کۆد', tab_activity:'چالاکی', tab_security:'پین کۆد', tab_conn:'ڕێکخستن', tab_branches:'لقەکان', tab_backups:'باکئەپ', newBranch:'لقی نوێ', branchOpen:'کراوەیە بۆ میوان', copyAll:'دەستپێکردنەوەی مینۆ لە لقی یەکەم',
     logout:'دەرچوون', viewMenu:'بینینی مێنوو', search:'گەڕان', empty:'هیچ نییە', add:'زیادکردن', save:'پاشەکەوتکردن', change:'گۆڕین', close:'داخستن', del:'سڕینەوە', copy:'کۆپیکردن', remove:'لابردن', photo:'وێنە', sort:'ڕیزکردن', back:'گەڕانەوە', clear:'پاککردنەوە',
     name:'ناو', price:'نرخ', desc:'وەسف', minutes:'خولەک', cal:'کالۆری', foodAdd:'خواردنی نوێ', catAdd:'بەشی نوێ',
     brandName:'ناوی خواردنگە', fontSize:'قەبارەی نووسین', small:'بچووک', medium:'ناوەند', large:'گەورە', colors:'ڕەنگ', customColors:'ڕەنگی تایبەت', cBack:'پاشبنەما', cCard:'کارت', cCard2:'کارتی ٢', cCard3:'کارتی ٣', cMain:'سەرەکی', cText:'نووسین', banner:'ئاگاداری سەر مێنوو', bannerPh:'بۆ نموونە: ئەمشەو ١٥٪ داشکاندن',
     phone:'واتساپ', address:'ناونیشان', about:'دەربارە', logo:'لۆگۆ', qrText:'نووسینی ژێر QR', qrLook:'شێواز و ڕەنگ', qDots:'خاڵ', qFrame:'چوارچێوە', qCenter:'ناوەند', sSquare:'چوارگۆشە', sDots:'خاڵ', sRound:'گرد', sRound2:'زۆر گرد', sClassy:'کلاسیک', sClassy2:'کلاسیکی گرد', sCircle:'بازنە', logoSize:'قەبارەی لۆگۆ',
     pinDash:'پینی داشبۆرد', pinDel:'پینی سڕینەوە', pinNow:'پینی ئێستا', pinNew:'پینی نوێ', pinAgain:'دووبارە', lang:'زمان', storage:'بیرگە', deleteAll:'سڕینەوەی هەموو داتا', ok:'پەیوەندی هەیە', bad:'پەیوەندی نییە' },
-  ar:{ tab_food:'الأطباق', tab_cat:'الأقسام', tab_design:'التصميم', tab_more:'المزيد', tab_footer:'معلومات المطعم', tab_qr:'رمز QR', tab_activity:'النشاط', tab_security:'الرمز السري', tab_conn:'الإعدادات', tab_branches:'الفروع', newBranch:'فرع جديد', branchOpen:'مفتوح للزبائن', copyAll:'إعادة القائمة من الفرع الأول',
+  ar:{ tab_food:'الأطباق', tab_cat:'الأقسام', tab_design:'التصميم', tab_more:'المزيد', tab_footer:'معلومات المطعم', tab_qr:'رمز QR', tab_activity:'النشاط', tab_security:'الرمز السري', tab_conn:'الإعدادات', tab_branches:'الفروع', tab_backups:'النسخ الاحتياطية', newBranch:'فرع جديد', branchOpen:'مفتوح للزبائن', copyAll:'إعادة القائمة من الفرع الأول',
     logout:'خروج', viewMenu:'عرض القائمة', search:'بحث', empty:'لا يوجد شيء', add:'إضافة', save:'حفظ', change:'تغيير', close:'إغلاق', del:'حذف', copy:'نسخ', remove:'إزالة', photo:'صورة', sort:'ترتيب', back:'رجوع', clear:'مسح',
     name:'الاسم', price:'السعر', desc:'الوصف', minutes:'دقيقة', cal:'سعرة', foodAdd:'طبق جديد', catAdd:'قسم جديد',
     brandName:'اسم المطعم', fontSize:'حجم الخط', small:'صغير', medium:'وسط', large:'كبير', colors:'الألوان', customColors:'ألوان مخصصة', cBack:'الخلفية', cCard:'البطاقة', cCard2:'البطاقة ٢', cCard3:'البطاقة ٣', cMain:'الأساسي', cText:'النص', banner:'إعلان فوق القائمة', bannerPh:'مثال: خصم ١٥٪ الليلة',
