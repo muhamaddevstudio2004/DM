@@ -125,6 +125,10 @@
 	.sheet-head { position:relative; display:flex; align-items:center; justify-content:space-between; padding:20px 20px 6px; touch-action:none; cursor:grab; }
 	.sheet-head::before { content:''; position:absolute; top:8px; inset-inline:0; margin:auto; width:40px; height:4px; border-radius:4px; background:#C3CDC7; }
 	#sheet.drag { transition:none; }
+	/* کیبۆرد کراوەیە: هەموو شوێنەکە بۆ نووسینە */
+	@media (max-width:639px) { #sheet::after { content:''; position:absolute; inset:calc(100% - 1px) 0 auto; height:100vh; background:var(--paper); } }
+	.kb .sheet-foot { padding-block:0; } .kb .sheet-foot .cta { display:none; } .kb .form-error { padding-block:10px; }
+	.kb .sheet-head { padding-block:14px 2px; }
 	.sheet-head h2 { font:800 1.15rem/1.5 var(--head); }
 	.icon-btn { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:var(--plate); }
 	.sheet-body { overflow-y:auto; overscroll-behavior:contain; padding:0 20px 20px; flex:1; min-height:0; }
@@ -575,7 +579,7 @@
 	  $('form-error').textContent = msg; $('form-error').hidden = !msg;
 	  if (id) focusField(id);
 	}
-	function focusField(id) { const el=$(id); el.focus({preventScroll:true}); el.scrollIntoView({block:'center',behavior:'smooth'}); }
+	function focusField(id) { const el=$(id); el.focus({preventScroll:true}); keepVisible(); }
 
 	/* شوێن */
 	const samePlace = () => { const p=store.get('manaqish_place'); return p && (typeof p.text==='string' || (Number.isFinite(p.lat)&&Number.isFinite(p.lng))) ? p : null; };
@@ -703,6 +707,14 @@ function normalizePhone(v) {
 	  if (wa && !wa.closed) wa.location.href = url;
 	}
 
+	// ئەو خانەیەی تێیدا دەنووسرێت هەمیشە لەسەر کیبۆرد دیار دەبێت
+	function keepVisible(){
+	  const a=document.activeElement, b=$('order-view'); if(!a||!b.contains(a)||!a.matches('input,textarea')) return;
+	  const x=a.getBoundingClientRect(), y=b.getBoundingClientRect();
+	  if(x.top<y.top+36||x.bottom>y.bottom-14) b.scrollTop+=x.top-y.top-Math.max(36,(y.height-x.height)/2);
+	}
+	addEventListener('focusin',()=>{ requestAnimationFrame(keepVisible); setTimeout(keepVisible,350); });
+
 	/* ڕاکێشان بۆ خوارەوە پەڕەکە دادەخات */
 	(()=>{
 	  const head=document.querySelector('.sheet-head'), sh=$('sheet'); let y0=null, d=0, t0=0;
@@ -713,7 +725,7 @@ function normalizePhone(v) {
 	  head.addEventListener('pointerup',end); head.addEventListener('pointercancel',end);
 	  // کیبۆرد دوگمەی ناردن دانەپۆشێت
 	  const vv=window.visualViewport; if(!vv) return;
-	  const fit=()=>{ if(vv.scale>1.05) return; const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop), r=document.documentElement.style; r.setProperty('--kb',(kb>80?kb:0)+'px'); r.setProperty('--vh',vv.height+'px'); };
+	  const fit=()=>{ if(vv.scale>1.05) return; const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop), r=document.documentElement.style; r.setProperty('--kb',(kb>80?kb:0)+'px'); r.setProperty('--vh',vv.height+'px'); document.body.classList.toggle('kb',innerHeight-vv.height>120); keepVisible(); };
 	  vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); fit();
 	})();
 

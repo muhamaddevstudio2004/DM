@@ -141,6 +141,9 @@
 	.s-head { display:flex; align-items:center; justify-content:space-between; padding:14px 20px 6px; } .s-head h2 { font-size:1.1rem; }
 	.x { width:44px; height:44px; border-radius:50%; background:var(--plate); display:grid; place-items:center; }
 	.s-body { overflow-y:auto; overscroll-behavior:contain; padding:8px 20px 16px; } .s-foot { padding:12px 20px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); display:grid; gap:8px; }
+	@media (max-width:899px) { #sheet::after { content:''; position:absolute; inset:calc(100% - 1px) 0 auto; height:100vh; background:var(--paper); } }
+	.kb .s-foot { padding-block:0; } .kb .s-foot .btn { display:none; } .kb .s-foot .err { padding-block:10px; }
+	.link { min-height:44px; display:flex; align-items:center; gap:6px; font-weight:700; color:var(--zaatar); }
 	#toast { position:fixed; z-index:60; bottom:calc(var(--tab) + 16px + env(safe-area-inset-bottom)); inset-inline:16px; margin-inline:auto; max-width:460px; min-height:52px; padding:8px 18px; border-radius:16px; background:var(--ink); color:#fff; font-weight:600; font-size:.94rem; display:flex; align-items:center; justify-content:space-between; gap:12px; opacity:0; visibility:hidden; transform:translateY(12px); transition:.18s; }
 	#toast.show { opacity:1; visibility:visible; transform:none; } #toast button { color:var(--sesame); font-weight:700; min-height:44px; padding-inline:8px; white-space:nowrap; }
 	@media (min-width:900px) {
@@ -493,10 +496,12 @@ function itemForm(id){
 	<div class="f"><label for="f-ar">ناو بە عەرەبی</label><input class="inp" id="f-ar" maxlength="120" value="${esc(i?.name_ar)}"></div>
 	<div class="f"><label for="f-price">نرخ (دینار)</label><input class="inp num" id="f-price" inputmode="numeric" dir="ltr" value="${i?num(i.price):''}" oninput="const d=digits(this.value);this.value=d?num(d):''"></div>
 	<div class="f"><span class="lb">پۆل</span><div class="chips" id="f-cats" style="flex-wrap:wrap;margin:0;padding:2px"></div></div>
-	<details${i&&(i.desc_ku||i.desc_ar)?' open':''}><summary>وەسف (ئارەزوومەندانە)</summary><div class="form"><div class="f"><label for="f-dku">بە کوردی</label><input class="inp" id="f-dku" maxlength="300" value="${esc(i?.desc_ku)}"></div><div class="f"><label for="f-dar">بە عەرەبی</label><input class="inp" id="f-dar" maxlength="300" value="${esc(i?.desc_ar)}"></div></div></details></div>`,
+	<button class="link" id="f-more" onclick="showDesc()"${i&&(i.desc_ku||i.desc_ar)?' hidden':''}>${icon('plus')}وەسف زیاد بکە</button>
+	<div class="form" id="f-desc"${i&&(i.desc_ku||i.desc_ar)?'':' hidden'}><div class="f"><label for="f-dku">وەسف بە کوردی</label><textarea class="inp" id="f-dku" rows="2" maxlength="300">${esc(i?.desc_ku)}</textarea></div><div class="f"><label for="f-dar">وەسف بە عەرەبی</label><textarea class="inp" id="f-dar" rows="2" maxlength="300">${esc(i?.desc_ar)}</textarea></div></div></div>`,
 	`<div class="err" id="f-err" role="alert" hidden></div><button class="btn hot w" id="f-save" onclick="saveItem(${id||'null'})">پاشەکەوتکردن</button>${i?`<button class="btn no w" onclick="askDeleteItem(${id})">سڕینەوەی خواردن</button>`:''}`);
   formCats();
 }
+function showDesc(){ $('f-more').hidden=true; $('f-desc').hidden=false; $('f-dku').focus({preventScroll:true}); keepVisible(); }
 const digits=v=>v.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6F0).replace(/\D/g,'').slice(0,8);
 function formCats(){ $('f-cats').innerHTML=MENU_CATEGORIES.map(c=>`<button class="chip${formCat===c.id?' active':''}" onclick="formCat=${c.id};formCats()">${esc(c.label_ku)}</button>`).join(''); }
 function formErr(m,id){ $('f-err').textContent=m; $('f-err').hidden=!m; document.querySelectorAll('#s-body .inp').forEach(x=>x.classList.toggle('bad',x.id===id)); if(id) $(id).focus(); }
@@ -690,7 +695,14 @@ function closeSheet(){ if(busy) return; const h=history.state?.sheet&&document.b
 addEventListener('popstate',()=>hideSheet()); addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
 let toastT;
 function toast(msg,action,fn){ const t=$('toast'); t.textContent=''; const s=document.createElement('span'); s.textContent=msg; t.append(s); if(action){ const b=document.createElement('button'); b.textContent=action; b.onclick=()=>{ t.classList.remove('show'); fn(); }; t.append(b); } t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),action?7000:3200); }
-(()=>{ const vv=visualViewport; if(!vv) return; const fit=()=>{ if(vv.scale>1.05) return; const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop), r=document.documentElement.style; r.setProperty('--kb',(kb>80?kb:0)+'px'); r.setProperty('--vh',vv.height+'px'); }; vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); fit(); })();
+// ئەو خانەیەی تێیدا دەنووسرێت هەمیشە لەسەر کیبۆرد دیار دەبێت
+function keepVisible(){
+  const a=document.activeElement, b=$('s-body'); if(!a||!b.contains(a)||!a.matches('input,textarea')) return;
+  const x=a.getBoundingClientRect(), y=b.getBoundingClientRect();
+  if(x.top<y.top+36||x.bottom>y.bottom-14) b.scrollTop+=x.top-y.top-Math.max(36,(y.height-x.height)/2);
+}
+addEventListener('focusin',()=>{ requestAnimationFrame(keepVisible); setTimeout(keepVisible,350); });
+(()=>{ const vv=visualViewport; if(!vv) return; const fit=()=>{ if(vv.scale>1.05) return; const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop), r=document.documentElement.style; r.setProperty('--kb',(kb>80?kb:0)+'px'); r.setProperty('--vh',vv.height+'px'); document.body.classList.toggle('kb',innerHeight-vv.height>120); keepVisible(); }; vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); fit(); })();
 
 /* ---------- دەستپێک ---------- */
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));
