@@ -134,7 +134,9 @@ img.in{opacity:1!important}
 .wa span{flex:1;color:var(--muted)}.wa b{font-size:16px;font-weight:700;white-space:nowrap;letter-spacing:.3px}
 .wa .icon{color:var(--gold);font-size:17px}.wa:active{background:var(--layer2)}
 #footerAbout{margin-top:18px;line-height:1.9}
-.credit{margin-top:18px;font-size:12px;color:var(--faint)}.credit a{color:var(--gold);font-weight:700;padding:8px 2px}
+.credit{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
+.credit a{display:inline-block;padding:8px 12px;font-size:18px;font-weight:800;letter-spacing:.3px;line-height:1.5;color:var(--gold);background:linear-gradient(100deg,var(--gold) 40%,color-mix(in srgb,var(--gold) 45%,var(--cream)) 50%,var(--gold) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{from{background-position:125% 0}to{background-position:-125% 0}}
 
 /* ---------- پەنجەرەی خواردن ---------- */
 .overlay{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility .22s}
@@ -230,7 +232,10 @@ img.in{opacity:1!important}
   <p class="addr" id="footerAddr" hidden><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span id="footerBranchText"></span></p>
   <a class="wa" href="#" id="footerBranchLink" target="_blank" rel="noopener" hidden><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span id="waLabel">واتساپ</span><b id="waNumber" dir="ltr"></b></a>
   <p id="footerAbout"></p>
-  <p class="credit"><a href="https://devmuhamad.com" target="_blank" rel="noopener">DevMuhamad.com</a> · <span id="footerRights">هەموو مافەکان پارێزراون</span> &copy; 2026</p>
+  <div class="credit">
+    <a href="https://devmuhamad.com" target="_blank" rel="noopener" dir="ltr">DevMuhamad.com</a>
+    <p>&copy; <bdi>2026</bdi> <bdi id="footerRights">هەموو مافەکان پارێزراون</bdi></p>
+  </div>
 </footer>
 </div>
 
