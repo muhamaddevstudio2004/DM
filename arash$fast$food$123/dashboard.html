@@ -181,11 +181,19 @@ details[open] summary::after{transform:rotate(-135deg)}
 .upload-done{color:var(--ok)}
 
 /* ---------- پەنجەرەکان ---------- */
-.overlay{position:fixed;inset:0;bottom:var(--kb,0px);z-index:300;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,22,17,.5);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s}
+.overlay{position:fixed;inset:0;padding-bottom:var(--kb,0px);z-index:300;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,22,17,.5);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s}
 .overlay.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s}
 .modal{width:100%;max-width:520px;max-height:min(94dvh,100%);display:flex;flex-direction:column;overflow:hidden;background:var(--layer1);border-radius:22px 22px 0 0;transform:translateY(28px);transition:transform .22s ease-out}
 .overlay.open .modal{transform:none}
-@media(min-width:640px){.overlay{align-items:center;padding:16px}.modal{border-radius:20px;max-height:min(90dvh,100%)}}
+@media(min-width:640px){.overlay{align-items:center;padding:16px 16px calc(16px + var(--kb,0px))}.modal{border-radius:20px;max-height:min(90dvh,100%)}}
+/* کاتێک کیبۆرد کراوەیە: پاشەکەوتکردن دەچێتە سەرەوە، تا شوێن بۆ نووسین بمێنێتەوە */
+.mh .save-top{display:none;min-height:40px;padding:0 16px;border-radius:12px;font-size:13.5px;margin-inline:4px}
+.typing .mh .save-top{display:inline-flex}
+.typing #foodOverlay .modal-foot,.typing #catOverlay .modal-foot,.typing .bottom-nav,.typing .fab{display:none}
+.typing .save-bar{position:static}
+.typing .modal-scroll{padding-bottom:20px}
+#app{padding-bottom:var(--kb,0px)}
+@media(max-width:639px){.overlay::after{content:'';position:absolute;inset-inline:0;bottom:0;height:var(--kb,0px);background:var(--layer1)}}
 .mh{flex-shrink:0;display:flex;align-items:center;gap:2px;padding:10px 10px 4px}
 .mh h3{flex:1;min-width:0;font-size:16px;font-weight:700;padding-inline-start:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mh .tb.red{color:var(--danger)}
@@ -414,7 +422,7 @@ details[open] summary::after{transform:rotate(-135deg)}
   <form class="modal" id="foodForm" novalidate autocomplete="off">
     <div class="mh"><h3 id="foodModalTitle"></h3>
       <span id="foodEditActions" style="display:flex" hidden><button type="button" class="tb" id="foodDup" data-i18n-aria="copy"><i class="ic ic-copy"></i></button><button type="button" class="tb red" id="foodDel" data-i18n-aria="del"><i class="ic ic-bin"></i></button></span>
-      <button type="button" class="tb" id="foodModalClose" data-i18n-aria="close"><i class="ic ic-x"></i></button></div>
+      <button type="submit" class="btn btn-gold save-top" data-i18n="save"></button><button type="button" class="tb" id="foodModalClose" data-i18n-aria="close"><i class="ic ic-x"></i></button></div>
     <div class="modal-scroll">
       <input type="hidden" id="foodId"/><input type="hidden" id="foodImg"/>
       <div class="top">
@@ -425,9 +433,9 @@ details[open] summary::after{transform:rotate(-135deg)}
       </div>
       <div id="foodCatChecks" class="pick" role="group" data-i18n-aria="tab_cat"></div>
       <div><div class="lang-tabs"><button type="button" class="lang-tab on" data-flt="ckb">کوردی</button><button type="button" class="lang-tab" data-flt="ar">عربي</button><button type="button" class="lang-tab" data-flt="en">English</button></div>
-        <div class="lang-pane on" data-flp="ckb"><textarea class="in" id="foodDescCkb" rows="1" maxlength="400" data-i18n-ph="desc" data-i18n-aria="desc"></textarea></div>
-        <div class="lang-pane" data-flp="ar"><input class="in" type="text" id="foodNameAr" dir="rtl" maxlength="120" placeholder="الاسم" aria-label="الاسم"/><textarea class="in" id="foodDescAr" rows="1" dir="rtl" maxlength="400" placeholder="الوصف" aria-label="الوصف"></textarea></div>
-        <div class="lang-pane" data-flp="en"><input class="in" type="text" id="foodNameEn" dir="ltr" maxlength="120" placeholder="Name" aria-label="Name"/><textarea class="in" id="foodDescEn" rows="1" dir="ltr" maxlength="400" placeholder="Description" aria-label="Description"></textarea></div></div>
+        <div class="lang-pane on" data-flp="ckb"><textarea class="in" id="foodDescCkb" rows="2" maxlength="400" data-i18n-ph="desc" data-i18n-aria="desc"></textarea></div>
+        <div class="lang-pane" data-flp="ar"><input class="in" type="text" id="foodNameAr" dir="rtl" maxlength="120" placeholder="الاسم" aria-label="الاسم"/><textarea class="in" id="foodDescAr" rows="2" dir="rtl" maxlength="400" placeholder="الوصف" aria-label="الوصف"></textarea></div>
+        <div class="lang-pane" data-flp="en"><input class="in" type="text" id="foodNameEn" dir="ltr" maxlength="120" placeholder="Name" aria-label="Name"/><textarea class="in" id="foodDescEn" rows="2" dir="ltr" maxlength="400" placeholder="Description" aria-label="Description"></textarea></div></div>
       <div class="row2"><div class="unit"><input class="in" type="text" id="foodPrep" inputmode="numeric" maxlength="4" placeholder="—" data-i18n-aria="minutes"/><span data-i18n="minutes"></span></div><div class="unit"><input class="in" type="text" id="foodCal" inputmode="numeric" maxlength="5" placeholder="—" data-i18n-aria="cal"/><span data-i18n="cal"></span></div></div>
       <button type="button" class="link-btn" id="foodClear" data-i18n="clear" hidden></button>
     </div>
@@ -437,7 +445,7 @@ details[open] summary::after{transform:rotate(-135deg)}
 
 <div class="overlay" id="catOverlay" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
   <form class="modal" id="catForm" novalidate autocomplete="off">
-    <div class="mh"><h3 id="catModalTitle"></h3><button type="button" class="tb red" id="catDel" data-i18n-aria="del" hidden><i class="ic ic-bin"></i></button><button type="button" class="tb" id="catModalClose" data-i18n-aria="close"><i class="ic ic-x"></i></button></div>
+    <div class="mh"><h3 id="catModalTitle"></h3><button type="button" class="tb red" id="catDel" data-i18n-aria="del" hidden><i class="ic ic-bin"></i></button><button type="submit" class="btn btn-gold save-top" data-i18n="save"></button><button type="button" class="tb" id="catModalClose" data-i18n-aria="close"><i class="ic ic-x"></i></button></div>
     <div class="modal-scroll">
       <input type="hidden" id="catRowId"/><input type="hidden" id="catImg"/>
       <div class="top"><div class="photo-wrap"><label class="photo round" id="catPhoto" for="catImgFile"><i class="ic ic-cam"></i><img id="catImgPreview" alt="" hidden/></label><button type="button" class="photo-x" id="catImgRemove" data-i18n-aria="remove" hidden><i class="ic ic-x"></i></button></div>
@@ -611,11 +619,32 @@ window.addEventListener('popstate', e=>{
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && layers.length) closeLayer(layers[layers.length-1].id); });
 for(const id of ['foodOverlay','catOverlay','askOverlay']) $(id).addEventListener('click', e=>{ if(e.target===$(id)) closeLayer(id); });
 document.addEventListener('dblclick', e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
-// کیبۆردی iPhone پەنجەرەکە دانەپۆشێت
-if(window.visualViewport){
-  const fit = () => { document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop))+'px'); if(scrollY) scrollTo(0,0); };
-  visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit);
+// کیبۆرد: خانەی نووسین هەمیشە دیار بێت، لە هەموو پەنجەرە و بەشێک
+const vv = window.visualViewport, field = () => { const e = document.activeElement; return e && e.matches('input:not([type=color]):not([type=checkbox]):not([type=range]):not([type=file]),textarea') ? e : null; };
+let _tallest = innerHeight, _lastWidth = innerWidth;
+function keepVisible(){
+  const el = field(), box = el && el.closest('.modal-scroll,#scroller'); if(!box) return;
+  const a = (el.closest('.stepper') || el).getBoundingClientRect(), b = box.getBoundingClientRect(), pad = 14;
+  if(a.bottom > b.bottom-pad) box.scrollTop += Math.min(a.bottom-b.bottom+pad, a.top-b.top-pad);
+  else if(a.top < b.top+pad) box.scrollTop -= b.top+pad-a.top;
 }
+function fitKeyboard(){
+  if(innerWidth!==_lastWidth){ _lastWidth = innerWidth; _tallest = 0; }
+  _tallest = Math.max(_tallest, innerHeight);
+  const seen = vv ? vv.height*vv.scale : innerHeight, zoomed = vv && vv.scale>1.05;
+  const typing = !!field() && seen < _tallest-120;
+  const kb = typing && vv && !zoomed ? Math.max(0, Math.round(innerHeight-vv.height)) : 0;
+  document.documentElement.style.setProperty('--kb', kb+'px');
+  document.body.classList.toggle('typing', typing);
+  if(typing && !zoomed && (scrollY || vv && vv.offsetTop)) scrollTo(0,0);
+  if(typing) keepVisible();
+}
+if(vv){ vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard); }
+window.addEventListener('resize', fitKeyboard);
+const growText = el => { if(el.tagName==='TEXTAREA' && !(window.CSS && CSS.supports('field-sizing','content'))){ el.style.height='auto'; el.style.height = Math.min(180, el.scrollHeight+2)+'px'; } };
+document.addEventListener('focusin', e=>{ growText(e.target); for(const ms of [50,300,600]) setTimeout(fitKeyboard, ms); });
+document.addEventListener('focusout', ()=>setTimeout(fitKeyboard, 80));
+document.addEventListener('input', e=>{ growText(e.target); if(document.body.classList.contains('typing')) keepVisible(); });
 /** پرسیار: true/نووسراو ئەگەر بەڵێ، null ئەگەر نەخێر */
 function ask({title, text='', yes, no, danger=false, input=null}){
   return new Promise(async resolve=>{
