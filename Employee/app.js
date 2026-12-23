@@ -59,7 +59,7 @@ function lockScreen() {
   } else if (!SEED_SYSTEMS.length) {
     pinDone = null;
     app.innerHTML = `<div class="lock"><img src="icon-192.png" width="72" height="72" alt=""><h1>Employee</h1><p id="pin-m">ئەم بەرنامەیە تایبەتە. کۆدی خاوەن بنووسە</p>
-      <input id="owner" class="own" dir="ltr" aria-label="کۆدی خاوەن" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+      <input id="owner" class="own" dir="ltr" aria-label="کۆدی خاوەن" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
       <button type="button" class="b" data-a="owner">بەردەوام بە</button><button type="button" class="t" data-a="restore">باکئەپم هەیە</button></div>`;
   } else {
     pinFirst = '';
@@ -380,7 +380,7 @@ const A = {
   tab: d => { V.tab = d.v; F = null; render(); scrollTo(0, 0); }, chip: d => { V[d.k] = d.v; render(); }, close: () => closeSheet(),
   lock: () => Vault.lock(),
   owner: async (d, b) => {
-    const code = $('#owner').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 16) return pinSay('کۆدەکە ١٦ پیت و ژمارەیە', true);
+    const code = $('#owner').value.replace(/\s/g, '').toLowerCase(); if (!code) return pinSay('کۆدەکە بنووسە', true);
     b.disabled = true; pinSay('چاوەڕێ بە…');
     try { const x = await open_(await deriveKey(code, SEED_BOX.salt), SEED_BOX); SEED_SYSTEMS = x.s; SEED_PRICES = x.p; } catch { b.disabled = false; return pinSay('کۆدەکە هەڵەیە', true); }
     lockScreen();
