@@ -1,19 +1,19 @@
 /* GLSL programs for the scene */
 {
 const VIEW = `
-uniform vec3 C; uniform vec2 yw, pt, off; uniform float F, asp, dist;
+uniform vec3 C; uniform vec4 crop; uniform vec2 yw, pt, off; uniform float F, asp, dist;
 vec4 V(vec3 p){
   p -= C;
   p.xz = vec2(p.x*yw.x + p.z*yw.y, p.z*yw.x - p.x*yw.y);
   p.yz = vec2(p.y*pt.x - p.z*pt.y, p.z*pt.x + p.y*pt.y);
   float z = dist - p.z;
-  return vec4(p.x*F/asp + off.x*z, p.y*F + off.y*z, z*1.004 - .4, z);
+  return vec4((p.x*F/asp + off.x*z)*crop.x + crop.z*z, (p.y*F + off.y*z)*crop.y + crop.w*z, z*1.004 - .4, z);
 }`;
 
 HS.shaders = {
   /* the crowd: one point = HS.each viewers */
   crowdV: `precision highp float; attribute vec4 a, b; ${VIEW}
-uniform float t, n, lo, arc, st, mo, hs, hb, px, dim, tap, grow; uniform vec3 hc, btn; varying vec3 c;
+uniform float t, n, lo, arc, mo, hs, hb, px, dim, tap, grow; uniform vec3 hc; varying vec3 c;
 void main(){
   float th = a.x*arc; vec3 p = vec3(sin(th)*a.y, a.z, -cos(th)*a.y);
   p.y += .035*sin(t*2.1 + a.x*46. + a.w*6.);
@@ -39,16 +39,6 @@ void main(){
   float sz = px*mix(.118, .098, m)*(.75 + .6*fract(a.w*57.))/z;
   l *= mix(dim, 1., m)*mix(1., hb, m)*smoothstep(1.2, 3.5, z);
 
-  /* a few lights leave the stands and travel, comet-like, to the button on the phone */
-  if(st > .01 && a.w > .9935 && m < .5){
-    float g = (a.w - .9935)/.0065*13., id = floor(g), tl = fract(g), ph = fract(id*.618 + t*.17) - tl*.09;
-    if(ph > 0.){
-      float an = (mod(id, 2.)*2. - 1.)*(.3 + .7*fract(id*.37))*arc*.42, r = 9. + 12.*fract(id*.73);
-      vec3 o = vec3(sin(an)*r, 1. + r*.3, -cos(an)*r), d = vec3(sin(an)*r*.4, 2.9 + 1.3*fract(id*.51), 2.4);
-      gl_Position = V(mix(mix(o, d, ph), mix(d, btn, ph), ph)); gl_Position.z = -gl_Position.w*.9;
-      sz = px*.0062*(1. - .7*tl); l = st*1.5*(1. - .8*tl)*min(1., min(ph*9., (1. - ph)*9.)); col = vec3(.62, 1., .95);
-    }
-  }
   float k = min(1., sz/1.5);
   gl_PointSize = clamp(sz, 1.5, px*.011);
   c = col*l*k*k*1.2;
@@ -56,13 +46,23 @@ void main(){
   crowdF: `precision mediump float; varying vec3 c;
 void main(){ vec2 d = gl_PointCoord*2. - 1.; float f = max(0., 1. - dot(d, d)); gl_FragColor = vec4(c*f*f, 1.); }`,
 
+  /* lights that travel, comet-like, to the button on the phone: a.x = path, a.y = place in the tail */
+  cometV: `precision highp float; attribute vec4 a; ${VIEW} uniform float t, arc, st, px; uniform vec3 btn; varying vec3 c;
+void main(){
+  float id = a.x, tl = a.y, ph = fract(id*.618 + t*.17) - tl*.09;
+  float an = (mod(id, 2.)*2. - 1.)*(.3 + .7*fract(id*.37))*arc*.42, r = 9. + 12.*fract(id*.73), q = clamp(ph, 0., 1.);
+  vec3 o = vec3(sin(an)*r, 1. + r*.3, -cos(an)*r), d = vec3(sin(an)*r*.4, 2.9 + 1.3*fract(id*.51), 2.4);
+  gl_Position = V(mix(mix(o, d, q), mix(d, btn, q), q)); gl_Position.z = -gl_Position.w*.9;
+  gl_PointSize = max(2., px*.0062*(1. - .7*tl));
+  c = vec3(.62, 1., .95)*st*1.6*(1. - .8*tl)*step(0., ph)*min(1., min(q*9., (1. - q)*9.));
+}`,
   /* the phone */
   phoneV: `precision highp float; attribute vec4 a, b; ${VIEW}
 uniform vec4 rot; uniform vec3 mp; uniform float sc, fl; varying vec3 nn, wp; varying vec2 u; varying float part;
 vec3 R(vec3 v){ v.yz = vec2(v.y*rot.z - v.z*rot.w, v.z*rot.z + v.y*rot.w); v.xz = vec2(v.x*rot.x + v.z*rot.y, v.z*rot.x - v.x*rot.y); return v; }
 void main(){ vec3 p = R(a.xyz*sc) + mp; nn = R(b.xyz); part = b.w; u = a.xy; p.y *= fl; nn.y *= fl; wp = p; gl_Position = V(p); }`,
   phoneF: `precision highp float; varying vec3 nn, wp; varying vec2 u; varying float part;
-uniform float fl, t, sb, bar, lk, pop, lean; uniform vec3 ms; uniform sampler2D ta, tb, tp, tu;
+uniform float fl, t, sb, bar, lk, pop, lean; uniform vec3 ms; uniform sampler2D ta, tb, tp, tu, ts;
 float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 float heart(vec2 p){ p.x = abs(p.x); p.y += .55; float a = length(p - vec2(.25, .75)) - .3536; vec2 q = p - vec2(0., 1.), e = p - .5*max(p.x + p.y, 0.);
   return p.y + p.x > 1. ? a : sqrt(min(dot(q, q), dot(e, e)))*sign(p.x - p.y); }
@@ -78,10 +78,10 @@ void main(){
     float s = box(q, vec2(.714, 1.514), .205); c = vec3(.008);
     if(s < .004){
       vec2 v = q/vec2(1.428, 3.028) + .5, w = vec2(v.x*512., (1. - v.y)*1100.);
-      vec2 z = (v - .5)/(1.05 + .035*sin(t*.23)) + .5; z += vec2(.012*sin(t*.31) - lean*.02, .008*cos(t*.27));
-      vec3 l = texture2D(tp, vec2(z.x, 1. - z.y)).rgb;
-      l *= 1. - .55*smoothstep(170., 0., w.y) - .62*smoothstep(690., 1010., w.y);
-      vec4 B = texture2D(tu, vec2(v.x, 1. - v.y));
+      vec2 z = (v - .5)/(1.045 + .02*sin(t*.23)) + .5; z += vec2(.012*sin(t*.31) - lean*.02, .008*cos(t*.27));
+      vec3 l = sb < 1. ? texture2D(tp, vec2(z.x, 1. - z.y)).rgb : vec3(0.); if(sb > 0.) l = mix(l, texture2D(ts, vec2(z.x, 1. - z.y)).rgb, sb);
+      l *= 1. - .55*smoothstep(170., 0., w.y) - .62*smoothstep(mix(690., 830., sb), 1010., w.y);
+      vec4 B = texture2D(tu, vec2(v.x, 1. - v.y), -.8)*(1. - sb*step(w.x, 420.)*step(785., w.y)*step(w.y, 1015.));
       if(abs(w.x - 458.) < 32. && abs(w.y - 560.) < 30.) B.rgb = mix(B.rgb, vec3(1., .18, .33)*B.a, lk*step(.5, B.a));
       l = l*(1. - B.a) + B.rgb;
       vec4 A = vec4(0.); vec2 g = (w - vec2(24., 806.))/vec2(256., 80.);
@@ -91,7 +91,7 @@ void main(){
       l = l*(1. - A.a) + A.rgb;
       l = mix(l, vec3(1.), step(w.x, 512.*bar)*step(abs(w.y - 1026.), 1.6));
       float i = floor((w.y - 150.)/122.), k = i < 0. || i > 2. ? 1. : i < .5 ? ms.x : i < 1.5 ? ms.y : ms.z;
-      B = texture2D(tb, vec2(v.x, 1. - v.y))*k*sb; l = l*(1. - B.a) + B.rgb;
+      B = texture2D(tb, vec2(v.x, 1. - v.y), -.8)*k*sb; l = l*(1. - B.a) + B.rgb;
       if(pop > 0.){ float e = pop < .18 ? pop/.18 : 1., h = heart((q - vec2(0., .1 + pop*.3))/(.42*e*(1.2 - .2*min(1., pop*4.)))); l = mix(l, vec3(1., .18, .33), smoothstep(.03, -.03, h)*smoothstep(1., .65, pop)); }
       c = mix(c, l, smoothstep(.004, -.004, s));
     }
@@ -108,9 +108,12 @@ void main(){
     h.x -= h.y*.21; float H = min(box(h - vec2(-.15, 0.), vec2(.064, .225), .01), min(box(h - vec2(.15, 0.), vec2(.064, .225), .01), box(h, vec2(.15, .064), .01)));
     c = mix(c, vec3(1., .18, .33), smoothstep(.006, -.004, H));
   } else c = metal(n);
-  if(fl < 0.) c *= .3*exp(wp.y*1.15);
   gl_FragColor = vec4(c, 1.);
 }`,
+
+  /* its faint reflection on the floor */
+  mirrorF: `precision mediump float; varying vec3 nn, wp; varying vec2 u; varying float part;
+void main(){ vec3 c = part > .5 && part < 1.5 ? mix(vec3(.05, .06, .08), vec3(.5, .55, .5), smoothstep(-1.2, .6, u.y)) : vec3(.3)*(.4 + abs(nn.x)); gl_FragColor = vec4(vec3(.031, .031, .043) + c*.2*exp(wp.y*1.15), 1.); }`,
 
   /* soft light on the floor and behind the phone */
   glowV: `precision highp float; attribute vec4 a; ${VIEW} uniform float md, gs; uniform vec3 mp; varying vec2 u;

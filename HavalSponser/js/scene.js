@@ -1,12 +1,17 @@
-/* The 3D stadium. HS.createScene(canvas) returns { draw, resize, lighter } or null without WebGL. */
+/* The 3D stadium, on two canvases:
+   - back: crowd, glow and floor. Soft by nature, so it is drawn small and stretched.
+   - front: only the area around the phone, in the screen's own pixels, so the post stays sharp.
+   HS.createScene(back, front) returns { draw, resize, room, lighter } or null without WebGL. */
 HS.each = 4; /* one light = 4 viewers */
 
-HS.createScene = cv => {
-  const gl = cv.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'default', stencil: false });
-  if (!gl) return null;
+HS.createScene = (cvBack, cvFront) => {
+  const opts = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default' };
+  const far = cvBack.getContext('webgl', opts), near = cvFront.getContext('webgl', { ...opts, alpha: true, antialias: true, depth: true });
+  if (!far || !near) return null;
   const S = HS.shaders, clamp = v => Math.max(0, Math.min(1, v));
 
-  const program = (v, f) => {
+  const kit = gl => {
+    const program = (v, f) => {
     const p = gl.createProgram();
     [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([k, s]) => {
       const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h);
@@ -28,8 +33,16 @@ HS.createScene = cv => {
       }
     };
   };
-  const crowd = program(S.crowdV, S.crowdF), body = program(S.phoneV, S.phoneF), glow = program(S.glowV, S.glowF);
-  const buffer = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; };
+    const buffer = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; };
+    const bind = (b, s, two) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, s, 0);
+      if (two) { gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, s, 16); } else gl.disableVertexAttribArray(1);
+    };
+    return { program, buffer, bind };
+  };
+  const A = kit(far), B = kit(near);
+  const crowd = A.program(S.crowdV, S.crowdF), glow = A.program(S.glowV, S.glowF), mirror = A.program(S.phoneV, S.mirrorF), cometA = A.program(S.cometV, S.crowdF);
+  const body = B.program(S.phoneV, S.phoneF), cometB = B.program(S.cometV, S.crowdF);
 
   /* seats, in stadium rows, nearest rows first */
   const N = HS.maxViews / HS.each, ROWS = 80, seats = (() => {
@@ -54,8 +67,11 @@ HS.createScene = cv => {
       do { x = Math.random() * 1.6 - .8; y = Math.random() * 1.52 - .76; g = Math.abs(x - y * .21); } while (g > .62 || (g < .24 && Math.abs(y) > .17)); /* the H */
       d.set([ang[q] + (Math.random() - .5) * .003, rr[k] + (Math.random() - .5) * .2, ry[k] + (Math.random() - .5) * .12, Math.random(), x, y, (Math.random() - .5) * .26, i * HS.each], i * 8);
     }
-    return buffer(d);
+    return A.buffer(d);
   })();
+
+  const PATHS = 14, TAIL = 16, trail = new Float32Array(Array.from({ length: PATHS * TAIL }, (_, i) => [Math.floor(i / TAIL), i % TAIL / TAIL, 0, 1]).flat());
+  const trailA = A.buffer(trail), trailB = B.buffer(trail);
 
   /* phone body: rounded slab with bevelled edges */
   const phone = (() => {
@@ -80,14 +96,11 @@ HS.createScene = cv => {
       [Z, -Z].forEach(z => face([X, y - l, z], [O, y - l, z], [X, y + l, z], [O, y + l, z], [s * .4, 0, Math.sign(z) * .9]));
       [l, -l].forEach(k => face([X, y + k, Z], [O, y + k, Z], [X, y + k, -Z], [O, y + k, -Z], [0, Math.sign(k), 0]));
     });
-    return { b: buffer(new Float32Array(v)), n: v.length / 8 };
+    const d = new Float32Array(v); return { a: A.buffer(d), b: B.buffer(d), n: v.length / 8 };
   })();
-  const quad = buffer(new Float32Array([-.5, -.5, 0, 1, .5, -.5, 0, 1, -.5, .5, 0, 1, .5, .5, 0, 1]));
-  const bind = (b, s, two) => {
-    gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, s, 0);
-    if (two) { gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, s, 16); } else gl.disableVertexAttribArray(1);
-  };
+  const quad = A.buffer(new Float32Array([-.5, -.5, 0, 1, .5, -.5, 0, 1, -.5, .5, 0, 1, .5, .5, 0, 1]));
 
+  const gl = near;
   /* the phone's screen: photo, app buttons, live numbers, and the chat overlay */
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -96,13 +109,13 @@ HS.createScene = cv => {
     const x = c.getContext('2d', { willReadFrequently: true }), t = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     [[gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-    if (mips && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    if (mips && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     return paint => {
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.textBaseline = 'alphabetic'; paint(x, w, h);
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); if (mips) gl.generateMipmap(gl.TEXTURE_2D);
     };
   };
-  const live = layer(0, 512, 512), chat = layer(1, 1024, 2048, true), photo = layer(2, 620, 1316), ui = layer(3, 1024, 2048, true);
+  const live = layer(0, 512, 512), chat = layer(1, 1024, 2048, true), photo = layer(2, 620, 1316), ui = layer(3, 1024, 2048, true), sale = layer(4, 620, 1316);
   const units = x => x.setTransform(2, 0, 0, 2048 / 1100, 0, 0); /* draw in a 512 x 1100 grid */
   const write = (x, s, a, b, size, o = {}) => { x.font = `${o.w || 700} ${size}px NRT, sans-serif`; x.textAlign = o.a || 'left'; x.direction = o.d || 'ltr'; x.fillStyle = o.c || '#fff'; x.fillText(s, a, b); };
   const plate = (x, a, b, w, h, r, f) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); x.fillStyle = f; x.fill(); };
@@ -125,14 +138,14 @@ HS.createScene = cv => {
     live(x => {
       x.shadowColor = '#000a'; x.shadowBlur = 10;
       icon(x, ICON.play, 44, 82, 68); write(x, v, 92, 112, 92);
-      [.071, .0034, .009, .0052].forEach((r, i) => write(x, big(n * r), 128, 160 + 88 * i + 58, 48, { a: 'center' }));
+      [.071, .0034, .009, .0052].forEach((r, i) => write(x, big(n * r), 128, 160 + 88 * i + 60, 56, { a: 'center' }));
       x.shadowBlur = 0;
     });
   };
-  let shot = null, card = null;
+  let shot = null, car = null, card = null;
   const paint = () => {
     count(0, 0, true);
-    photo((x, w, h) => { if (shot) x.drawImage(shot, 0, 0, w, h); else { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2c4a5a'); g.addColorStop(1, '#14100e'); x.fillStyle = g; x.fillRect(0, 0, w, h); } });
+    [[photo, shot], [sale, car]].forEach(([put, img]) => put((x, w, h) => { if (img) x.drawImage(img, 0, 0, w, h); else { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2c4a5a'); g.addColorStop(1, '#14100e'); x.fillStyle = g; x.fillRect(0, 0, w, h); } }));
     ui(x => {
       units(x);
       /* status bar and tabs */
@@ -141,15 +154,15 @@ HS.createScene = cv => {
       write(x, 'بۆ تۆ', 300, 132, 31, { a: 'center', d: 'rtl' }); write(x, 'شوێنکەوتن', 190, 132, 29, { a: 'center', d: 'rtl', c: '#ffffffb0' }); plate(x, 282, 146, 36, 5, 3, '#fff');
       x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(466, 118, 13, 0, 7); x.moveTo(476, 128); x.lineTo(486, 138); x.stroke();
       /* right rail */
-      icon(x, ICON.heart, 458, 560, 54); icon(x, ICON.talk, 458, 655, 52); icon(x, ICON.save, 458, 750, 47); icon(x, ICON.send, 458, 845, 52);
+      icon(x, ICON.heart, 458, 560, 58); icon(x, ICON.talk, 458, 655, 56); icon(x, ICON.save, 458, 750, 51); icon(x, ICON.send, 458, 845, 56);
       x.shadowBlur = 0;
-      const face = (cx, cy, r) => { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#5b3b34'; x.fill(); x.clip(); if (shot) { const k = shot.width / 620, q = 86 * k; x.drawImage(shot, HS.face[0] * shot.width - q, HS.face[1] * shot.height - q * .95, q * 2, q * 2, cx - r, cy - r, r * 2, r * 2); } x.restore(); };
+      const face = (cx, cy, r) => { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#ff2f55'; x.fill(); x.translate(cx, cy); x.scale(r / 62, r / 62); x.transform(1, 0, -.21, 1, 0, 0); x.fillStyle = '#fff'; x.fill(new Path2D('M-34-38h22v27h24v-27h22v76h-22v-30h-24v30h-22z')); x.restore(); };
       face(458, 466, 34); x.lineWidth = 4; x.beginPath(); x.arc(458, 466, 35, 0, 7); x.stroke();
       plate(x, 444, 488, 28, 28, 14, '#ff2f55'); x.lineWidth = 4; x.beginPath(); x.moveTo(451, 502); x.lineTo(465, 502); x.moveTo(458, 495); x.lineTo(458, 509); x.stroke();
       x.beginPath(); x.arc(458, 966, 32, 0, 7); x.fillStyle = '#17171b'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff3'; [26, 21].forEach(r => { x.beginPath(); x.arc(458, 966, r, 0, 7); x.stroke(); }); face(458, 966, 15);
       /* name, caption, sound */
       x.shadowColor = '#000a'; x.shadowBlur = 8;
-      write(x, 'Haval Sponser', 28, 920, 31); plate(x, 246, 894, 122, 34, 8, '#ffffff33'); write(x, 'سپۆنسەر', 307, 919, 23, { a: 'center', d: 'rtl' });
+      write(x, 'Haval Sponser', 28, 920, 34); plate(x, 268, 893, 122, 36, 8, '#ffffff33'); write(x, 'سپۆنسەر', 329, 919, 24, { a: 'center', d: 'rtl' });
       write(x, 'ڤیدیۆی تۆش دەتوانێت لێرە بێت', 28, 962, 28, { w: 400, d: 'rtl', a: 'left' }); write(x, '♫', 28, 1003, 28); write(x, 'دەنگی ئەسڵی', 60, 1002, 25, { w: 400, d: 'rtl', a: 'left' });
       x.shadowBlur = 0;
       /* bottom bar */
@@ -163,51 +176,81 @@ HS.createScene = cv => {
         x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
         write(x, m, 380, y + 64, 36, { a: 'right', d: 'rtl', c: '#101014' });
       });
-      if (card) x.drawImage(card, 20, 772, 398, 111);
-      else { plate(x, 20, 772, 398, 111, 44, '#fff'); write(x, 'کلیک بکە', 219, 850, 62, { a: 'center', d: 'rtl', c: '#08080b' }); }
+      plate(x, 24, 850, 142, 42, 12, '#ff2f55'); write(x, 'بۆ فرۆشتن', 95, 880, 29, { a: 'center', d: 'rtl' }); x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, 'Haval Sponser', 180, 882, 32); x.shadowBlur = 0;
+      if (card) x.drawImage(card, 18, 903, 402, 112);
+      else { plate(x, 20, 904, 398, 111, 44, '#fff'); write(x, 'کلیک بکە', 219, 982, 62, { a: 'center', d: 'rtl', c: '#08080b' }); }
     });
   };
   paint(); if (document.fonts) Promise.all(['700 40px NRT', '400 40px NRT'].map(f => document.fonts.load(f, 'سپ1a'))).then(paint).catch(() => {});
   const picture = url => fetch(url).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(b); }));
   picture('img/post.jpg').then(i => { shot = i; paint(); if (HS.wake) HS.wake(); }).catch(() => {});
+  picture('img/car.jpg').then(i => { car = i; paint(); if (HS.wake) HS.wake(); }).catch(() => {});
   picture('img/card.webp').then(i => { card = i; paint(); }).catch(() => {});
 
-  let W, H, wide, cap = 2, thin = 1;
+  let W, H, wide, soft = 1.5, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
+  const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh));
+  const size = (cv, w, h) => { w = Math.round(w); h = Math.round(h); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } };
   const resize = () => {
-    const d = Math.min(devicePixelRatio || 1, cap); W = cv.clientWidth; H = cv.clientHeight;
-    const w = Math.round(W * d), h = Math.round(H * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    gl.viewport(0, 0, w, h); wide = W >= 640 && W > H;
+    W = cvBack.clientWidth; H = cvBack.clientHeight; wide = W >= 640 && W > H;
+    const dpr = devicePixelRatio || 1, b = Math.min(dpr, soft); size(cvBack, W * b, H * b);
+    if (!spots.length) return;
+    /* the smallest area that holds the phone in every scene */
+    let x = 0, y0 = H, y1 = 0; const cx = W * (wide ? .3 : .5);
+    spots.forEach(s => { const h = 3.1 * F() * H / (2 * reach(s)); x = Math.max(x, h * .36); y0 = Math.min(y0, s.cy - h * .57); y1 = Math.max(y1, s.cy + h * .57); });
+    box = [Math.floor(cx - x), Math.floor(y0), Math.ceil(x * 2), Math.ceil(y1 - y0)];
+    const d = Math.min(dpr, 3) * sharp, st = cvFront.style; st.left = box[0] + 'px'; st.top = box[1] + 'px'; st.width = box[2] + 'px'; st.height = box[3] + 'px';
+    size(cvFront, box[2] * d, box[3] * d);
   };
+  const room = list => { spots = list; resize(); };
   resize();
 
-  /* s: scene state, t: clock, o: { vh, drag, grow, tap, still } */
+  /* s: scene state, t: clock, o: { drag, grow, tap, still } */
   const draw = (s, t, now, o) => {
-    const asp = W / H, F = wide ? 1.75 : 1.62, pad = !wide && W >= 700, dist = Math.max(s.dist, 3.1 * F * H / (1.84 * s.fh)), px = cv.height * F * .5;
+    const asp = W / H, f = F(), dist = reach(s), pad = !wide && W >= 700, arc = wide ? 3.5 : pad ? 2.5 : 1.75;
     const yaw = s.yaw + o.drag + (o.still ? 0 : .05 * Math.sin(t * .35)), bob = o.still ? 0 : .04 * Math.sin(t * 1.1);
-    const hs = Math.min(dist * asp / F * (wide ? .5 : 1) * 1.12, .82 * s.fh * dist / (.76 * F * H));
+    const hs = Math.min(dist * asp / f * (wide ? .5 : 1) * 1.12, .82 * s.fh * dist / (.76 * f * H));
     const u = {
-      C: [0, 1.9, 0], yw: [Math.cos(yaw), Math.sin(yaw)], pt: [Math.cos(s.pitch), Math.sin(s.pitch)],
-      off: [wide ? -.4 : 0, 1 - 2 * s.cy / H], F, asp, dist, t, dim: s.dim, gs: s.ph
+      C: [0, 1.9, 0], yw: [Math.cos(yaw), Math.sin(yaw)], pt: [Math.cos(s.pitch), Math.sin(s.pitch)], crop: [1, 1, 0, 0],
+      off: [wide ? -.4 : 0, 1 - 2 * s.cy / H], F: f, asp, dist, t, dim: s.dim, gs: s.ph
     };
-    gl.disable(gl.BLEND); gl.depthMask(true); gl.clearColor(.031, .031, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
-    if (s.ph > .02) {
-      bind(quad, 16); for (const md of [0, 1]) { glow({ ...u, md, mp: [0, md * 1.95, 0] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); count(s.n, now); bind(phone.b, 32, true);
-      const a = s.spin * Math.PI * 2 + s.yaw * .55 - (1 - s.ph) * 3 + (o.still ? 0 : .1 * Math.sin(t * .6)), c = o.still ? 3 : (t * .62) % 5;
-      const ms = [0, .8, 1.6].map(d => { const k = clamp((c - d) * 3); return k * k * (3 - 2 * k) * (c > 4.4 ? clamp((5 - c) * 1.8) : 1); });
-      const p = { ...u, rot: [Math.cos(a), Math.sin(a), .99875, -.04998], mp: [0, 1.95 + bob, 0], sc: s.ph, lean: yaw, lk: clamp(s.n / 4000), pop: o.tap > 0 && o.tap < 1.1 ? o.tap / 1.1 : 0, sb: clamp(s.st * 3 - 1), bar: t * .07 % 1, ms, ta: 0, tb: 1, tp: 2, tu: 3 };
-      for (const fl of [-1, 1]) { p.fl = fl; body(p); gl.drawArrays(gl.TRIANGLES, 0, phone.n); }
-    }
+    const a = s.spin * Math.PI * 2 + s.yaw * .55 - (1 - s.ph) * 3 + (o.still ? 0 : .08 * Math.sin(t * .6));
+    const pose = { rot: [Math.cos(a), Math.sin(a), .99875, -.04998], mp: [0, 1.95 + bob, 0], sc: s.ph }, trip = { arc, st: s.st, btn: [-.12, .72, .3] };
+
+    /* back canvas */
+    far.viewport(0, 0, cvBack.width, cvBack.height); far.clearColor(.031, .031, .043, 1); far.clear(far.COLOR_BUFFER_BIT);
+    const px = cvBack.height * f * .5;
+    if (s.ph > .02) { far.disable(far.BLEND); A.bind(phone.a, 32, true); mirror({ ...u, ...pose, fl: -1 }); far.drawArrays(far.TRIANGLES, 0, phone.n); }
+    far.enable(far.BLEND); far.blendFunc(far.ONE, far.ONE);
+    if (s.ph > .02) { A.bind(quad, 16); for (const md of [0, 1]) { glow({ ...u, md, mp: [0, md * 1.95, 0] }); far.drawArrays(far.TRIANGLE_STRIP, 0, 4); } }
     const n = Math.floor(Math.max(0, s.n) / HS.each / thin);
     if (n) {
-      gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.depthMask(false); bind(seats, 32 * thin, true);
-      crowd({ ...u, n: s.n, lo: s.lo, arc: wide ? 3.5 : pad ? 2.5 : 1.75, st: s.st, mo: s.mo, hs, hb: .2 * Math.pow(hs / dist * 2.17, 2), hc: [0, 1.9, 0], btn: [-.12, 1.15, .3], px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
-      gl.drawArrays(gl.POINTS, 0, n);
+      A.bind(seats, 32 * thin, true);
+      crowd({ ...u, n: s.n, lo: s.lo, arc, mo: s.mo, hs, hb: .2 * Math.pow(hs / dist * 2.17, 2), hc: [0, 1.9, 0], px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
+      far.drawArrays(far.POINTS, 0, n);
+    }
+    if (s.st > .02) { A.bind(trailA, 16); cometA({ ...u, ...trip, px }); far.drawArrays(far.POINTS, 0, PATHS * TAIL); }
+
+    /* front canvas */
+    if (s.ph <= .02) { if (!bare) { bare = true; near.clearColor(0, 0, 0, 0); near.clear(near.COLOR_BUFFER_BIT); } return; }
+    bare = false; count(s.n, now);
+    const [bx, by, bw, bh] = box, crop = [W / bw, H / bh, (W - 2 * bx - bw) / bw, (2 * by + bh - H) / bh];
+    near.viewport(0, 0, cvFront.width, cvFront.height); near.clearColor(0, 0, 0, 0); near.clear(near.COLOR_BUFFER_BIT | near.DEPTH_BUFFER_BIT);
+    near.disable(near.BLEND); near.enable(near.DEPTH_TEST); B.bind(phone.b, 32, true);
+    const c = o.still ? 3 : (t * .5) % 5.4;
+    const ms = [0, .8, 1.6].map(d => { const k = clamp((c - d) * 3); return k * k * (3 - 2 * k) * (c > 4.8 ? clamp((5.4 - c) * 1.8) : 1); });
+    body({ ...u, ...pose, crop, fl: 1, lean: yaw, lk: clamp(s.n / 4000), pop: o.tap > 0 && o.tap < 1.1 ? o.tap / 1.1 : 0, sb: clamp(s.st * 3 - 1), bar: t * .07 % 1, ms, ta: 0, tb: 1, tp: 2, tu: 3, ts: 4 });
+    near.drawArrays(near.TRIANGLES, 0, phone.n);
+    if (s.st > .02) { /* travelling lights show here only where the phone is */
+      near.disable(near.DEPTH_TEST); near.enable(near.BLEND); near.blendFuncSeparate(near.DST_ALPHA, near.ONE, near.ZERO, near.ONE);
+      B.bind(trailB, 16); cometB({ ...u, ...trip, crop, px: cvFront.height / bh * H * f * .5 }); near.drawArrays(near.POINTS, 0, PATHS * TAIL);
     }
   };
 
-  /* called when frames are slow; returns how many viewers one light now stands for */
-  const lighter = () => { if (cap > 1) { cap -= .35; resize(); } else if (thin < 4) thin *= 2; return HS.each * thin; };
-  return { draw, resize, lighter };
+  /* called when frames are slow. The crowd gets softer first; only a device that is really struggling
+     loses lights or phone sharpness. Returns how many viewers one light now stands for. */
+  const lighter = bad => {
+    if (soft > 1) soft -= .25; else if (bad && sharp > .7) sharp -= .15; else if (bad && thin < 4) thin *= 2;
+    resize(); return HS.each * thin;
+  };
+  return { draw, resize, room, lighter };
 };
