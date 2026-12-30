@@ -62,41 +62,52 @@ uniform vec4 rot; uniform vec3 mp; uniform float sc, fl; varying vec3 nn, wp; va
 vec3 R(vec3 v){ v.yz = vec2(v.y*rot.z - v.z*rot.w, v.z*rot.z + v.y*rot.w); v.xz = vec2(v.x*rot.x + v.z*rot.y, v.z*rot.x - v.x*rot.y); return v; }
 void main(){ vec3 p = R(a.xyz*sc) + mp; nn = R(b.xyz); part = b.w; u = a.xy; p.y *= fl; nn.y *= fl; wp = p; gl_Position = V(p); }`,
   phoneF: `precision highp float; varying vec3 nn, wp; varying vec2 u; varying float part;
-uniform float fl, t, pal, sb, bar; uniform vec3 ms; uniform sampler2D ta, tb;
-float rg(float x, float s){ return sin(x*1.7 + s)*.5 + sin(x*3.9 + s*2.1)*.24; }
-vec3 land(vec2 u){
-  vec3 c = mix(vec3(1., .52, .26), mix(vec3(.75, .1, .24), vec3(.04, .36, .42), pal), smoothstep(.36, 1., u.y));
-  c = mix(vec3(1., .72, .38), c, smoothstep(.3, .62, u.y));
-  float r = length((u - vec2(.62, .6))*vec2(1., 2.05));
-  c += vec3(.5, .27, .15)*exp(-r*5.); c = mix(c, vec3(1., .95, .82), smoothstep(.135, .128, r));
-  c = mix(c, vec3(.72, .24, .3), smoothstep(0., .004, .53 + .07*rg(u.x*2. + t*.05, 1.) - u.y));
-  c = mix(c, vec3(.4, .13, .25), smoothstep(0., .004, .43 + .07*rg(u.x*2. + t*.11, 4.) - u.y));
-  c = mix(c, vec3(.07, .2, .24), smoothstep(0., .004, .32 + .06*rg(u.x*1.8 + t*.22, 7.) - u.y));
-  return mix(c, vec3(.02, .07, .09), smoothstep(0., .004, .19 + .045*rg(u.x*1.6 + t*.45, 2.) - u.y));
-}
+uniform float fl, t, sb, bar, lk, pop, lean; uniform vec3 ms; uniform sampler2D ta, tb, tp, tu;
 float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+float heart(vec2 p){ p.x = abs(p.x); p.y += .55; float a = length(p - vec2(.25, .75)) - .3536; vec2 q = p - vec2(0., 1.), e = p - .5*max(p.x + p.y, 0.);
+  return p.y + p.x > 1. ? a : sqrt(min(dot(q, q), dot(e, e)))*sign(p.x - p.y); }
+/* studio light on brushed metal */
+vec3 metal(vec3 n){
+  float a = n.x*.8 + n.y*.35, band = smoothstep(.35, .8, a)*smoothstep(1.1, .85, a) + .7*smoothstep(-.35, -.75, a);
+  return vec3(.10, .10, .11) + vec3(.5, .49, .47)*band + vec3(.95)*pow(max(dot(n, vec3(.09, .94, .33)), 0.), 6.)
+    + vec3(.0, .13, .14)*pow(max(-n.x, 0.), 3.);
+}
 void main(){
   vec3 n = normalize(nn), c; vec2 q = u;
-  vec3 e = vec3(.03, .032, .04) + vec3(.12, .75, .78)*pow(max(dot(n, vec3(-.97, .24, .1)), 0.), 2.5) + vec3(1., .16, .3)*pow(max(dot(n, vec3(.98, .1, .15)), 0.), 2.5) + vec3(1.)*pow(max(dot(n, vec3(.09, .94, .33)), 0.), 5.);
   if(part > .5 && part < 1.5){
-    c = vec3(.006); float s = box(q, vec2(.695, 1.495), .18);
+    float s = box(q, vec2(.714, 1.514), .205); c = vec3(.008);
     if(s < .004){
-      vec2 v = q/vec2(1.39, 2.99) + .5; vec3 l = fl > 0. ? land(v) : mix(vec3(.02, .07, .09), vec3(1., .5, .3), v.y);
-      vec2 w = vec2(v.x*512., (1. - v.y)*1100.);
-      float y = (w.y - 780.)/256.; vec4 A = y > 0. && y < 1. ? texture2D(ta, vec2(v.x, y)) : vec4(0.);
-      float b = smoothstep(1., -1., box(w - vec2(256., 1050.), vec2(212., 4.), 4.)); A += (1. - A.a)*b*(w.x < 44. + 424.*bar ? 1. : .3);
-      float i = floor((w.y - 180.)/122.), k = i < 0. || i > 2. ? 1. : i < .5 ? ms.x : i < 1.5 ? ms.y : ms.z;
-      vec4 B = texture2D(tb, vec2(v.x, 1. - v.y))*k;
-      l *= 1. - .72*smoothstep(700., 1100., w.y)*(1. - sb*.5);
-      vec4 o = mix(A, B, sb); c = mix(c, l*(1. - o.a) + o.rgb, smoothstep(.004, -.004, s));
+      vec2 v = q/vec2(1.428, 3.028) + .5, w = vec2(v.x*512., (1. - v.y)*1100.);
+      vec2 z = (v - .5)/(1.05 + .035*sin(t*.23)) + .5; z += vec2(.012*sin(t*.31) - lean*.02, .008*cos(t*.27));
+      vec3 l = texture2D(tp, vec2(z.x, 1. - z.y)).rgb;
+      l *= 1. - .55*smoothstep(170., 0., w.y) - .62*smoothstep(690., 1010., w.y);
+      vec4 B = texture2D(tu, vec2(v.x, 1. - v.y));
+      if(abs(w.x - 458.) < 32. && abs(w.y - 560.) < 30.) B.rgb = mix(B.rgb, vec3(1., .18, .33)*B.a, lk*step(.5, B.a));
+      l = l*(1. - B.a) + B.rgb;
+      vec4 A = vec4(0.); vec2 g = (w - vec2(24., 806.))/vec2(256., 80.);
+      if(g.x > 0. && g.x < 1. && g.y > 0. && g.y < 1.) A = texture2D(ta, vec2(g.x, g.y*.3125))*(1. - sb);
+      g = vec2((w.x - 394.)/128., (w.y - 584.)/95.); float r = floor(g.y); g.y = fract(g.y)*95./44.;
+      if(g.x > 0. && g.x < 1. && r > -1. && r < 4. && g.y < 1.) A = texture2D(ta, vec2(g.x*.5, (160. + 88.*(r + g.y))/512.));
+      l = l*(1. - A.a) + A.rgb;
+      l = mix(l, vec3(1.), step(w.x, 512.*bar)*step(abs(w.y - 1026.), 1.6));
+      float i = floor((w.y - 150.)/122.), k = i < 0. || i > 2. ? 1. : i < .5 ? ms.x : i < 1.5 ? ms.y : ms.z;
+      B = texture2D(tb, vec2(v.x, 1. - v.y))*k*sb; l = l*(1. - B.a) + B.rgb;
+      if(pop > 0.){ float e = pop < .18 ? pop/.18 : 1., h = heart((q - vec2(0., .1 + pop*.3))/(.42*e*(1.2 - .2*min(1., pop*4.)))); l = mix(l, vec3(1., .18, .33), smoothstep(.03, -.03, h)*smoothstep(1., .65, pop)); }
+      c = mix(c, l, smoothstep(.004, -.004, s));
     }
-    c = mix(c, vec3(.004), smoothstep(.006, -.004, box(q - vec2(0., 1.36), vec2(.19, .055), .055)));
-    c += .055*smoothstep(.02, 0., abs(fract((q.x + q.y*.42)*.42 + .2) - .5) - .12);
+    vec2 h = q - vec2(0., 1.385); c = mix(c, vec3(.004), smoothstep(.006, -.004, box(h, vec2(.185, .052), .052)));
+    float d = length(h - vec2(.125, 0.)); c += vec3(.02, .04, .09)*smoothstep(.03, .018, d) + vec3(.1, .13, .2)*smoothstep(.009, .004, length(h - vec2(.118, .008)));
+    c += .05*smoothstep(.03, 0., abs(fract((q.x + q.y*.42 + lean*.6)*.42 + .2) - .5) - .12) + vec3(.16)*smoothstep(-.004, .012, box(q, vec2(.735, 1.535), .225));
   } else if(part > 1.5){
-    vec2 h = q; h.x -= h.y*.21;
-    float H = min(box(h - vec2(-.2, 0.), vec2(.085, .3), .01), min(box(h - vec2(.2, 0.), vec2(.085, .3), .01), box(h, vec2(.2, .085), .01)));
-    c = mix(vec3(.05, .05, .062) + e*.25, vec3(1., .18, .33), smoothstep(.006, -.004, H));
-  } else c = e*1.25;
+    vec2 h = q; h.x = -h.x; vec3 e = metal(n);
+    c = vec3(.055, .055, .064) + e*.12 + .03*smoothstep(1.2, -1.2, q.y + q.x);
+    vec2 m = vec2(h.x + .36, h.y - 1.16); float M = box(m, vec2(.31, .31), .13);
+    c = mix(c, vec3(.085, .085, .095), smoothstep(.006, -.004, M)); c += .18*smoothstep(.012, 0., abs(M));
+    for(int i = 0; i < 3; i++){ vec2 o = i == 0 ? vec2(-.14, .14) : i == 1 ? vec2(-.14, -.14) : vec2(.14, 0.); float d = length(m - o); c = mix(c, vec3(.012), smoothstep(.125, .118, d)); c += .3*smoothstep(.01, 0., abs(d - .12)) + vec3(.05, .1, .2)*smoothstep(.06, .02, length(m - o - vec2(-.02, .02))); }
+    c += .8*smoothstep(.034, .028, length(m - vec2(.16, .2)));
+    h.x -= h.y*.21; float H = min(box(h - vec2(-.15, 0.), vec2(.064, .225), .01), min(box(h - vec2(.15, 0.), vec2(.064, .225), .01), box(h, vec2(.15, .064), .01)));
+    c = mix(c, vec3(1., .18, .33), smoothstep(.006, -.004, H));
+  } else c = metal(n);
   if(fl < 0.) c *= .3*exp(wp.y*1.15);
   gl_FragColor = vec4(c, 1.);
 }`,

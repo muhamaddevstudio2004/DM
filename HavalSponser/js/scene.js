@@ -59,7 +59,7 @@ HS.createScene = cv => {
 
   /* phone body: rounded slab with bevelled edges */
   const phone = (() => {
-    const out = [], v = [], w = .75, h = 1.55, R = .24, Q = 9;
+    const out = [], v = [], w = .75, h = 1.55, R = .24, Q = 12;
     [[w - R, h - R], [R - w, h - R], [R - w, R - h], [w - R, R - h]].forEach(([x, y], q) => {
       for (let i = 0; i <= Q; i++) { const t = (q + i / Q) * Math.PI / 2; out.push([x, y, Math.cos(t), Math.sin(t)]); }
     });
@@ -73,6 +73,13 @@ HS.createScene = cv => {
         v.push(...f(P(p, pr[k])), ...f(P(q, pr[k])), 0, 0, pr[k][1], 1, 0, 0, z, id);
       });
     });
+    /* side buttons: [side, centre y, half length] */
+    [[1, .42, .2], [-1, .82, .055], [-1, .5, .12], [-1, .2, .12]].forEach(([s, y, l]) => {
+      const X = s * .75, O = s * .768, Z = .024, face = (a, b, c, d, n) => [a, b, c, c, b, d].forEach(p => v.push(...p, 1, ...n, 0));
+      face([O, y - l, Z], [O, y - l, -Z], [O, y + l, Z], [O, y + l, -Z], [s, 0, 0]);
+      [Z, -Z].forEach(z => face([X, y - l, z], [O, y - l, z], [X, y + l, z], [O, y + l, z], [s * .4, 0, Math.sign(z) * .9]));
+      [l, -l].forEach(k => face([X, y + k, Z], [O, y + k, Z], [X, y + k, -Z], [O, y + k, -Z], [0, Math.sign(k), 0]));
+    });
     return { b: buffer(new Float32Array(v)), n: v.length / 8 };
   })();
   const quad = buffer(new Float32Array([-.5, -.5, 0, 1, .5, -.5, 0, 1, -.5, .5, 0, 1, .5, .5, 0, 1]));
@@ -81,52 +88,106 @@ HS.createScene = cv => {
     if (two) { gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, s, 16); } else gl.disableVertexAttribArray(1);
   };
 
-  /* what the phone shows over the video: a view counter, or incoming messages and the button */
+  /* the phone's screen: photo, app buttons, live numbers, and the chat overlay */
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  const layer = (unit, h) => {
-    const c = document.createElement('canvas'); c.width = 512; c.height = h;
+  const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const layer = (unit, w, h, mips) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d', { willReadFrequently: true }), t = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
-    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-    return paint => { x.clearRect(0, 0, 512, h); x.direction = 'rtl'; x.textAlign = 'center'; paint(x); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
+    [[gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+    if (mips && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    return paint => {
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.textBaseline = 'alphabetic'; paint(x, w, h);
+      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); if (mips) gl.generateMipmap(gl.TEXTURE_2D);
+    };
   };
-  const counter = layer(0, 256), chat = layer(1, 1100); let label = '', labelAt = 0;
+  const live = layer(0, 512, 512), chat = layer(1, 1024, 2048, true), photo = layer(2, 620, 1316), ui = layer(3, 1024, 2048, true);
+  const units = x => x.setTransform(2, 0, 0, 2048 / 1100, 0, 0); /* draw in a 512 x 1100 grid */
+  const write = (x, s, a, b, size, o = {}) => { x.font = `${o.w || 700} ${size}px NRT, sans-serif`; x.textAlign = o.a || 'left'; x.direction = o.d || 'ltr'; x.fillStyle = o.c || '#fff'; x.fillText(s, a, b); };
+  const plate = (x, a, b, w, h, r, f) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); x.fillStyle = f; x.fill(); };
+  const icon = (x, d, cx, cy, size, evenodd) => { x.save(); x.translate(cx - size / 2, cy - size / 2); x.scale(size / 24, size / 24); x.fillStyle = '#fff'; x.fill(new Path2D(d), evenodd ? 'evenodd' : 'nonzero'); x.restore(); };
+  const ICON = {
+    heart: 'M12 21.6C5.4 16.4 1.6 12.9 1.6 8.4 1.6 5 4.2 2.6 7.3 2.6c1.9 0 3.6.9 4.7 2.4 1.1-1.5 2.8-2.4 4.7-2.4 3.1 0 5.7 2.4 5.7 5.8 0 4.5-3.8 8-10.4 13.2z',
+    talk: 'M12 2.4C6 2.4 1.3 6.3 1.3 11.2c0 4.7 4.2 8.4 9.8 8.7v3c5.6-1.9 11.6-6 11.6-11.7 0-4.9-4.7-8.8-10.7-8.8zM7.2 13a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4zm4.8 0a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4zm4.8 0a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z',
+    save: 'M6.2 2.4h11.6c1.2 0 2 .8 2 2v17.2L12 16.8l-7.8 4.8V4.4c0-1.2.8-2 2-2z',
+    send: 'M13.4 3.2 23 11.4l-9.6 8.2v-4.9C7.6 14.7 4 16.4 1.2 20.6 1.8 13.4 5.8 8.6 13.4 8z',
+    home: 'M12 2.6 22 11v10.4h-7v-6.6H9v6.6H2V11z', pals: 'M8.4 11.4a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM.8 20.6c0-4.2 3.2-7 7.6-7s7.6 2.8 7.6 7zM17 11.6a3.3 3.3 0 1 0-1.4-6.3 6 6 0 0 1-.7 5.4c.6.6 1.300.9 2.1.9zM17.800 20.6h5.400c0-3.800-2.400-6.400-6-6.600a9 9 0 0 1 .6 6.600z',
+    inbox: 'M3.5 3h17c1.100 0 2 .9 2 2v11.500c0 1.100-.9 2-2 2H15L12 22l-3-3.5H3.5c-1.100 0-2-.9-2-2V5c0-1.100.9-2 2-2zM7 9.300v2.400h10V9.300z', me: 'M12 12a4.800 4.800 0 1 0 0-9.600A4.800 4.800 0 0 0 12 12zM2.600 21.600c0-4.600 4-7.400 9.400-7.400s9.400 2.800 9.400 7.400z',
+    play: 'M6 3.5v17l14.500-8.500z'
+  };
+  const big = n => n >= 1000 ? (n < 9950 ? (n / 1000).toFixed(1).replace('.0', '') : Math.round(n / 1000)) + 'K' : String(Math.round(n));
+
+  /* numbers that climb with the crowd (sample ratios, for the preview only) */
+  let shown = '', shownAt = 0;
   const count = (n, now, force) => {
-    const s = n >= 1000 ? Math.round(n / 1000) + 'K' : String(Math.round(n));
-    if (!force && (s === label || now - labelAt < 90)) return; label = s; labelAt = now;
-    counter(x => { x.fillStyle = '#fff'; x.font = '700 150px NRT'; x.fillText(s, 256, 150); x.font = '700 48px NRT'; x.fillText('بینەر', 256, 216); });
-  };
-  const text = () => {
-    count(0, 0, true);
-    chat(x => {
-      const box = (a, b, w, h, r, f) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); x.fillStyle = f; x.fill(); };
-      HS.messages.forEach((m, i) => {
-        const y = 190 + i * 122; box(36, y, 440, 102, 34, '#fff'); box(388, y + 17, 68, 68, 24, '#17b8a6');
-        x.fillStyle = '#fff'; x.beginPath(); x.arc(422, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(422, y + 76, 20, Math.PI, 0); x.fill();
-        x.fillStyle = '#101014'; x.font = '700 35px NRT'; x.textAlign = 'right'; x.fillText(m, 370, y + 63);
-      });
-      x.textAlign = 'center'; box(36, 836, 440, 136, 44, '#fff'); x.fillStyle = '#08080b'; x.font = '700 70px NRT'; x.fillText('کلیک بکە', 256, 928);
-      x.fillStyle = '#ffffffcc'; x.font = '700 32px NRT'; x.fillText('Haval Sponser', 256, 1026);
+    const v = big(n); if (!force && (v === shown || now - shownAt < 100)) return; shown = v; shownAt = now;
+    live(x => {
+      x.shadowColor = '#000a'; x.shadowBlur = 10;
+      icon(x, ICON.play, 44, 82, 68); write(x, v, 92, 112, 92);
+      [.071, .0034, .009, .0052].forEach((r, i) => write(x, big(n * r), 128, 160 + 88 * i + 58, 48, { a: 'center' }));
+      x.shadowBlur = 0;
     });
   };
-  text(); if (document.fonts) document.fonts.load('700 40px NRT', 'سپ1').then(text).catch(() => {});
+  let shot = null, card = null;
+  const paint = () => {
+    count(0, 0, true);
+    photo((x, w, h) => { if (shot) x.drawImage(shot, 0, 0, w, h); else { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2c4a5a'); g.addColorStop(1, '#14100e'); x.fillStyle = g; x.fillRect(0, 0, w, h); } });
+    ui(x => {
+      units(x);
+      /* status bar and tabs */
+      write(x, '9:41', 62, 62, 27); [0, 1, 2, 3].forEach(i => plate(x, 372 + i * 8, 58 - i * 5, 5, 6 + i * 5, 2, '#fff')); plate(x, 414, 42, 42, 21, 7, '#fff6'); plate(x, 417, 45, 30, 15, 4, '#fff'); plate(x, 458, 48, 4, 9, 2, '#fff6');
+      x.shadowColor = '#0009'; x.shadowBlur = 8;
+      write(x, 'بۆ تۆ', 300, 132, 31, { a: 'center', d: 'rtl' }); write(x, 'شوێنکەوتن', 190, 132, 29, { a: 'center', d: 'rtl', c: '#ffffffb0' }); plate(x, 282, 146, 36, 5, 3, '#fff');
+      x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(466, 118, 13, 0, 7); x.moveTo(476, 128); x.lineTo(486, 138); x.stroke();
+      /* right rail */
+      icon(x, ICON.heart, 458, 560, 54); icon(x, ICON.talk, 458, 655, 52); icon(x, ICON.save, 458, 750, 47); icon(x, ICON.send, 458, 845, 52);
+      x.shadowBlur = 0;
+      const face = (cx, cy, r) => { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#5b3b34'; x.fill(); x.clip(); if (shot) { const k = shot.width / 620, q = 86 * k; x.drawImage(shot, HS.face[0] * shot.width - q, HS.face[1] * shot.height - q * .95, q * 2, q * 2, cx - r, cy - r, r * 2, r * 2); } x.restore(); };
+      face(458, 466, 34); x.lineWidth = 4; x.beginPath(); x.arc(458, 466, 35, 0, 7); x.stroke();
+      plate(x, 444, 488, 28, 28, 14, '#ff2f55'); x.lineWidth = 4; x.beginPath(); x.moveTo(451, 502); x.lineTo(465, 502); x.moveTo(458, 495); x.lineTo(458, 509); x.stroke();
+      x.beginPath(); x.arc(458, 966, 32, 0, 7); x.fillStyle = '#17171b'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff3'; [26, 21].forEach(r => { x.beginPath(); x.arc(458, 966, r, 0, 7); x.stroke(); }); face(458, 966, 15);
+      /* name, caption, sound */
+      x.shadowColor = '#000a'; x.shadowBlur = 8;
+      write(x, 'Haval Sponser', 28, 920, 31); plate(x, 246, 894, 122, 34, 8, '#ffffff33'); write(x, 'سپۆنسەر', 307, 919, 23, { a: 'center', d: 'rtl' });
+      write(x, 'ڤیدیۆی تۆش دەتوانێت لێرە بێت', 28, 962, 28, { w: 400, d: 'rtl', a: 'left' }); write(x, '♫', 28, 1003, 28); write(x, 'دەنگی ئەسڵی', 60, 1002, 25, { w: 400, d: 'rtl', a: 'left' });
+      x.shadowBlur = 0;
+      /* bottom bar */
+      x.fillStyle = '#000'; x.fillRect(0, 1028, 512, 72); icon(x, ICON.home, 56, 1056, 34); x.globalAlpha = .75; icon(x, ICON.pals, 154, 1056, 36); icon(x, ICON.inbox, 358, 1056, 34); icon(x, ICON.me, 456, 1056, 34); x.globalAlpha = 1;
+      plate(x, 224, 1036, 64, 40, 13, '#fff'); x.strokeStyle = '#000'; x.lineWidth = 5; x.beginPath(); x.moveTo(246, 1056); x.lineTo(266, 1056); x.moveTo(256, 1046); x.lineTo(256, 1066); x.stroke(); plate(x, 176, 1088, 160, 5, 3, '#fff');
+    });
+    chat(x => {
+      units(x);
+      HS.messages.forEach((m, i) => {
+        const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 398, y + 17, 70, 70, 22, '#1fae5b');
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
+        write(x, m, 380, y + 64, 36, { a: 'right', d: 'rtl', c: '#101014' });
+      });
+      if (card) x.drawImage(card, 20, 772, 398, 111);
+      else { plate(x, 20, 772, 398, 111, 44, '#fff'); write(x, 'کلیک بکە', 219, 850, 62, { a: 'center', d: 'rtl', c: '#08080b' }); }
+    });
+  };
+  paint(); if (document.fonts) Promise.all(['700 40px NRT', '400 40px NRT'].map(f => document.fonts.load(f, 'سپ1a'))).then(paint).catch(() => {});
+  const picture = url => fetch(url).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(b); }));
+  picture('img/post.jpg').then(i => { shot = i; paint(); if (HS.wake) HS.wake(); }).catch(() => {});
+  picture('img/card.webp').then(i => { card = i; paint(); }).catch(() => {});
 
-  let W, H, wide, cap = 1.5, thin = 1;
+  let W, H, wide, cap = 2, thin = 1;
   const resize = () => {
     const d = Math.min(devicePixelRatio || 1, cap); W = cv.clientWidth; H = cv.clientHeight;
     const w = Math.round(W * d), h = Math.round(H * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    gl.viewport(0, 0, w, h); wide = W >= 900 && W > H;
+    gl.viewport(0, 0, w, h); wide = W >= 640 && W > H;
   };
   resize();
 
   /* s: scene state, t: clock, o: { vh, drag, grow, tap, still } */
   const draw = (s, t, now, o) => {
-    const asp = W / H, F = wide ? 1.75 : 1.62, pad = !wide && W >= 700, dist = s.dist * (wide ? .92 : pad ? 1 : 1.06), px = cv.height * F * .5;
+    const asp = W / H, F = wide ? 1.75 : 1.62, pad = !wide && W >= 700, dist = Math.max(s.dist, 3.1 * F * H / (1.84 * s.fh)), px = cv.height * F * .5;
     const yaw = s.yaw + o.drag + (o.still ? 0 : .05 * Math.sin(t * .35)), bob = o.still ? 0 : .04 * Math.sin(t * 1.1);
-    const hs = Math.min(dist * asp / F * (wide ? .5 : 1) * 1.12, dist / F * (wide ? .95 : .52));
+    const hs = Math.min(dist * asp / F * (wide ? .5 : 1) * 1.12, .82 * s.fh * dist / (.76 * F * H));
     const u = {
       C: [0, 1.9, 0], yw: [Math.cos(yaw), Math.sin(yaw)], pt: [Math.cos(s.pitch), Math.sin(s.pitch)],
-      off: [wide ? -.4 : 0, (wide ? 0 : pad ? .27 : .3) + (1 - o.vh / H) * .5], F, asp, dist, t, dim: s.dim, gs: s.ph
+      off: [wide ? -.4 : 0, 1 - 2 * s.cy / H], F, asp, dist, t, dim: s.dim, gs: s.ph
     };
     gl.disable(gl.BLEND); gl.depthMask(true); gl.clearColor(.031, .031, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
@@ -135,18 +196,18 @@ HS.createScene = cv => {
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); count(s.n, now); bind(phone.b, 32, true);
       const a = s.spin * Math.PI * 2 + s.yaw * .55 - (1 - s.ph) * 3 + (o.still ? 0 : .1 * Math.sin(t * .6)), c = o.still ? 3 : (t * .62) % 5;
       const ms = [0, .8, 1.6].map(d => { const k = clamp((c - d) * 3); return k * k * (3 - 2 * k) * (c > 4.4 ? clamp((5 - c) * 1.8) : 1); });
-      const p = { ...u, rot: [Math.cos(a), Math.sin(a), .99875, -.04998], mp: [0, 1.95 + bob, 0], sc: s.ph, pal: .5 + .5 * Math.sin(t * .12), sb: clamp(s.st * 3 - 1), bar: t * .09 % 1, ms, ta: 0, tb: 1 };
+      const p = { ...u, rot: [Math.cos(a), Math.sin(a), .99875, -.04998], mp: [0, 1.95 + bob, 0], sc: s.ph, lean: yaw, lk: clamp(s.n / 4000), pop: o.tap > 0 && o.tap < 1.1 ? o.tap / 1.1 : 0, sb: clamp(s.st * 3 - 1), bar: t * .07 % 1, ms, ta: 0, tb: 1, tp: 2, tu: 3 };
       for (const fl of [-1, 1]) { p.fl = fl; body(p); gl.drawArrays(gl.TRIANGLES, 0, phone.n); }
     }
     const n = Math.floor(Math.max(0, s.n) / HS.each / thin);
     if (n) {
       gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.depthMask(false); bind(seats, 32 * thin, true);
-      crowd({ ...u, n: s.n, lo: s.lo, arc: wide ? 3.5 : pad ? 2.5 : 1.75, st: s.st, mo: s.mo, hs, hb: .2 * Math.pow(hs / dist * 2.17, 2), hc: [0, wide ? 1.9 : 2.5, 0], btn: [0, 1.0, .3], px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
+      crowd({ ...u, n: s.n, lo: s.lo, arc: wide ? 3.5 : pad ? 2.5 : 1.75, st: s.st, mo: s.mo, hs, hb: .2 * Math.pow(hs / dist * 2.17, 2), hc: [0, 1.9, 0], btn: [-.12, 1.15, .3], px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
       gl.drawArrays(gl.POINTS, 0, n);
     }
   };
 
   /* called when frames are slow; returns how many viewers one light now stands for */
-  const lighter = () => { if (cap > 1) { cap -= .25; resize(); } else if (thin < 4) thin *= 2; return HS.each * thin; };
+  const lighter = () => { if (cap > 1) { cap -= .35; resize(); } else if (thin < 4) thin *= 2; return HS.each * thin; };
   return { draw, resize, lighter };
 };
