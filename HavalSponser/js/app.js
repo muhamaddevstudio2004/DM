@@ -32,9 +32,9 @@
   const all = () => HS.maxViews, VA = o => HS.video[pickA][o] * 1000, VB = o => HS.business[pickB][o] * 1000;
   const K = {
     start: { n: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    full: { n: all, dist: 11.5, pitch: .1, yaw: 0, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    video: { n: VA, dist: 9.6, pitch: .09, yaw: .28, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    biz: { n: VB, dist: 7.6, pitch: .06, yaw: -.26, spin: 1, st: 1, mo: 0, ph: 1, dim: .62 },
+    full: { n: all, dist: 9.4, pitch: .1, yaw: 0, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
+    video: { n: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
+    biz: { n: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, mo: 0, ph: 1, dim: .62 },
     how: { n: all, dist: 13, pitch: .16, yaw: .3, spin: 1.5, st: 0, mo: 0, ph: 1, dim: .5 },
     end: { n: all, dist: 12, pitch: 0, yaw: 0, spin: 2, st: 0, mo: 1, ph: 0, dim: 1 }
   };
@@ -83,7 +83,7 @@
   HS.video.forEach(d => $('peek').append(el('span', '', [el('b', d.p + ' '), el('small', 'هەزار')])));
 
   /* ---------- render loop: full speed while moving, half speed at rest, asleep when left alone ---------- */
-  const cv = $('gl'), scene = HS.createScene(cv);
+  const cv = $('gl'), front = $('fx'), scene = HS.createScene(cv, front);
   let S = null, raf = 0, last = 0, drawn = 0, touched = 0, speed = 1, grow = 0, drag = 0, dv = 0, held = null, slow = 0, frames = 0, num = '', numAt = 0;
   const REST = 12000;
   function wake() { touched = performance.now(); if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
@@ -98,7 +98,7 @@
     if (gap < (busy ? 12 : 30)) return; /* at rest: about 30 frames a second */
     const dt = Math.min(.1, gap / 1000); last = ms;
 
-    if (busy && scene && !window.HS_TEST) { slow = mix(slow, gap, .06); if (++frames > 45 && slow > 22) { frames = 0; slow = 16; $('one').textContent = `هەر ڕووناکییەک ${scene.lighter()} بینەرە. ژمارەکانی سەر مۆبایلەکە نموونەن.`; } }
+    if (busy && scene && !window.HS_TEST) { slow = mix(slow, gap, .06); if (++frames > 60 && slow > 24) { frames = 0; const bad = slow > 42; slow = 16; $('one').textContent = `هەر ڕووناکییەک ${scene.lighter(bad)} بینەرە. ژمارەکانی سەر مۆبایلەکە نموونەن.`; } }
     speed = mix(speed, idle > REST - 1500 || still ? 0 : 1, .08); clock += dt * speed;
     const was = S.n, a = still ? 1 : 1 - Math.pow(.0004, dt), b = still ? 1 : 1 - Math.pow(.006, dt);
     for (const f in T) S[f] = mix(S[f], T[f], f === 'n' || f === 'lo' ? b : a);
@@ -107,14 +107,14 @@
     if (!held) { dv *= .93; drag = (drag + dv) * .985; }
     const s = Math.round(S.n).toLocaleString('en');
     if (s !== num && scrollY < stops[2].y && (ms - numAt > 45 || S.n === T.n)) { num = s; numAt = ms; $('num').textContent = s; }
-    if (scene) { const w = clock - tapAt; scene.draw(S, clock, ms, { vh, drag, grow, tap: w < 2.4 ? w : -9, still }); if (!drawn) { drawn = 1; cv.classList.add('on'); } }
+    if (scene) { const w = clock - tapAt; scene.draw(S, clock, ms, { drag, grow, tap: w < 2.4 ? w : -9, still }); if (!drawn) { drawn = 1; cv.classList.add('on'); front.classList.add('on'); } }
   }
   if (!scene) root.classList.add('no');
 
   /* ---------- input ---------- */
   addEventListener('scroll', () => { wake(); if (!scene) { guide(scrollY); target(scrollY); } }, { passive: true }); HS.wake = wake;
   document.addEventListener('visibilitychange', wake);
-  const relayout = () => { measure(); if (scene) scene.resize(); wake(); };
+  const relayout = () => { measure(); if (scene) scene.room([K.start, K.full, K.video, K.biz, K.how]); wake(); };
   const ro = new ResizeObserver(relayout); ro.observe(cv); ro.observe(document.querySelector('main'));
   if (document.fonts) document.fonts.ready.then(relayout);
   addEventListener('pointerdown', e => { if (e.isPrimary && !e.target.closest('a,button')) { held = { x: e.clientX, y: e.clientY, l: e.clientX, m: 0, t: e.timeStamp }; wake(); } }, { passive: true });
@@ -124,7 +124,8 @@
   }, { passive: true });
   addEventListener('pointerup', e => { if (held && held.m < 8 && e.timeStamp - held.t < 400) tapAt = clock; held = null; }, { passive: true });
   addEventListener('pointercancel', () => held = null, { passive: true });
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no'); });
+  ['selectstart', 'dragstart', 'contextmenu'].forEach(k => addEventListener(k, e => e.preventDefault()));
+  [cv, front].forEach(c => c.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no'); }));
 
-  label(); measure(); wake();
+  label(); relayout();
 })();
