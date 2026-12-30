@@ -1,0 +1,111 @@
+/* Page behaviour: prices, WhatsApp links, scroll timeline and the render loop */
+(() => {
+  'use strict';
+  const $ = i => document.getElementById(i), root = document.documentElement;
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k);
+
+  /* ---------- prices and links ---------- */
+  const wa = m => `https://wa.me/${HS.whatsapp}?text=${encodeURIComponent(m)}`;
+  const range = d => d.lo === d.hi ? `${d.hi}K` : `${d.lo}K تا ${d.hi}K`, views = d => range(d) + ' بینەر';
+  document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa('سڵاو، زانیاریم دەوێت دەربارەی سپۆنسەری تیکتۆک.'); a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+  $('tel').textContent = '+' + HS.whatsapp.replace(/^(964)(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3 $4');
+
+  let pickA = HS.video.length - 1, pickB = HS.business.length - 1, tapAt = -9, clock = 0;
+  const el = (tag, txt, kids = []) => { const e = document.createElement(tag); if (txt) e.textContent = txt; kids.forEach(k => e.append(k)); return e; };
+  const chips = (box, list, lines, pick) => list.forEach((d, i) => {
+    const b = el('button', '', [el('b', d.p + ' ', [el('small', 'هەزار')]), ...lines(d).map(s => el('span', s))]);
+    b.type = 'button'; b.addEventListener('click', () => { pick(i); label(); tapAt = clock; wake(); }); box.append(b);
+  });
+  const press = (box, n) => [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+  function label() {
+    const a = HS.video[pickA], b = HS.business[pickB];
+    press($('ca'), pickA); press($('cb'), pickB);
+    $('va').textContent = views(a);
+    $('ga').textContent = `بە ${a.p} هەزار داوای بکە`; $('ga').href = wa(`سڵاو، سپۆنسەری ${a.p} هەزارم دەوێت (${views(a)}) بۆ ڕەسم یاخود ڤیدیۆی خۆم.`);
+    $('gb').textContent = `بە ${b.p} هەزار داوای بکە`; $('gb').href = wa(`سڵاو، سپۆنسەری ${b.p} هەزارم دەوێت (${views(b)}، ${b.d}) تایبەت بە ئیش و کارەکەم.`);
+  }
+  chips($('ca'), HS.video, d => [range(d)], i => pickA = i);
+  chips($('cb'), HS.business, d => [views(d), 'ماوە: ' + d.d], i => pickB = i);
+
+  /* ---------- timeline: what the scene does at each scroll point ---------- */
+  const all = () => HS.maxViews, VA = o => HS.video[pickA][o] * 1000, VB = o => HS.business[pickB][o] * 1000;
+  const K = {
+    start: { n: () => 0, dist: 6.1, pitch: .04, yaw: -.42, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
+    full: { n: all, dist: 11.5, pitch: .1, yaw: 0, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
+    video: { n: VA, dist: 9.6, pitch: .09, yaw: .28, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
+    biz: { n: VB, dist: 7.6, pitch: .06, yaw: -.26, spin: 1, st: 1, mo: 0, ph: 1, dim: .62 },
+    how: { n: all, dist: 13, pitch: .16, yaw: .3, spin: 1.5, st: 0, mo: 0, ph: 1, dim: .5 },
+    end: { n: all, dist: 12, pitch: 0, yaw: 0, spin: 2, st: 0, mo: 1, ph: 0, dim: 1 }
+  };
+  let stops = [], vh = 1, howTop = 0, howEnd = 0;
+  const measure = () => { /* the only place that reads layout */
+    vh = $('vid').firstElementChild.offsetHeight;
+    stops = [['hero', .06, 'start'], ['hero', 1.2, 'full'], ['vid', 0, 'video'], ['vid', .3, 'video'], ['biz', 0, 'biz'], ['biz', .3, 'biz'], ['how', 0, 'how'], ['how', .3, 'how'], ['end', .2, 'end']]
+      .map(([i, o, k]) => ({ y: $(i).offsetTop + o * vh, k: K[k] }));
+  };
+  let said = null;
+  function target(y) {
+    let i = 0; while (i < stops.length - 1 && y >= stops[i + 1].y) i++;
+    const p = stops[i], q = stops[Math.min(i + 1, stops.length - 1)], k = p === q ? 1 : ease(clamp((y - p.y) / (q.y - p.y || 1))), kn = i ? k : Math.pow(k, 2.2), r = {};
+    for (const f in p.k) if (f !== 'n') r[f] = mix(p.k[f], q.k[f], k);
+    r.n = mix(p.k.n('hi'), q.k.n('hi'), kn); r.lo = mix(p.k.n('lo'), q.k.n('lo'), kn);
+    const open = y - p.y > 0 && (i || (y - p.y) / (q.y - p.y) > .13);
+    if (open !== said) { said = open; $('h0').classList.toggle('off', !!open); $('h1').classList.toggle('off', !open); }
+    return r;
+  }
+
+  /* ---------- render loop: full speed while moving, half speed at rest, asleep when left alone ---------- */
+  const cv = $('gl'), scene = HS.createScene(cv);
+  let S = null, raf = 0, last = 0, drawn = 0, touched = 0, speed = 1, grow = 0, drag = 0, dv = 0, held = null, slow = 0, frames = 0, num = '', numAt = 0;
+  const REST = 12000;
+  function wake() { touched = performance.now(); if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+
+  function frame(ms) {
+    raf = 0; const idle = ms - touched;
+    if (document.hidden || (scene && idle > REST)) return;
+    raf = requestAnimationFrame(frame);
+    const gap = ms - (last || ms - 16);
+    const T = target(scrollY); if (!S) S = { ...T };
+    const busy = held || idle < 250 || grow > .02 || Math.abs(S.n - T.n) > 50 || Math.abs(S.dist - T.dist) + Math.abs(S.spin - T.spin) + Math.abs(S.mo - T.mo) > .004 || clock - tapAt < 2;
+    if (gap < (busy ? 12 : 30)) return; /* at rest: about 30 frames a second */
+    const dt = Math.min(.1, gap / 1000); last = ms;
+
+    if (busy && scene && !window.HS_TEST) { slow = mix(slow, gap, .06); if (++frames > 60 && slow > 25) { frames = 0; slow = 16; $('one').textContent = `هەر ڕووناکییەک ${scene.lighter()} بینەرە.`; } }
+    speed = mix(speed, idle > REST - 1500 || still ? 0 : 1, .08); clock += dt * speed;
+    const was = S.n, a = still ? 1 : 1 - Math.pow(.0004, dt), b = still ? 1 : 1 - Math.pow(.006, dt);
+    for (const f in T) S[f] = mix(S[f], T[f], f === 'n' || f === 'lo' ? b : a);
+    if (Math.abs(S.n - T.n) < 40) { S.n = T.n; S.lo = T.lo; }
+    grow = mix(grow, clamp((S.n - was) / (dt * 30000 + 1)), .15);
+    if (!held) { dv *= .93; drag = (drag + dv) * .985; }
+    const s = Math.round(S.n).toLocaleString('en');
+    if (s !== num && scrollY < stops[2].y && (ms - numAt > 45 || S.n === T.n)) { num = s; numAt = ms; $('num').textContent = s; }
+    if (scene) { const w = clock - tapAt; scene.draw(S, clock, ms, { vh, drag, grow, tap: w < 2.4 ? w : -9, still }); if (!drawn) { drawn = 1; cv.classList.add('on'); } }
+  }
+  if (!scene) root.classList.add('no');
+
+  /* ---------- input ---------- */
+  addEventListener('scroll', wake, { passive: true });
+  document.addEventListener('visibilitychange', wake);
+  const relayout = () => { measure(); if (scene) scene.resize(); wake(); };
+  const ro = new ResizeObserver(relayout); ro.observe(cv); ro.observe(document.querySelector('main'));
+  if (document.fonts) document.fonts.ready.then(relayout);
+  addEventListener('pointerdown', e => { if (e.isPrimary && !e.target.closest('a,button')) { held = { x: e.clientX, y: e.clientY, l: e.clientX, m: 0, t: e.timeStamp }; wake(); } }, { passive: true });
+  addEventListener('pointermove', e => {
+    if (!held || !e.isPrimary) return; const d = e.clientX - held.l; held.l = e.clientX;
+    held.m = Math.max(held.m, Math.hypot(e.clientX - held.x, e.clientY - held.y)); dv = d * .0042; drag = clamp(drag + dv, -.75, .75); wake();
+  }, { passive: true });
+  addEventListener('pointerup', e => { if (held && held.m < 8 && e.timeStamp - held.t < 400) tapAt = clock; held = null; }, { passive: true });
+  addEventListener('pointercancel', () => held = null, { passive: true });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no'); });
+
+  $('cue').addEventListener('click', () => {
+    const from = scrollY, to = stops[1].y + vh * .05; if (still) return scrollTo(0, to);
+    let stop = false; const t0 = performance.now(), kill = () => stop = true;
+    addEventListener('touchstart', kill, { once: true, passive: true }); addEventListener('wheel', kill, { once: true, passive: true });
+    const step = t => { if (stop) return; const k = clamp((t - t0) / 3800); scrollTo({ top: from + (to - from) * ease(k), behavior: 'instant' }); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+
+  measure(); label(); wake();
+})();
