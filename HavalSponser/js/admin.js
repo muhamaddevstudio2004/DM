@@ -322,16 +322,16 @@
   /* ---------- name, number and address ---------- */
   async function info(view) {
     const d = (await call('/rest/v1/settings?select=*&id=eq.1'))[0];
-    const f = { name: field('ناوی بازرگانی', d.name, { text: 1, max: 24 }), phone: field('ژمارەی واتسئاپ', '0' + d.phone.replace(/^964/, ''), {}), address: field('ناونیشانی ئۆفیس', d.address, { text: 1, max: 60, ph: 'شار، شەقام' }), ar: field('ناونیشان بە عەرەبی', (d.tr || {}).ar, { text: 1, max: 60, ph: 'أربيل، شارع...' }), en: field('ناونیشان بە ئینگلیزی', (d.tr || {}).en, { text: 1, max: 60, ph: 'Erbil, ... Street' }), map: field('لینکی نەخشە (Apple یان Google)', d.map, { text: 1, max: 600, ph: 'https://maps...' }) };
+    const f = { name: field('ناوی بازرگانی', d.name, { text: 1, max: 24 }), phone: field('ژمارەی واتسئاپ', '0' + d.phone.replace(/^964/, ''), {}), address: field('ناونیشانی ئۆفیس', d.address, { text: 1, max: 60, ph: 'شار، شەقام' }), ar: field('ناونیشان بە عەرەبی', (d.tr || {}).ar, { text: 1, max: 60, ph: 'أربيل، شارع...' }), en: field('ناونیشان بە ئینگلیزی', (d.tr || {}).en, { text: 1, max: 60, ph: 'Erbil, ... Street' }), map: field('لینکی لۆکەیشن (Apple یان Google)', d.map, { text: 1, max: 600, ph: 'https://maps...' }) };
     f.en.i.dir = 'ltr'; f.en.i.classList.add('url2'); const more = extra(!!(d.tr && (d.tr.ar || d.tr.en)), [f.ar, f.en]);
     if (!/^964/.test(d.phone)) f.phone.i.value = '+' + d.phone; f.phone.i.type = 'tel'; f.phone.i.inputMode = 'tel'; f.map.i.dir = 'ltr'; f.map.i.classList.add('url2'); f.map.i.inputMode = 'url'; f.map.i.autocapitalize = 'off';
     const tel = () => { let n = west(f.phone.i.value).replace(/[^\d]/g, '').replace(/^00/, ''); if (/^0?7\d{9}$/.test(n)) n = '964' + n.replace(/^0/, ''); return /^964/.test(n) ? (/^9647\d{9}$/.test(n) ? n : '') : /^[1-9]\d{9,14}$/.test(n) ? n : ''; };
-    const see = tag('p', 'hint'), test = tag('a', 'try', 'تاقیکردنەوەی نەخشە'); see.dir = 'ltr'; test.target = '_blank'; test.rel = 'noopener noreferrer';
+    const see = tag('p', 'hint'), test = tag('a', 'try', 'تاقیکردنەوەی لۆکەیشن'); see.dir = 'ltr'; test.target = '_blank'; test.rel = 'noopener noreferrer';
     const draft = () => { see.textContent = tel() ? HS.phone(tel()) : '...'; const m = f.map.i.value.trim(); test.hidden = !/^https:\/\//.test(m); if (!test.hidden) test.href = m; }; f.phone.i.addEventListener('input', draft); f.map.i.addEventListener('input', draft); draft();
     const save = btn('main', 'پاشەکەوتکردن', () => work(save, async () => {
       const name = f.name.i.value.trim(), phone = tel(), map = f.map.i.value.trim() || null, n = { name, phone, address: f.address.i.value.trim(), map, tr: {} }; for (const l of ['ar', 'en']) { const v = f[l].i.value.trim(); if (v) n.tr[l] = v; }
       const stale = n.address !== d.address && same(n.tr, d.tr) && !same(d.tr, {}); if (stale) n.tr = {};
-      if (name.length < 2) fail(f.name, 'ناوەکە بنووسە'); if (!phone) fail(f.phone, 'ژمارەکە تەواو نییە. بۆ نموونە 0750 123 4567'); if (n.address && !map) fail(f.map, 'لینکی نەخشەکەش دابنێ');
+      if (name.length < 2) fail(f.name, 'ناوەکە بنووسە'); if (!phone) fail(f.phone, 'ژمارەکە تەواو نییە. بۆ نموونە 0750 123 4567'); if (n.address && !map) fail(f.map, 'لینکی لۆکەیشنەکەش دابنێ');
       if (map && !/^https:\/\/(maps\.apple|maps\.apple\.com|maps\.app\.goo\.gl|goo\.gl|(www|maps)?\.?google\.com)\/\S+$/.test(map)) fail(f.map, 'لینکەکە لە Apple Maps یان Google Maps کۆپی بکە');
       if (map !== d.map) n.geo = map ? await own({ map }).then(r => r.geo || null).catch(e => { if (e.c === 'out') throw e; return null; }) : null;
       await call('/rest/v1/settings?id=eq.1', { method: 'PATCH', json: n }); Object.assign(d, n); if (stale) f.ar.i.value = f.en.i.value = ''; live(); say('لە هەموو وێبەکەدا گۆڕدرا' + (stale ? LATER : ''));
