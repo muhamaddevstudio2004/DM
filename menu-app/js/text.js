@@ -26,6 +26,8 @@ const TEXT = {
   menu: ['مینۆ', 'المنيو', 'Menu'],
   tiktok: ['لە تیکتۆک لەگەڵمان بن', 'تابعونا على التيك توك', 'Follow us on TikTok'],
   tiktokOpen: ['تیکتۆکەکەمان بکەرەوە', 'افتح التيك توك مالتنا', 'Open our TikTok'],
+  facebook: ['لە فەیسبووک لەگەڵمان بن', 'تابعونا على الفيسبوك', 'Follow us on Facebook'],
+  facebookOpen: ['فەیسبووکەکەمان بکەرەوە', 'افتح الفيسبوك مالتنا', 'Open our Facebook'],
   phone: ['پەیوەندی', 'اتصل بينا', 'Phone'],
   call: ['زەنگ لێدە', 'خابرنا', 'Call us'],
   address: ['ناونیشان', 'العنوان', 'Address'],

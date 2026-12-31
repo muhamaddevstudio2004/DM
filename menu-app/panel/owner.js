@@ -63,7 +63,7 @@ function changes(a, b) {
   const cats = d => d.cats.map(c => [c.id, c.name, c.color]); if (!same(cats(a), cats(b))) out.push('بەشەکان');
   if (out.length === 0 && !same(items(a).map(m => m.id), items(b).map(m => m.id))) out.push('ڕیزبەندی خواردنەکان');
   for (const [k, w] of [['name', 'ناوی خواردنگە'], ['slogan', 'دروشم'], ['logo', 'لۆگۆ'], ['theme', 'ڕەنگەکان'], ['options', 'بەشەکانی مینۆ']]) if (!same(a[k], b[k])) out.push(w);
-  for (const [k, w] of [['phones', 'ژمارەی مۆبایل'], ['city', 'شار'], ['street', 'ناونیشان'], ['tiktok', 'تیکتۆک'], ['map', 'نەخشە']]) if (!same(a.contact[k], b.contact[k])) out.push(w);
+  for (const [k, w] of [['phones', 'ژمارەی مۆبایل'], ['city', 'شار'], ['street', 'ناونیشان'], ['tiktok', 'تیکتۆک'], ['facebook', 'فەیسبووک'], ['map', 'نەخشە']]) if (!same(a.contact[k], b.contact[k])) out.push(w);
   if (a.contact.open !== b.contact.open || a.contact.close !== b.contact.close) out.push('کاتی کارکردن');
   return out.length || same(a, b) ? out : ['ڕیزبەندی'];
 }
@@ -224,13 +224,14 @@ function infoView() {
   ${part('hours', 'کاتی کارکردن', c.open === c.close ? '24 کاتژمێر' : `${c.open} تا ${c.close}`, `<div class="two"><label>کردنەوە<input type="time" data-path="contact.open" value="${c.open}" required></label><label>داخستن<input type="time" data-path="contact.close" value="${c.close}" required></label></div><p class="hint">ئەگەر 24 کاتژمێر کراوەیە، هەردووکیان وەک یەک بنووسە.</p>`)}
   ${part('place', 'ناونیشان و نەخشە', [c.city[0], c.street[0]].filter(Boolean).join('، '), three('contact.city', 'شار') + three('contact.street', 'شەقام') + `<label>لینکی نەخشە<input data-path="contact.map" dir="ltr" inputmode="url" value="${esc(c.map)}" placeholder="https://maps.app.goo.gl/…"></label>`)}
   ${part('tiktok', 'تیکتۆک', c.tiktok ? ltr('@' + c.tiktok) : '', `<label>ناو یان لینکی تیکتۆک<input data-path="contact.tiktok" dir="ltr" value="${esc(c.tiktok)}" autocapitalize="none"></label>`)}
+  ${part('facebook', 'فەیسبووک', c.facebook ? 'هەیە' : '', `<label>لینکی پەیجی فەیسبووک<input data-path="contact.facebook" dir="ltr" value="${esc(c.facebook || '')}" autocapitalize="none" placeholder="https://www.facebook.com/..."></label>`)}
   ${part('name', 'ناو و لۆگۆ', d.name[0], `<div class="logo"><img src="${esc(logoURL(d, M.r.folder))}" alt="" width="84" height="84"><label class="big soft file">${icon('camera')} <span>گۆڕینی لۆگۆ</span><input type="file" accept="image/*" id="logo"></label></div>` + three('name', 'ناوی خواردنگە') + three('slogan', 'دروشم'))}
   ${auth.dev ? part('dev', 'تەنها گەشەپێدەر', 'ڕەنگ، ڤیدیۆ', `<fieldset class="paints"><legend>ڕەنگەکان: سەرەکی، دووەم، تاریک، چوارەم</legend>${d.theme.map((t, i) => `<input type="color" data-paint="${i}" value="${t}" aria-label="ڕەنگی ${i + 1}">`).join('')}</fieldset><label class="check"><input type="checkbox" data-opt="video"${d.options?.video === false ? '' : ' checked'}><span>ڤیدیۆی بەرگر لە سەرەتا</span></label><label class="check"><input type="checkbox" data-opt="burger"${d.options?.burger === false ? '' : ' checked'}><span>بەشی «بەرگرەکەمان»</span></label><label class="check"><input type="checkbox" data-opt="likes"${d.options?.likes === false ? '' : ' checked'}><span>دڵ و لیستەکە بۆ کاپتن</span></label>`) : ''}</form>`;
   document.querySelectorAll('.part').forEach(p => p.addEventListener('toggle', () => { if (p.open) { M.open = p.dataset.part; document.querySelectorAll('.part[open]').forEach(q => q !== p && (q.open = false)) } else if (M.open === p.dataset.part) M.open = null }));
   const f = $('.info'); f.onsubmit = e => e.preventDefault();
   f.addEventListener('input', e => {
     queued = false; const t = e.target, p = t.dataset.path;
-    if (p) { const k = p.split('.'), last = k.pop(); let v = t.value; if (last === 'tiktok') v = v.trim().replace(/^.*@/, '').replace(/[/?].*$/, ''); if (last === 'map') v = (v.match(/https:\/\/\S+/) || [v.trim()])[0]; if (last === 'open' || last === 'close') { if (!v) return; delete M.d.contact.anytime } k.reduce((o, q) => o[q], M.d)[last] = v }
+    if (p) { const k = p.split('.'), last = k.pop(); let v = t.value; if (last === 'tiktok') v = v.trim().replace(/^.*@/, '').replace(/[/?].*$/, ''); if (last === 'map' || last === 'facebook') v = (v.match(/https:\/\/\S+/) || [v.trim()])[0]; if (last === 'open' || last === 'close') { if (!v) return; delete M.d.contact.anytime } k.reduce((o, q) => o[q], M.d)[last] = v }
     if (t.dataset.phone) c.phones = [...f.querySelectorAll('[data-phone]')].map(i => digits(i.value).trim()).filter(Boolean);
     if (t.dataset.paint) { M.d.theme[t.dataset.paint] = t.value.toLowerCase(); useTheme(M.d.theme) }
     if (t.dataset.opt) M.d.options = { ...M.d.options, [t.dataset.opt]: t.checked };
@@ -292,7 +293,7 @@ function weak(p) {
 function clean(d) { d = copyOf(d); const t = a => a.map(s => s.trim()); d.name = t(d.name); d.slogan = t(d.slogan); d.contact.city = t(d.contact.city); d.contact.street = t(d.contact.street); d.cats.forEach(c => { c.name = t(c.name); c.items.forEach(m => { m.name = t(m.name); if (m.off && !soldOut(m)) delete m.off }) }); d.cats = d.cats.filter(c => c.items.length || c.name[0]); mend(d); return d }
 function wrong(d) {
   if (!d.name[0]) return 'ناوی خواردنگەکە بنووسە'; if (d.cats.some(c => !c.name[0])) return 'بەشێک ناوی کوردی نییە'; const c = d.contact;
-  if (c.phones.some(p => !/^[0-9 +]{6,20}$/.test(p))) return 'ژمارەیەکی مۆبایل دروست نییە'; if (!/^[A-Za-z0-9_.]{0,30}$/.test(c.tiktok)) return 'ناوی تیکتۆک دروست نییە'; if (c.map && !/^https:\/\/[^\s"<>]{3,}$/.test(c.map)) return 'لینکی نەخشە دەبێت بە https:// دەست پێبکات';
+  if (c.phones.some(p => !/^[0-9 +]{6,20}$/.test(p))) return 'ژمارەیەکی مۆبایل دروست نییە'; if (!/^[A-Za-z0-9_.]{0,30}$/.test(c.tiktok)) return 'ناوی تیکتۆک دروست نییە'; if (c.facebook && !/^https:\/\/(www\.|m\.|web\.)?facebook\.com\/[^\s"<>]+$/i.test(c.facebook)) return 'لینکی فەیسبووک دروست نییە'; if (c.map && !/^https:\/\/[^\s"<>]{3,}$/.test(c.map)) return 'لینکی نەخشە دەبێت بە https:// دەست پێبکات';
   const free = items(d).find(m => !m.hide && [].concat(m.price).some(p => !p)); if (free) return `نرخی «${free.name[0]}» بنووسە`;
   if (!items(d).some(m => !m.hide)) return 'هەموو خواردنەکان شاراونەتەوە';
 }

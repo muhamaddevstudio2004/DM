@@ -93,9 +93,15 @@ setInterval(updateOpen, 60000);
 
 /* پەیوەندی: ئەوەی بەتاڵ بێت دیار نابێت */
 $('#rowlist').insertAdjacentHTML('afterbegin', place.phones.map(n => `<li><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 2.8 9.4 2l2.1 5-2.2 1.9a13 13 0 0 0 5.8 5.8L17 12.5l5 2.1-.8 2.8c-.4 1.5-1.7 2.6-3.3 2.6C10.2 20 4 13.8 4 6.1c0-1.6 1.1-2.9 2.6-3.3z"/></svg></span><div><small data-t="phone"></small><strong class="num${n.length > 13 ? ' long' : ''}"><bdi dir="ltr">${esc(n)}</bdi></strong></div><a class="btn" href="${esc(telOf(n))}" data-t="call"></a></li>`).join(''));
+const facebook = /^https:\/\/(www\.|m\.|web\.)?facebook\.com\/[^\s"<>]+$/i.test(place.facebook || '') ? place.facebook : '';
 if (place.tiktok) {
   document.querySelectorAll('[data-tiktok]').forEach(a => a.href = 'https://www.tiktok.com/@' + place.tiktok);
   $('#tiktok .at').textContent = '@' + place.tiktok; $('#tiktok .at').style.setProperty('--len', Math.max(9, place.tiktok.length + 1));
+  if (facebook) $('#tiktok .tkin').insertAdjacentHTML('beforeend', `<a class="btn" data-t="facebookOpen" href="${esc(facebook)}" target="_blank" rel="noopener noreferrer"></a>`);
+} else if (facebook) {      // تەنها فەیسبووک: هەمان بەش، بە نیشانە و ڕەنگی فەیسبووک
+  $('#tiktok').classList.add('fb'); document.querySelectorAll('[data-tiktok]').forEach(a => a.href = facebook); $('#quick .tt').textContent = 'Facebook';
+  Object.assign($('#tiktok .tk'), { alt: 'Facebook' }).dataset.src = ENGINE + 'img/brand/facebook.webp';
+  $('#tiktok h2').dataset.t = 'facebook'; $('#tiktok .at').dataset.t = 'slogan1'; $('#tiktok .btn').dataset.t = 'facebookOpen';
 } else { $('#quick .tt').remove(); $('#tiktok').classList.add('bare') }
 if (/^https:\/\//.test(place.map)) $('#maplink').href = place.map; else $('#maplink').remove();
 if (!place.street[0] && !$('#maplink')) $('#place').remove();

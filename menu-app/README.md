@@ -28,4 +28,4 @@ A guest double-taps a dish on the first screen (or taps the heart on a card in t
 
 ## A restaurant's own films and look
 
-`options.media: '<name>'` uses `media/<name>/`: `intro-tall`/`intro-wide` (mp4 + webp), `frames/00.webp…` (with `options.frames` = how many) for the part that moves while scrolling, and `look.css`, loaded after all other styles. `options.film` is that part's title in three languages. `contact.anytime` hides the hours until the owner sets them. Without `media` the shared burger films are used. Logo, icon and share picture can be `lib/<name>`: `img/brand/<name>.svg`, `.png`, `.jpg`.
+`options.media: '<name>'` uses `media/<name>/`: `intro-tall`/`intro-wide` (mp4 + webp), `frames-<n>/00.webp…` (with `options.frames` = n; a new set needs a new n, phones keep the old files) for the part that moves while scrolling, and `look.css`, loaded after all other styles. `options.film` is that part's title in three languages. `contact.anytime` hides the hours until the owner sets them. Without `media` the shared burger films are used. Logo, icon and share picture can be `lib/<name>`: `img/brand/<name>.svg`, `.png`, `.jpg`.
