@@ -23,8 +23,10 @@
 }
 
 /* هێڵی بەشەکان لە سەرەوەی لیستەکە */
-#cats{position:sticky;top:0;z-index:5;background:var(--cheese);margin:18px calc(var(--g)*-1) 0;padding:10px var(--g)}
+#catbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--cheese);margin:18px calc(var(--g)*-1) 0;padding:9px var(--g)}
+#home{flex:none;padding:0;width:44px;height:44px;border-radius:50%;touch-action:manipulation}#home img{display:block;width:44px;height:44px;border-radius:50%}
+#cats{flex:1;min-width:0}
 #cats [aria-current=true]{background:var(--ink);color:#fff}
-#list section{scroll-margin-top:62px}
-#cats+#list section:first-child h3{margin-top:22px}
+#list section{scroll-margin-top:64px}
+#catbar+#list section:first-child h3{margin-top:22px}
 @media (min-width:700px){#cats::before,#cats::after{content:"";margin:auto}}

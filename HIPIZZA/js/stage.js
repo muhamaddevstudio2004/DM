@@ -5,7 +5,8 @@ const stage = $('#stage'), rail = $('#rail'), info = $('#info'), txt = $('#txt')
 const layerA = $('#ca'), layerB = $('#cb'), pattern = [...$('#pattern').children]; let tile = 360;
 const N = ITEMS.length, SEATS = 7, POOL = 9, SPRING = 10.5, DAMP = 20;
 const mod = (n, m) => ((n % m) + m) % m;
-const itemAt = j => ITEMS[mod(j, N)];
+let swap = null;                                    // لە بازدانی دووردا: خواردنە کۆنەکە بۆ ساتێک دەبێتە دراوسێی نوێیەکە
+const itemAt = j => swap && j === swap.j ? swap.m : ITEMS[mod(j, N)];
 
 const slots = Array.from({ length: POOL }, () => {
   const el = document.createElement('div'); el.className = 'dish';
@@ -18,11 +19,11 @@ const slots = Array.from({ length: POOL }, () => {
   return s;
 });
 
-let W, H, S, cx, cy, seatX, seatY, dragStep;
+let W, H, S, cx, cy, seatX, seatY, dragStep, bloom = 0;
 const seatS = [1, .5, .235, .235, .235, .235, .5];
 let p = 0, v = 0, target = 0, shown = null, colorAt = null, running = false, last = 0, drag = null;
 let sizeR = 1, scaleNow = 1, scaleTo = 1;          // قەبارەی هەڵبژێردراو، لە 0 (بچووک) تا 1 (گەورە)
-let enter = 0, enterTo = 0;                         // کردنەوەی بازنەکە دوای ئینترۆ
+let enter = 0, enterTo = 0, enterTime = 1.15;                         // کردنەوەی بازنەکە دوای ئینترۆ
 
 function layoutStage() {
   W = stage.clientWidth; H = stage.clientHeight;
@@ -35,6 +36,9 @@ function layoutStage() {
   const a1 = wide ? Math.min(S * .5, W * .255 - S * .24) : W * .375, a2 = wide ? S * .53 : W * .378, a3 = a2 / 3;
   seatX = [0, a1, a2, a3, -a3, -a2, -a1];
   seatY = [0, -.1, -.565, -.69, -.69, -.565, -.1].map(n => n * S);
+  /* ڕەنگی نوێ وەک بازنەیەک لە لای خواردنی داهاتووەوە بڵاو دەبێتەوە، نەک تێکەڵ بێت */
+  const ox = cx + (state.rtl ? -1 : 1) * a1, oy = cy - S * .1; bloom = (Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) + 24) / 120;
+  layerB.style.left = ox - 120 + 'px'; layerB.style.top = oy - 120 + 'px';
   dragStep = Math.max(150, Math.min(260, W * (wide ? .2 : .5)));
   for (const s of slots) if (s.j !== null) sizeSlot(s);
   tile = innerWidth >= 700 ? 440 : 360;
@@ -56,8 +60,8 @@ function sharpen(s) {
 let imagesOn = false;                               // وێنەکان دوای ڤیدیۆکە بار دەکرێن (preload.js)
 function showFoodImages() { if (imagesOn) return; imagesOn = true; for (const s of slots) if (s.j !== null) assign(s, s.j); if (shown !== null) for (const s of slots) s.el.classList.toggle('front', s.j === shown) }
 function assign(s, j) {
-  s.j = j; const m = itemAt(j);
-  s.el.className = 'dish ' + m.kind; sizeSlot(s); if (!imagesOn) return;
+  const m = itemAt(j); s.j = j; s.m = m;
+  s.el.className = 'dish ' + m.kind + (j === shown ? ' front' : ''); sizeSlot(s); if (!imagesOn) return;
   /* دوورەکان بچووکن: سەرەتا وێنە بچووکەکە، پاشان کە نزیک بوونەوە گەورەکە */
   s.low = !ready.has(m.img) && Math.abs(j - p) > 1.4; s.asked = false;
   const url = s.low ? thumb(m) : food(m); if (s.img.getAttribute('src') !== url) s.img.src = url;
@@ -96,10 +100,10 @@ function refreshStage() {
 
 function render() {
   const c = Math.round(p), lo = Math.floor(p + 1e-4), f = Math.max(0, p - lo), q = 1 - enter, E = 1 - q * q * q * q;
-  for (let k = 0; k < POOL; k++) { const s = slots[k], j = c - 4 + mod(k - (c - 4), POOL); if (s.j !== j) assign(s, j) }
+  for (let k = 0; k < POOL; k++) { const s = slots[k], j = c - 4 + mod(k - (c - 4), POOL); if (s.j !== j || s.m !== itemAt(j)) assign(s, j) }
   show(c);
   if (lo !== colorAt) { colorAt = lo; layerA.style.background = itemAt(lo).bg; layerB.style.background = itemAt(lo + 1).bg }
-  const m = Math.max(0, Math.min(1, (f - .22) / .56)); layerB.style.opacity = m * m * (3 - 2 * m);
+  const m = Math.max(0, Math.min(1, (f - .05) / .85)); layerB.style.transform = `scale(${(bloom * m * m * (3 - 2 * m)).toFixed(4)})`;
   const shift = `translate3d(${(mod(p * 60, tile) * (state.rtl ? 1 : -1)).toFixed(2)}px,0,0)`; for (const e of pattern) e.style.transform = shift;   // نەخشەکە بە هێواشی لەگەڵ خواردنەکان دەڕوات
   for (const s of slots) {
     const d = itemAt(s.j), o = s.j - p, far = Math.abs(o), vis = Math.max(0, Math.min(1, (3.5 - far) * 2.4));
@@ -107,7 +111,8 @@ function render() {
     if (!s.on) { s.r = 0; continue }
     if (s.low && far < 1.9) sharpen(s);
     const near = Math.max(0, 1 - far), back = Math.min(1, Math.max(0, far - 1)), w = S * d.scale;
-    const k = seat(seatS, o) * vis * (1 + (d.kind === 'round' ? 0 : .11) * back) * (d.prices.length > 1 ? 1 + (scaleNow - 1) * near : 1) * (.88 + .12 * E);
+    if (s.vis !== vis) s.el.style.opacity = s.vis = vis;
+    const k = seat(seatS, o) * (.6 + .4 * vis) * (1 + (d.kind === 'round' ? 0 : .11) * back) * (d.prices.length > 1 ? 1 + (scaleNow - 1) * near : 1) * (.88 + .12 * E);
     s.x = cx + (state.rtl ? -1 : 1) * seat(seatX, o) * E; s.y = cy + seat(seatY, o) * E; s.r = w * k / 2;
     const z = 100 - Math.round(far * 20); if (z !== s.z) s.el.style.zIndex = s.z = z;
     s.el.style.transform = `translate3d(${(s.x - w / 2).toFixed(2)}px,${(s.y - w / 2).toFixed(2)}px,0) scale(${k.toFixed(4)})`;
@@ -122,18 +127,38 @@ function tick(now) {
   else {
     if (!drag?.on) for (let k = 0; k < 4; k++) { const h = dt / 4; v += (SPRING * SPRING * (target - p) - DAMP * v) * h; p += v * h }
     scaleNow += (scaleTo - scaleNow) * (1 - Math.pow(.88, dt * 60));
-    if (enter < enterTo) enter = Math.min(1, enter + dt / 1.15);
+    if (enter < enterTo) enter = Math.min(1, enter + dt / enterTime);
   }
   const rest = !drag?.on && Math.abs(target - p) < .0006 && Math.abs(v) < .01 && Math.abs(scaleTo - scaleNow) < .001 && enter >= enterTo;
-  if (rest) { p = target = Math.round(target); v = 0; scaleNow = scaleTo }
+  if (rest) { p = target = Math.round(target); v = 0; scaleNow = scaleTo; if (swap) endSwap() }
   render(); if (rest) running = false; else requestAnimationFrame(tick);
 }
 function wake() { if (!running) { running = true; last = performance.now() - 16; requestAnimationFrame(tick) } }
 const nearest = i => { const c = Math.round(p), d = mod(i - c, N); return c + (d > N / 2 ? d - N : d) };
 const step = k => { target = Math.round(target) + k; wake() };
-const jump = i => { p = target = nearest(i); v = 0; render() };
-/* بۆ شوێنی دوور، سەرەتا نزیک دەبێتەوە پاشان بە نەرمی دەگات */
-const goTo = i => { const to = nearest(i), d = to - p; if (Math.abs(d) > 3) { p = to - Math.sign(d) * 3; v = 0 } target = to; wake() };
+const fadeIn = (s, ms) => { if (!calm) s.el.animate([{ opacity: 0 }, { opacity: s.vis ?? 1 }], { duration: ms, easing: 'ease-out' }) };
+const turn = by => { by = mod(by, POOL); if (by) slots.unshift(...slots.splice(POOL - by)) };      // هەمان توخم بۆ هەمان خواردن دەمێنێتەوە
+function endSwap() {
+  const j = swap.j;
+  if (target === j) { const to = ITEMS.indexOf(swap.m); swap = null; turn(to - j); p = target = shown = to; colorAt = null; slots.forEach(s => s.el.classList.contains('front') || fadeIn(s, 350)) }
+  else { swap = null; const s = slots.find(q => q.j === j); if (s) { assign(s, j); fadeIn(s, 350) } colorAt = null }
+}
+const jump = i => { swap = null; p = target = nearest(i); v = 0; render() };
+/* بۆ شوێنی دوور: خواردنەکە ڕاستەوخۆ دێت، بەبێ تێپەڕین بە هەموو ڕەنگ و ناوەکانی ناوەڕاستدا */
+function goAbs(to) {
+  const c = Math.round(p), d = to - c; if (Math.abs(d) < 2) { target = to; return wake() }
+  const base = to - Math.sign(d), out = itemAt(c);
+  swap = { j: base, m: out }; turn(base - c); p += base - c; shown = base; target = to; v = 0; colorAt = null; render();
+  for (const s of slots) if (s.j !== base) fadeIn(s, 420); else s.el.classList.add('front');
+  wake();
+}
+const goTo = i => goAbs(nearest(i));
+/* گەڕانەوە لە لیستەکەوە: دەستبەجێ، پاشان بازنەکە بە جوانی دەکرێتەوە */
+function toStage(i) {
+  scrollTo({ top: 0, behavior: 'instant' }); enter = calm ? 1 : 0; enterTo = 1; enterTime = .75; jump(i);
+  if (!calm) for (const [k, q] of [txt, $('#nav'), $('#dock')].entries()) q.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: k * 50, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  wake();
+}
 
 /* پەنجە و ماوس: خواردنەکە ڕاستەوخۆ بەدوای پەنجەدا دەڕوات */
 const dir = () => state.rtl ? 1 : -1;
@@ -158,7 +183,7 @@ addEventListener('pointerup', release); addEventListener('pointercancel', releas
 function tap(e) {
   const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const hit = slots.filter(s => s.on && Math.hypot(x - s.x, y - s.y) < Math.max(s.r, 26)).sort((a, b) => b.z - a.z)[0];
-  if (hit) { target = hit.j; wake() }
+  if (hit) goAbs(hit.j)
 }
 let wheelT;
 rail.addEventListener('wheel', e => {
@@ -167,7 +192,10 @@ rail.addEventListener('wheel', e => {
 }, { passive: false });
 rail.addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (s) { e.preventDefault(); step(s * dir()) } });
 $('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1);
-$('#all').onclick = () => $('#menu').scrollIntoView({ behavior: smooth });
+$('#all').onclick = () => {
+  scrollTo({ top: $('#menu').offsetTop, behavior: 'instant' });
+  if (!calm) $('#menu .in').animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+};
 tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTo(FIRST[b.dataset.cat]) });
 txt.addEventListener('click', e => {
   const b = e.target.closest('.sz'); if (!b) return; const m = itemAt(shown);

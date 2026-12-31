@@ -6,7 +6,7 @@
 #quick>*{display:flex;align-items:center;justify-content:center;height:44px;min-width:44px;border-radius:99px;background:var(--fg);color:var(--bg);font-weight:800;font-size:14px;text-decoration:none;direction:ltr}
 #quick .tt{padding:0 16px}
 #scene{position:absolute;inset:0;z-index:1;isolation:isolate}
-#ca,#cb{position:absolute;inset:0}#cb{opacity:0;will-change:opacity}
+#ca{position:absolute;inset:0}#cb{position:absolute;width:240px;height:240px;border-radius:50%;transform:scale(0);will-change:transform}
 /* نەخشی هێڵکاری خواردن لەسەر باکگراوند: بۆ کاڵتر یان تۆختر کردن opacity بگۆڕە */
 #pattern{--tile:360px;position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #pattern i{position:absolute;inset:0 calc(var(--tile)*-1);background:0 0/var(--tile) var(--tile);opacity:0;transition:opacity .45s;will-change:transform}
@@ -26,8 +26,8 @@
 #info{position:absolute;z-index:15;inset-inline:0;bottom:calc(var(--safe-b) + 14px);padding:0 var(--g);text-align:center;color:var(--fg);pointer-events:none}
 #info button{pointer-events:auto}
 #txt{display:grid;grid-template-columns:minmax(0,1fr)}
-.pn{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .16s,transform .2s,visibility 0s .2s}
-.pn.on{opacity:1;visibility:visible;transform:none;transition:opacity .34s .08s,transform .55s .06s var(--out)}
+.pn{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .1s,transform .15s,visibility 0s .15s}
+.pn.on{opacity:1;visibility:visible;transform:none;transition:opacity .24s,transform .45s var(--out)}
 .name{font-size:clamp(27px,8.2vw,40px);font-weight:800;line-height:1.45}
 .price{margin-top:14px;min-height:62px;display:flex;justify-content:center;align-items:center;gap:8px}
 .price .one{font-size:32px;font-weight:800;line-height:1.3}
@@ -92,7 +92,7 @@
 
 /* مۆبایلی کۆن کە svh ناناسێت (iOS پێش 15.4) */
 @supports not (height:1svh){
- #stage,#pin{height:100vh}#open{height:240vh}#box{height:76vh}#intro .logo{width:min(46vw,34vh)}#intro .brand,#pin h2{top:5vh}
+ #stage,#pin{height:100vh}#open{height:185vh}#box{height:76vh}#intro .logo{width:min(46vw,34vh)}#intro .brand,#pin h2{top:5vh}
 }
 
 /* شاشەی زۆر گەورە */

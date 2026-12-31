@@ -10,7 +10,7 @@ function pickVideo() {
 }
 function playIntro() {
   state.busy = true; leaving = false; intro.style.display = ''; document.body.classList.add('lock'); behind.forEach(e => e.inert = true);
-  themeColor.content = '#120a07'; enter = enterTo = calm ? 1 : 0; render();
+  themeColor.content = '#120a07'; swap = null; enter = enterTo = calm ? 1 : 0; enterTime = 1.15; render();
   pickVideo();
 }
 async function leaveIntro() {
