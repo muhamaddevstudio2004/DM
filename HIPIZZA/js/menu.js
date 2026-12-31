@@ -26,20 +26,24 @@ const MENU = [
     ]
   },
   {
-    id: 'fastfood', name: ['بەرگر، ساندویچ و فینگەر', 'برگر وسندويچ وفنگر', 'Burgers, sandwiches and fries'], color: '#2f4a17',
+    id: 'fastfood', name: ['فاست فوود', 'فاست فود', 'Fast food'], color: '#2f4a17',
     items: [
       { img: 'burger', name: ['چیزبەرگر', 'چيز برگر', 'Cheeseburger'], price: 5000, color: '#f3a6b4', scale: .86, shadow: true },
       { img: 'crispy', name: ['ساندویچی کریسپی', 'سندويچ كرسبي', 'Crispy sandwich'], price: 4500, scale: .98, shadow: true },
       { img: 'shawarma', name: ['شاورمە', 'شاورما', 'Shawarma'], price: 4500, color: '#0e5361', scale: 1.04, shadow: true },
+      { img: 'strips', name: ['ستریپسی مریشک', 'ستربس دجاج', 'Chicken strips'], price: 6000, color: '#a9d6ee', scale: .96 },
+      { img: 'bowl', name: ['باوڵی کریسپی', 'بول كرسبي', 'Crispy bowl'], price: 5000, color: '#1c3d8f', scale: .92 },
       { img: 'fries', name: ['فینگەر', 'فنگر', 'French fries'], price: 2500, color: '#ffc21a', scale: .9, shadow: true }
     ]
   },
   {
     id: 'drinks', name: ['خواردنەوە', 'مشروبات', 'Drinks'], color: '#0b3d63',
     items: [
-      // نموونە:
-      // { img: 'cola', name: ['کۆلا', 'كولا', 'Cola'], price: 750, scale: .9 },
-      // { img: 'water', name: ['ئاو', 'مي', 'Water'], price: [250, 500], sizes: [['بچووک','صغير','Small'], ['گەورە','كبير','Large']] },
+      { img: 'pepsi', name: ['پێپسی', 'بيبسي', 'Pepsi'], price: 750, color: '#bcd7ff' },
+      { img: 'cocacola', name: ['کۆکا کۆلا', 'كوكا كولا', 'Coca-Cola'], price: 750, color: '#3b0a0d' },
+      { img: 'sprite', name: ['سپرایت', 'سبرايت', 'Sprite'], price: 750, color: '#f2e64b' },
+      { img: 'cocacola-original', name: ['کۆکا کۆلا ئۆریجیناڵ', 'كوكا كولا أوريجينال', 'Coca-Cola Original'], price: 750, color: '#f6d3cc' },
+      { img: 'water', name: ['ئاو', 'مي', 'Water'], price: 250, color: '#0f6fb8' }
     ]
   },
   { id: 'sides', name: ['لەگەڵی', 'مقبلات', 'Sides'], color: '#7a2e0e', items: [] },
