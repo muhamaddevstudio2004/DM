@@ -1,27 +1,21 @@
 /* شانۆ: خواردنەکان لە بازنەیەکی بێ کۆتاییدا.
    تەنها 9 شوێن لە پەڕەکەدا هەن و بەکاردەهێنرێنەوە، بۆیە 7 خواردن یان 200 خواردن هەمان خێرایی هەیە،
    و تەنها وێنەی ئەوانەی نزیکن بار دەکرێت. */
-const stage = $('#stage'), rail = $('#rail'), info = $('#info'), txt = $('#txt'), halo = $('#halo'), tabs = $('#tabs');
-const layerA = $('#ca'), layerB = $('#cb'), pattern = [...$('#pattern').children]; let tile = 360;
+const stage = $('#stage'), rail = $('#rail'), info = $('#info'), txt = $('#txt'), tabs = $('#tabs');
+const layerA = $('#ca'), layerB = $('#cb'), pattern = $('#pattern');
+const PAD = 1.36;                                   // وێنەکە سێبەری تێدایە، بۆیە کەمێک لە خواردنەکە گەورەترە
 const N = ITEMS.length, SEATS = 7, POOL = 9, SPRING = 10.5, DAMP = 20;
 const mod = (n, m) => ((n % m) + m) % m;
 let swap = null;                                    // لە بازدانی دووردا: خواردنە کۆنەکە بۆ ساتێک دەبێتە دراوسێی نوێیەکە
 const itemAt = j => swap && j === swap.j ? swap.m : ITEMS[mod(j, N)];
 
-const slots = Array.from({ length: POOL }, () => {
-  const el = document.createElement('div'); el.className = 'dish';
-  el.innerHTML = '<i></i><u><img class="sh" alt="" decoding="async"><b></b><img class="ph" alt="" decoding="async"></u>';
-  $('#scene').append(el);
-  const s = { el, spin: el.children[1], img: el.querySelector('.ph'), sh: el.querySelector('.sh'), base: el.querySelector('b'), j: null, x: 0, y: 0, r: 0, z: -1, on: true };
-  /* سێبەری خۆکار: ڕێک لەژێر وێنەکە، بەپێی درێژی و پانی خۆی */
-  s.img.onload = () => { const a = s.img.naturalWidth / s.img.naturalHeight, w = Math.min(1, a), h = Math.min(1, 1 / a); s.base.style.width = w * 92 + '%'; s.base.style.top = 50 + h * 49 + '%' };
-  s.img.onerror = () => { if (!s.img.src.endsWith('plate.svg')) s.img.src = 'img/food/plate.svg' };
-  return s;
-});
+/* هەر خواردنێک تەنها یەک وێنەیە (سێبەرەکەی لەناویدایە): سووکترین شت بۆ GPU */
+const slots = Array.from({ length: POOL }, () => { const el = new Image; el.alt = ''; el.decoding = 'sync'; el.className = 'dish'; $('#scene').append(el); return { el, j: null, x: 0, y: 0, r: 0, z: -1, on: true } });
 
 let W, H, S, cx, cy, seatX, seatY, dragStep, bloom = 0;
 const seatS = [1, .5, .235, .235, .235, .235, .5];
 let p = 0, v = 0, target = 0, shown = null, colorAt = null, running = false, last = 0, drag = null;
+let paced = 0, slowSum = 0;
 let sizeR = 1, scaleNow = 1, scaleTo = 1;          // قەبارەی هەڵبژێردراو، لە 0 (بچووک) تا 1 (گەورە)
 let enter = 0, enterTo = 0, enterTime = 1.15;                         // کردنەوەی بازنەکە دوای ئینترۆ
 
@@ -41,10 +35,9 @@ function layoutStage() {
   layerB.style.left = ox - 120 + 'px'; layerB.style.top = oy - 120 + 'px';
   dragStep = Math.max(150, Math.min(260, W * (wide ? .2 : .5)));
   for (const s of slots) if (s.j !== null) sizeSlot(s);
-  tile = innerWidth >= 700 ? 440 : 360;
-  halo.style.width = halo.style.height = S * 1.9 + 'px'; halo.style.transform = `translate(${cx - S * .95}px,${cy - S * .95}px)`;
+  pattern.style.setProperty('--x', cx + 'px'); pattern.style.setProperty('--y', cy + 'px'); pattern.style.setProperty('--r', S * .91 + 'px');
 }
-const sizeSlot = s => s.el.style.width = s.el.style.height = S * itemAt(s.j).scale + 'px';
+const sizeSlot = s => s.el.style.width = s.el.style.height = S * itemAt(s.j).scale * PAD + 'px';
 
 /* نەرمترین ڕێگا بەناو شوێنەکاندا (Catmull-Rom) */
 function seat(A, o) {
@@ -52,49 +45,48 @@ function seat(A, o) {
   return b + .5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
 }
 
-const ready = new Set();                            // ئەو وێنە گەورانەی کە بارکراون
-function sharpen(s) {
-  if (!s.low || s.asked) return; s.asked = true; const m = itemAt(s.j), i = new Image; i.src = food(m); held.push(i);
-  i.decode().then(() => { ready.add(m.img); if (itemAt(s.j) === m) { s.low = false; s.img.src = food(m) } }).catch(() => {});
+/* وێنەی هەر شوێنێک: نیشانەی چاوەڕوانی، پاشان بچووک، پاشان گەورە کە نزیک دەبێتەوە */
+let imagesOn = false;                               // دوای ڤیدیۆکە دەست پێدەکات (preload.js)
+function showFoodImages() { if (!imagesOn) { imagesOn = true; slots.forEach(paint) } }
+function put(s, url, wait) { if (s.url !== url) { s.url = url; s.el.src = url } if (s.wait !== wait) { s.wait = wait; s.el.classList.toggle('wait', wait) } }
+function paint(s) {
+  const m = s.m; if (!m) return; const big = food(m), sm = small(m), again = () => { if (s.m === m) paint(s) };
+  if (s.near && s.sharp === big) return put(s, big, false);
+  if (got.has(sm)) put(s, sm, false);
+  else { put(s, PLATE, true); if (imagesOn) load(sm).then(ok => ok ? again() : s.m === m && put(s, PLATE, false)) }
+  if (s.near && imagesOn) load(big).then(ok => ok && kept.get(big).decode().catch(() => {}).then(() => { s.sharp = big; again() }));
 }
-let imagesOn = false;                               // وێنەکان دوای ڤیدیۆکە بار دەکرێن (preload.js)
-function showFoodImages() { if (imagesOn) return; imagesOn = true; for (const s of slots) if (s.j !== null) assign(s, s.j); if (shown !== null) for (const s of slots) s.el.classList.toggle('front', s.j === shown) }
-function assign(s, j) {
-  const m = itemAt(j); s.j = j; s.m = m;
-  s.el.className = 'dish ' + m.kind + (j === shown ? ' front' : ''); sizeSlot(s); if (!imagesOn) return;
-  /* دوورەکان بچووکن: سەرەتا وێنە بچووکەکە، پاشان کە نزیک بوونەوە گەورەکە */
-  s.low = !ready.has(m.img) && Math.abs(j - p) > 1.4; s.asked = false;
-  const url = s.low ? thumb(m) : food(m); if (s.img.getAttribute('src') !== url) s.img.src = url;
-  if (m.kind === 'baked') s.sh.src = `img/food/shadow/${file(m)}.webp`;
-}
+function assign(s, j) { s.m = itemAt(j); s.j = j; s.near = Math.abs(j - p) < 1.6; sizeSlot(s); paint(s) }
 
 /* ناو و نرخ */
-const panels = [0, 1].map(() => { const e = document.createElement('div'); e.className = 'pn'; txt.append(e); return e });
+const fits = new Map(), panels = [0, 1].map(() => { const e = document.createElement('div'); e.className = 'pn'; txt.append(e); return e });
 let side = 0;
 const sizeIndex = m => Math.round(sizeR * (m.prices.length - 1));
 function fillPanel(e, m) {
   e.innerHTML = `<h2 class="name">${esc(m.name[state.lang])}</h2><div class="price">${m.prices.length > 1
     ? m.prices.map((n, k) => `<button class="sz" data-k="${k}" aria-pressed="${k === sizeIndex(m)}"><span>${esc(m.labels[k][state.lang])}</span><strong>${money(n)}</strong></button>`).join('')
     : `<p class="one">${money(m.prices[0])} <small>${t('currency')}</small></p>`}</div>`;
-  /* ناوی درێژ خۆی بچووک دەبێتەوە بۆ ئەوەی لە نێوان تیرەکان بمێنێتەوە */
-  const h = e.firstChild, r = document.createRange(); r.selectNodeContents(h);
+  /* ناوی درێژ خۆی بچووک دەبێتەوە بۆ ئەوەی لە نێوان تیرەکان بمێنێتەوە. جارێک دەپێورێت و لەبیر دەکرێت */
+  const h = e.firstChild, key = m.name[state.lang] + W; if (fits.has(key)) { h.style.fontSize = fits.get(key); return }
+  const r = document.createRange(); r.selectNodeContents(h);
   const css = getComputedStyle(h), room = h.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), need = r.getBoundingClientRect().width;
   if (room > 0 && need > room) h.style.fontSize = Math.max(16, Math.floor(parseFloat(css.fontSize) * room / need * 10) / 10) + 'px';
+  if (room > 0) fits.set(key, h.style.fontSize);
 }
 function show(j) {
   if (j === shown) return;
   const m = itemAt(j), before = shown === null ? -1 : itemAt(shown).cat; shown = j;
   panels[side].classList.remove('on'); side ^= 1; fillPanel(panels[side], m); panels[side].classList.add('on');
   stage.style.setProperty('--fg', m.fg); stage.style.setProperty('--bg', m.bg); stage.dataset.ink = m.fg === '#ffffff' ? 'light' : 'dark';
-  for (const s of slots) s.el.classList.toggle('front', s.j === j);
   if (m.cat !== before) markTab(tabs, m.cat);
   if (!state.busy && scrollY < H / 2) themeColor.content = m.bg;
 }
 function refreshStage() {
-  $('#all b').textContent = N;
+  fits.clear(); $('#all b').textContent = N;
   const on = shown === null ? 0 : itemAt(shown).cat;
   tabs.className = CATS.length > 3 ? 'many' : '';
-  tabs.innerHTML = CATS.map((c, i) => `<button data-cat="${i}" aria-current="${i === on}"><i>${state.ready ? ITEMS.filter(m => m.cat === i).slice(0, 3).map(m => `<img src="${thumb(m)}" alt="" decoding="sync">`).join('') : ''}</i><span>${esc(c.name[state.lang])}</span></button>`).join('');
+  tabs.innerHTML = CATS.map((c, i) => `<button data-cat="${i}" aria-current="${i === on}"><i>${state.ready ? ITEMS.filter(m => m.cat === i).slice(0, 3).map(m => `<img class="wait" data-i="${ITEMS.indexOf(m)}" src="${PLATE}" alt="" decoding="async">`).join('') : ''}</i><span>${esc(c.name[state.lang])}</span></button>`).join('');
+  for (const i of tabs.querySelectorAll('img')) fill(i, ITEMS[i.dataset.i]);
   if (shown !== null) fillPanel(panels[side], itemAt(shown));
 }
 
@@ -104,25 +96,25 @@ function render() {
   show(c);
   if (lo !== colorAt) { colorAt = lo; layerA.style.background = itemAt(lo).bg; layerB.style.background = itemAt(lo + 1).bg }
   const m = Math.max(0, Math.min(1, (f - .05) / .85)); layerB.style.transform = `scale(${(bloom * m * m * (3 - 2 * m)).toFixed(4)})`;
-  const shift = `translate3d(${(mod(p * 60, tile) * (state.rtl ? 1 : -1)).toFixed(2)}px,0,0)`; for (const e of pattern) e.style.transform = shift;   // نەخشەکە بە هێواشی لەگەڵ خواردنەکان دەڕوات
   for (const s of slots) {
     const d = itemAt(s.j), o = s.j - p, far = Math.abs(o), vis = Math.max(0, Math.min(1, (3.5 - far) * 2.4));
     if (s.on !== vis > 0) { s.on = vis > 0; s.el.style.visibility = s.on ? '' : 'hidden' }
     if (!s.on) { s.r = 0; continue }
-    if (s.low && far < 1.9) sharpen(s);
-    const near = Math.max(0, 1 - far), back = Math.min(1, Math.max(0, far - 1)), w = S * d.scale;
+    if (s.near ? far > 2.1 : far < 1.6) { s.near = !s.near; paint(s) }
+    const near = Math.max(0, 1 - far), back = Math.min(1, Math.max(0, far - 1)), w = S * d.scale, W2 = w * PAD / 2;
     if (s.vis !== vis) s.el.style.opacity = s.vis = vis;
     const k = seat(seatS, o) * (.6 + .4 * vis) * (1 + (d.kind === 'round' ? 0 : .11) * back) * (d.prices.length > 1 ? 1 + (scaleNow - 1) * near : 1) * (.88 + .12 * E);
     s.x = cx + (state.rtl ? -1 : 1) * seat(seatX, o) * E; s.y = cy + seat(seatY, o) * E; s.r = w * k / 2;
     const z = 100 - Math.round(far * 20); if (z !== s.z) s.el.style.zIndex = s.z = z;
-    s.el.style.transform = `translate3d(${(s.x - w / 2).toFixed(2)}px,${(s.y - w / 2).toFixed(2)}px,0) scale(${k.toFixed(4)})`;
-    s.spin.style.transform = `rotate(${(d.kind === 'round' ? o * 103 - (1 - E) * 30 : Math.sin(Math.min(2, far) * Math.PI / 2) * Math.sign(o) * (state.rtl ? 13 : -13)).toFixed(2)}deg)`;
+    const turn = d.kind === 'round' ? o * 103 - (1 - E) * 30 : Math.sin(Math.min(2, far) * Math.PI / 2) * Math.sign(o) * (state.rtl ? 13 : -13);
+    s.el.style.transform = `translate3d(${(s.x - W2).toFixed(1)}px,${(s.y - W2).toFixed(1)}px,0) scale(${k.toFixed(4)}) rotate(${turn.toFixed(1)}deg)`;
   }
 }
 
 /* بزوێنەر: تەنها کاتێک کار دەکات کە شتێک دەجووڵێت */
 function tick(now) {
-  const dt = Math.min(.034, Math.max(.001, (now - last) / 1000)); last = now;
+  if (paced < 80 && now > last) { paced++; slowSum += now - last; if (paced === 80 && slowSum / 80 > 26) lite = true }     // مۆبایلی خاو خۆی دەناسرێتەوە
+  const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now;
   if (calm) { p = target; v = 0; scaleNow = scaleTo; enter = enterTo }
   else {
     if (!drag?.on) for (let k = 0; k < 4; k++) { const h = dt / 4; v += (SPRING * SPRING * (target - p) - DAMP * v) * h; p += v * h }
@@ -140,7 +132,7 @@ const fadeIn = (s, ms) => { if (!calm) s.el.animate([{ opacity: 0 }, { opacity: 
 const turn = by => { by = mod(by, POOL); if (by) slots.unshift(...slots.splice(POOL - by)) };      // هەمان توخم بۆ هەمان خواردن دەمێنێتەوە
 function endSwap() {
   const j = swap.j;
-  if (target === j) { const to = ITEMS.indexOf(swap.m); swap = null; turn(to - j); p = target = shown = to; colorAt = null; slots.forEach(s => s.el.classList.contains('front') || fadeIn(s, 350)) }
+  if (target === j) { const to = ITEMS.indexOf(swap.m); swap = null; turn(to - j); p = target = shown = to; colorAt = null; slots.forEach(s => s.j === shown || fadeIn(s, 350)) }
   else { swap = null; const s = slots.find(q => q.j === j); if (s) { assign(s, j); fadeIn(s, 350) } colorAt = null }
 }
 const jump = i => { swap = null; p = target = nearest(i); v = 0; render() };
@@ -149,7 +141,7 @@ function goAbs(to) {
   const c = Math.round(p), d = to - c; if (Math.abs(d) < 2) { target = to; return wake() }
   const base = to - Math.sign(d), out = itemAt(c);
   swap = { j: base, m: out }; turn(base - c); p += base - c; shown = base; target = to; v = 0; colorAt = null; render();
-  for (const s of slots) if (s.j !== base) fadeIn(s, 420); else s.el.classList.add('front');
+  for (const s of slots) if (s.j !== base) fadeIn(s, 420);
   wake();
 }
 const goTo = i => goAbs(nearest(i));

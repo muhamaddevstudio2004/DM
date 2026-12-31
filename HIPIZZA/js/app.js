@@ -4,7 +4,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);   
 const money = n => n.toLocaleString('en-US');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const themeColor = $('meta[name=theme-color]');
-const held = [];                                     // وێنە بارکراوەکان لە بیرگەدا دەمێننەوە بۆ ئەوەی دووبارە بار نەکرێن
+/* بارکەری وێنەکان: ئەگەر هێڵ پچڕا، خۆی دووبارە هەوڵ دەداتەوە */
+const kept = new Map(), got = new Set(), coming = new Map();
+function load(url) {
+  if (got.has(url)) return Promise.resolve(true); if (coming.has(url)) return coming.get(url);
+  const job = new Promise(done => {
+    const go = n => { const m = new Image; m.onload = () => { kept.set(url, m); got.add(url); done(true) }; m.onerror = () => n < 6 ? setTimeout(go, Math.min(8000, 700 * 2 ** n), n + 1) : done(false); m.src = url };
+    go(0);
+  }).finally(() => coming.delete(url));
+  coming.set(url, job); return job;
+}
+/* مۆبایلی لاواز یان دۆخی پاشەکەوتکردنی داتا */
+const saver = !!navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
+let lite = saver || (navigator.deviceMemory || 8) <= 3;
 const state = { lang: 0, rtl: true, busy: true };
 const t = k => TEXT[k][state.lang];
 const smooth = calm ? 'instant' : 'smooth';
@@ -20,12 +32,21 @@ const CATS = MENU.filter(c => c.items.length);
 const ITEMS = CATS.flatMap((c, cat) => c.items.map(m => {
   const bg = m.color || c.color, prices = [].concat(m.price);
   return { ...m, cat, bg, fg: inkFor(bg), prices, labels: m.sizes || TEXT.sizes.slice(-prices.length), scale: m.scale || 1,
-    kind: m.round ? 'round' : m.shadow ? 'baked' : 'auto' };
+    kind: m.round ? 'round' : 'flat' };
 }));
 const FIRST = CATS.map((c, i) => ITEMS.findIndex(m => m.cat === i));
 const SHOW_TABS = CATS.length > 2;
-const file = m => encodeURIComponent(m.img), food = m => `img/food/${file(m)}.webp`, thumb = m => `img/food/thumb/${file(m)}.webp`;
+const PLATE = 'img/food/plate.svg';                 // نیشانەی چاوەڕوانی
+const file = m => encodeURIComponent(m.img), food = m => `img/food/${file(m)}.webp`, small = m => `img/food/sm/${file(m)}.webp`, thumb = m => `img/food/thumb/${file(m)}.webp`;
 
+/* وێنەی لیست: نیشانەی چاوەڕوانی، پاشان بچووک (هەمان وێنەی شانۆ، بۆیە بێ داگرتنی زیادە)، پاشان ڕوون */
+function fill(i, m, best) {
+  const set = (u, sm) => { i.src = u; i.classList.remove('wait'); i.classList.toggle('sm', sm) };
+  if (best && got.has(best)) return set(best, false);
+  let done = false;
+  load(small(m)).then(ok => { if (!done) ok ? set(small(m), true) : best || set(PLATE, false) });
+  if (best) load(best).then(ok => { if (ok) { done = true; set(best, false) } });
+}
 const tabsHTML = active => CATS.map((c, i) => `<button data-cat="${i}" aria-current="${i === active}">${esc(c.name[state.lang])}</button>`).join('');
 /* تابی چالاک دیاری دەکات و دەیهێنێتە ناوەڕاستی هێڵەکە */
 function markTab(bar, i) {
@@ -64,7 +85,8 @@ $('#maplink').href = CONFIG.map;
 /* وەک ئەپ: بێ سکرۆڵی زیادە لە سەرەوە و خوارەوە، بێ دیاریکردنی نووسین */
 let touchX = 0, touchY = 0;
 addEventListener('touchstart', e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY }, { passive: true });
-addEventListener('touchmove', e => {
+/* مۆبایلی نوێ خۆی ئەمە بە CSS دەکات (overscroll-behavior)، بۆیە سکرۆڵ خێرا دەمێنێتەوە */
+if (!CSS.supports('overscroll-behavior', 'none')) addEventListener('touchmove', e => {
   if (e.touches.length > 1 || !e.cancelable) return;
   const dx = e.touches[0].clientX - touchX, dy = e.touches[0].clientY - touchY;
   if (Math.abs(dy) < Math.abs(dx)) return;
