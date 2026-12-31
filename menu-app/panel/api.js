@@ -47,4 +47,4 @@ function imageURL(ref, s) {
   if (ref.startsWith('lib/')) return `${ENGINE}img/food/${{ l: '', s: 'sm/', b: 'soft/', t: 'thumb/' }[s]}${ref.slice(4)}.webp`;
   return `${SB}/storage/v1/object/public/menu/${ref}${s ? `/${s}.webp` : ''}`;
 }
-const logoURL = (d, folder) => d.logo ? imageURL(d.logo) : `${SITE}${folder}/img/brand/logo.svg?v=2`;
+const logoURL = (d, folder) => /^lib\//.test(d.logo) ? `${ENGINE}img/brand/${d.logo.slice(4)}.svg` : d.logo ? imageURL(d.logo) : `${SITE}${folder}/img/brand/logo.svg?v=2`;

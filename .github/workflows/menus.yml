@@ -1,0 +1,41 @@
+name: Menus
+
+# Makes the folder of each restaurant in the menu panel (devmuhamad.com/<Name>/), so shared links show its name and picture.
+# The link itself works at once, without waiting for this (404.html). No key is needed.
+on:
+  schedule:
+    - cron: "9,24,39,54 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write   # only to keep this schedule on
+
+concurrency:
+  group: menus
+  cancel-in-progress: false
+
+jobs:
+  folders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep this schedule enabled
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/menus.yml/enable"
+      - name: Make the folders
+        run: node menu-app/server/sync.mjs
+      - name: Save changes (only if something changed)
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git config user.name "menus-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Menus: folders"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

@@ -1,13 +1,13 @@
 // Server side of the panels: what a browser must never be able to do by itself.
 //   claim   open an invite link and choose a password (no sign-in; the link is the proof)
-//   the rest needs a signed-in developer with the second factor, except "site", which the owner may ask for his own folder
-import { FOLDER, github } from "./site.ts";
+//   create, remove   only a signed-in developer with the second factor
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const pick = (many: string, one: string) => { try { return JSON.parse(Deno.env.get(many)!)["default"] as string; } catch { return Deno.env.get(one)!; } };
 const SECRET = pick("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
 const PUBLIC = pick("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
-const REPO = "muhamaddevstudio2004/DM";
+// two English words with a hyphen: /404.html sends such an address here until its folder is made (menu-app/server/sync.mjs)
+const FOLDER = /^(?=.{3,31}$)[A-Za-z0-9]+(-[A-Za-z0-9]+)+$/;
 const MAIL = "@menu.devmuhamad.com";
 const ORIGINS = new Set(["https://devmuhamad.com", "https://www.devmuhamad.com"]);
 const cors = (req: Request) => ({
@@ -27,7 +27,6 @@ async function http(path: string, init: RequestInit & { json?: unknown } = {}, k
 const rpc = (f: string, args: unknown) => http(`/rest/v1/rpc/${f}`, { method: "POST", json: args });
 const row = async (id: string) => { const [r] = await http(`/rest/v1/restaurants?id=eq.${encodeURIComponent(id)}&select=id,slug,folder,data,name`); if (!r) throw new Refusal("not_found", 404); return r; };
 const uuid = (x: unknown) => { if (typeof x !== "string" || !/^[0-9a-f-]{36}$/.test(x)) throw new Refusal("bad_request"); return x; };
-const repo = () => { const t = Deno.env.get("GITHUB_TOKEN"); if (!t) throw new Refusal("github_missing"); return github(t, REPO); };
 
 async function images(prefix: string): Promise<string[]> {
   const out: string[] = [], look = async (p: string) => {
@@ -52,15 +51,15 @@ const actions: Record<string, (b: any, who: { dev: boolean; restaurant: string |
   async create(b, who) {
     if (!who.dev) throw new Refusal("not_allowed", 403);
     const folder = String(b.folder ?? ""), slug = folder.toLowerCase(), id = crypto.randomUUID();
-    if (!FOLDER.test(folder)) throw new Refusal("bad_folder");
-    const git = repo(); if (!(await git.free(folder))) throw new Refusal("folder_taken");
+    if (!FOLDER.test(folder) || slug === "menu-app") throw new Refusal("bad_folder");
+    if ((await http(`/rest/v1/restaurants?slug=eq.${slug}&select=id`)).length) throw new Refusal("folder_taken");
     let data = b.data;
     if (b.copy) {
       const from = await row(uuid(b.copy)), src = structuredClone(from.data);
       // a second branch starts as a full copy, with its own images, then lives its own life
       await inTurn(await images(from.id), 8, (p) => http("/storage/v1/object/copy", { method: "POST", json: { bucketId: "menu", sourceKey: p, destinationKey: id + p.slice(36) } }));
       data = { ...JSON.parse(JSON.stringify(src).replaceAll(from.id + "/", id + "/")), name: b.data?.name ?? src.name };
-      if (b.data?.contact) data.contact = b.data.contact;
+      if (!data.logo) data.logo = data.icon = data.og = "lib/hipizza";      // Hi Pizza keeps its own files in its folder
     } else data = JSON.parse(JSON.stringify(data ?? {}).replaceAll("{{id}}/", id + "/"));
     await rpc("svc_check", { d: data, r: id });
     if (!b.copy && b.files) {
@@ -72,29 +71,17 @@ const actions: Record<string, (b: any, who: { dev: boolean; restaurant: string |
     await http("/rest/v1/restaurants", { method: "POST", json: { id, slug, folder, name: data.name[0], data, paid_until: b.paid_until || null, price: b.price || null } });
     try {
       await http("/rest/v1/versions", { method: "POST", json: { restaurant_id: id, rev: 1, by_dev: true, data } });
-      await git.write({ id, slug, folder, data });
     } catch (e) { await http(`/rest/v1/restaurants?id=eq.${id}`, { method: "DELETE" }); await wipe(id); throw e; }
     return { id, slug, folder };
   },
   async remove(b, who) {
     if (!who.dev) throw new Refusal("not_allowed", 403);
     const r = await row(uuid(b.restaurant)); if (b.typed !== r.folder) throw new Refusal("name_differs");
-    await repo().remove(r);
     const m = await http(`/rest/v1/members?restaurant_id=eq.${r.id}&select=user_id`);
     await http(`/rest/v1/restaurants?id=eq.${r.id}`, { method: "DELETE" });
     for (const x of m) await http(`/auth/v1/admin/users/${x.user_id}`, { method: "DELETE" });
     await wipe(r.id);
     return { ok: true };
-  },
-  /** refreshes the folder after the name, logo or colours changed (link preview, app icon) */
-  async site(b, who) {
-    const r = await row(uuid(b.restaurant)); if (!who.dev && who.restaurant !== r.id) throw new Refusal("not_allowed", 403);
-    await repo().write(r); return { ok: true };
-  },
-  async github(_b, who) {
-    if (!who.dev) throw new Refusal("not_allowed", 403);
-    if (!Deno.env.get("GITHUB_TOKEN")) return { state: "missing" };
-    try { return { state: (await repo().ok()) ? "ok" : "refused" }; } catch { return { state: "refused" }; }
   },
 };
 async function wipe(id: string) { const all = await images(id); for (let i = 0; i < all.length; i += 500) await http("/storage/v1/object/menu", { method: "DELETE", json: { prefixes: all.slice(i, i + 500) } }); }
@@ -132,7 +119,7 @@ Deno.serve(async (req: Request) => {
     const who = await http("/rest/v1/rpc/me", { method: "POST", json: {} }, PUBLIC, jwt);      // the database decides who this is
     return answer(await act(b, who));
   } catch (e) {
-    const known = e instanceof Refusal || /^Error: (github_|folder_|bad_|no_templates)/.test(String(e));
+    const known = e instanceof Refusal || /^Error: (folder_|bad_)/.test(String(e));
     if (!known) console.error(e);
     return answer({ error: known ? (e as Error).message : "server" }, e instanceof Refusal ? e.status : 400);
   }
