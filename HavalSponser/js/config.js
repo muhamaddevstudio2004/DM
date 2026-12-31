@@ -5,8 +5,8 @@ window.HS = {
   whatsapp: '9647508218506',
 
   /* داتابەیس. ئەم کلیلە گشتییە و نهێنی نییە: مافەکان لەناو داتابەیسەکە خۆیدا پارێزراون */
-  api: 'https://vdwkpkehourkcxwlyhrh.supabase.co',
-  key: 'sb_publishable_Pwmmq-F5CwY3HaOySiJsjA_8infvASC',
+  api: 'https://tlhtayxofgytqjpufoje.supabase.co',
+  key: 'sb_publishable_x-WOYXWyUFDn0rlAf58mRw_cwdR-mk7',
   owner: 'haval@devmuhamad.com',
 
   /* p: نرخ بە هەزار | lo: کەمترین بینەر K | hi: زۆرترین بینەر K | d: ماوە */
