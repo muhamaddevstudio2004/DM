@@ -38,3 +38,9 @@
 ## چالاک هێشتنەوەی داتابەیس
 
 `.github/workflows/keepalive.yml` و `.github/workflows/haval-sponser.yml` ڕۆژی چەند جارێک داوا بۆ Supabase دەنێرن. دووەمیان دوایین ناوەڕۆکیش لە `js/saved.js` پاشەکەوت دەکات.
+
+## گووگڵ و سەفاری
+
+ناونیشان، پێناسە، زانیاری ڕێکخراو (JSON-LD) و `sitemap.xml` خۆکار لە داتابەیسەکەوە نوێ دەبنەوە (`.github/scripts/haval_sponser_saved.py`). بەشی نێوان `<!-- search -->` و `<!-- /search -->` لە `index.html` بە دەست مەیگۆڕە.
+
+کاتێک دۆمەینی تایبەت دادەنرێت: دێڕی `site` لە `js/config.js` بگۆڕە و workflow ی **Haval Sponser content** جارێک کاربخە.
