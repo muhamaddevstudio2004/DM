@@ -39,7 +39,7 @@
     /* the back, with the camera plate standing out of it */
     const cam = (z, up) => { const n = node('cm' + (up ? ' up' : '')), s = n.style, x = .031 * w, y = .0105 * bh; s.inset = 'auto'; s.left = x + 'px'; s.top = y + 'px'; s.width = .520 * w + 'px'; s.height = .2535 * bh + 'px'; s.transform = `translateZ(${z}px)`; if (up) { s.backgroundSize = `${w}px ${bh}px`; s.backgroundPosition = `${-x}px ${-y}px`; } return n; };
     /* the three lenses stand out of the plate in turn: a metal ring in a few thin slices with the glass on top */
-    const lens = (cx, cy, z, up) => { const n = node('ln' + (up ? ' up' : '')), s = n.style, d = .213 * w, x = cx * w - d / 2, y = cy * bh - d / 2; s.inset = 'auto'; s.left = x + 'px'; s.top = y + 'px'; s.width = s.height = d + 'px'; s.transform = `translateZ(${z}px)`; if (up) { s.backgroundSize = `${w}px ${bh}px`; s.backgroundPosition = `${-x}px ${-y}px`; } return n; };
+    const lens = (cx, cy, z, up) => { const n = node('lz' + (up ? ' up' : '')), s = n.style, d = .213 * w, x = cx * w - d / 2, y = cy * bh - d / 2; s.inset = 'auto'; s.left = x + 'px'; s.top = y + 'px'; s.width = s.height = d + 'px'; s.transform = `translateZ(${z}px)`; if (up) { s.backgroundSize = `${w}px ${bh}px`; s.backgroundPosition = `${-x}px ${-y}px`; } return n; };
     const lift = T * .16, high = T * .17, eyes = [[.1765, .0855], [.1765, .1965], [.4085, .1410]].flatMap(([x, y]) => [.25, .5, .75, 1].map(q => lens(x, y, lift + high * q, q === 1)));
     const bk = node('bk', [node('face'), glow, cam(lift * .3), cam(lift * .65), cam(lift, true), ...eyes, shadeB]); glow.style.transform = 'translateZ(.4px)'; shadeB.style.transform = `translateZ(${lift + high + .4}px)`; bk.style.transform = `translateZ(${-T}px) rotateY(180deg)`;
     parts.forEach(n => n.remove()); parts = [...l, bk]; phone.append(...parts); drawn = '';
@@ -71,7 +71,7 @@
     on = still ? goal : Math.min(goal, on + dt * 4.3); pose(); if (!arena) return;
     if (moving && !window.HS_TEST) { slow += (gap - slow) * .06; if (++frames > 40 && slow > 24 && soft > 1) { frames = 0; soft -= .5; slow = 16; size(); } }
     const W = cv.width, H = cv.height, asp = W / H, f = 1.55, cp = Math.cos(.05), sp = Math.sin(.05), look = .05 * Math.sin(clock * .3) + .09 * Math.sin(spin.ang) * pick, low = -.22, dist = 5.6 + 1.5 * (1 - z);
-    gl.viewport(0, 0, W, H); arena.draw({ C: [0, 1.9, 0], yw: [Math.cos(look), Math.sin(look)], pt: [cp, sp], off: [0, low], F: f, asp, dist }, { h: H, t: clock, lit: on, grow: on < goal ? 1 : 0, tap: -9, arc: asp > 1.5 ? 3.2 : asp > .9 ? 2.4 : 1.7, gain: 1.15, mid: [0, -.2], floor: low + (-1.9 * cp + 6 * sp) * f / (dist + 6 * cp + 1.9 * sp) });
+    gl.viewport(0, 0, W, H); arena.draw({ C: [0, 1.9, 0], yw: [Math.cos(look), Math.sin(look)], pt: [cp, sp], off: [0, low], F: f, asp, dist }, { h: H, t: clock, lit: on, grow: on < goal ? 1 : 0, tap: -9, arc: asp > 1.5 ? 3.2 : asp > .9 ? 2.4 : 1.7, gain: 1.15, sway: still ? 0 : 1, mid: [0, -.2], floor: low + (-1.9 * cp + 6 * sp) * f / (dist + 6 * cp + 1.9 * sp) });
     cv.classList.add('on');
   }
   /* once it is out of sight everything goes back to the beginning, so it is shown again the next time */

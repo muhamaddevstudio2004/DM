@@ -31,7 +31,7 @@ HS.createScene = (cvBack, cvFront) => {
     /* a turning phone moves the place behind it a little, as if you walked around it */
     const look = s.yaw * .3 + sway + .07 * Math.sin(a), cp = Math.cos(s.pitch), sp = Math.sin(s.pitch), z = dist + 6 * cp + 1.9 * sp;
     far.viewport(0, 0, cvBack.width, cvBack.height);
-    arena.draw({ ...cam, yw: [Math.cos(look), Math.sin(look)], pt: [cp, sp] }, { h: cvBack.height, t, lit: o.lit * HS.RINGS, grow: o.grow, tap: o.tap, arc: wide ? 3.3 : W >= 700 ? 2.6 : 1.9, mid: [x, y], floor: y + (-1.9 * cp + 6 * sp) * f / z, thin });
+    arena.draw({ ...cam, yw: [Math.cos(look), Math.sin(look)], pt: [cp, sp] }, { h: cvBack.height, t, lit: o.lit * HS.RINGS, grow: o.grow, tap: o.tap, sway: o.still ? 0 : 1, arc: wide ? 3.3 : W >= 700 ? 2.6 : 1.9, mid: [x, y], floor: y + (-1.9 * cp + 6 * sp) * f / z, thin });
 
     phone.count(s.v, now); const [bx, by, bw, bh] = box, crop = [W / bw, H / bh, (W - 2 * bx - bw) / bw, (2 * by + bh - H) / bh];
     near.viewport(0, 0, cvFront.width, cvFront.height); near.clearColor(0, 0, 0, 0); near.clear(near.COLOR_BUFFER_BIT | near.DEPTH_BUFFER_BIT); near.disable(near.BLEND); near.enable(near.DEPTH_TEST);

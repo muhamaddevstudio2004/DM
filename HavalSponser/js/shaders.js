@@ -114,23 +114,43 @@ void main(){
 }`,
 
   /* the stands: one point is one light. a: angle, distance, height, ring | b: three random numbers and its row in the ring */
+  /* people in the dark who hold up their phones with the flashlight on. Every point is one of them: a small white lamp in the corner of a phone, its glow, and a head below.
+     a: place on the ring, distance, height, ring; b: three chances and the row. sway: how much the raised arms move from side to side */
   standsV: `precision highp float; attribute vec4 a, b; ${VIEW}
-uniform float t, lit, tap, grow, arc, px, flip, gain; uniform vec3 c1, c2; varying vec3 c;
+uniform float t, lit, tap, grow, arc, px, flip, gain, sway; uniform vec3 c1, c2; varying vec3 c; varying vec4 e; varying vec3 f;
 void main(){
-  float th = a.x*arc; vec3 p = vec3(sin(th)*a.y, a.z, -cos(th)*a.y);
   /* a ring comes on from the middle to both ends, and then all of it is on */
-  float s = (lit - a.w)*1.5 - abs(a.x)*.9, on = smoothstep(0., .16, s), edge = on*(1. - smoothstep(.16, .75, s));
-  float l = mix(.050, .92 + .22*b.x, on); l *= .95 + .05*sin(t*(1. + b.y*2.) + b.z*60.);
-  l += edge*grow*1.5 + on*pow(max(0., sin(t*.7 + b.z*6283.)), 1800.)*2.;
+  float s = (lit - a.w)*1.5 - abs(a.x)*.9 - b.x*.10, on = smoothstep(0., .16, s), edge = on*(1. - smoothstep(.16, .75, s));
+  /* the arms go the same way, like at a concert, but nobody exactly with the next one */
+  float ph = t*(1.25 + b.y*.22) + a.x*7. + b.z*2.6 + b.w*.35, sw = sin(ph)*(.55 + .75*b.x)*sway*on;
+  float th = a.x*arc + sw*.055/a.y; vec3 p = vec3(sin(th)*a.y, a.z + on*.06 - (1. - on)*.10 - abs(sw)*.012, -cos(th)*a.y);
+  float l = on*(.84 + .22*b.y), aim = pow(max(0., sin(t*.33 + b.z*44.)), 7.);
+  l += edge*grow*1.2 + on*aim*.30;
   float w = abs(a.y - 5. - tap*17.); l += on*step(0., tap)*.7*max(0., 1. - w/2.2);
-  /* white in front, more and more of the mood's colour towards the top */
-  vec3 k = mix(mix(vec3(1., .95, .88), vec3(.90, .95, 1.), b.y), c1*1.15 + .08, smoothstep(1.5, 8.5, a.w)*.88);
-  p.y *= flip; l *= gain; if(flip < 0.) l *= .16*exp(-a.z*.7);
+  /* phone lamps are white, a few a little warmer; the glow takes more of the mood's colour towards the top */
+  vec3 k = mix(mix(vec3(1., .93, .83), vec3(.88, .94, 1.), smoothstep(.1, .5, b.y)), c1*1.15 + .08, smoothstep(1., 8.5, a.w)*.80);
+  p.y *= flip; float g = gain; if(flip < 0.) g *= .115*exp(-a.z*.7);
   gl_Position = V(p); float z = gl_Position.w, sz = px*.086*(flip < 0. ? 1.5 : 1.)/z, m = min(1., sz/1.2);
-  gl_PointSize = clamp(sz*4.6, 4., px*.09); c = k*l*m*m*smoothstep(1.5, 4., z);
+  /* far away only a lamp and its glow are left, on a smaller point that costs less */
+  float big = flip < 0. ? 0. : smoothstep(2.2, 5.5, sz), wide = mix(.70, .94, big), an = sw*.34 + (b.z - .5)*.5; g *= m*m*smoothstep(1.5, 4., z);
+  gl_PointSize = clamp(sz*5.6*wide, 4., px*.10); c = k*l*g; e = vec4(wide, big, g*(.30 + .70*lit/9.), aim*on*big); f = vec3(cos(an), sin(an), on);
 }`,
-  standsF: `precision mediump float; varying vec3 c;
-void main(){ vec2 d = gl_PointCoord*2. - 1.; float r = dot(d, d); if(r > 1.) discard; gl_FragColor = vec4(c*(1.5*smoothstep(.085, .02, r) + .34*exp(-r*5.2))*(1. - r), 1.); }`,
+  standsF: `precision mediump float; varying vec3 c; varying vec4 e; varying vec3 f;
+void main(){
+  vec2 u = gl_PointCoord*2. - 1.; float far = 1. - dot(u, u); if(far < 0.) discard;
+  vec2 d = u*e.x; float r = dot(d, d), lamp = smoothstep(.030, .006, r), halo = .62*exp(-r*17.) + .20*far*far; vec3 white = mix(c, vec3(dot(c, vec3(.36))), .70), o = white*2.3*lamp;
+  if(e.y > .02){
+    vec2 q = vec2(d.x*f.x + d.y*f.y, d.y*f.x - d.x*f.y); float g = e.y*f.z;
+    /* the phone: dark in front of its own glow, with a thin lit edge */
+    vec2 b = abs(q - vec2(.085, .225)) - vec2(.115, .255); float box = length(max(b, 0.)) + min(max(b.x, b.y), 0.) - .05;
+    halo *= 1. - .78*smoothstep(.03, -.03, box)*g*(1. - lamp); o += (white*.115 + e.z*.026)*smoothstep(.055, .0, abs(box))*g*far;
+    /* the head and shoulders of the one who holds it */
+    float man = max(smoothstep(.155, .10, length((d - vec2(-.10, .74))*vec2(1.12, 1.))), smoothstep(.05, -.05, abs(d.x + .10) - .30)*smoothstep(.86, .92, d.y)); o += vec3(.065, .073, .090)*e.z*e.y*man;
+    /* a lamp that points straight at you sparkles for a moment */
+    if(e.w > .02) o += white*.8*e.w*far*(exp(-abs(q.y)*34. - abs(q.x)*3.2) + .6*exp(-abs(q.x)*34. - abs(q.y)*3.6));
+  }
+  gl_FragColor = vec4(o + c*halo*far, 1.);
+}`,
 
   /* the air in the arena: haze above the stands, light behind the phone, beams from the roof and a glossy floor */
   airV: `attribute vec4 a; varying vec2 u; void main(){ u = a.xy*2.; gl_Position = vec4(u, 0., 1.); }`,
