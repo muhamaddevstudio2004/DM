@@ -26,15 +26,17 @@
     show();
   }
   /* ---------- language ---------- */
+  const shape = (c, d) => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), q = document.createElementNS('http://www.w3.org/2000/svg', 'path'); n.setAttribute('viewBox', '0 0 24 24'); n.setAttribute('aria-hidden', 'true'); n.setAttribute('class', c); q.setAttribute('d', d); n.append(q); return n; };
+  /* every row says in its own language what it does, so no one has to read another language to find theirs */
   HS.choose = () => {
-    if (box) return; const first = HS.asks, born = performance.now(), card = tag('div', 'card pick1', '');
+    if (box) return; const first = HS.asks, born = performance.now(), h = tag('h2', '', first ? 'زمانەکەت هەڵبژێرە' : HS.t.langs); h.id = 'ask';
     const rows = Object.entries(HS.LANGS).map(([id, t]) => {
-      const b = tag('button', 'lg', t.name); b.type = 'button'; b.lang = t.html; if (!first && id === HS.lang) b.setAttribute('aria-current', 'true');
-      b.onclick = () => { rows.forEach(x => x.removeAttribute('aria-current')); b.setAttribute('aria-current', 'true'); setTimeout(() => { HS.useLang(id); shut(); }, 160); }; return b;
+      const b = tag('button', 'lg', '', [tag('b', '', t.name), tag('span', '', t.inl), shape('ok', 'M5 12.500l4.600 4.600L19 7.500')]); b.type = 'button'; b.lang = t.html;
+      if (!first && id === HS.lang) b.setAttribute('aria-current', 'true');
+      b.onclick = () => { if (performance.now() - born < 250) return; rows.forEach(x => x.removeAttribute('aria-current')); b.setAttribute('aria-current', 'true'); setTimeout(() => { HS.useLang(id); shut(); }, 220); }; return b;
     });
-    const h = tag('h2', '', 'زمانەکەت هەڵبژێرە'), more = tag('p', '', '', [tag('span', '', 'اختار لغتك'), tag('span', '', 'Choose your language')]); h.id = 'ask'; h.lang = 'ckb'; more.dir = 'ltr';
-    card.append(h, more, tag('div', 'lgs', '', rows));
-    box = tag('dialog', 'ask', '', [card]); box.dir = 'rtl'; box.setAttribute('aria-labelledby', 'ask');
+    const head = tag('div', 'lh', '', [h]); if (!first) { const x = tag('button', 'lx', '', [shape('', 'M6 6l12 12M18 6L6 18')]); x.type = 'button'; x.setAttribute('aria-label', HS.t.close); x.onclick = () => { if (performance.now() - born > 350) shut(); }; head.append(x); }
+    box = tag('dialog', 'ask', '', [tag('div', 'card pick1' + (first ? ' new' : ''), '', [head, tag('div', 'lgs', '', rows)])]); box.dir = first ? 'rtl' : HS.t.dir; box.setAttribute('aria-labelledby', 'ask');
     box.onclick = e => { if (e.target === box && !first && performance.now() - born > 350) shut(); }; box.oncancel = e => { e.preventDefault(); if (!first) shut(); };
     box.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
     show();

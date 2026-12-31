@@ -19,7 +19,7 @@
       f1: 'نرخەکان', f2: 'فیدباکەکانمان', f3: 'گەڕانەوە بۆ سەرەوە',
       get: c => c ? `بە ${c} داوای بکە` : 'داوای ئەم ئۆفەرە بکە', time: d => 'ماوە: ' + d,
       hello: 'سڵاو، زانیاریم دەوێت دەربارەی سپۆنسەری تیکتۆک.', wantA: (c, v) => `سڵاو، سپۆنسەری ${c}م دەوێت (${v}) بۆ ڕەسم یاخود ڤیدیۆی خۆم.`, wantB: (c, v) => `سڵاو، سپۆنسەری ${c}م دەوێت (${v}) تایبەت بە ئیش و کارەکەم.`, wantO: (o, c) => `سڵاو، ئۆفەری «${o}»م دەوێت${c ? ' بە ' + c : ''}.`,
-      ask: { wa: 'واتسئاپ بکرێتەوە؟', map: 'لۆکەیشن بکرێتەوە؟', tt: 'تیکتۆک بکرێتەوە؟', web: 'وێبسایت بکرێتەوە؟', yes: 'کردنەوە', no: 'پاشگەزبوونەوە' }, watch: 'لە تیکتۆک بیبینە', close: 'داخستن', langs: 'گۆڕینی زمان'
+      ask: { wa: 'واتسئاپ بکرێتەوە؟', map: 'لۆکەیشن بکرێتەوە؟', tt: 'تیکتۆک بکرێتەوە؟', web: 'وێبسایت بکرێتەوە؟', yes: 'کردنەوە', no: 'پاشگەزبوونەوە' }, watch: 'لە تیکتۆک بیبینە', close: 'داخستن', langs: 'گۆڕینی زمان', inl: 'سایتەکە بە کوردی ببینە'
     },
     ar: {
       html: 'ar-IQ', dir: 'rtl', name: 'عربي', short: 'عربي', count: ar, and: ' و', left: s => `باقي ${s}`,
@@ -31,7 +31,7 @@
       f1: 'الأسعار', f2: 'تقييم الزباين', f3: 'ارجع لفوق',
       get: c => c ? `اطلبه بـ ${c}` : 'اطلب هذا العرض', time: d => 'المدة: ' + d,
       hello: 'هلو، أريد معلومات عن سبونسر التيك توك.', wantA: (c, v) => `هلو، أريد سبونسر بـ ${c} (${v}) لصورتي لو لفيديوي.`, wantB: (c, v) => `هلو، أريد سبونسر بـ ${c} (${v}) لشغلي.`, wantO: (o, c) => `هلو، أريد «${o}»${c ? ' بـ ' + c : ''}.`,
-      ask: { wa: 'نفتح الواتساب؟', map: 'نفتح الخريطة؟', tt: 'نفتح التيك توك؟', web: 'نفتح الموقع؟', yes: 'افتح', no: 'لا، ارجع' }, watch: 'شوفه بالتيك توك', close: 'سد', langs: 'غير اللغة'
+      ask: { wa: 'نفتح الواتساب؟', map: 'نفتح الخريطة؟', tt: 'نفتح التيك توك؟', web: 'نفتح الموقع؟', yes: 'افتح', no: 'لا، ارجع' }, watch: 'شوفه بالتيك توك', close: 'سد', langs: 'غير اللغة', inl: 'شوف الموقع بالعربي'
     },
     en: {
       html: 'en', dir: 'ltr', name: 'English', short: 'English', count: en, and: ' ', left: s => `${s} left`,
@@ -43,7 +43,7 @@
       f1: 'Prices', f2: 'Feedback', f3: 'Back to top',
       get: c => c ? `Order for ${c}` : 'Get this offer', time: d => 'Time: ' + d,
       hello: 'Hello, I want to know more about TikTok sponsor.', wantA: (c, v) => `Hello, I want the ${c} sponsor (${v}) for my photo or video.`, wantB: (c, v) => `Hello, I want the ${c} sponsor (${v}) for my business.`, wantO: (o, c) => `Hello, I want this offer: ${o}${c ? ', ' + c : ''}.`,
-      ask: { wa: 'Open WhatsApp?', map: 'Open the map?', tt: 'Open TikTok?', web: 'Open this website?', yes: 'Open', no: 'Cancel' }, watch: 'Watch on TikTok', close: 'Close', langs: 'Change language'
+      ask: { wa: 'Open WhatsApp?', map: 'Open the map?', tt: 'Open TikTok?', web: 'Open this website?', yes: 'Open', no: 'Cancel' }, watch: 'Watch on TikTok', close: 'Close', langs: 'Change language', inl: 'See the website in English'
     }
   };
 
@@ -65,4 +65,12 @@
   l = T[l] ? l : T[kept] ? kept : null; HS.asks = !l; set(l || 'ku');
   if (HS.lang !== 'ku') { root.classList.add('hush'); document.addEventListener('DOMContentLoaded', () => root.classList.remove('hush')); }
   HS.words = words;
+
+  /* opening the website always begins at the top: not where the last visit stopped, and not at the #part left in the address.
+     Once it is open the browser remembers places again, so the back button still works between the parts of the page. */
+  let moved = false; const top = () => { if (!moved && scrollY) scrollTo({ top: 0, behavior: 'instant' }); };
+  try { history.scrollRestoration = 'manual'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch { /* not allowed inside some apps */ }
+  ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(k => addEventListener(k, () => { moved = true; }, { passive: true, once: true, capture: true }));
+  document.addEventListener('DOMContentLoaded', top);
+  addEventListener('load', () => { top(); setTimeout(() => { top(); try { history.scrollRestoration = 'auto'; } catch { /* as above */ } }, 350); });
 })();
