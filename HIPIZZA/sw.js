@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || req.headers.has('range') || /\.mp4$/.test(url)) return;
   const font = /^https:\/\/fonts\.(gstatic|googleapis)\.com\//.test(url);
   if (!font && !url.startsWith(SCOPE)) return;
-  if (font || /\.(webp|svg|png|jpg)$/.test(url)) {
+  if (font || /\.(webp|svg|png|jpg)(\?|$)/.test(url)) {
     e.respondWith(find(req).then(hit => {
       if (!hit) return fetch(req).then(r => save(req, r));
       const age = Date.now() - Date.parse(hit.headers.get('date') || 0);

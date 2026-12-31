@@ -32,7 +32,7 @@ const MENU = [
       { img: 'burger', name: ['چیزبەرگر', 'چيز برگر', 'Cheeseburger'], price: 5000, color: '#18b7b2', scale: .86 },
       { img: 'crispy', name: ['ساندویچی کریسپی', 'سندويچ كرسبي', 'Crispy sandwich'], price: 4500, color: '#3c2213', scale: .98 },
       { img: 'shawarma', name: ['شاورمە', 'شاورما', 'Shawarma'], price: 4500, color: '#f7881f', scale: 1.04 },
-      { img: 'strips', name: ['ستریپسی مریشک', 'ستربس دجاج', 'Chicken strips'], price: 6000, color: '#18b7b2', scale: .96 },
+      { img: 'chicken-strips', name: ['ستریپسی مریشک', 'ستربس دجاج', 'Chicken strips'], price: 6000, color: '#18b7b2', scale: .96 },
       { img: 'bowl', name: ['باوڵی کریسپی', 'بول كرسبي', 'Crispy bowl'], price: 5000, color: '#3c2213', scale: .92 },
       { img: 'fries', name: ['فینگەر', 'فنگر', 'French fries'], price: 2500, color: '#f58030', scale: .9 }
     ]
