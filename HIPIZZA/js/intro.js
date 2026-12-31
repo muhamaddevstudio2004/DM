@@ -7,7 +7,7 @@ function playIntro() {
   state.busy = true; leaving = false; intro.style.display = ''; document.body.classList.add('lock'); behind.forEach(e => e.inert = true);
   themeColor.content = '#120a07'; enter = enterTo = calm ? 1 : 0; render();
   const k = innerWidth / innerHeight >= 1 ? 'wide' : 'tall';
-  if (!video.src.includes(k)) { video.poster = `video/intro-${k}.jpg`; video.src = `video/intro-${k}.mp4` }
+  if (!video.src.includes(k)) { video.poster = `video/intro-${k}.webp`; video.src = `video/intro-${k}.mp4` }
   if (!calm) video.play().catch(() => {});
 }
 async function leaveIntro() {
@@ -20,7 +20,7 @@ async function leaveIntro() {
   let fly;
   try {
     const front = slots.find(s => s.j === shown);
-    await Promise.race([front.img.decode().catch(() => {}), new Promise(r => setTimeout(r, 900))]);
+    await Promise.race([front.img.decode().catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
     const a = introLogo.getBoundingClientRect(), b = headLogo.getBoundingClientRect(), o = { duration: 900, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' };
     fly = introLogo.cloneNode(); fly.id = 'fly'; fly.className = ''; fly.style.cssText = `width:${a.width}px;height:${a.width}px;border-radius:50%`; document.body.append(fly);
     introLogo.style.visibility = headLogo.style.visibility = 'hidden';
@@ -35,7 +35,7 @@ async function leaveIntro() {
     await A[1].finished; end(); fly.remove(); A.forEach(q => q.cancel());
   } catch (e) { fly?.remove(); enter = enterTo = 1; render(); end() }
 }
-$('#langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || leaving) return; b.classList.add('on'); setLanguage(b.dataset.l); fit(); leaveIntro() });
+$('#langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || leaving) return; b.classList.add('on'); state.ready = true; showFoodImages(); setLanguage(b.dataset.l); fit(); leaveIntro() });
 $('#replay').onclick = $('#lang').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); playIntro() };
 
 /* دەستپێکردن */
@@ -44,4 +44,4 @@ setLanguage('ku'); layoutStageFirst(); playIntro();
 function layoutStageFirst() { S = 300; seatX = seatY = [0, 0, 0, 0, 0, 0, 0]; cx = cy = 0; render(); fit() }
 document.fonts?.ready.then(() => { refreshStage(); fit() });
 addEventListener('resize', fit);
-addEventListener('load', () => { fit(); setTimeout(loadBurger, 3000) });
+addEventListener('load', fit);

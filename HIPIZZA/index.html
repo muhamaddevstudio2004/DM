@@ -32,6 +32,8 @@
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="img/brand/logo.svg">
+<link rel="preload" as="image" href="video/intro-tall.webp" media="(max-aspect-ratio:999/1000)">
+<link rel="preload" as="image" href="video/intro-wide.webp" media="(min-aspect-ratio:1/1)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;800&family=Archivo:wght@400;600;800;900&display=swap" media="print" onload="this.media='all'">
@@ -49,10 +51,14 @@
 <script defer src="js/list.js"></script>
 <script defer src="js/burger.js"></script>
 <script defer src="js/intro.js"></script>
+<script defer src="js/preload.js"></script>
 </head>
 <body class="lock">
 
-<div id="intro" role="dialog" aria-label="زمان، اللغة، Language"><video muted loop playsinline preload="auto" aria-hidden="true"></video><div class="brand"><img class="logo" src="img/brand/logo.svg" alt="Hi Pizza Fast Food" width="300" height="300"><p>های پیتزا، ماڵی دووەمی خۆتانە</p></div><div id="langs" dir="rtl"><button data-l="ku" lang="ckb">کوردی</button><button data-l="ar" lang="ar">عربي</button><button data-l="en" lang="en">English</button></div></div>
+<div id="intro" role="dialog" aria-label="زمان، اللغة، Language"><video muted loop playsinline preload="auto" aria-hidden="true"></video><script>
+/* ڤیدیۆکە دەستبەجێ دەست پێدەکات، پێش فایلەکانی تر */
+(function(v,k){v.poster='video/intro-'+k+'.webp';v.src='video/intro-'+k+'.mp4';if(!matchMedia('(prefers-reduced-motion:reduce)').matches){var p=v.play();p&&p.catch(function(){})}})(document.querySelector('#intro video'),innerWidth/innerHeight>=1?'wide':'tall');
+</script><div class="brand"><img class="logo" src="img/brand/logo.svg" alt="Hi Pizza Fast Food" width="300" height="300"><p>های پیتزا، ماڵی دووەمی خۆتانە</p></div><div id="langs" dir="rtl"><button data-l="ku" lang="ckb">کوردی</button><button data-l="ar" lang="ar">عربي</button><button data-l="en" lang="en">English</button></div></div>
 
 <section id="stage">
   <header><h1><img class="logo" src="img/brand/logo.svg" alt="Hi Pizza Fast Food" width="66" height="66"></h1>
@@ -69,7 +75,7 @@
 </section>
 
 <section id="open"><div id="pin">
-  <h2 data-t="inside"></h2>
+  <h2><span data-t="burger"></span><svg class="smile" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ffc21a"/><g class="eyes" fill="#2a100b"><rect x="19" y="18" width="7" height="13" rx="3.5"/><rect x="38" y="18" width="7" height="13" rx="3.5"/></g><path d="M15.5 37.5a1.8 1.8 0 0 1 1.8-2h29.4a1.8 1.8 0 0 1 1.8 2C47.6 46.5 40.9 53 32 53s-15.6-6.5-16.5-15.5z" fill="#2a100b"/><path d="M22.5 49.6C24.6 46.3 28 44.5 32 44.5s7.4 1.8 9.5 5.1C38.9 51.8 35.7 53 32 53s-6.9-1.2-9.5-3.4z" fill="#d23614"/></svg></h2>
   <div id="box"><canvas width="540" height="960" aria-hidden="true"></canvas></div>
 </div></section>
 

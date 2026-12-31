@@ -3,7 +3,7 @@ const TEXT = {
   sizes: [['بچووک', 'صغير', 'Small'], ['ناوەند', 'وسط', 'Medium'], ['گەورە', 'كبير', 'Large']],
   currency: ['دینار', 'دينار', 'IQD'],
   all: ['هەموو مینۆ', 'شوف كل المنيو', 'See full menu'],
-  inside: ['ناو بەرگرەکەمان ببینە', 'شوف شنو بداخل البرگر', 'See inside our burger'],
+  burger: ['بەرگرەکەمان', 'برگرنا', 'Our burger'],
   menu: ['مینۆ', 'المنيو', 'Menu'],
   lead: ['نرخەکان بە دیناری عێراقین', 'الأسعار بالدينار العراقي', 'Prices are in Iraqi dinar'],
   tiktok: ['لە تیکتۆک لەگەڵمان بن', 'تابعونا على التيك توك', 'Follow us on TikTok'],

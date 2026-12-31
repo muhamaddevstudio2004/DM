@@ -3,6 +3,7 @@ const $ = s => document.querySelector(s);
 const money = n => n.toLocaleString('en-US');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const themeColor = $('meta[name=theme-color]');
+const held = [];                                     // وێنە بارکراوەکان لە بیرگەدا دەمێننەوە بۆ ئەوەی دووبارە بار نەکرێن
 const state = { lang: 0, rtl: true, busy: true };
 const t = k => TEXT[k][state.lang];
 const smooth = calm ? 'instant' : 'smooth';
@@ -39,7 +40,7 @@ function setLanguage(code) {
   const h = document.documentElement; h.lang = ['ckb', 'ar-IQ', 'en'][state.lang]; h.dir = state.rtl ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.label)));
-  updateOpen(); buildList(); refreshStage();
+  updateOpen(); if (state.ready) buildList(); refreshStage();
 }
 
 /* کراوەیە یان داخراوە، بە کاتی هەولێر */

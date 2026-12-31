@@ -48,10 +48,19 @@ function seat(A, o) {
   return b + .5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
 }
 
+const ready = new Set();                            // ئەو وێنە گەورانەی کە بارکراون
+function sharpen(s) {
+  if (!s.low || s.asked) return; s.asked = true; const m = itemAt(s.j), i = new Image; i.src = food(m); held.push(i);
+  i.decode().then(() => { ready.add(m.img); if (itemAt(s.j) === m) { s.low = false; s.img.src = food(m) } }).catch(() => {});
+}
+let imagesOn = false;                               // وێنەکان دوای ڤیدیۆکە بار دەکرێن (preload.js)
+function showFoodImages() { if (imagesOn) return; imagesOn = true; for (const s of slots) if (s.j !== null) assign(s, s.j); if (shown !== null) for (const s of slots) s.el.classList.toggle('front', s.j === shown) }
 function assign(s, j) {
   s.j = j; const m = itemAt(j);
-  s.el.className = 'dish ' + m.kind; sizeSlot(s);
-  if (s.img.getAttribute('src') !== food(m)) s.img.src = food(m);
+  s.el.className = 'dish ' + m.kind; sizeSlot(s); if (!imagesOn) return;
+  /* دوورەکان بچووکن: سەرەتا وێنە بچووکەکە، پاشان کە نزیک بوونەوە گەورەکە */
+  s.low = !ready.has(m.img) && Math.abs(j - p) > 1.4; s.asked = false;
+  const url = s.low ? thumb(m) : food(m); if (s.img.getAttribute('src') !== url) s.img.src = url;
   if (m.kind === 'baked') s.sh.src = `img/food/shadow/${m.img}.webp`;
 }
 
@@ -91,6 +100,7 @@ function render() {
     const d = itemAt(s.j), o = s.j - p, far = Math.abs(o), vis = Math.max(0, Math.min(1, (3.5 - far) * 2.4));
     if (s.on !== vis > 0) { s.on = vis > 0; s.el.style.visibility = s.on ? '' : 'hidden' }
     if (!s.on) { s.r = 0; continue }
+    if (s.low && far < 1.9) sharpen(s);
     const near = Math.max(0, 1 - far), back = Math.min(1, Math.max(0, far - 1)), w = S * d.scale;
     const k = seat(seatS, o) * vis * (1 + (d.kind === 'round' ? 0 : .11) * back) * (d.prices.length > 1 ? 1 + (scaleNow - 1) * near : 1) * (.88 + .12 * E);
     s.x = cx + (state.rtl ? -1 : 1) * seat(seatX, o) * E; s.y = cy + seat(seatY, o) * E; s.r = w * k / 2;
