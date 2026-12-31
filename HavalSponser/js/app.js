@@ -43,17 +43,18 @@
   fill();
 
   /* ---------- timeline: what the scene does at each scroll point ---------- */
-  /* prices above a full stadium still fit: the crowd is scaled to the largest one */
-  const fit = () => Math.min(1, HS.maxViews / 1000 / Math.max(1, ...HS.video.map(d => d.hi), ...HS.business.map(d => d.hi)));
+  /* the smallest price lights only a few seats, every next one clearly more, the largest the whole stadium */
+  const seats = (d, o) => { const l = [...new Set([...HS.video, ...HS.business].map(x => x.hi))].sort((a, b) => a - b); return Math.pow((l.indexOf(d.hi) + 1) / l.length, 2.6) * HS.maxViews * (o === 'lo' ? d.lo / d.hi : 1); };
   const all = () => HS.maxViews, VA = o => HS.video[pickA][o] * 1000, VB = o => HS.business[pickB][o] * 1000;
+  /* em: how visible the empty seats are */
   const K = {
-    start: { n: () => 0, v: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1 },
-    full: { n: all, v: () => HS.reach, dist: 7.4, pitch: .1, yaw: 0, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1 },
-    offer: { n: all, v: () => HS.reach, dist: 6.4, pitch: .07, yaw: -.24, spin: 0, st: 0, zoom: 1, ph: 1, dim: .85 },
-    video: { n: o => VA(o) * fit(), v: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1 },
-    biz: { n: o => VB(o) * fit(), v: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, zoom: 1, ph: 1, dim: .62 },
-    work: { n: all, v: VB, dist: 11, pitch: .16, yaw: -.3, spin: 1.5, st: 0, zoom: 1, ph: 0, dim: .85 },
-    end: { n: all, v: () => HS.reach, dist: 2.6, pitch: .02, yaw: .1, spin: 2, st: 0, zoom: 1.85, ph: 1, dim: .9 }
+    start: { n: () => 0, v: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 1 },
+    full: { n: all, v: () => HS.reach, dist: 7.4, pitch: .1, yaw: 0, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 1 },
+    offer: { n: all, v: () => HS.reach, dist: 6.4, pitch: .07, yaw: -.24, spin: 0, st: 0, zoom: 1, ph: 1, dim: .85, em: 1 },
+    video: { n: o => seats(HS.video[pickA], o), v: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 0.2 },
+    biz: { n: o => seats(HS.business[pickB], o), v: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, zoom: 1, ph: 1, dim: .62, em: 0.2 },
+    work: { n: all, v: VB, dist: 11, pitch: .16, yaw: -.3, spin: 1.5, st: 0, zoom: 1, ph: 0, dim: .85, em: 1 },
+    end: { n: all, v: () => HS.reach, dist: 2.6, pitch: .02, yaw: .1, spin: 2, st: 0, zoom: 1.85, ph: 1, dim: .9, em: 1 }
   };
   /* sections in page order, with the words the "next" button uses for each; empty ones stay hidden and are skipped */
   const SEC = [['hero'], ['offer', 'ئۆفەری تایبەت'], ['vid', 'نرخەکان ببینە'], ['biz', 'بۆ ئیش و کارەکەت'], ['work', 'فیدباک و کارەکانمان'], ['end', 'پەیوەندی']], on = i => !$(i).hidden;

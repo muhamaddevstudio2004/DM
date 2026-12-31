@@ -13,16 +13,17 @@ vec4 V(vec3 p){
 HS.shaders = {
   /* the crowd: one point = HS.each viewers */
   crowdV: `precision highp float; attribute vec4 a, b; ${VIEW}
-uniform float t, n, lo, arc, px, dim, tap, grow; uniform vec3 c0, c1, c2, c3; varying vec3 c;
+uniform float t, n, lo, arc, px, dim, tap, grow, em, all; uniform vec3 c0, c1, c2, c3; varying vec3 c;
 void main(){
   float th = a.x*arc; vec3 p = vec3(sin(th)*a.y, a.z, -cos(th)*a.y);
   p.y += .035*sin(t*2.1 + a.x*46. + a.w*6.);
   float br = fract(a.w*317.); br *= br;
   float l = .14 + 1.8*br*br;
   l *= b.w < lo ? 1. : .42 + .3*sin(t*3. + a.w*90.);
+  l *= .85 + .35*n/all; /* a fuller place also shines brighter */
   float age = max(n - b.w, 0.);
   l += grow*2.4*max(0., 1. - age/(n*.09 + 300.));
-  if(b.w >= n) l = (.05 + .16*br)*(.75 + .25*sin(t*1.3 + a.w*90.)); /* empty seats: the size of the place is always visible */
+  if(b.w >= n) l = em*(.05 + .16*br)*(.75 + .25*sin(t*1.3 + a.w*90.)); /* empty seats: the size of the place is always visible */
   float w = abs(a.y - 3. - tap*19.); l += 2.*max(0., 1. - w/2.4);
   float f = sin(a.x*8.5 + a.y*.21 - t*.55) + .35*sin(a.x*21. - a.y*.4 + t*.3);
   vec3 col = c0;

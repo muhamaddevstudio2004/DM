@@ -46,7 +46,7 @@ HS.createScene = (cvBack, cvFront) => {
   const crowd = A.program(S.crowdV, S.crowdF), glow = A.program(S.glowV, S.glowF), mirror = A.program(S.phoneV, S.mirrorF), cometA = A.program(S.cometV, S.crowdF), sky = A.program(S.skyV, S.skyF);
   const body = B.program(S.phoneV, S.phoneF), cometB = B.program(S.cometV, S.crowdF);
 
-  /* seats, in stadium rows, nearest rows first */
+  /* seats in stadium rows; the order in which they light up is mixed */
   const N = HS.maxViews / HS.each, ROWS = 80, seats = (() => {
     const rr = [], ry = []; let sum = 0;
     for (let k = 0; k < ROWS; k++) {
@@ -59,7 +59,7 @@ HS.createScene = (cvBack, cvFront) => {
       const m = k === ROWS - 1 ? N - c : Math.min(N - c, Math.round(N * rr[k] / sum));
       for (let j = 0; j < m; j++, c++) {
         const x = (j + .5) / m * 16, b = Math.floor(x);
-        row[c] = k; ang[c] = (b + .05 + (x - b) * .9) / 16 - .5; order[c] = Math.floor((k + Math.random() * 3) * 64) * 2 ** 20 + c;
+        row[c] = k; ang[c] = (b + .05 + (x - b) * .9) / 16 - .5; order[c] = Math.floor((k * .3 + Math.random() * ROWS) * 64) * 2 ** 20 + c; /* spread over the whole place, a little denser in front */
       }
     }
     order.sort();
@@ -240,7 +240,7 @@ HS.createScene = (cvBack, cvFront) => {
     const n = N / thin;
     {
       A.bind(seats, 32 * thin, true);
-      crowd({ ...u, c0: p.c0, c1: p.c1, c2: p.c2, c3: p.c3, n: s.n, lo: s.lo, arc, px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
+      crowd({ ...u, c0: p.c0, c1: p.c1, c2: p.c2, c3: p.c3, n: s.n, lo: s.lo, em: s.em, all: HS.maxViews, arc, px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
       far.drawArrays(far.POINTS, 0, n);
     }
     if (s.st > .02) { A.bind(trailA, 16); cometA({ ...u, ...trip, co: p.co, px }); far.drawArrays(far.POINTS, 0, PATHS * TAIL); }
