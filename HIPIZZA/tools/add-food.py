@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""وێنەی خواردنێکی نوێ ئامادە دەکات: باکگراوندی سادە لادەبات، سێبەری بۆ دروست دەکات و سێ قەبارەی webp دەنووسێت.
+"""وێنەی خواردنێکی نوێ ئامادە دەکات: باکگراوندی سادە لادەبات، سێبەری بۆ دروست دەکات و چوار قەبارەی webp دەنووسێت.
 
   pip install opencv-python numpy scipy
   python3 tools/add-food.py cola.jpg cola
   python3 tools/add-food.py margarita.jpg margarita --round      (پیتزا و خواردنی بازنەیی)
   python3 tools/add-food.py cola.jpg cola --tol 20               (ژمارەی گەورەتر = باکگراوندی زیاتر لادەبرێت)
 
-ئەنجام: img/food (گەورە)، img/food/sm (بچووک) و img/food/thumb (لیست)
+ئەنجام: img/food (گەورە)، img/food/sm (بچووک)، img/food/soft (لێڵ) و img/food/thumb (لیست)
 وێنەکە دەبێت باکگراوندێکی یەکڕەنگی ڕوونی هەبێت، یان PNG ـێکی بێ باکگراوند بێت."""
 import argparse, pathlib
 import cv2, numpy as np
@@ -38,9 +38,17 @@ def shadow(a, mode, box):
     return 1 - (1 - .62 * blur(oval(-7, .98, 9), 5)) * (1 - .42 * blur(oval(-1, 1.08, 13), 14))
 
 
+def soften(im):
+    """وێنەی لێڵ بۆ ئەو خواردنانەی لە ڕاست و چەپی شاشەن (im: وێنەی گەورە بە سێبەرەوە)"""
+    f = im.astype(np.float32); f[..., :3] *= f[..., 3:] / 255
+    f = cv2.GaussianBlur(cv2.resize(f, (220, 220), interpolation=cv2.INTER_AREA), (0, 0), 1.7)
+    f[..., :3] = f[..., :3] * 255 / np.clip(f[..., 3:], 1e-3, None)
+    return f
+
+
 def write(cut, name, mode='stand'):
     """cut: وێنەی بێ باکگراوند (BGRA)"""
-    for d in ('', 'sm', 'thumb'): (FOOD / d).mkdir(parents=True, exist_ok=True)
+    for d in ('', 'sm', 'soft', 'thumb'): (FOOD / d).mkdir(parents=True, exist_ok=True)
     def out(path, im, q): cv2.imencode('.webp', np.clip(im, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])[1].tofile(str(path)); print('✓', path.relative_to(FOOD.parent.parent), im.shape[1], 'x', im.shape[0])
     big = max(cut.shape[:2])
     out(FOOD / 'thumb' / f'{name}.webp', scaled(cut, min(1, 300 / big)), 72)
@@ -49,7 +57,9 @@ def write(cut, name, mode='stand'):
         c = np.zeros((C, C, 4), np.float32); c[y:y + h, x:x + w] = im; a = c[..., 3] / 255
         s = shadow(a, mode, box); A = a + s * (1 - a); ink = np.array([4, 6, 26], np.float32)
         rgb = (c[..., :3] * a[..., None] + ink * (s * (1 - a))[..., None]) / np.clip(A, 1e-4, None)[..., None]
-        out(FOOD / folder / f'{name}.webp', np.dstack([rgb, np.where(A < .006, 0, A) * 255]), q)
+        done = np.dstack([rgb, np.where(A < .006, 0, A) * 255])
+        out(FOOD / folder / f'{name}.webp', done, q)
+        if not folder: out(FOOD / 'soft' / f'{name}.webp', soften(done), 60)
 
 
 def cutout(src, tol):

@@ -26,7 +26,7 @@ async function leaveIntro() {
   let fly;
   try {
     const front = slots.find(s => s.j === shown);
-    await Promise.race([front.el.decode().catch(() => {}), new Promise(r => setTimeout(r, 400))]);
+    await Promise.race([(front.has ? front.clear : front.soft).el.decode().catch(() => {}), new Promise(r => setTimeout(r, 400))]);
     const a = introLogo.getBoundingClientRect(), b = headLogo.getBoundingClientRect(), o = { duration: 900, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' };
     fly = introLogo.cloneNode(); fly.id = 'fly'; fly.className = ''; fly.style.cssText = `width:${a.width}px;height:${a.width}px;border-radius:50%`; document.body.append(fly);
     introLogo.style.visibility = headLogo.style.visibility = 'hidden';
@@ -47,7 +47,7 @@ $('#replay').onclick = $('#lang').onclick = () => { scrollTo({ top: 0, behavior:
 /* دەستپێکردن */
 history.scrollRestoration = 'manual'; scrollTo(0, 0);
 setLanguage('ku'); layoutStageFirst(); playIntro();
-function layoutStageFirst() { S = 300; seatX = seatY = [0, 0, 0, 0, 0, 0, 0]; cx = cy = 0; render(); fit() }
+function layoutStageFirst() { S = 300; render(); fit() }
 document.fonts?.ready.then(() => { refreshStage(); fit() });
 addEventListener('resize', () => { fit(); if (state.busy && !leaving) pickVideo() });
 addEventListener('load', fit);

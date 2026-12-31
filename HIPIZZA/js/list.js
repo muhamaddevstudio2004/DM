@@ -20,5 +20,6 @@ addEventListener('scroll', () => {
   if (k !== active) { active = k; markTab(cats, k) }
 }, { passive: true });
 $('#home').onclick = $('#top').onclick = () => toStage(mod(shown, N));
+list.addEventListener('pointerdown', e => { const b = e.target.closest('.row'); if (b) prepare(+b.dataset.i) });
 list.addEventListener('click', e => { const b = e.target.closest('.row'); if (!b) return; toStage(+b.dataset.i) });
 cats.addEventListener('click', e => { const b = e.target.closest('button'); if (b) list.children[b.dataset.cat].scrollIntoView({ behavior: smooth }) });
