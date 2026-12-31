@@ -26,24 +26,27 @@
     const r = w * .16, T = Math.round(w * .1), st = phone.style; st.setProperty('--w', w + 'px'); st.setProperty('--bh', bh + 'px'); st.setProperty('--r', r + 'px'); st.setProperty('--t', T + 'px'); st.transformOrigin = `50% ${bh / 2}px ${-T / 2}px`;
     /* a strip whose middle is at x, y on the outline and that faces outwards at the angle a */
     const strip = (x, y, a, len, deep, back) => { const n = node('sd'), s = n.style; s.width = len + 'px'; s.height = deep + 'px'; s.transform = `translate3d(${x - len / 2}px,${y - deep / 2}px,${-T / 2}px) rotateZ(${a + 90}deg) rotateX(90deg)`; s.background = back; return n; };
-    /* metal: bright edges and a calm middle; the light comes from the upper left */
-    const metal = a => { const k = .50 + .30 * Math.max(0, Math.cos((a + 125) * Math.PI / 180)) + .16 * Math.max(0, Math.cos((a - 20) * Math.PI / 180)), c = m => `rgb(${[196, 190, 183].map(v => Math.round(Math.min(255, v * k * m))).join(' ')})`; return `linear-gradient(0deg,${c(1.55)},${c(1)} 9%,${c(.82)} 24%,${c(.78)} 74%,${c(1)} 91%,${c(1.45)})`; };
+    /* dark titanium as on the other phones: a thin bright line along both edges, a calm dark middle; the light comes from the upper left */
+    const metal = a => { const k = .74 + .26 * Math.max(0, Math.cos((a + 125) * Math.PI / 180)) + .12 * Math.max(0, Math.cos((a - 20) * Math.PI / 180)), c = m => `rgb(${[178, 172, 165].map(v => Math.round(Math.min(255, v * k * m))).join(' ')})`; return `linear-gradient(0deg,${c(.5)},${c(1.5)} 4%,${c(.8)} 8%,${c(.30)} 14%,${c(.22)} 30%,${c(.27)} 55%,${c(.20)} 84%,${c(.7)} 93%,${c(1.35)} 96.500%,${c(.4)})`; };
     const l = [], N = 6, step = 90 / N, seg = 2 * r * Math.tan(step * Math.PI / 360) + 1.2;
     [[w - r, r, -90], [w - r, bh - r, 0], [r, bh - r, 90], [r, r, 180]].forEach(([cx, cy, from]) => { for (let i = 0; i < N; i++) { const a = from + step * (i + .5), t = a * Math.PI / 180; l.push(strip(cx + r * Math.cos(t), cy + r * Math.sin(t), a, seg, T, metal(a))); } });
     l.push(strip(w / 2, 0, -90, w - 2 * r + 1.2, T, metal(-90)), strip(w / 2, bh, 90, w - 2 * r + 1.2, T, metal(90)), strip(w, bh / 2, 0, bh - 2 * r + 1.2, T, metal(0)), strip(0, bh / 2, 180, bh - 2 * r + 1.2, T, metal(180)));
     /* power on the right; volume and the small one on the left */
     const D = Math.round(T * .3), O = 2.5; [[1, .305, .135], [-1, .165, .038], [-1, .252, .077], [-1, .350, .077]].forEach(([side, y, len]) => {
-      const L = len * bh, x = side > 0 ? w + O : -O, face = z => { const n = node('sd'), s = n.style; s.width = O + 'px'; s.height = L + 'px'; s.background = '#a5a09a'; s.borderRadius = '1px'; s.transform = `translate3d(${side > 0 ? w : -O}px,${y * bh - L / 2}px,${-T / 2 + z}px)${z < 0 ? ' rotateY(180deg)' : ''}`; return n; };
-      l.push(strip(x, y * bh, side > 0 ? 0 : 180, L, D, 'linear-gradient(0deg,#d8d3cc,#8f8a85 22%,#85807b 78%,#cfcac3)'), face(D / 2), face(-D / 2));
+      const L = len * bh, x = side > 0 ? w + O : -O, face = z => { const n = node('sd'), s = n.style; s.width = O + 'px'; s.height = L + 'px'; s.background = '#454240'; s.borderRadius = '1px'; s.transform = `translate3d(${side > 0 ? w : -O}px,${y * bh - L / 2}px,${-T / 2 + z}px)${z < 0 ? ' rotateY(180deg)' : ''}`; return n; };
+      l.push(strip(x, y * bh, side > 0 ? 0 : 180, L, D, 'linear-gradient(0deg,#8d8882,#3b3836 18%,#302e2c 80%,#7a7570)'), face(D / 2), face(-D / 2));
     });
     /* the back, with the camera plate standing out of it */
     const cam = (z, up) => { const n = node('cm' + (up ? ' up' : '')), s = n.style, x = .031 * w, y = .0105 * bh; s.inset = 'auto'; s.left = x + 'px'; s.top = y + 'px'; s.width = .520 * w + 'px'; s.height = .2535 * bh + 'px'; s.transform = `translateZ(${z}px)`; if (up) { s.backgroundSize = `${w}px ${bh}px`; s.backgroundPosition = `${-x}px ${-y}px`; } return n; };
-    const lift = T * .16, bk = node('bk', [node('face'), cam(lift * .3), cam(lift * .65), cam(lift, true), shadeB]); shadeB.style.transform = `translateZ(${lift + .4}px)`; bk.style.transform = `translateZ(${-T}px) rotateY(180deg)`;
+    /* the three lenses stand out of the plate in turn: a metal ring in a few thin slices with the glass on top */
+    const lens = (cx, cy, z, up) => { const n = node('ln' + (up ? ' up' : '')), s = n.style, d = .213 * w, x = cx * w - d / 2, y = cy * bh - d / 2; s.inset = 'auto'; s.left = x + 'px'; s.top = y + 'px'; s.width = s.height = d + 'px'; s.transform = `translateZ(${z}px)`; if (up) { s.backgroundSize = `${w}px ${bh}px`; s.backgroundPosition = `${-x}px ${-y}px`; } return n; };
+    const lift = T * .16, high = T * .17, eyes = [[.1765, .0855], [.1765, .1965], [.4085, .1410]].flatMap(([x, y]) => [.25, .5, .75, 1].map(q => lens(x, y, lift + high * q, q === 1)));
+    const bk = node('bk', [node('face'), glow, cam(lift * .3), cam(lift * .65), cam(lift, true), ...eyes, shadeB]); glow.style.transform = 'translateZ(.4px)'; shadeB.style.transform = `translateZ(${lift + high + .4}px)`; bk.style.transform = `translateZ(${-T}px) rotateY(180deg)`;
     parts.forEach(n => n.remove()); parts = [...l, bk]; phone.append(...parts); drawn = '';
   };
 
   /* ---------- the show ---------- */
-  const END = 3.1, TURN = -(Math.PI + .62), spin = HS.spin(0), hint = $('fmv'), shine = $('fgs'), shade = $('fdk'), shadeB = node('dk'), ease = v => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+  const END = 3.1, TURN = -(Math.PI + .62), spin = HS.spin(0), hint = $('fmv'), shine = $('fgs'), shade = $('fdk'), shadeB = node('dk'), glow = node('gw'), ease = v => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
   let t = -1, z = 0, pick = 0, drawn = '', dark = '', near = false, raf = 0, last = 0, clock = 0, on = 0, arena = null, gl = null, soft = 2, slow = 0, frames = 0;
   /* the phone starts when a good part of it is on the screen, or when the page cannot go further down */
   const due = () => { const r = wrap.getBoundingClientRect(), v = innerHeight; return r.bottom > 0 && (r.top + Math.min(h * .5, v * .36) < v * .84 || scrollY + v >= root.scrollHeight - 6); };
@@ -51,8 +54,8 @@
     const done = t >= END, far = Math.min(.44, h * .64 / bh), u = clamp((t - 2.35) / .75), swell = .014 * Math.sin(Math.PI * u) ** 2; z = done ? 1 : ease((t - .45) / 2.1);
     const yaw = (done ? 0 : TURN * (1 - ease((t - .2) / 2.5)) + (t < 0 ? .10 * Math.sin(clock * .8) : 0)) + spin.ang, tilt = (1 - z) * .13 - spin.tilt * .7, s = (far + (1 - far) * z + swell) * (1 - .15 * pick * z), y = (h * .47 - bh / 2) * (1 - z) + (h - bh) * .2 * pick * z;
     const rest = done && !spin.busy() && pick < .004, now = rest ? 'none' : `translate3d(0,${y.toFixed(2)}px,0) scale3d(${s.toFixed(4)},${s.toFixed(4)},${s.toFixed(4)}) rotateX(${(tilt * 57.2958).toFixed(2)}deg) rotateY(${(yaw * 57.2958).toFixed(2)}deg)`;
-    if (now !== drawn) { drawn = phone.style.transform = now; shine.style.opacity = rest ? 0 : Math.min(1, Math.abs(Math.sin(yaw * 1.3)) * .9).toFixed(2); }
-    const d = (.56 * (1 - on / HS.RINGS)).toFixed(2); if (d !== dark) shade.style.opacity = shadeB.style.opacity = dark = d; wrap.classList.toggle('in', done);
+    if (now !== drawn) { drawn = phone.style.transform = now; glow.style.opacity = Math.min(1, .25 + Math.abs(Math.sin(yaw)) * 1.5).toFixed(2); shine.style.opacity = rest ? 0 : Math.min(1, Math.abs(Math.sin(yaw * 1.3)) * .9).toFixed(2); }
+    const d = (.56 * (1 - on / HS.RINGS)).toFixed(2); if (d !== dark) { shade.style.opacity = dark = d; shadeB.style.opacity = (d * .8).toFixed(2); } wrap.classList.toggle('in', done);
     return rest;
   };
   const size = () => { if (!gl) return; const d = Math.min(soft, devicePixelRatio || 1), a = Math.round(cv.clientWidth * d), b = Math.round(cv.clientHeight * d); if (a && b && (cv.width !== a || cv.height !== b)) { cv.width = a; cv.height = b; } };
