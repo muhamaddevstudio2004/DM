@@ -173,13 +173,13 @@ HS.createScene = (cvBack, cvFront) => {
     chat(x => {
       units(x);
       HS.messages.forEach((m, i) => {
-        const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 44, y + 17, 70, 70, 22, '#1fae5b');
-        x.fillStyle = '#fff'; x.beginPath(); x.arc(79, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(79, y + 76, 20, Math.PI, 0); x.fill();
-        write(x, m, 132, y + 64, 36, { c: '#101014' });
+        const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 398, y + 17, 70, 70, 22, '#1fae5b');
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
+        write(x, m, 380, y + 64, 36, { a: 'right', d: 'rtl', c: '#101014' });
       });
       plate(x, 24, 850, 142, 42, 12, '#ff2f55'); write(x, 'For Sale', 95, 881, 29, { a: 'center' }); x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, 'Haval Sponser', 180, 882, 32); x.shadowBlur = 0;
       if (card) x.drawImage(card, 18, 903, 402, 112);
-      else { plate(x, 20, 904, 398, 111, 44, '#fff'); write(x, 'Click to Contact', 219, 976, 46, { a: 'center', c: '#0a0b12' }); }
+      else { plate(x, 20, 904, 398, 111, 44, '#fff'); write(x, 'کلیک بکە', 219, 982, 62, { a: 'center', d: 'rtl', c: '#0a0b12' }); }
     });
   };
   /* load in order of need: the post first; the car and its button once the first screen is up */
@@ -190,7 +190,7 @@ HS.createScene = (cvBack, cvFront) => {
   const first = Promise.allSettled([again('img/post.webp').then(i => { shot = i; fill(photo, i); nudge(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
   first.then(() => wait(250)).then(() => again('img/car.webp')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
   first.then(() => again('img/back.webp')).then(i => { fill(logo, i); nudge(); }).catch(() => {});
-  first.then(() => wait(250)).then(() => again('img/card.webp?v=9')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
+  first.then(() => wait(250)).then(() => again('img/card.webp?v=10')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
 
   let W, H, wide, soft = 1.35, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
   const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh * s.zoom));
