@@ -2,7 +2,7 @@
    تەنها 9 شوێن لە پەڕەکەدا هەن و بەکاردەهێنرێنەوە، بۆیە 7 خواردن یان 200 خواردن هەمان خێرایی هەیە،
    و تەنها وێنەی ئەوانەی نزیکن بار دەکرێت. */
 const stage = $('#stage'), rail = $('#rail'), info = $('#info'), txt = $('#txt'), halo = $('#halo'), tabs = $('#tabs');
-const layerA = $('#ca'), layerB = $('#cb');
+const layerA = $('#ca'), layerB = $('#cb'), pattern = [...$('#pattern').children]; let tile = 360;
 const N = ITEMS.length, SEATS = 7, POOL = 9, SPRING = 10.5, DAMP = 20;
 const mod = (n, m) => ((n % m) + m) % m;
 const itemAt = j => ITEMS[mod(j, N)];
@@ -37,6 +37,7 @@ function layoutStage() {
   seatY = [0, -.1, -.565, -.69, -.69, -.565, -.1].map(n => n * S);
   dragStep = Math.max(150, Math.min(260, W * (wide ? .2 : .5)));
   for (const s of slots) if (s.j !== null) sizeSlot(s);
+  tile = innerWidth >= 700 ? 440 : 360;
   halo.style.width = halo.style.height = S * 1.9 + 'px'; halo.style.transform = `translate(${cx - S * .95}px,${cy - S * .95}px)`;
 }
 const sizeSlot = s => s.el.style.width = s.el.style.height = S * itemAt(s.j).scale + 'px';
@@ -69,7 +70,7 @@ function show(j) {
   if (j === shown) return;
   const m = itemAt(j), before = shown === null ? -1 : itemAt(shown).cat; shown = j;
   panels[side].classList.remove('on'); side ^= 1; fillPanel(panels[side], m); panels[side].classList.add('on');
-  stage.style.setProperty('--fg', m.fg); stage.style.setProperty('--bg', m.bg);
+  stage.style.setProperty('--fg', m.fg); stage.style.setProperty('--bg', m.bg); stage.dataset.ink = m.fg === '#ffffff' ? 'light' : 'dark';
   for (const s of slots) s.el.classList.toggle('front', s.j === j);
   if (m.cat !== before) markTab(tabs, m.cat);
   if (!state.busy && scrollY < H / 2) themeColor.content = m.bg;
@@ -85,6 +86,7 @@ function render() {
   show(c);
   if (lo !== colorAt) { colorAt = lo; layerA.style.background = itemAt(lo).bg; layerB.style.background = itemAt(lo + 1).bg }
   const m = Math.max(0, Math.min(1, (f - .22) / .56)); layerB.style.opacity = m * m * (3 - 2 * m);
+  const shift = `translate3d(${(mod(p * 60, tile) * (state.rtl ? 1 : -1)).toFixed(2)}px,0,0)`; for (const e of pattern) e.style.transform = shift;   // نەخشەکە بە هێواشی لەگەڵ خواردنەکان دەڕوات
   for (const s of slots) {
     const d = itemAt(s.j), o = s.j - p, far = Math.abs(o), vis = Math.max(0, Math.min(1, (3.5 - far) * 2.4));
     if (s.on !== vis > 0) { s.on = vis > 0; s.el.style.visibility = s.on ? '' : 'hidden' }

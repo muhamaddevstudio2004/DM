@@ -7,6 +7,15 @@
 #quick .tt{padding:0 16px}
 #scene{position:absolute;inset:0;z-index:1;isolation:isolate}
 #ca,#cb{position:absolute;inset:0}#cb{opacity:0;will-change:opacity}
+/* نەخشی هێڵکاری خواردن لەسەر باکگراوند: بۆ کاڵتر یان تۆختر کردن opacity بگۆڕە */
+#pattern{--tile:360px;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#pattern i{position:absolute;inset:0 calc(var(--tile)*-1);background:0 0/var(--tile) var(--tile);opacity:0;transition:opacity .45s;will-change:transform}
+#pattern i:first-child{background-image:url(../img/brand/pattern-light.svg)}
+#pattern i:last-child{background-image:url(../img/brand/pattern-dark.svg)}
+#stage[data-ink=light] #pattern i:first-child{opacity:.115}
+#stage[data-ink=dark] #pattern i:last-child{opacity:.12}
+#pattern::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 85% 75% at 50% 45%,#0000 45%,#0000002b)}
+@media (min-width:700px){#pattern{--tile:440px}}
 #halo{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle,#ffffff38,#ffffff00 68%);pointer-events:none}
 .dish{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
 .dish u{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
