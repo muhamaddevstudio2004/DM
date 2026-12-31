@@ -124,6 +124,14 @@
   }, { passive: true });
   addEventListener('pointerup', e => { if (held && held.m < 8 && e.timeStamp - held.t < 400) tapAt = clock; held = null; }, { passive: true });
   addEventListener('pointercancel', () => held = null, { passive: true });
+  /* a quick second tap must not zoom the page; on a link or button it still counts as a tap */
+  let tap = { t: 0, x: 0, y: 0 };
+  document.addEventListener('touchend', e => {
+    const p = e.changedTouches[0], n = { t: e.timeStamp, x: p.clientX, y: p.clientY };
+    if (!e.touches.length && n.t - tap.t < 360 && Math.hypot(n.x - tap.x, n.y - tap.y) < 60 && e.cancelable) { e.preventDefault(); const b = e.target.closest('a,button'); if (b) b.click(); }
+    tap = n;
+  }, { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault());
   ['selectstart', 'dragstart', 'contextmenu'].forEach(k => addEventListener(k, e => e.preventDefault()));
   [cv, front].forEach(c => c.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no'); }));
 

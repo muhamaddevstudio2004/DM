@@ -56,7 +56,7 @@ uniform vec4 rot; uniform vec3 mp; uniform float sc, fl; varying vec3 nn, wp; va
 vec3 R(vec3 v){ v.yz = vec2(v.y*rot.z - v.z*rot.w, v.z*rot.z + v.y*rot.w); v.xz = vec2(v.x*rot.x + v.z*rot.y, v.z*rot.x - v.x*rot.y); return v; }
 void main(){ vec3 p = R(a.xyz*sc) + mp; nn = R(b.xyz); part = b.w; u = a.xy; p.y *= fl; nn.y *= fl; wp = p; gl_Position = V(p); }`,
   phoneF: `precision highp float; varying vec3 nn, wp; varying vec2 u; varying float part;
-uniform float fl, t, sb, bar, lk, pop, lean; uniform vec3 ms; uniform sampler2D ta, tb, tp, tu, ts;
+uniform float fl, t, sb, bar, lk, pop, lean; uniform vec3 ms; uniform sampler2D ta, tb, tp, tu, ts, tl;
 float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 float heart(vec2 p){ p.x = abs(p.x); p.y += .55; float a = length(p - vec2(.25, .75)) - .3536; vec2 q = p - vec2(0., 1.), e = p - .5*max(p.x + p.y, 0.);
   return p.y + p.x > 1. ? a : sqrt(min(dot(q, q), dot(e, e)))*sign(p.x - p.y); }
@@ -101,8 +101,10 @@ void main(){
     c = mix(c, vec3(.085, .085, .095), smoothstep(.006, -.004, M)); c += .18*smoothstep(.012, 0., abs(M));
     for(int i = 0; i < 3; i++){ vec2 o = i == 0 ? vec2(-.14, .14) : i == 1 ? vec2(-.14, -.14) : vec2(.14, 0.); float d = length(m - o); c = mix(c, vec3(.012), smoothstep(.125, .118, d)); c += .3*smoothstep(.01, 0., abs(d - .12)) + vec3(.05, .1, .2)*smoothstep(.06, .02, length(m - o - vec2(-.02, .02))); }
     c += .8*smoothstep(.034, .028, length(m - vec2(.16, .2)));
-    h.x -= h.y*.21; float H = min(box(h - vec2(-.15, 0.), vec2(.064, .225), .01), min(box(h - vec2(.15, 0.), vec2(.064, .225), .01), box(h, vec2(.15, .064), .01)));
-    c = mix(c, vec3(1., .18, .33), smoothstep(.006, -.004, H));
+    /* polished silver logo; the light slides over it as the phone turns */
+    vec2 g = (h + vec2(.29, .27))/.58; float L = g.x > 0. && g.x < 1. && g.y > 0. && g.y < 1. ? smoothstep(.35, .65, texture2D(tl, vec2(g.x, 1. - g.y)).r) : 0.;
+    float sw = h.x*1.1 + h.y*.8 - n.x*1.6; vec3 silver = mix(vec3(.46, .48, .51), vec3(.8, .82, .85), smoothstep(-.35, .3, sw)); silver += .2*exp(-pow((sw - .05)*7., 2.));
+    c = mix(c, silver, L);
   } else c = metal(n);
   gl_FragColor = vec4(c, 1.);
 }`,

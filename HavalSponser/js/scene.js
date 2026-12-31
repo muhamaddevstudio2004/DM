@@ -115,7 +115,7 @@ HS.createScene = (cvBack, cvFront) => {
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); if (mips) gl.generateMipmap(gl.TEXTURE_2D);
     };
   };
-  const live = layer(0, 512, 512, true), chat = layer(1, 1024, 2048, true), photo = layer(2, 1024, 2048, true), ui = layer(3, 1024, 2048, true), sale = layer(4, 1024, 2048, true);
+  const live = layer(0, 512, 512, true), chat = layer(1, 1024, 2048, true), photo = layer(2, 1024, 2048, true), ui = layer(3, 1024, 2048, true), sale = layer(4, 1024, 2048, true), logo = layer(5, 256, 256, true);
   const units = x => x.setTransform(2, 0, 0, 2048 / 1100, 0, 0); /* draw in a 512 x 1100 grid */
   const write = (x, s, a, b, size, o = {}) => { x.font = `${o.w || 700} ${size}px NRT, sans-serif`; x.textAlign = o.a || 'left'; x.direction = o.d || 'ltr'; x.fillStyle = o.c || '#fff'; x.fillText(s, a, b); };
   const plate = (x, a, b, w, h, r, f) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); x.fillStyle = f; x.fill(); };
@@ -189,7 +189,8 @@ HS.createScene = (cvBack, cvFront) => {
   const again = u => picture(u).catch(() => wait(1200).then(() => picture(u))), nudge = () => HS.wake && HS.wake();
   const first = Promise.allSettled([again('img/post.webp').then(i => { shot = i; fill(photo, i); nudge(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
   first.then(() => wait(250)).then(() => again('img/car.webp')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
-  first.then(() => wait(250)).then(() => again('img/card.webp?v=8')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
+  first.then(() => again('img/back.webp')).then(i => { fill(logo, i); nudge(); }).catch(() => {});
+  first.then(() => wait(250)).then(() => again('img/card.webp?v=9')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
 
   let W, H, wide, soft = 1.35, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
   const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh * s.zoom));
@@ -242,7 +243,7 @@ HS.createScene = (cvBack, cvFront) => {
     near.disable(near.BLEND); near.enable(near.DEPTH_TEST); B.bind(phone.b, 32, true);
     const c = o.still ? 3 : (t * .5) % 5.4;
     const ms = [0, .8, 1.6].map(d => { const k = clamp((c - d) * 3); return k * k * (3 - 2 * k) * (c > 4.8 ? clamp((5.4 - c) * 1.8) : 1); });
-    body({ ...u, ...pose, crop, fl: 1, lean: yaw, lk: clamp(s.v / 4000), pop: o.tap > 0 && o.tap < 1.1 ? o.tap / 1.1 : 0, sb: clamp(s.st * 3 - 1), bar: t * .07 % 1, ms, ta: 0, tb: 1, tp: 2, tu: 3, ts: 4 });
+    body({ ...u, ...pose, crop, fl: 1, lean: yaw, lk: clamp(s.v / 4000), pop: o.tap > 0 && o.tap < 1.1 ? o.tap / 1.1 : 0, sb: clamp(s.st * 3 - 1), bar: t * .07 % 1, ms, ta: 0, tb: 1, tp: 2, tu: 3, ts: 4, tl: 5 });
     near.drawArrays(near.TRIANGLES, 0, phone.n);
     if (s.st > .02) { /* travelling lights show here only where the phone is */
       near.disable(near.DEPTH_TEST); near.enable(near.BLEND); near.blendFuncSeparate(near.DST_ALPHA, near.ONE, near.ZERO, near.ONE);
