@@ -3,8 +3,7 @@
    بۆ خواردنی دوور (گۆڕینی بەش) ڕیزێکی نوێی تەواو، بە دراوسێ ڕاستەقینەکانیەوە، دێتە ژوورەوە و کۆنەکە دەڕواتە دەرەوە؛
    واتە هەرگیز هیچ خواردنێک بە تەنیا و درەنگ دەرناکەوێت. */
 const stage = $('#stage'), rail = $('#rail'), info = $('#info'), txt = $('#txt'), tabs = $('#tabs');
-const sky = $('#sky') || Object.assign(document.createElement('div'), { id: 'sky' });      // ئەگەر پەڕەکە وەشانی کۆنی هەڵگیراو بوو
-if (!sky.parentNode) { $('#ca').replaceWith(sky); $('#cb').remove() }
+const sky = $('#sky');
 const scene = $('#scene'), pattern = $('#pattern');
 const PAD = 1.36;                                   // وێنەکە سێبەری تێدایە، بۆیە کەمێک لە خواردنەکە گەورەترە
 const N = ITEMS.length, POOL = 5, SIDE = .58, LIFT = .13, SPRING = 10.5, DAMP = 20;
@@ -105,15 +104,19 @@ const fits = new Map(), panels = [0, 1].map(() => { const e = document.createEle
 let side = 0;
 const sizeIndex = m => Math.round(sizeR * (m.prices.length - 1));
 function fillPanel(e, m) {
-  e.innerHTML = `<h2 class="name">${esc(m.name[state.lang])}</h2><div class="price">${m.prices.length > 1
-    ? m.prices.map((n, k) => `<button class="sz" data-k="${k}" aria-pressed="${k === sizeIndex(m)}"><span>${esc(m.labels[k][state.lang])}</span><strong>${money(n)}</strong></button>`).join('')
+  e.innerHTML = `<h2 class="name">${esc(m.name[state.lang])}</h2><div class="price${m.prices.length > 1 ? ' seg' : ''}">${m.prices.length > 1
+    ? '<i class="thumb"></i>' + m.prices.map((n, k) => `<button class="sz" data-k="${k}" aria-pressed="${k === sizeIndex(m)}"><span>${esc(m.labels[k][state.lang])}</span><strong>${money(n)}</strong></button>`).join('')
     : `<p class="one">${money(m.prices[0])} <small>${t('currency')}</small></p>`}</div>`;
+  const q = e.lastChild.style; q.setProperty('--n', m.prices.length); q.setProperty('--k', sizeIndex(m));
   /* ناوی درێژ خۆی بچووک دەبێتەوە بۆ ئەوەی لە نێوان تیرەکان بمێنێتەوە. جارێک دەپێورێت و لەبیر دەکرێت */
-  const h = e.firstChild, key = m.name[state.lang] + W; if (fits.has(key)) { h.style.fontSize = fits.get(key); return }
+  const h = e.firstChild, key = m.name[state.lang] + W, set = f => { h.style.fontSize = f.size; h.classList.toggle('duo', f.two) };
+  if (fits.has(key)) return set(fits.get(key));
   const r = document.createRange(); r.selectNodeContents(h);
   const css = getComputedStyle(h), room = h.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), need = r.getBoundingClientRect().width;
-  if (room > 0 && need > room) h.style.fontSize = Math.max(16, Math.floor(parseFloat(css.fontSize) * room / need * 10) / 10) + 'px';
-  if (room > 0) fits.set(key, h.style.fontSize);
+  if (room <= 0) return;
+  const px = parseFloat(css.fontSize), one = Math.min(px, px * room / need), two = one < px * .62;      // ناوی زۆر درێژ دەبێتە دوو دێڕ
+  const f = { two, size: one < px ? Math.floor((two ? Math.min(px * .56, one * 1.75) : one) * 10) / 10 + 'px' : '' };
+  set(f); fits.set(key, f);
 }
 function show(j) {
   if (j === shown) return;
@@ -124,10 +127,10 @@ function show(j) {
   if (!state.busy && scrollY < H / 2) themeColor.content = m.bg;
 }
 function refreshStage() {
-  fits.clear(); $('#all b').textContent = N;
+  fits.clear(); $('#all small').textContent = `${N} ${t('allCount')}`;
   const on = marked = shown === null ? 0 : itemAt(shown).cat;
   tabs.className = CATS.length > 3 ? 'many' : '';
-  tabs.innerHTML = CATS.map((c, i) => `<button data-cat="${i}" aria-current="${i === on}"><i>${state.ready ? ITEMS.filter(m => m.cat === i).slice(0, 3).map(m => `<img class="wait" data-i="${ITEMS.indexOf(m)}" src="${PLATE}" alt="" decoding="async">`).join('') : ''}</i><span>${esc(c.name[state.lang])}</span></button>`).join('');
+  tabs.innerHTML = CATS.map((c, i) => `<button data-cat="${i}" aria-current="${i === on}"><i>${state.ready ? ITEMS.filter(m => m.cat === i).slice(0, 1).map(m => `<img class="wait" data-i="${ITEMS.indexOf(m)}" src="${PLATE}" alt="" decoding="async">`).join('') : ''}</i><span>${esc(c.name[state.lang])}</span></button>`).join('');
   for (const i of tabs.querySelectorAll('img')) fill(i, ITEMS[i.dataset.i]);
   if (shown !== null) fillPanel(panels[side], itemAt(shown));
 }
@@ -254,9 +257,19 @@ rail.addEventListener('wheel', e => {
 }, { passive: false });
 rail.addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (s) { e.preventDefault(); step(s * dir()) } });
 $('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1);
-$('#all').onclick = () => {
-  scrollTo({ top: $('#menu').offsetTop, behavior: 'instant' });
-  if (!calm) $('#menu .in').animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+/* هەموو مینۆ: پەردەیەک بە ڕەنگی لیستەکە لە دوگمەکەوە بەرز دەبێتەوە و لیستەکە دەکاتەوە */
+let toList = false;
+$('#all').onclick = async () => {
+  if (toList) return; toList = true; let veil;
+  try {
+    if (!calm) {
+      veil = document.createElement('div'); veil.id = 'veil'; document.body.append(veil);
+      const y = Math.min(innerHeight, $('#all').getBoundingClientRect().top);
+      await veil.animate([{ transform: `translateY(${wide ? innerHeight : y}px)`, opacity: wide ? 1 : 0 }, { opacity: 1, offset: .18 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.5,0,.1,1)', fill: 'forwards' }).finished;
+    }
+    scrollTo({ top: $('#menu').offsetTop, behavior: 'instant' });
+    if (!calm) $('#menu .in').animate([{ opacity: 0, transform: 'translateY(46px)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)' });
+  } finally { veil?.remove(); toList = false }
 };
 /* هەر کە پەنجە بەر بەشێک دەکەوێت، وێنەکانی ئامادە دەکرێن */
 tabs.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) prepare(FIRST[b.dataset.cat]) });
@@ -265,5 +278,6 @@ txt.addEventListener('click', e => {
   const b = e.target.closest('.sz'); if (!b) return; const m = itemAt(shown);
   sizeR = b.dataset.k / (m.prices.length - 1); scaleTo = .72 + .28 * sizeR;
   for (const q of panels[side].querySelectorAll('.sz')) q.setAttribute('aria-pressed', q === b);
+  panels[side].querySelector('.price').style.setProperty('--k', b.dataset.k);
   wake();
 });

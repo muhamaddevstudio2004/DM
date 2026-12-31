@@ -2,7 +2,8 @@
 const TEXT = {
   sizes: [['بچووک', 'صغير', 'Small'], ['ناوەند', 'وسط', 'Medium'], ['گەورە', 'كبير', 'Large']],
   currency: ['دینار', 'دينار', 'IQD'],
-  all: ['هەموو مینۆ', 'كل المنيو', 'Full menu'],
+  all: ['هەموو مینۆ ببینە', 'شوف كل المنيو', 'See the full menu'],
+  allCount: ['خواردن و خواردنەوە', 'أكلة ومشروب', 'dishes and drinks'],
   burger: ['بەرگرەکەمان', 'برگرنا', 'Our burger'],
   menu: ['مینۆ', 'المنيو', 'Menu'],
   tiktok: ['لە تیکتۆک لەگەڵمان بن', 'تابعونا على التيك توك', 'Follow us on TikTok'],

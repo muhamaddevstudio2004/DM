@@ -18,63 +18,18 @@
 @keyframes pulse{from{opacity:.35}to{opacity:.95}}
 #rail{position:absolute;inset:0;z-index:10;cursor:grab;touch-action:pan-y;outline-offset:-6px}
 #rail.drag{cursor:grabbing}
-#info{position:absolute;z-index:15;inset-inline:0;bottom:calc(var(--safe-b) + 14px);padding:0 var(--g);text-align:center;color:var(--fg);pointer-events:none}
-#info button{pointer-events:auto}
-#txt{display:grid;grid-template-columns:minmax(0,1fr)}
-.pn{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .1s,transform .15s,visibility 0s .15s}
-.pn.on{opacity:1;visibility:visible;transform:none;transition:opacity .24s,transform .45s var(--out)}
-.name{font-size:clamp(27px,8.2vw,40px);font-weight:800;line-height:1.45}
-.price{margin-top:14px;min-height:62px;display:flex;justify-content:center;align-items:center;gap:8px}
-.price .one{font-size:32px;font-weight:800;line-height:1.3}
-.price .one small{font-size:15px;font-weight:600}
-.sz{flex:1;max-width:124px;touch-action:manipulation;border-radius:16px;padding:7px 4px 8px;box-shadow:inset 0 0 0 2px var(--fg);line-height:1.45;transition:background .2s,color .2s}
-.sz span{display:block;font-size:12px}.sz strong{font-size:18px;font-weight:800}
-.sz:active,#dock button:active,.ar:active{transform:scale(.95)}
-.sz[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-/* تیرەکان لە هەردوو لای ناوەکەن */
-#nav{position:absolute;inset-inline:calc(var(--g) - 12px);top:0;height:calc(clamp(27px,8.2vw,40px)*1.45);display:flex;align-items:center;justify-content:space-between}
-[dir=ltr] #nav svg{transform:scaleX(-1)}
-#nav .ar{width:46px;height:46px;display:grid;place-items:center;border-radius:50%}
 @media (min-aspect-ratio:1/1){
- #info{inset-inline:0 auto;width:44%;top:0;bottom:0;padding-block:70px 20px;padding-inline:var(--g) 0;display:flex;flex-direction:column;justify-content:center;text-align:start}
- .name{font-size:clamp(28px,4.6vw,76px)}
- .price{justify-content:flex-start}
- .price{margin-top:clamp(12px,3svh,30px)}
- .price .one{font-size:clamp(32px,4vw,60px)}
- .sz strong{font-size:clamp(18px,1.7vw,25px)}.sz{max-width:150px;padding-block:clamp(6px,1.4svh,13px)}
- #nav{position:static;height:auto;justify-content:flex-start;gap:8px;margin-top:clamp(4px,1.6svh,16px);margin-inline-start:-10px}
- #dock{margin-top:clamp(8px,2.4svh,26px)}
  #stage{min-height:310px}#stage>header{justify-content:flex-start;gap:18px}
  #stage .logo{width:clamp(66px,7vw,104px);height:auto}
 }
-@media (min-aspect-ratio:1/1) and (max-height:430px){#info{padding-top:34px;padding-bottom:6px}.name{font-size:26px}.price{min-height:54px;margin-top:8px}#nav{margin-top:0}#nav .ar{height:38px}#dock{margin-top:4px;--dk:62px}#stage .logo{width:52px}#quick>*{height:38px}}
-@media (min-width:700px) and (max-aspect-ratio:1/1){.name{font-size:56px}#info{bottom:44px}.price{margin-top:22px}.sz{max-width:170px;padding-block:12px}.sz strong{font-size:24px}#nav{height:81px}#dock{margin-top:30px;--dk:112px;max-width:620px;margin-inline:auto;gap:12px}#tabs{gap:12px}#stage .logo{width:104px;height:104px}#quick>*{height:52px;min-width:52px;font-size:17px}}
+@media (min-aspect-ratio:1/1) and (max-height:430px){#stage .logo{width:52px}#quick>*{height:38px}}
+@media (min-width:600px) and (max-aspect-ratio:1/1){#stage .logo{width:104px;height:104px}#quick>*{height:52px;min-width:52px;font-size:17px}}
 
 /* بەشەکان: خۆکار دەردەکەون کە زیاتر لە دوو بەش هەبێت */
-.name{white-space:nowrap}
 .tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs[hidden]{display:none}
 .tabs button{flex:none;height:40px;padding:0 16px;border-radius:99px;font-weight:600;font-size:14px;white-space:nowrap;transition:background .25s,color .25s}
-/* هێڵی وێنەداری بەشەکان: هەمیشە پیشان دەدات چی تریش لە مینۆکەدا هەیە */
-#dock{--dk:82px;display:flex;gap:8px;margin-top:14px;pointer-events:auto}
-#tabs{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;border-radius:20px}
-#tabs::-webkit-scrollbar{display:none}
-#dock button{position:relative;height:var(--dk);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:600;font-size:12.5px;line-height:1.5;white-space:nowrap;touch-action:manipulation;transition:transform .15s}
-#tabs button{flex:1 1 0;min-width:0;padding:0 2px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 26%,transparent);background:color-mix(in srgb,var(--fg) 7%,transparent)}
-#tabs.many button{flex:0 0 76px}      /* چوار بەش و زیاتر: دوایینیان نیوەی دیارە تا بزانرێت زیاتر هەیە */
-#tabs [aria-current=true]{box-shadow:inset 0 0 0 2.5px var(--fg);background:color-mix(in srgb,var(--fg) 17%,transparent);font-weight:800}
-#tabs i{width:100%;display:flex;height:calc(var(--dk)*.46);align-items:center;justify-content:center}
-#tabs img{display:block;height:100%;width:35%;max-width:calc(var(--dk)*.44);object-fit:contain;margin-inline:-2.5%}
-#all{flex:none;width:82px;background:var(--fg);color:var(--bg)}
-#all b{font-size:calc(var(--dk)*.36);line-height:calc(var(--dk)*.46);font-weight:800}
-#all span{font-weight:800}
-.name{padding-inline:46px}
-@media (max-width:374px){#dock{gap:6px}#tabs{gap:6px}#dock button{font-size:11px}#all{width:72px}}
-@media (min-aspect-ratio:1/1){.name{padding-inline:0}#dock{--dk:clamp(74px,12svh,122px);max-width:640px;margin-top:clamp(8px,2.4svh,26px)}#dock button{font-size:clamp(12.5px,1.05vw,17px)}#all{width:clamp(82px,8vw,126px)}}
-@media (max-height:640px) and (max-aspect-ratio:1/1){#dock{--dk:66px;margin-top:10px}#dock button{border-radius:16px;gap:2px}}
-@media (min-width:700px) and (max-aspect-ratio:1/1){#dock{--dk:112px;margin:30px auto 0;max-width:620px;gap:12px}#tabs{gap:12px}#dock button{font-size:16px;border-radius:26px}#tabs{border-radius:26px}#all{width:130px}.name{padding-inline:70px}}
-@media (min-aspect-ratio:1/1) and (max-height:430px){#dock{--dk:62px;margin-top:4px}#dock button{border-radius:15px;gap:1px;font-size:12px}#all{width:78px}}
 
 /* مۆبایلی کۆن کە svh ناناسێت (iOS پێش 15.4) */
 @supports not (height:1svh){
@@ -83,10 +38,5 @@
 
 /* شاشەی زۆر گەورە */
 @media (min-width:1700px) and (min-aspect-ratio:1/1){
- .sz{max-width:200px;padding-block:18px;border-radius:22px}.sz span{font-size:17px}.sz strong{font-size:32px}
-#nav .ar{width:62px;height:62px}#nav .ar svg{width:32px;height:32px}
  #quick>*{height:58px;min-width:58px;font-size:18px}#quick .tt{padding:0 24px}#quick svg{width:28px;height:28px}
 }
-@media (min-aspect-ratio:1/1) and (max-width:760px){#dock,#tabs{gap:4px}#dock button{font-size:10px}#all{width:64px}}
-img.sm{scale:1.36}
-#tabs button{overflow:hidden}
