@@ -8,7 +8,7 @@ const TEXT = {
   menu: ['مینۆ', 'المنيو', 'Menu'],
   tiktok: ['لە تیکتۆک لەگەڵمان بن', 'تابعونا على التيك توك', 'Follow us on TikTok'],
   tiktokOpen: ['تیکتۆکەکەمان بکەرەوە', 'افتح التيك توك مالتنا', 'Open our TikTok'],
-  slogan1: ['های پیتزا،', 'هاي بيتزا،', 'Hi Pizza,'],
+  slogan1: ['های پیتزا', 'هاي بيتزا', 'Hi Pizza'],
   slogan2: ['ماڵی دووەمی خۆتانە', 'بيتكم الثاني', 'your second home'],
   phone: ['پەیوەندی', 'اتصل بينا', 'Phone'],
   call: ['زەنگ لێدە', 'خابرنا', 'Call us'],
