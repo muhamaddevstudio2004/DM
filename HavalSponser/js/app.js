@@ -34,10 +34,11 @@
       a.href = wa(biz ? HS.t.wantB(cost, views(d) + (time ? (HS.ltr ? ', ' : '، ') + time : '')) : HS.t.wantA(cost, views(d))); a.target = '_blank'; a.rel = 'noopener noreferrer';
       const what = put('span', 'wh', '', [put('span', 'li', '', [el('b', range(d)), ' ', put('small', '', HS.t.views)]), m]); if (time) what.append(put('em', '', HS.t.time(time)));
       const price = put('span', 'co', '', [el('b', HS.t.n(d.p)), el('small', HS.t.unit)]); if (d.old) price.prepend(el('s', HS.t.n(d.old)));
+      if (!biz) ['pointerenter', 'pointerdown'].forEach(k => a.addEventListener(k, () => HS.turn.views(d.hi * 1000)));
       a.append(what, price, put('span', 'bt', HS.t.order)); if (d === best) a.prepend(put('span', 'tg', HS.t.best)); return a;
     }));
     [['tabA', !biz], ['tabB', biz]].forEach(([i, on]) => { $(i).setAttribute('aria-selected', on); $(i).tabIndex = on ? 0 : -1; }); $('list').setAttribute('aria-labelledby', biz ? 'tabB' : 'tabA');
-    $('bizI').hidden = !biz; if (biz) $('bizP').src = `img/biz-${HS.lang}.webp?i=1`;
+    $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; $('pose').src = `img/${biz ? 'biz-' + HS.lang : 'vid'}.webp?i=2`; HS.turn.side(tab);
     const low = Math.min(...every().map(d => d.p)); $('low').textContent = HS.t.n(low); $('lowU').textContent = HS.t.unit;
   }
   const pick = t => { if (t === tab) return; tab = t; rows(); if (!still && $('list').animate) $('rows').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); };
@@ -69,7 +70,7 @@
     scene.draw({ ...H, yaw: H.yaw - (1 - k) * .4, n, lo: n, v: HS.reach * k }, clock, ms, { drag, grow: filling ? .6 * (1 - k) : 0, tap: w < 2.4 ? w : -9, still });
     if (drawn < 2) { cv.classList.add('on'); drawn = 1; if (scene.seen()) { front.classList.add('on'); drawn = 2; } }
   }
-  if (!scene) { root.classList.add('no'); fill = 1; } number(); HS.wake = wake;
+  if (!scene) { root.classList.add('no'); fill = 1; } number(); HS.wake = () => { wake(); HS.turn.wake(); };
 
   /* the phone is centred in the room above the words, or beside them on a wide screen */
   const measure = () => {
