@@ -63,9 +63,8 @@ HS.createScene = (cvBack, cvFront) => {
     order.sort();
     const d = new Float32Array(N * 8);
     for (let i = 0; i < N; i++) {
-      const q = order[i] % 2 ** 20, k = row[q]; let x, y, g;
-      do { x = Math.random() * 1.6 - .8; y = Math.random() * 1.52 - .76; g = Math.abs(x - y * .21); } while (g > .62 || (g < .24 && Math.abs(y) > .17)); /* the H */
-      d.set([ang[q] + (Math.random() - .5) * .003, rr[k] + (Math.random() - .5) * .2, ry[k] + (Math.random() - .5) * .12, Math.random(), x, y, (Math.random() - .5) * .26, i * HS.each], i * 8);
+      const q = order[i] % 2 ** 20, k = row[q];
+      d.set([ang[q] + (Math.random() - .5) * .003, rr[k] + (Math.random() - .5) * .2, ry[k] + (Math.random() - .5) * .12, Math.random(), 0, 0, 0, i * HS.each], i * 8);
     }
     return A.buffer(d);
   })();
@@ -151,7 +150,7 @@ HS.createScene = (cvBack, cvFront) => {
       /* status bar and tabs */
       write(x, '9:41', 62, 62, 27); [0, 1, 2, 3].forEach(i => plate(x, 372 + i * 8, 58 - i * 5, 5, 6 + i * 5, 2, '#fff')); plate(x, 414, 42, 42, 21, 7, '#fff6'); plate(x, 417, 45, 30, 15, 4, '#fff'); plate(x, 458, 48, 4, 9, 2, '#fff6');
       x.shadowColor = '#0009'; x.shadowBlur = 8;
-      write(x, 'بۆ تۆ', 300, 132, 31, { a: 'center', d: 'rtl' }); write(x, 'شوێنکەوتن', 190, 132, 29, { a: 'center', d: 'rtl', c: '#ffffffb0' }); plate(x, 282, 146, 36, 5, 3, '#fff');
+      write(x, 'For You', 312, 132, 31, { a: 'center' }); write(x, 'Following', 184, 132, 29, { a: 'center', c: '#ffffffb0' }); plate(x, 294, 146, 36, 5, 3, '#fff');
       x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(466, 118, 13, 0, 7); x.moveTo(476, 128); x.lineTo(486, 138); x.stroke();
       /* right rail */
       icon(x, ICON.heart, 458, 560, 58); icon(x, ICON.talk, 458, 655, 56); icon(x, ICON.save, 458, 750, 51); icon(x, ICON.send, 458, 845, 56);
@@ -162,8 +161,8 @@ HS.createScene = (cvBack, cvFront) => {
       x.beginPath(); x.arc(458, 966, 32, 0, 7); x.fillStyle = '#17171b'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff3'; [26, 21].forEach(r => { x.beginPath(); x.arc(458, 966, r, 0, 7); x.stroke(); }); face(458, 966, 15);
       /* name, caption, sound */
       x.shadowColor = '#000a'; x.shadowBlur = 8;
-      write(x, 'Haval Sponser', 28, 920, 34); plate(x, 268, 893, 122, 36, 8, '#ffffff33'); write(x, 'سپۆنسەر', 329, 919, 24, { a: 'center', d: 'rtl' });
-      write(x, 'ڤیدیۆی تۆش دەتوانێت لێرە بێت', 28, 962, 28, { w: 400, d: 'rtl', a: 'left' }); write(x, '♫', 28, 1003, 28); write(x, 'دەنگی ئەسڵی', 60, 1002, 25, { w: 400, d: 'rtl', a: 'left' });
+      write(x, 'Haval Sponser', 28, 920, 34); plate(x, 270, 893, 132, 36, 8, '#ffffff33'); write(x, 'Sponsored', 336, 919, 23, { a: 'center' });
+      write(x, 'Your video could be here', 28, 962, 28, { w: 400 }); write(x, '♫', 28, 1003, 28); write(x, 'original sound - Haval Sponser', 60, 1002, 24, { w: 400 });
       x.shadowBlur = 0;
       /* bottom bar */
       x.fillStyle = '#000'; x.fillRect(0, 1028, 512, 72); icon(x, ICON.home, 56, 1056, 34); x.globalAlpha = .75; icon(x, ICON.pals, 154, 1056, 36); icon(x, ICON.inbox, 358, 1056, 34); icon(x, ICON.me, 456, 1056, 34); x.globalAlpha = 1;
@@ -174,13 +173,13 @@ HS.createScene = (cvBack, cvFront) => {
     chat(x => {
       units(x);
       HS.messages.forEach((m, i) => {
-        const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 398, y + 17, 70, 70, 22, '#1fae5b');
-        x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
-        write(x, m, 380, y + 64, 36, { a: 'right', d: 'rtl', c: '#101014' });
+        const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 44, y + 17, 70, 70, 22, '#1fae5b');
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(79, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(79, y + 76, 20, Math.PI, 0); x.fill();
+        write(x, m, 132, y + 64, 36, { c: '#101014' });
       });
-      plate(x, 24, 850, 142, 42, 12, '#ff2f55'); write(x, 'بۆ فرۆشتن', 95, 880, 29, { a: 'center', d: 'rtl' }); x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, 'Haval Sponser', 180, 882, 32); x.shadowBlur = 0;
+      plate(x, 24, 850, 142, 42, 12, '#ff2f55'); write(x, 'For Sale', 95, 881, 29, { a: 'center' }); x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, 'Haval Sponser', 180, 882, 32); x.shadowBlur = 0;
       if (card) x.drawImage(card, 18, 903, 402, 112);
-      else { plate(x, 20, 904, 398, 111, 44, '#fff'); write(x, 'کلیک بکە', 219, 982, 62, { a: 'center', d: 'rtl', c: '#08080b' }); }
+      else { plate(x, 20, 904, 398, 111, 44, '#fff'); write(x, 'Click to Contact', 219, 976, 46, { a: 'center', c: '#0a0b12' }); }
     });
   };
   /* load in order of need: the post first; the car and its button once the first screen is up */
@@ -190,10 +189,10 @@ HS.createScene = (cvBack, cvFront) => {
   const again = u => picture(u).catch(() => wait(1200).then(() => picture(u))), nudge = () => HS.wake && HS.wake();
   const first = Promise.allSettled([again('img/post.webp').then(i => { shot = i; fill(photo, i); nudge(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
   first.then(() => wait(250)).then(() => again('img/car.webp')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
-  first.then(() => wait(250)).then(() => again('img/card.webp')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
+  first.then(() => wait(250)).then(() => again('img/card.webp?v=8')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
 
   let W, H, wide, soft = 1.35, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
-  const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh));
+  const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh * s.zoom));
   const size = (cv, w, h) => { w = Math.round(w); h = Math.round(h); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } };
   const resize = () => {
     W = cvBack.clientWidth; H = cvBack.clientHeight; wide = W >= 640 && W > H;
@@ -202,7 +201,8 @@ HS.createScene = (cvBack, cvFront) => {
     /* the smallest area that holds the phone in every scene */
     let x = 0, y0 = H, y1 = 0; const cx = W * (wide ? .3 : .5);
     spots.forEach(s => { const h = 3.1 * F() * H / (2 * reach(s)); x = Math.max(x, h * .36); y0 = Math.min(y0, s.cy - h * .57); y1 = Math.max(y1, s.cy + h * .57); });
-    box = [Math.floor(cx - x), Math.floor(y0), Math.ceil(x * 2), Math.ceil(y1 - y0)];
+    const x0 = Math.max(0, cx - x), x1 = Math.min(W, cx + x); y0 = Math.max(0, y0); y1 = Math.min(H, y1);
+    box = [Math.floor(x0), Math.floor(y0), Math.ceil(x1 - x0), Math.ceil(y1 - y0)];
     const d = Math.min(Math.max(2, dpr) * 1.1, Math.sqrt(2.6e6 / (box[2] * box[3]))) * sharp, st = cvFront.style; st.left = box[0] + 'px'; st.top = box[1] + 'px'; st.width = box[2] + 'px'; st.height = box[3] + 'px';
     size(cvFront, box[2] * d, box[3] * d);
   };
@@ -213,7 +213,6 @@ HS.createScene = (cvBack, cvFront) => {
   const draw = (s, t, now, o) => {
     const asp = W / H, f = F(), dist = reach(s), pad = !wide && W >= 700, arc = wide ? 3.5 : pad ? 2.5 : 1.75;
     const yaw = s.yaw + o.drag + (o.still ? 0 : .05 * Math.sin(t * .35)), bob = o.still ? 0 : .04 * Math.sin(t * 1.1);
-    const hs = Math.min(dist * asp / f * (wide ? .5 : 1) * 1.12, .82 * s.fh * dist / (.76 * f * H));
     const u = {
       C: [0, 1.9, 0], yw: [Math.cos(yaw), Math.sin(yaw)], pt: [Math.cos(s.pitch), Math.sin(s.pitch)], crop: [1, 1, 0, 0],
       off: [wide ? -.4 : 0, 1 - 2 * s.cy / H], F: f, asp, dist, t, dim: s.dim, gs: s.ph
@@ -230,7 +229,7 @@ HS.createScene = (cvBack, cvFront) => {
     const n = N / thin;
     {
       A.bind(seats, 32 * thin, true);
-      crowd({ ...u, n: s.n, lo: s.lo, arc, mo: s.mo, hs, hb: .2 * Math.pow(hs / dist * 2.17, 2), hc: [0, 1.9, 0], px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
+      crowd({ ...u, n: s.n, lo: s.lo, arc, px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
       far.drawArrays(far.POINTS, 0, n);
     }
     if (s.st > .02) { A.bind(trailA, 16); cometA({ ...u, ...trip, px }); far.drawArrays(far.POINTS, 0, PATHS * TAIL); }

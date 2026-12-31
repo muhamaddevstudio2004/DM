@@ -31,12 +31,12 @@
   /* ---------- timeline: what the scene does at each scroll point ---------- */
   const all = () => HS.maxViews, VA = o => HS.video[pickA][o] * 1000, VB = o => HS.business[pickB][o] * 1000;
   const K = {
-    start: { n: () => 0, v: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    full: { n: all, v: () => HS.reach, dist: 7.4, pitch: .1, yaw: 0, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    video: { n: VA, v: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    biz: { n: VB, v: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, mo: 0, ph: 1, dim: .62 },
-    how: { n: all, v: VB, dist: 13, pitch: .16, yaw: .3, spin: 1.5, st: 0, mo: 0, ph: 1, dim: .5 },
-    end: { n: all, v: VB, dist: 12, pitch: 0, yaw: 0, spin: 2, st: 0, mo: 1, ph: 0, dim: 1 }
+    start: { n: () => 0, v: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1 },
+    full: { n: all, v: () => HS.reach, dist: 7.4, pitch: .1, yaw: 0, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1 },
+    video: { n: VA, v: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1 },
+    biz: { n: VB, v: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, zoom: 1, ph: 1, dim: .62 },
+    how: { n: all, v: VB, dist: 13, pitch: .16, yaw: .3, spin: 1.5, st: 0, zoom: 1, ph: 1, dim: .5 },
+    end: { n: all, v: () => HS.reach, dist: 2.6, pitch: .02, yaw: .1, spin: 2, st: 0, zoom: 1.85, ph: 1, dim: .9 }
   };
   let stops = [], parts = [], vh = 1;
   const measure = () => { /* the only place that reads layout */
@@ -46,7 +46,7 @@
     /* free space above (or beside) the text: the phone is centred in it and never covers the words */
     const wide = innerWidth >= 640 && innerWidth > innerHeight, top = document.querySelector('header').offsetHeight + 4;
     const room = (st, id) => { let y = vh * .55; if (id) { const e = $(id); y = e.getBoundingClientRect().top - e.closest('.pin').getBoundingClientRect().top; } st.cy = wide ? vh * .52 : (top + y) / 2 - 4; st.fh = Math.max(120, wide ? vh - Math.min(130, vh * .24) : y - top); };
-    room(K.start, 'h0'); if (wide) { const free = vh - $('sheet').offsetHeight + 30; K.start.cy = (top + free) / 2 - 6; K.start.fh = free - top - 12; } room(K.full, 'h1'); room(K.video, 'boxA'); room(K.biz, 'boxB'); room(K.how); room(K.end, 'boxE');
+    room(K.start, 'h0'); if (wide) { const free = vh - $('sheet').offsetHeight + 30; K.start.cy = (top + free) / 2 - 6; K.start.fh = free - top - 12; } room(K.full, 'h1'); room(K.video, 'boxA'); room(K.biz, 'boxB'); room(K.how); room(K.end, 'boxE'); K.end.zoom = wide ? 1.12 : 1.36; if (!wide) K.end.cy = top + 6 + .46 * K.end.fh * K.end.zoom; /* phone starts under the header and runs behind the words */
     parts = ['hero', 'vid', 'biz', 'how', 'end'].map(i => $(i).offsetTop).concat(root.scrollHeight);
   };
   let said = null;
@@ -66,7 +66,7 @@
   function guide(y) {
     let p = 0; while (p < 4 && y >= parts[p + 1] - vh * .45) p++;
     const first = y < vh * .05;
-    if (p !== part) { part = p; if (NEXT[p]) $('nextT').textContent = NEXT[p][0]; }
+    if (p !== part) { if (p === 4 && part >= 0) setTimeout(() => { if (part === 4) { tapAt = clock; wake(); } }, 1100); part = p; if (NEXT[p]) $('nextT').textContent = NEXT[p][0]; }
     const state = first ? 'sheet' : NEXT[p] ? 'next' : 'done';
     if (state !== sheet) { sheet = state; $('sheet').classList.toggle('off', state !== 'sheet'); $('next').classList.toggle('off', state !== 'next'); $('sheet').inert = state !== 'sheet'; $('next').inert = state !== 'next'; }
   }
@@ -94,7 +94,7 @@
     raf = requestAnimationFrame(frame);
     const gap = ms - (last || ms - 16);
     const T = target(scrollY); guide(scrollY); if (!S) S = { ...T };
-    const busy = held || idle < 250 || grow > .02 || Math.abs(S.n - T.n) > 50 || Math.abs(S.dist - T.dist) + Math.abs(S.spin - T.spin) + Math.abs(S.mo - T.mo) > .004 || clock - tapAt < 2;
+    const busy = held || idle < 250 || grow > .02 || Math.abs(S.n - T.n) > 50 || Math.abs(S.dist - T.dist) + Math.abs(S.spin - T.spin) + Math.abs(S.zoom - T.zoom) > .004 || clock - tapAt < 2;
     if (gap < (busy ? 12 : 30)) return; /* at rest: about 30 frames a second */
     const dt = Math.min(.1, gap / 1000); last = ms;
 
@@ -114,7 +114,7 @@
   /* ---------- input ---------- */
   addEventListener('scroll', () => { wake(); if (!scene) { guide(scrollY); target(scrollY); } }, { passive: true }); HS.wake = wake;
   document.addEventListener('visibilitychange', wake);
-  const relayout = () => { measure(); if (scene) scene.room([K.start, K.full, K.video, K.biz, K.how]); wake(); };
+  const relayout = () => { measure(); if (scene) scene.room([K.start, K.full, K.video, K.biz, K.how, K.end]); wake(); };
   const ro = new ResizeObserver(relayout); ro.observe(cv); ro.observe(document.querySelector('main'));
   if (document.fonts) document.fonts.ready.then(relayout);
   addEventListener('pointerdown', e => { if (e.isPrimary && !e.target.closest('a,button')) { held = { x: e.clientX, y: e.clientY, l: e.clientX, m: 0, t: e.timeStamp }; wake(); } }, { passive: true });

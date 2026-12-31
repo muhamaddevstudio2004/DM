@@ -13,32 +13,25 @@ vec4 V(vec3 p){
 HS.shaders = {
   /* the crowd: one point = HS.each viewers */
   crowdV: `precision highp float; attribute vec4 a, b; ${VIEW}
-uniform float t, n, lo, arc, mo, hs, hb, px, dim, tap, grow; uniform vec3 hc; varying vec3 c;
+uniform float t, n, lo, arc, px, dim, tap, grow; varying vec3 c;
 void main(){
   float th = a.x*arc; vec3 p = vec3(sin(th)*a.y, a.z, -cos(th)*a.y);
   p.y += .035*sin(t*2.1 + a.x*46. + a.w*6.);
-  float m = 0.;
-  if(mo > .001){
-    m = smoothstep(0., 1., clamp(mo*1.7 - a.w*.7, 0., 1.));
-    vec3 h = vec3(b.xy, b.z)*hs + hc; h.z += .03*sin(t*1.7 + b.x*9.);
-    p = mix(p, h, m) + sin(m*3.1416)*vec3(sin(a.w*61.), cos(a.w*83.) + .6, sin(a.w*47.))*2.4;
-  }
   float br = fract(a.w*317.); br *= br;
-  float l = mix(.14 + 1.8*br*br, .8, m);
+  float l = .14 + 1.8*br*br;
   l *= b.w < lo ? 1. : .42 + .3*sin(t*3. + a.w*90.);
   float age = max(n - b.w, 0.);
   l += grow*2.4*max(0., 1. - age/(n*.09 + 300.));
   if(b.w >= n) l = (.05 + .16*br)*(.75 + .25*sin(t*1.3 + a.w*90.)); /* empty seats: the size of the place is always visible */
-  float w = abs(a.y - 3. - tap*19.); l += 2.*max(0., 1. - w/2.4)*(1. - m);
+  float w = abs(a.y - 3. - tap*19.); l += 2.*max(0., 1. - w/2.4);
   float f = sin(a.x*8.5 + a.y*.21 - t*.55) + .35*sin(a.x*21. - a.y*.4 + t*.3);
   vec3 col = vec3(1., .93, .82);
   col = mix(col, vec3(1.5, .24, .48), smoothstep(.15, .95, f)*.9);
   col = mix(col, vec3(.16, 1.15, 1.22), smoothstep(.15, .95, -f)*.85);
-  col += vec3(1.8, .65, .43)*max(0., 1. - length(p - vec3(0., 1.9, 0.))*.13)*.5*(1. - m);
-  col = mix(col, mix(vec3(1.5, .15, .3), vec3(1., .86, .8), smoothstep(.05, .7, b.y + .3*sin(b.x*3. + t*.8))), m);
+  col += vec3(1.8, .65, .43)*max(0., 1. - length(p - vec3(0., 1.9, 0.))*.13)*.5;
   gl_Position = V(p); float z = gl_Position.w;
-  float sz = px*mix(.118, .098, m)*(.75 + .6*fract(a.w*57.))/z;
-  l *= mix(dim, 1., m)*mix(1., hb, m)*smoothstep(1.2, 3.5, z);
+  float sz = px*.118*(.75 + .6*fract(a.w*57.))/z;
+  l *= dim*smoothstep(1.2, 3.5, z);
 
   float k = min(1., sz/1.5);
   gl_PointSize = clamp(sz, 1.5, px*.011);
