@@ -33,7 +33,7 @@ async function leaveIntro() {
       video.animate([{ transform: 'none' }, { transform: 'translateY(42%)' }], o)
     ];
     for (const q of [intro.querySelector('.brand p'), $('#langs')]) A.push(q.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }));
-    [txt, $('#nav'), tabs].forEach((q, i) => q.animate([{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 480 + i * 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    [txt, $('#nav'), $('#dock')].forEach((q, i) => q.animate([{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 480 + i * 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     setTimeout(() => { enterTo = 1; wake() }, 330);
     await A[1].finished; end(); fly.remove(); A.forEach(q => q.cancel());
   } catch (e) { fly?.remove(); enter = enterTo = 1; render(); end() }

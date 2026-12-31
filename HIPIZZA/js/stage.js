@@ -28,9 +28,9 @@ function layoutStage() {
   W = stage.clientWidth; H = stage.clientHeight;
   const head = stage.firstElementChild, wide = W / H >= 1, safe = parseFloat(getComputedStyle(head).paddingTop) - 14 || 0;
   const top = head.offsetHeight - safe, free = H - info.offsetHeight - safe;
-  S = wide ? Math.min(H * .63, W * .36) : Math.min(W * .8, (free - top) / 1.4);
+  S = wide ? Math.min(H * .63, W * .36) : Math.min(W * .8, (free - top) / 1.42);
   cx = wide ? W * (state.rtl ? .3 : .7) : W / 2;
-  cy = wide ? H * .585 : safe + top - 10 + S * .81 + Math.max(0, (free - top - S * 1.4) * .45);
+  cy = wide ? H * .585 : safe + top - 4 + S * .82 + Math.max(0, (free - top - S * 1.42) * .5);
   /* حەوت شوێن: یەک لە پێشەوە، دوو لە تەنیشت، چوار بە کەوانە لە پشتەوە */
   const a1 = wide ? Math.min(S * .5, W * .255 - S * .24) : W * .375, a2 = wide ? S * .53 : W * .378, a3 = a2 / 3;
   seatX = [0, a1, a2, a3, -a3, -a2, -a1];
@@ -72,8 +72,10 @@ function fillPanel(e, m) {
   e.innerHTML = `<h2 class="name">${esc(m.name[state.lang])}</h2><div class="price">${m.prices.length > 1
     ? m.prices.map((n, k) => `<button class="sz" data-k="${k}" aria-pressed="${k === sizeIndex(m)}"><span>${esc(m.labels[k][state.lang])}</span><strong>${money(n)}</strong></button>`).join('')
     : `<p class="one">${money(m.prices[0])} <small>${t('currency')}</small></p>`}</div>`;
-  const h = e.firstChild; h.style.fontSize = '';                      // ناوی درێژ خۆی بچووک دەبێتەوە
-  if (h.scrollWidth > h.clientWidth) h.style.fontSize = Math.max(16, Math.floor(parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth)) + 'px';
+  /* ناوی درێژ خۆی بچووک دەبێتەوە بۆ ئەوەی لە نێوان تیرەکان بمێنێتەوە */
+  const h = e.firstChild, r = document.createRange(); r.selectNodeContents(h);
+  const css = getComputedStyle(h), room = h.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), need = r.getBoundingClientRect().width;
+  if (room > 0 && need > room) h.style.fontSize = Math.max(16, Math.floor(parseFloat(css.fontSize) * room / need * 10) / 10) + 'px';
 }
 function show(j) {
   if (j === shown) return;
@@ -85,7 +87,10 @@ function show(j) {
   if (!state.busy && scrollY < H / 2) themeColor.content = m.bg;
 }
 function refreshStage() {
-  tabs.hidden = !SHOW_TABS; if (SHOW_TABS) tabs.innerHTML = tabsHTML(shown === null ? 0 : itemAt(shown).cat);
+  $('#all b').textContent = N;
+  const on = shown === null ? 0 : itemAt(shown).cat;
+  tabs.className = CATS.length > 3 ? 'many' : '';
+  tabs.innerHTML = CATS.map((c, i) => `<button data-cat="${i}" aria-current="${i === on}"><i>${state.ready ? ITEMS.filter(m => m.cat === i).slice(0, 3).map(m => `<img src="${thumb(m)}" alt="" decoding="sync">`).join('') : ''}</i><span>${esc(c.name[state.lang])}</span></button>`).join('');
   if (shown !== null) fillPanel(panels[side], itemAt(shown));
 }
 
