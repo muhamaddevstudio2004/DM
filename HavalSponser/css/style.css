@@ -84,7 +84,7 @@ h1{font-size:clamp(30px,8.6vw,54px);line-height:1.26}h1 .k{display:block;margin-
 /* contact */
 #end{padding:96px 0 calc(env(safe-area-inset-bottom) + 14px)}
 /* the owner's TikTok profile on a large phone that comes forward; its lower part runs off the edge */
-.fin{--i:var(--ni);--ink:rgb(var(--ni));--fg:#fff;--mute:#a4a7b2;position:relative;overflow:hidden;background:var(--ink);color:#fff;isolation:isolate}
+.fin{--i:var(--ni);--ink:rgb(var(--ni));--fg:#fff;--mute:#a4a7b2;position:relative;overflow:hidden;overflow:clip;background:var(--ink);color:#fff;isolation:isolate}
 .fin::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:150px;background:linear-gradient(var(--ink) 20%,transparent)}.fin::after{content:"";position:absolute;inset:auto 0 0;height:56px;background:linear-gradient(transparent,var(--ink));pointer-events:none}
 #fgl{position:absolute;z-index:-2;inset:0 0 auto;width:100%;height:min(620px,100%);opacity:0;transition:opacity .8s;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}#fgl.on{opacity:1}
 .fin .hd{margin:0;padding:34px var(--g) 0}.fin h2{text-shadow:0 2px 24px rgb(var(--ni))}
@@ -157,4 +157,4 @@ dialog{border:0;padding:0;color:#fff;max-width:none;max-height:none}
 .ask .pick1{padding:28px 14px 14px}.ask .pick1>p{display:flex;align-items:center;justify-content:center;gap:10px;max-width:none}.ask .pick1>p span+span{display:flex;align-items:center;gap:10px}.ask .pick1>p span+span::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6}
 .lgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:24px}
 .lg{min-height:60px;border-radius:26px;background:var(--p2);font-weight:700;font-size:19px;line-height:1.4;transition:transform .15s,background .18s,color .18s}.lg:active{transform:scale(.95)}.lg[aria-current]{background:var(--a);color:var(--on)}
-.lit .fin{border-radius:38px}.lit .fin::before{display:none}.lit .fin::after{background:linear-gradient(transparent,rgb(var(--ni)/.7))}.no #fgl{display:none}.no .fin{background:linear-gradient(transparent,var(--ink) 460px),url(../img/lights.webp?v=41) center top/auto 460px,var(--ink)}
+.lit .fin{border-radius:38px}.lit .fin::before{display:none}.lit .fin::after{background:linear-gradient(transparent,rgb(var(--ni)/.7))}.no #fgl{display:none}.no .fin{background:linear-gradient(transparent,var(--ink) 460px),url(../img/lights.webp?v=41) center top/max(100%,560px) auto no-repeat,var(--ink)}
