@@ -20,7 +20,8 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  const net = fetch(url, { cache: 'no-cache' }).then(r => save(req, r));      // no-cache: نرخی نوێ دەستبەجێ دەگاتە کڕیار e.waitUntil(net.catch(() => {}));
+  const net = fetch(url, { cache: 'no-cache' }).then(r => save(req, r));      // no-cache: نرخی نوێ دەستبەجێ دەگاتە کڕیار
+  e.waitUntil(net.catch(() => {}));
   e.respondWith((async () => {
     const hit = await find(req); if (!hit) return net;
     return Promise.race([net.catch(() => hit), new Promise(r => setTimeout(r, 2500, hit))]);
