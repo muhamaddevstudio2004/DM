@@ -1,0 +1,50 @@
+/* ئینترۆ: دەمێنێتەوە تا زمانێک هەڵدەبژێردرێت، پاشان پەردەکە بەرز دەبێتەوە */
+const intro = $('#intro'), video = intro.querySelector('video'), introLogo = intro.querySelector('.logo'), headLogo = stage.querySelector('.logo');
+const behind = document.querySelectorAll('#stage,#open,#menu,#tiktok,#contact');
+let leaving = false;
+function fit() { layoutStage(); render(); measureBurger() }
+function pickVideo() {
+  const k = innerWidth / innerHeight >= 1 ? 'wide' : 'tall';
+  if (!video.src.includes(k)) { video.poster = `video/intro-${k}.webp`; video.src = `video/intro-${k}.mp4` }
+  if (!calm) video.play().catch(() => {});
+}
+function playIntro() {
+  state.busy = true; leaving = false; intro.style.display = ''; document.body.classList.add('lock'); behind.forEach(e => e.inert = true);
+  themeColor.content = '#120a07'; swap = null; enter = enterTo = calm ? 1 : 0; enterTime = 1.15; render();
+  pickVideo();
+}
+async function leaveIntro() {
+  if (leaving) return; leaving = true; video.pause();
+  const end = () => {
+    intro.style.display = 'none'; introLogo.style.visibility = headLogo.style.visibility = ''; document.body.classList.remove('lock');
+    behind.forEach(e => e.inert = false); $('#langs .on')?.classList.remove('on'); state.busy = false; themeColor.content = itemAt(shown).bg;
+  };
+  if (calm) { enter = enterTo = 1; render(); return end() }
+  let fly;
+  try {
+    const front = slots.find(s => s.j === shown);
+    await Promise.race([front.img.decode().catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+    const a = introLogo.getBoundingClientRect(), b = headLogo.getBoundingClientRect(), o = { duration: 900, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' };
+    fly = introLogo.cloneNode(); fly.id = 'fly'; fly.className = ''; fly.style.cssText = `width:${a.width}px;height:${a.width}px;border-radius:50%`; document.body.append(fly);
+    introLogo.style.visibility = headLogo.style.visibility = 'hidden';
+    const A = [
+      fly.animate([{ transform: `translate(${a.x}px,${a.y}px)` }, { transform: `translate(${b.x}px,${b.y}px) scale(${b.width / a.width})` }], o),
+      intro.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], o),
+      video.animate([{ transform: 'none' }, { transform: 'translateY(42%)' }], o)
+    ];
+    for (const q of [intro.querySelector('.brand p'), $('#langs')]) A.push(q.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }));
+    [txt, $('#nav'), $('#dock')].forEach((q, i) => q.animate([{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 480 + i * 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    setTimeout(() => { enterTo = 1; wake() }, 330);
+    await A[1].finished; end(); fly.remove(); A.forEach(q => q.cancel());
+  } catch (e) { fly?.remove(); enter = enterTo = 1; render(); end() }
+}
+$('#langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || leaving) return; b.classList.add('on'); state.ready = true; showFoodImages(); setLanguage(b.dataset.l); fit(); leaveIntro() });
+$('#replay').onclick = $('#lang').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); playIntro() };
+
+/* دەستپێکردن */
+history.scrollRestoration = 'manual'; scrollTo(0, 0);
+setLanguage('ku'); layoutStageFirst(); playIntro();
+function layoutStageFirst() { S = 300; seatX = seatY = [0, 0, 0, 0, 0, 0, 0]; cx = cy = 0; render(); fit() }
+document.fonts?.ready.then(() => { refreshStage(); fit() });
+addEventListener('resize', () => { fit(); if (state.busy && !leaving) pickVideo() });
+addEventListener('load', fit);
