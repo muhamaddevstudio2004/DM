@@ -47,7 +47,7 @@
 
   /* ---------- the show ---------- */
   const END = 3.1, TURN = -(Math.PI + .62), spin = HS.spin(0), hint = $('fmv'), shine = $('fgs'), shade = $('fdk'), shadeB = node('dk'), glow = node('gw'), ease = v => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
-  let t = -1, z = 0, pick = 0, drawn = '', dark = '', near = false, raf = 0, last = 0, clock = 0, on = 0, arena = null, gl = null, soft = 2, slow = 0, frames = 0;
+  let t = -1, z = 0, pick = 0, drawn = '', dark = '', away = false, near = false, raf = 0, last = 0, clock = 0, on = 0, arena = null, gl = null, soft = 2, slow = 0, frames = 0;
   /* the phone starts when a good part of it is on the screen, or when the page cannot go further down */
   const due = () => { const r = wrap.getBoundingClientRect(), v = innerHeight; return r.bottom > 0 && (r.top + Math.min(h * .5, v * .36) < v * .84 || scrollY + v >= root.scrollHeight - 6); };
   const pose = () => {
@@ -55,6 +55,8 @@
     const yaw = (done ? 0 : TURN * (1 - ease((t - .2) / 2.5)) + (t < 0 ? .10 * Math.sin(clock * .8) : 0)) + spin.ang, tilt = (1 - z) * .13 - spin.tilt * .7, s = (far + (1 - far) * z + swell) * (1 - .15 * pick * z), y = (h * .47 - bh / 2) * (1 - z) + (h - bh) * .2 * pick * z;
     const rest = done && !spin.busy() && pick < .004, now = rest ? 'none' : `translate3d(0,${y.toFixed(2)}px,0) scale3d(${s.toFixed(4)},${s.toFixed(4)},${s.toFixed(4)}) rotateX(${(tilt * 57.2958).toFixed(2)}deg) rotateY(${(yaw * 57.2958).toFixed(2)}deg)`;
     if (now !== drawn) { drawn = phone.style.transform = now; glow.style.opacity = Math.min(1, .25 + Math.abs(Math.sin(yaw)) * 1.5).toFixed(2); shine.style.opacity = rest ? 0 : Math.min(1, Math.abs(Math.sin(yaw * 1.3)) * .9).toFixed(2); }
+    /* Safari draws a pressed button of the screen through the back, mirrored: while the back is seen the whole front is gone and cannot be touched */
+    const hid = !rest && Math.cos(yaw) * Math.cos(tilt) < -.01; if (hid !== away) phone.classList.toggle('away', away = hid);
     const d = (.56 * (1 - on / HS.RINGS)).toFixed(2); if (d !== dark) { shade.style.opacity = dark = d; shadeB.style.opacity = (d * .8).toFixed(2); } wrap.classList.toggle('in', done);
     return rest;
   };
