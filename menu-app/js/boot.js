@@ -1,0 +1,82 @@
+/* یەکەم فایل، لە <head>: ڕەنگەکان، شێوازەکان و زانیاری مینۆکە ئامادە دەکات.
+   هەموو خواردنگەکان هەمان ئەم کۆدە بەکاردەهێنن؛ هەر یەکەیان تەنها فۆڵدەرێکی بچووکی هەیە.
+   V لە هەموو نوێکردنەوەیەکی کۆددا یەک زیاد بکە. */
+var V = 1, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
+var ENGINE = document.currentScript.src.replace(/js\/boot\.js.*$/, ''), HTML = document.documentElement;
+/* پیشاندانی پەنێل (panel/preview.html) هەمان کۆدە، بەڵام زانیاری بڵاونەکراوە لە مۆبایلی خاوەنکارەوە دەخوێنێتەوە */
+var PREVIEW = !HTML.dataset.slug, SLUG = HTML.dataset.slug || (/[?&]r=([a-z0-9-]+)/.exec(location.search) || [])[1], LOOK, DATA;
+var store = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} }, drop: function (k) { try { localStorage.removeItem(k) } catch (e) {} } };
+
+/* ───── ڕەنگەکان: چوار ڕەنگی خواردنگەکە، ئەوانی تر لێیانەوە دروست دەبن ───── */
+function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16) }) }
+function mix(a, b, k) { a = rgb(a); b = rgb(b); return '#' + a.map(function (x, i) { return Math.round(x + (b[i] - x) * k).toString(16).padStart(2, '0') }).join('') }
+function light(h) { var c = rgb(h).map(function (c) { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4) }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] }
+function paletteOf(t) {
+  var ink = t[2]; for (var i = 0; i < 12 && light(ink) > .045; i++) ink = mix(ink, '#000000', .2);      // نووسین هەمیشە بە ڕوونی دەخوێنرێتەوە
+  var on = function (h) { return light(h) > .3 ? ink : '#ffffff' };
+  return { orange: t[0], teal: t[1], amber: t[3], ink: ink, night: mix(ink, '#000000', .5), paper: mix(t[0], '#ffffff', .93), 'on-orange': on(t[0]), 'on-teal': on(t[1]), 'on-amber': on(t[3]) };
+}
+function useTheme(t) {
+  var p = paletteOf(t); for (var k in p) HTML.style.setProperty('--' + k, p[k]);
+  document.querySelector('meta[name=theme-color]').content = t[1]; return p;
+}
+/* وێنە: lib/ ـیەکان لەگەڵ کۆدەکەن، ئەوانی تر خاوەنکار بارکردوون */
+function imageURL(ref, size) {
+  if (/^lib\//.test(ref)) return ENGINE + 'img/food/' + { l: '', s: 'sm/', b: 'soft/', t: 'thumb/' }[size] + ref.slice(4) + '.webp';
+  return SB + '/storage/v1/object/public/menu/' + ref + (size ? '/' + size + '.webp' : '');
+}
+var logoURL = function (d) { return d.logo ? imageURL(d.logo) : d._logo || HTML.dataset.logo };
+
+/* ڕووی یەکەم: لە دوایین سەردانەوە، یان لەوەی لە فۆڵدەرەکەدا نووسراوە */
+(function () {
+  var D = HTML.dataset, draft = PREVIEW && store.get('menu-draft:' + SLUG); if (draft) { LOOK = { name: draft.name, slogan: draft.slogan, theme: draft.theme, video: false, logo: logoURL(draft) } }
+  var own = { name: [D.name], slogan: [D.slogan], theme: D.theme.split(','), video: D.video !== '0', logo: D.logo };
+  LOOK = LOOK || (!PREVIEW && store.get('menu-look:' + SLUG)) || own; useTheme(LOOK.theme);
+  var css = ['base', 'intro', 'stage', 'info', 'burger', 'menu', 'contact'].map(function (f) { return '<link rel="stylesheet" href="' + ENGINE + 'css/' + f + '.css?v=' + V + '">' }).join('');
+  var pre = SCRIPTS().map(function (u) { return '<link rel="preload" as="script" href="' + u + '">' }).join('');
+  document.write(css + pre);
+})();
+function SCRIPTS() { return ['text', 'app', 'stage', 'list', 'burger', 'intro', 'preload'].map(function (f) { return ENGINE + 'js/' + f + '.js?v=' + V }) }
+
+/* ───── زانیاری مینۆ: ئینتەرنێت ← دوایین سەردان ← کۆپی ناو فۆڵدەرەکە ───── */
+var EARLY = null, tapped, whenTapped = new Promise(function (r) { tapped = r });
+var wait = function (ms, v) { return new Promise(function (r) { setTimeout(r, ms, v) }) };
+var menuReady = (async function () {
+  if (PREVIEW) return store.get('menu-draft:' + SLUG);
+  var saved = store.get('menu-data:' + SLUG), state = 'none';
+  var net = fetch(SB + '/rest/v1/rpc/menu?s=' + SLUG, { headers: { apikey: KEY } }).then(function (r) { if (!r.ok) throw r.status; return r.json() }).then(function (j) {
+    state = j && j.status || 'gone';
+    if (state === 'active' && j.data && j.data.cats) { store.set('menu-data:' + SLUG, j.data); return j.data }
+    if (state === 'active') throw 0;
+    store.drop('menu-data:' + SLUG); return { off: state, phones: (j && j.phones) || [] };
+  });
+  net.catch(function () {});
+  /* چاوەڕێی نوێترین نرخ دەکات؛ تەنها ئەگەر هێڵ خراپ بوو، ئەوەی هەڵگیراوە بەکاردێت */
+  var d = await Promise.race([net, whenTapped.then(function () { return wait(1500) }), wait(6000)]).catch(function () {});
+  if (d) return d;
+  if (saved && saved.cats) return saved;
+  try { d = await (await fetch('menu.json', { cache: 'no-cache' })).json() } catch (e) {}
+  return d && d.cats ? d : net;                       // بێ هیچ کۆپییەک: چاوەڕێی ئینتەرنێت دەکات
+})();
+menuReady.then(function (d) {
+  if (!d) return;
+  if (d.off) return closedPage(d);
+  DATA = d; useTheme(d.theme);
+  if (!PREVIEW) store.set('menu-look:' + SLUG, { name: d.name, slogan: d.slogan, theme: d.theme, video: !d.options || d.options.video !== false, logo: new URL(logoURL(d), location.href).href });
+  var go = function () { SCRIPTS().forEach(function (u) { var s = document.createElement('script'); s.src = u; s.async = false; document.head.append(s) }) };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
+}, function () { var e = document.querySelector('#langs'); if (e) e.classList.add('offline') });
+
+/* خواردنگەکە ڕاگیراوە یان نەماوە */
+function closedPage(d) {
+  store.drop('menu-look:' + SLUG);
+  var show = function () {
+    var v = document.querySelector('#intro video'); if (v) v.remove();
+    var l = document.querySelector('#langs'), box = document.createElement('div'); box.id = 'closed';
+    [['ckb', 'ئەم مینۆیە ئێستا بەردەست نییە'], ['ar', 'هذا المنيو مو متوفر هسه'], ['en', 'This menu is not available right now']].forEach(function (x) { var p = document.createElement('p'); p.lang = x[0]; p.dir = x[0] === 'en' ? 'ltr' : 'rtl'; p.textContent = x[1]; box.append(p) });
+    d.phones.forEach(function (n) { var a = document.createElement('a'); a.href = telOf(n); a.dir = 'ltr'; a.textContent = n; box.append(a) });
+    l.replaceWith(box);
+  };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', show) : show();
+}
+function telOf(n) { var k = String(n).replace(/[^\d+]/g, ''); return 'tel:' + (k[0] === '+' ? k : '+964' + k.replace(/^00964|^964|^0/, '')) }

@@ -1,0 +1,35 @@
+#intro{position:fixed;inset:0;z-index:50;background:var(--night);overflow:hidden;will-change:transform}
+/* وێنەیەکی زۆر بچووکی ناو CSS: دەستبەجێ دەردەکەوێت پێش هەر فایلێکی تر */
+#intro{background:var(--night) url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAArABgDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAUCAwQBBv/EACUQAAICAQMEAQUAAAAAAAAAAAECAAMRBAUhEhMxQSIyUWFxof/EABgBAAMBAQAAAAAAAAAAAAAAAAECAwAE/8QAHBEBAQACAgMAAAAAAAAAAAAAAQACERMxAxJR/9oADAMBAAIRAxEAPwDzpb4CRpGXjTW7b0tlOB9ouqRkuwwk8czLqqiQiDuN1eAISdpCqQPJhHJGYVNe7u9x6V9AzrOhP0j9zduelPazSOfYiIs3KkkY9SB6vV0GzuttprdiRzCFTqwxwDCNu2iZruh7QW1c/kSkajRO2bB/JgYyr3A+IkM2aGzb0bKjMIqaEHGfZuRv/9k=) 50% 70%/cover}
+@media (min-aspect-ratio:1/1){#intro{background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAPABgDASIAAhEBAxEB/8QAGAAAAgMAAAAAAAAAAAAAAAAAAAMBBQb/xAAeEAACAgIDAQEAAAAAAAAAAAABAgADERIEITETQf/EABYBAQEBAAAAAAAAAAAAAAAAAAMBAv/EABcRAQEBAQAAAAAAAAAAAAAAAAEAAhL/2gAMAwEAAhEDEQA/AM9WHFjCwYP7HjjlWDA5B8j7bqWsJYEtmTbZUx2UsvXkLpmMk99vmSV2YCErbuVe3VZwISGGwpf/2Q==)}}
+#intro video::-webkit-media-controls-start-playback-button{display:none!important}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+#intro::after{content:"";position:absolute;inset:0;background:linear-gradient(#120a07d9,#120a07b8 40%,#120a0700 62%);pointer-events:none}
+/* هێڵی چۆڕاوی شەذری لە سەرەوە */
+#intro::before{content:"";position:absolute;z-index:1;inset-inline:0;top:0;height:calc(var(--safe-t) + 21svh);background:var(--teal);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 378 132' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 0H378V90C366 90 364 104 352 104S341 90 329 90 319 124 306 124 296 94 283 94 273 102 262 102 252 88 238 88H140C126 88 117 104 106 104S95 86 82 86 71 116 58 116 47 92 34 92 24 100 14 100 6 90 0 90Z'/%3E%3C/svg%3E") 50% 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 378 132' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 0H378V90C366 90 364 104 352 104S341 90 329 90 319 124 306 124 296 94 283 94 273 102 262 102 252 88 238 88H140C126 88 117 104 106 104S95 86 82 86 71 116 58 116 47 92 34 92 24 100 14 100 6 90 0 90Z'/%3E%3C/svg%3E") 50% 0/100% 100%;animation:pour .7s var(--out) both}
+@keyframes pour{from{transform:translateY(-100%)}}
+#intro .brand{position:absolute;z-index:2;inset-inline:0;top:calc(var(--safe-t) + 3.6svh);text-align:center;padding:0 16px}
+#intro .logo{width:min(42vw,26svh);margin:0 auto min(20px,2.4svh);animation:pop .6s .1s cubic-bezier(.2,1.4,.4,1) both}
+#intro .brand p{font-weight:900;font-size:clamp(24px,min(8vw,5svh),54px);line-height:1.45;animation:pop .6s .25s var(--out) both}
+#intro .brand p span{display:block}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+/* هەڵبژاردنی زمان: لە هەمان شوێن و شێوەی دوگمەی هەموو مینۆ */
+#langs{position:absolute;z-index:2;inset-inline:0;bottom:0;margin:auto;width:min(100%,640px);padding:10px 10px calc(var(--safe-b) + 10px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#fff;border-radius:28px 28px 0 0;animation:rise .6s .3s var(--out) both}
+@keyframes rise{from{transform:translateY(100%)}}
+#langs button{height:60px;border-radius:20px;background:var(--teal);color:var(--on-teal);font-weight:800;font-size:20px;touch-action:manipulation;transition:transform .12s,background .12s,color .12s}
+#langs [lang=en]{font-family:Archivo,sans-serif}
+#langs button:active,#langs button.on{background:var(--orange);color:var(--on-orange)}
+#langs button:active{transform:scale(.96)}
+#langs.stay{position:fixed;z-index:55;animation:none}
+@media (min-width:700px) and (min-height:600px){#langs{padding:14px 14px calc(var(--safe-b) + 14px);gap:12px}#langs button{height:76px;font-size:25px}}
+@media (min-aspect-ratio:1/1){#intro::before{-webkit-mask-size:420px 100%;mask-size:420px 100%}}
+@media (max-height:430px){#langs button{height:50px}}
+#fly{position:fixed;z-index:60;left:0;top:0;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform}
+
+/* بێ ڤیدیۆ: ڕەنگ و نەخشی خواردنگەکە */
+#intro.plain{background:var(--orange) url(../img/brand/pattern-light.svg) 50% 0/360px;color:var(--on-orange)}
+#intro.plain video{display:none}#intro.plain::after{background:radial-gradient(ellipse 85% 75% at 50% 45%,#0000 45%,#0000002b)}
+#intro.plain .brand{top:calc(var(--safe-t) + 22svh)}
+/* خواردنگەکە ڕاگیراوە */
+#closed{position:absolute;z-index:3;inset-inline:16px;bottom:calc(var(--safe-b) + 24px);max-width:520px;margin:auto;padding:26px 22px;border-radius:26px;background:var(--paper);color:var(--ink);text-align:center;font-weight:800;font-size:18px;display:grid;gap:8px}
+#closed a{margin-top:8px;padding:12px;border-radius:99px;background:var(--orange);color:var(--on-orange);text-decoration:none;font-size:19px}
