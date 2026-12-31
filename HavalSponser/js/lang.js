@@ -10,7 +10,7 @@
 
   const T = HS.LANGS = {
     ku: {
-      html: 'ckb', dir: 'rtl', name: 'کوردی', sub: 'سۆرانی', mark: 'ک', short: 'کوردی', count: ku, and: ' و ', left: s => `${s} ماوە`,
+      html: 'ckb', dir: 'rtl', name: 'کوردی', short: 'کوردی', count: ku, and: ' و ', left: s => `${s} ماوە`,
       unit: 'هەزار', n: p => String(p), cost: p => `${p} هەزار`, to: 'تا', views: 'بینەر',
       title: (n, c) => `${n} | سپۆنسەری تیکتۆک${c ? ' لە ' + c : ''}`,
       tag: 'سپۆنسەری تیکتۆک', h0k: 'سپۆنسەری تیکتۆک بۆ ڤیدیۆ و کارەکەت', h0: 'ئێستا چەند کەس ڤیدیۆکەت دەبینێت؟', h1k: 'بە سپۆنسەری ئێمە تاکو', h1p: 'تایبەتمەندە لە سپۆنسەری تیکتۆک. ڤیدیۆی خۆت بێت یان ڕیکلامی کارەکەت، دەیگەیەنینە خەڵکی زیاتر.',
@@ -24,7 +24,7 @@
       chat: null
     },
     ar: {
-      html: 'ar-IQ', dir: 'rtl', name: 'عربي', sub: 'عراقي', mark: 'ع', short: 'عربي', count: ar, and: ' و', left: s => `باقي ${s}`,
+      html: 'ar-IQ', dir: 'rtl', name: 'عربي', short: 'عربي', count: ar, and: ' و', left: s => `باقي ${s}`,
       unit: 'ألف', n: p => String(p), cost: p => `${p} ألف`, to: 'إلى', views: 'مشاهدة',
       title: (n, c) => `${n} | سبونسر تيك توك${c ? ' في ' + c : ''}`,
       tag: 'سبونسر تيك توك', h0k: 'سبونسر تيك توك لفيديوك وشغلك', h0: 'هسه چم واحد ديشوف فيديوك؟', h1k: 'ويانا فيديوك يوصل لحد', h1p: 'متخصص بسبونسر التيك توك. فيديو إلك لو إعلان لشغلك، نوصله لناس أكثر.',
@@ -38,7 +38,7 @@
       chat: ['هلو، شكد السعر؟', 'بعدها للبيع؟', 'أگدر أجي أشوفها؟'], tap: 'دوس هنا وتواصل', by: 'سبونسر من'
     },
     en: {
-      html: 'en', dir: 'ltr', name: 'English', sub: 'Easy English', mark: 'A', short: 'English', count: en, and: ' ', left: s => `${s} left`,
+      html: 'en', dir: 'ltr', name: 'English', short: 'English', count: en, and: ' ', left: s => `${s} left`,
       unit: 'IQD', n: num, cost: p => `${num(p)} IQD`, to: 'to', views: 'views',
       title: (n, c) => `${n} | TikTok sponsor${c ? ' in ' + c : ''}`,
       tag: 'TikTok sponsor', h0k: 'TikTok sponsor for your video and business', h0: 'How many people see your video now?', h1k: 'With us, your video can get up to', h1p: 'is a TikTok sponsor service. We show your video or your business ad to more people.',

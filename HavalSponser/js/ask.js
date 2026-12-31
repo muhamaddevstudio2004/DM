@@ -12,6 +12,8 @@
     return [HS.t.ask.web, h];
   };
   let box = null;
+  /* the sheet itself takes the focus and the page is held still: otherwise Safari scrolls to reach the card while it is still moving in */
+  const show = () => { const y = scrollY; box.tabIndex = -1; box.autofocus = true; document.body.append(box); box.showModal(); box.focus({ preventScroll: true }); box.scrollTop = 0; if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' }); };
   const shut = () => { const b = box; if (!b || b.classList.contains('bye')) return; b.classList.add('bye'); setTimeout(() => { b.close(); b.remove(); box = null; if (HS.wake) HS.wake(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 200); };
   function ask(a) {
     const [title, text] = about(new URL(a.href)), born = performance.now(), yes = tag('a', 'yes', HS.t.ask.yes), no = tag('button', 'no', HS.t.ask.no), h = tag('h2', '', title);
@@ -21,23 +23,21 @@
     yes.onclick = e => { if (!early(e)) setTimeout(shut, 60); }; no.onclick = e => { if (!early(e)) shut(); };
     box.onclick = e => { if (e.target === box && !early(e)) shut(); }; box.oncancel = e => { e.preventDefault(); shut(); };
     box.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-    document.body.append(box); box.showModal();
+    show();
   }
   /* ---------- language ---------- */
-  const TICK = 'M5 12.500l4.600 4.600L19 7.500';
   HS.choose = () => {
     if (box) return; const first = HS.asks, born = performance.now(), card = tag('div', 'card pick1', '');
     const rows = Object.entries(HS.LANGS).map(([id, t]) => {
-      const b = tag('button', 'lg', '', [tag('i', '', t.mark), tag('span', '', '', [el('b', t.name), el('small', t.sub)])]); b.type = 'button'; b.lang = t.html; b.dir = t.dir;
-      if (!first && id === HS.lang) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', TICK); s.append(p); b.append(s); b.setAttribute('aria-current', 'true'); }
-      b.onclick = () => { b.classList.add('on'); setTimeout(() => { HS.useLang(id); shut(); }, 130); }; return b;
+      const b = tag('button', 'lg', t.name); b.type = 'button'; b.lang = t.html; if (!first && id === HS.lang) b.setAttribute('aria-current', 'true');
+      b.onclick = () => { rows.forEach(x => x.removeAttribute('aria-current')); b.setAttribute('aria-current', 'true'); setTimeout(() => { HS.useLang(id); shut(); }, 160); }; return b;
     });
-    const h = tag('h2', '', 'زمانەکەت هەڵبژێرە'), more = tag('p', '', '', [tag('span', '', 'اختار لغتك'), ' · ', tag('span', '', 'Choose your language')]); h.id = 'ask'; h.lang = 'ckb'; more.dir = 'ltr';
-    card.append(h, more, tag('div', 'lgs', '', rows)); card.tabIndex = -1; card.autofocus = true;
+    const h = tag('h2', '', 'زمانەکەت هەڵبژێرە'), more = tag('p', '', '', [tag('span', '', 'اختار لغتك'), tag('span', '', 'Choose your language')]); h.id = 'ask'; h.lang = 'ckb'; more.dir = 'ltr';
+    card.append(h, more, tag('div', 'lgs', '', rows));
     box = tag('dialog', 'ask', '', [card]); box.dir = 'rtl'; box.setAttribute('aria-labelledby', 'ask');
     box.onclick = e => { if (e.target === box && !first && performance.now() - born > 350) shut(); }; box.oncancel = e => { e.preventDefault(); if (!first) shut(); };
     box.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-    document.body.append(box); box.showModal();
+    show();
   };
   const top = document.getElementById('lang'); top.setAttribute('aria-label', HS.t.langs); top.onclick = HS.choose;
   if (HS.asks) HS.choose();
