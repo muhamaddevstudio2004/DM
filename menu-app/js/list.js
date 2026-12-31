@@ -16,7 +16,7 @@ function buildList() {
     const single = items.filter(([m]) => m.prices.length === 1), alone = single.length % 2 ? single[single.length - 1][1] : -1;
     return `<section data-cat="${k}"><h3>${esc(c.name[L])}</h3><div class="g c${n % 3 === 0 ? 3 : n % 5 === 0 ? 5 : n < 3 ? n : 4}">${items.map(([m, i]) => `<button class="card ${m.prices.length > 1 ? 'full multi' : i === alone ? 'full' : 'half'}" data-i="${i}"><img class="wait" src="${PLATE}" alt="" width="300" height="300" decoding="async">${stickerHTML(m, L)}<span class="bd"><strong>${esc(m.name[L])}</strong><span class="pr">${priceHTML(m, L)}</span></span></button>`).join('')}</div></section>`;
   }).join('');
-  for (const b of list.querySelectorAll('.card')) { const m = ITEMS[b.dataset.i]; b.style.setProperty('--c', m.bg); b.style.setProperty('--f', m.fg); if (m.deal) paintSticker(b.querySelector('.sticker'), m); fill(b.querySelector('img'), m, thumb(m)) }
+  for (const b of list.querySelectorAll('.card')) { const m = ITEMS[b.dataset.i]; b.style.setProperty('--c', m.bg); b.style.setProperty('--f', m.fg); b.classList.toggle('dk', m.fg === '#ffffff'); if (m.deal) paintSticker(b.querySelector('.sticker'), m); fill(b.querySelector('img'), m, thumb(m)) }
   active = 0;
 }
 /* کام بەش لەبەردەم چاوە؟ بە پێوانی ڕاستەقینە، چونکە لەناو ئەپەکاندا ڕێگەی تر هەڵە دەکات */

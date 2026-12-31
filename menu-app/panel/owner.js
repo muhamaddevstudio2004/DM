@@ -171,7 +171,19 @@ function editFood(id, inCat) {
 function isRound(c) { const w = c.width, h = c.height, p = pen(c).getImageData(0, 0, w, h).data, a = (x, y) => p[((y * h | 0) * w + (x * w | 0)) * 4 + 3] > 128; return ![[.08, .08], [.92, .08], [.08, .92], [.92, .92]].some(q => a(...q)) && [[.5, .04], [.5, .95], [.04, .5], [.95, .5], [.18, .18], [.81, .81], [.18, .81], [.81, .18]].every(q => a(...q)) }
 
 /* پرۆمپت بۆ دروستکردنەوەی وێنە بە زیرەکی دەستکرد */
-const promptFor = s => `Recreate the ${s === 'tall' ? 'drink' : 'dish'} in my attached photo as a professional menu product photo.
+const packPrompt = `Combine all the items in my attached photos into one professional menu product photo of a meal deal.
+
+Keep it honest: exactly the same items, the same number of each, the same portions, packaging and labels. Do not add or remove anything.
+
+- All items together as one tight group, larger ones behind, smaller ones in front
+- Front view, camera slightly above, every item clearly visible and nothing cut off
+- The group fills about 85% of a square image, at least 1500 x 1500
+- Fresh, appetizing, natural colors, realistic texture
+- Soft studio light from the upper left, everything in sharp focus
+- Background: one flat pure white #FFFFFF
+- No shadow, no reflection, no table
+- No hands, props, text, price, logo or watermark other than the real labels`;
+const promptFor = s => s === 'pack' ? packPrompt : `Recreate the ${s === 'tall' ? 'drink' : 'dish'} in my attached photo as a professional menu product photo.
 
 Keep it honest: same ${s === 'tall' ? 'product, same bottle or can, same label' : 'dish, same ingredients, same toppings, same portion and packaging'}. Do not add or remove anything.
 
@@ -185,8 +197,8 @@ Angle: ${s === 'round' ? 'directly from above, perfectly round, the whole pizza 
 - No shadow, no reflection, no table, no plate unless it is in my photo
 - No hands, props, text, logo or watermark${s === 'tall' ? ' other than the real label' : ''}`;
 function promptSheet(s) {
-  const d = sheet('پرۆمپتی وێنە', `<ol class="steps"><li>جۆری وێنەکە هەڵبژێرە و پرۆمپتەکە کۆپی بکە.</li><li>لە ChatGPT یان Gemini وێنەی ڕاستەقینەی خواردنەکە هاوپێچ بکە و پرۆمپتەکەی لەگەڵ بنێرە.</li><li>وێنە نوێیەکە لێرە باربکە. پشتەوەکەی خۆکار لادەبرێت.</li></ol><fieldset class="seg">${SHAPES.map(([v, w]) => `<label><input type="radio" name="ps" value="${v}"${v === s ? ' checked' : ''}><span>${w}</span></label>`).join('')}</fieldset><pre dir="ltr" lang="en"></pre><div class="stick"><button class="big go">${icon('copy')} کۆپی</button></div>`);
-  const p = $('pre', d), put = () => p.textContent = promptFor($('[name=ps]:checked', d).value); put(); d.addEventListener('change', put);
+  const d = sheet('پرۆمپتی وێنە', `<ol class="steps"><li>${s === 'pack' ? '' : 'جۆری وێنەکە هەڵبژێرە و '}پرۆمپتەکە کۆپی بکە.</li><li>لە ChatGPT یان Gemini وێنەی ڕاستەقینەی ${s === 'pack' ? 'هەموو خواردنەکانی پاکێجەکە' : 'خواردنەکە'} هاوپێچ بکە و پرۆمپتەکەی لەگەڵ بنێرە.</li><li>وێنە نوێیەکە لێرە باربکە. پشتەوەکەی خۆکار لادەبرێت.</li></ol><fieldset class="seg"${s === 'pack' ? ' hidden' : ''}>${SHAPES.map(([v, w]) => `<label><input type="radio" name="ps" value="${v}"${v === s ? ' checked' : ''}><span>${w}</span></label>`).join('')}</fieldset><pre dir="ltr" lang="en"></pre><div class="stick"><button class="big go">${icon('copy')} کۆپی</button></div>`);
+  const p = $('pre', d), put = () => p.textContent = promptFor(s === 'pack' ? s : $('[name=ps]:checked', d).value); put(); d.addEventListener('change', put);
   $('.stick button', d).onclick = async () => { await copyText(p.textContent); toast('پرۆمپتەکە کۆپی کرا') };
 }
 

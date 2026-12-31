@@ -52,7 +52,7 @@ function offersPart() {
 }
 
 /* هەنگاوی 1: کام خواردن؟ */
-function pickOffer(o) {
+function pickOffer(o, mine) {
   const count = new Map((o?.items || []).map(p => [p.id + '|' + (+p.s || 0), p.n])); let kind = o ? 'pack' : 'cut';
   const d = sheet(o ? 'خواردنەکانی پاکێج' : 'ئۆفەری نوێ', `${o ? '' : `<fieldset class="seg"><label><input type="radio" name="kind" value="cut" checked><span>داشکانی یەک خواردن</span></label><label><input type="radio" name="kind" value="pack"><span>پاکێج</span></label></fieldset>`}<p class="hint"></p><div id="ol"></div><div class="stick"><button class="big go" data-next></button></div>`, 'tall'), l = $('#ol', d), go = $('[data-next]', d);
   const on = M.d.cats.map(c => ({ c, l: c.items.filter(m => !m.hide && !soldOut(m) && [].concat(m.price).every(Boolean)) })).filter(x => x.l.length), one = k => { const [id, s] = k.split('|'); return [].concat(anyFood(M.d)(id).price)[s] };
@@ -69,17 +69,19 @@ function pickOffer(o) {
     if (b.dataset.cut) { const id = b.dataset.cut, old = (M.d.offers || []).find(o => o.item === id); d.close(); return offerForm(old || { id: newId(), kind: 'cut', item: id, price: 0, until: plusDays(6) }, !old) }
     if (b.dataset.n) { const r = b.closest('[data-k]'), k = r.dataset.k, n = Math.max(0, Math.min(9, (count.get(k) || 0) + +b.dataset.n)); if (n && !count.has(k) && count.size >= 6) return toast('زۆرترین 6 جۆر خواردن'); n ? count.set(k, n) : count.delete(k); $('b', r).textContent = n; $('[data-n="-1"]', r).disabled = !n; total() }
   });
-  go.onclick = () => { const parts = [...count].map(([k, n]) => { const [id, s] = k.split('|'); return +s ? { id, n, s: +s } : { id, n } }); d.close(); offerForm({ ...(o || { id: newId(), kind: 'pack', name: ['', '', ''], price: 0, color: 2, img: '', until: plusDays(6) }), items: parts }, !o || !(M.d.offers || []).some(x => x.id === o.id), true) };
+  go.onclick = () => { const parts = [...count].map(([k, n]) => { const [id, s] = k.split('|'); return +s ? { id, n, s: +s } : { id, n } }); d.close(); offerForm({ ...(o || { id: newId(), kind: 'pack', name: ['', '', ''], price: 0, color: 2, img: '', until: plusDays(6) }), items: parts }, !o || !(M.d.offers || []).some(x => x.id === o.id), true, mine) };
 }
 
 /* هەنگاوی 2 و 3: نرخی نوێ، و تا کەی */
-function offerForm(old, fresh, remake) {
+/* وێنەی پاکێج: خۆکار لە وێنەی خواردنەکانەوە، یان وێنەیەک کە خاوەنکار خۆی دایدەنێت (own). mine: وێنەی نوێی خۆی کە هێشتا هەڵنەگیراوە */
+function offerForm(old, fresh, remake, mine) {
   const o = copyOf(old), pack = o.kind === 'pack', food = pack ? null : anyFood(M.d)(o.item), today = workday(); if (o.until && o.until < today) o.until = plusDays(6);
   const usual = pack ? [o.items.reduce((t, p) => t + [].concat(anyFood(M.d)(p.id).price)[+p.s || 0] * p.n, 0)] : [].concat(food.price), names = pack ? [''] : sizeNames(food).map(s => s[0]), many = usual.length > 1;
-  const spans = [[0, 'ئەمڕۆ'], [2, '3 ڕۆژ'], [6, '7 ڕۆژ']], known = spans.find(([n]) => plusDays(n) === o.until), pick = known ? known[0] : o.until ? 'date' : 'none'; let picture = null, tapped = o.off || 0;
+  const spans = [[0, 'ئەمڕۆ'], [2, '3 ڕۆژ'], [6, '7 ڕۆژ']], known = spans.find(([n]) => plusDays(n) === o.until), pick = known ? known[0] : o.until ? 'date' : 'none'; let picture = null, tapped = o.off || 0, photo = null, use = mine ? 'mine' : o.img && (o.own || !remake) ? 'keep' : 'auto';
   const d = sheet(fresh ? 'نرخی ئۆفەر' : 'گۆڕینی ئۆفەر', `<form>
    <div class="plate deal c${pack ? o.color : food.color}"><b class="burst" hidden></b></div><p class="sum"></p>
-   ${pack ? `<button type="button" class="link" data-items>گۆڕینی خواردنەکان</button>` : ''}
+   ${pack ? `<div class="warn"></div><fieldset class="seg tol" hidden><legend>ئەگەر پشتەوەکە باش لانەبرا</legend>${[[8, 'کەم'], [16, 'ئاسایی'], [34, 'زۆر']].map(([v, w]) => `<label><input type="radio" name="tol" value="${v}"${v === 16 ? ' checked' : ''}><span>${w}</span></label>`).join('')}</fieldset>
+   <div class="two"><label class="big soft file">${icon('camera')} <span>وێنەی خۆم</span><input type="file" accept="image/*"></label><button type="button" class="big soft" data-items>${icon('pen', 20)} خواردنەکان</button></div><div class="links"><button type="button" class="link" data-prompt>پرۆمپتی وێنە</button><button type="button" class="link" data-auto hidden>وێنەی خۆکار</button></div>` : ''}
    <fieldset class="off"><legend>داشکان</legend><div class="steps5">${[10, 15, 20, 25, 30].map(n => `<button type="button" data-off="${n}" dir="ltr">${n}%</button>`).join('')}</div></fieldset>
    ${usual.map((p, i) => `<label>${many ? `نرخی نوێ، ${esc(names[i])} (ئێستا ${number(p)})` : 'نرخی نوێ بە دینار'}<input class="num op" inputmode="numeric" autocomplete="off" value="${[].concat(o.price)[i] ? number([].concat(o.price)[i]) : ''}"></label>`).join('')}
    <fieldset class="seg five"><legend>تا کەی؟</legend>${[...spans, ['date', 'بەروار'], ['none', 'بەردەوام']].map(([v, w]) => `<label><input type="radio" name="span" value="${v}"${v === pick ? ' checked' : ''}><span>${w}</span></label>`).join('')}</fieldset>
@@ -97,18 +99,22 @@ function offerForm(old, fresh, remake) {
   };
   /* نرخێکی ڕێک بۆ 250 دینار، هەمیشە لە قازانجی کڕیار: 25% هەرگیز نابێت بە 22% */
   const less = (p, n) => { const step = p > 250 ? 250 : 1, v = Math.floor(p * (1 - n / 100) / step + 1e-9) * step; return Math.max(step, v) };
-  const showPicture = async () => { if (!pack) { plate.prepend(Object.assign(new Image, { src: imageURL(food.img, 's'), alt: '' })); return } if (o.img && !remake) { plate.prepend(Object.assign(new Image, { src: imageURL(o.img, 's'), alt: '' })); return } plate.classList.add('busy'); try { picture = await together(o.items.map(p => ({ m: anyFood(M.d)(p.id), n: p.n }))); plate.prepend(dressed(picture, 420, 'round')) } catch (e) { toast(sayError(e)) } finally { plate.classList.remove('busy') } };
-  look(); showPicture(); f.addEventListener('input', e => { if (e.target.classList.contains('op')) { delete o.off; tapped = 0 } look() }); f.addEventListener('change', look);
+  const put = e => { plate.querySelectorAll('img,canvas').forEach(x => x.remove()); plate.prepend(e) }, asImage = ref => Object.assign(new Image, { src: imageURL(ref, 's'), alt: '' });
+  const showPicture = async () => { if (!pack) { put(asImage(food.img)); return } $('[data-auto]', d).hidden = use === 'auto' || use === 'keep' && !o.own; if (use === 'mine') { put(dressed(mine, 420, isRound(mine) ? 'round' : '')); return } if (use === 'keep') { put(asImage(o.img)); if (o.own && remake) $('.warn', d).textContent = 'وێنەکە هی خۆتە. ئەگەر لەگەڵ خواردنە نوێیەکان ناگونجێت، بیگۆڕە'; return } $('.warn', d).textContent = ''; $('.tol', d).hidden = true; plate.classList.add('busy'); try { picture = await together(o.items.map(p => ({ m: anyFood(M.d)(p.id), n: p.n }))); if (use === 'auto') put(dressed(picture, 420, 'round')) } catch (e) { toast(sayError(e)) } finally { plate.classList.remove('busy') } };
+  const cutPhoto = async () => { plate.classList.add('busy'); $('.warn', d).textContent = ''; try { webpReady().catch(() => {}); await new Promise(r => setTimeout(r, 30)); const c = await cutout(photo, +f.tol.value); mine = c.cut; use = 'mine'; $('.tol', d).hidden = false; await showPicture(); $('.warn', d).textContent = c.warn.join('. ') } catch (e) { $('.warn', d).textContent = sayError(e) } finally { plate.classList.remove('busy') } };
+  look(); showPicture(); f.addEventListener('input', e => { if (e.target.classList.contains('op')) { delete o.off; tapped = 0 } look() }); f.addEventListener('change', e => { if (e.target.type === 'file') { if (e.target.files[0]) { photo = e.target.files[0]; cutPhoto() } } else if (e.target.name === 'tol') cutPhoto(); else look() });
   f.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.off) { const n = tapped = +b.dataset.off; delete o.off; inputs.forEach((i, k) => i.value = number(less(usual[k], n))); if (read().off - n <= 5) o.off = n; look() }
-    if ('items' in b.dataset) { read(); delete o.off; d.close(); pickOffer(o) }
+    if ('items' in b.dataset) { read(); delete o.off; d.close(); pickOffer(o, use === 'mine' ? mine : null) }
+    if ('prompt' in b.dataset) promptSheet('pack');
+    if ('auto' in b.dataset) { use = 'auto'; mine = null; $('input[type=file]', d).value = ''; showPicture() }
     if ('end' in b.dataset) { d.close(); change(`ئۆفەری «${offerName(old)}» کۆتایی هات`, () => { M.d.offers = M.d.offers.filter(x => x.id !== old.id); if (!M.d.offers.length) delete M.d.offers }, redrawFoods) }
   });
   f.onsubmit = e => { e.preventDefault(); busy($('.stick button', d), async () => {
     const r = read(); if (inputs.some(i => !priceOf(i.value))) return toast('نرخی نوێ بنووسە، یان داشکانێک هەڵبژێرە'); if (r.why === 'dear') return toast('نرخی نوێ دەبێت لە نرخی ئاسایی کەمتر بێت'); if (r.why) return toast('بەروارەکە تەواو بووە'); if (f.span.value === 'date' && !o.until) return toast('بەروارێک هەڵبژێرە');
-    if (pack && (!o.img || remake)) { if (!picture) picture = await together(o.items.map(p => ({ m: anyFood(M.d)(p.id), n: p.n }))); const four = await fourSizes(picture, 'round'), ref = `${M.r.id}/${newId()}`; await Promise.all(Object.entries(four).map(([k, b]) => upload(`${ref}/${k}.webp`, b))); o.img = ref; new Image().src = imageURL(ref, 't') }
-    d.close(); if (!fresh && same(o, old)) return; const nm = offerName(o);
+    if (pack && use !== 'keep') { if (use === 'auto' && !picture) picture = await together(o.items.map(p => ({ m: anyFood(M.d)(p.id), n: p.n }))); const four = await (use === 'mine' ? fourSizes(mine, isRound(mine) ? 'round' : '') : fourSizes(picture, 'round')), ref = `${M.r.id}/${newId()}`; await Promise.all(Object.entries(four).map(([k, b]) => upload(`${ref}/${k}.webp`, b))); o.img = ref; if (use === 'mine') o.own = true; else delete o.own; new Image().src = imageURL(ref, 't') }
+    d.close(); if (same(o, (M.d.offers || []).find(x => x.id === o.id))) return; const nm = offerName(o);
     change(fresh ? `ئۆفەری «${nm}» دانرا` : `ئۆفەری «${nm}» نوێ کرایەوە`, () => { const l = M.d.offers || [], i = l.findIndex(x => x.id === o.id); if (i < 0) l.unshift(o); else l[i] = o; let past = 0; M.d.offers = l.filter(x => !(x.until && x.until < today) || ++past <= 8).slice(0, 30) }, redrawFoods); if (fresh) scrollTo(0, 0);
   }) };
 }
