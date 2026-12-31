@@ -32,7 +32,7 @@
   const all = () => HS.maxViews, VA = o => HS.video[pickA][o] * 1000, VB = o => HS.business[pickB][o] * 1000;
   const K = {
     start: { n: () => 0, v: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    full: { n: all, v: () => HS.reach, dist: 9.4, pitch: .1, yaw: 0, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
+    full: { n: all, v: () => HS.reach, dist: 7.4, pitch: .1, yaw: 0, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
     video: { n: VA, v: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
     biz: { n: VB, v: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, mo: 0, ph: 1, dim: .62 },
     how: { n: all, v: VB, dist: 13, pitch: .16, yaw: .3, spin: 1.5, st: 0, mo: 0, ph: 1, dim: .5 },
@@ -60,11 +60,10 @@
     return r;
   }
 
-  /* ---------- way-finding: progress bar, first-screen sheet and the "next" button ---------- */
+  /* ---------- way-finding: first-screen sheet and the "next" button ---------- */
   const NEXT = [['نرخەکان ببینە', () => parts[1] + 2], ['بۆ ئیش و کارەکەت', () => parts[2] + 2], ['چۆن داوا دەکەیت؟', () => parts[3] + 2], ['پەیوەندی', () => parts[5]], null];
-  const segs = [...$('bar').children].map(e => e.firstElementChild), fills = []; let part = -1, sheet = null;
+  let part = -1, sheet = null;
   function guide(y) {
-    segs.forEach((e, i) => { const end = i === 4 ? parts[5] - innerHeight : parts[i + 1], f = Math.round(clamp((y - parts[i]) / (end - parts[i] || 1)) * 100) / 100; if (f !== fills[i]) { fills[i] = f; e.style.transform = `scaleX(${f})`; } });
     let p = 0; while (p < 4 && y >= parts[p + 1] - vh * .45) p++;
     const first = y < vh * .05;
     if (p !== part) { part = p; if (NEXT[p]) $('nextT').textContent = NEXT[p][0]; }

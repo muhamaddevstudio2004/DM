@@ -41,7 +41,7 @@ HS.createScene = (cvBack, cvFront) => {
     return { program, buffer, bind };
   };
   const A = kit(far), B = kit(near);
-  const crowd = A.program(S.crowdV, S.crowdF), glow = A.program(S.glowV, S.glowF), mirror = A.program(S.phoneV, S.mirrorF), cometA = A.program(S.cometV, S.crowdF);
+  const crowd = A.program(S.crowdV, S.crowdF), glow = A.program(S.glowV, S.glowF), mirror = A.program(S.phoneV, S.mirrorF), cometA = A.program(S.cometV, S.crowdF), sky = A.program(S.skyV, S.skyF);
   const body = B.program(S.phoneV, S.phoneF), cometB = B.program(S.cometV, S.crowdF);
 
   /* seats, in stadium rows, nearest rows first */
@@ -109,14 +109,14 @@ HS.createScene = (cvBack, cvFront) => {
     const x = c.getContext('2d', { willReadFrequently: true }), t = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     [[gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-    if (mips && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    if (mips && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(unit === 2 || unit === 4 ? [24, 34, 40, 255] : 4)); if (mips) gl.generateMipmap(gl.TEXTURE_2D);
     return paint => {
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.textBaseline = 'alphabetic'; paint(x, w, h);
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); if (mips) gl.generateMipmap(gl.TEXTURE_2D);
     };
   };
-  const live = layer(0, 512, 512), chat = layer(1, 1024, 2048, true), photo = layer(2, 620, 1316), ui = layer(3, 1024, 2048, true), sale = layer(4, 620, 1316);
+  const live = layer(0, 512, 512, true), chat = layer(1, 1024, 2048, true), photo = layer(2, 1024, 2048, true), ui = layer(3, 1024, 2048, true), sale = layer(4, 1024, 2048, true);
   const units = x => x.setTransform(2, 0, 0, 2048 / 1100, 0, 0); /* draw in a 512 x 1100 grid */
   const write = (x, s, a, b, size, o = {}) => { x.font = `${o.w || 700} ${size}px NRT, sans-serif`; x.textAlign = o.a || 'left'; x.direction = o.d || 'ltr'; x.fillStyle = o.c || '#fff'; x.fillText(s, a, b); };
   const plate = (x, a, b, w, h, r, f) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); x.fillStyle = f; x.fill(); };
@@ -192,7 +192,7 @@ HS.createScene = (cvBack, cvFront) => {
   first.then(() => wait(250)).then(() => again('img/car.webp')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
   first.then(() => wait(250)).then(() => again('img/card.webp')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
 
-  let W, H, wide, soft = 1.5, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
+  let W, H, wide, soft = 1.35, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
   const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh));
   const size = (cv, w, h) => { w = Math.round(w); h = Math.round(h); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } };
   const resize = () => {
@@ -203,7 +203,7 @@ HS.createScene = (cvBack, cvFront) => {
     let x = 0, y0 = H, y1 = 0; const cx = W * (wide ? .3 : .5);
     spots.forEach(s => { const h = 3.1 * F() * H / (2 * reach(s)); x = Math.max(x, h * .36); y0 = Math.min(y0, s.cy - h * .57); y1 = Math.max(y1, s.cy + h * .57); });
     box = [Math.floor(cx - x), Math.floor(y0), Math.ceil(x * 2), Math.ceil(y1 - y0)];
-    const d = Math.min(dpr, 3) * sharp, st = cvFront.style; st.left = box[0] + 'px'; st.top = box[1] + 'px'; st.width = box[2] + 'px'; st.height = box[3] + 'px';
+    const d = Math.min(Math.max(2, dpr) * 1.1, Math.sqrt(2.6e6 / (box[2] * box[3]))) * sharp, st = cvFront.style; st.left = box[0] + 'px'; st.top = box[1] + 'px'; st.width = box[2] + 'px'; st.height = box[3] + 'px';
     size(cvFront, box[2] * d, box[3] * d);
   };
   const room = list => { spots = list; resize(); };
@@ -222,13 +222,13 @@ HS.createScene = (cvBack, cvFront) => {
     const pose = { rot: [Math.cos(a), Math.sin(a), .99875, -.04998], mp: [0, 1.95 + bob, 0], sc: s.ph }, trip = { arc, st: s.st, btn: [-.12, .72, .3] };
 
     /* back canvas */
-    far.viewport(0, 0, cvBack.width, cvBack.height); far.clearColor(.031, .031, .043, 1); far.clear(far.COLOR_BUFFER_BIT);
-    const px = cvBack.height * f * .5;
-    if (s.ph > .02) { far.disable(far.BLEND); A.bind(phone.a, 32, true); mirror({ ...u, ...pose, fl: -1 }); far.drawArrays(far.TRIANGLES, 0, phone.n); }
+    far.viewport(0, 0, cvBack.width, cvBack.height); far.disable(far.BLEND); A.bind(quad, 16); sky({ t, asp, hz: 1 - 2 * s.cy / H }); far.drawArrays(far.TRIANGLE_STRIP, 0, 4);
     far.enable(far.BLEND); far.blendFunc(far.ONE, far.ONE);
+    const px = cvBack.height * f * .5;
+    if (s.ph > .02) { A.bind(phone.a, 32, true); mirror({ ...u, ...pose, fl: -1 }); far.drawArrays(far.TRIANGLES, 0, phone.n); }
     if (s.ph > .02) { A.bind(quad, 16); for (const md of [0, 1]) { glow({ ...u, md, mp: [0, md * 1.95, 0] }); far.drawArrays(far.TRIANGLE_STRIP, 0, 4); } }
-    const n = Math.floor(Math.max(0, s.n) / HS.each / thin);
-    if (n) {
+    const n = N / thin;
+    {
       A.bind(seats, 32 * thin, true);
       crowd({ ...u, n: s.n, lo: s.lo, arc, mo: s.mo, hs, hb: .2 * Math.pow(hs / dist * 2.17, 2), hc: [0, 1.9, 0], px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
       far.drawArrays(far.POINTS, 0, n);

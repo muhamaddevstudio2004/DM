@@ -28,6 +28,7 @@ void main(){
   l *= b.w < lo ? 1. : .42 + .3*sin(t*3. + a.w*90.);
   float age = max(n - b.w, 0.);
   l += grow*2.4*max(0., 1. - age/(n*.09 + 300.));
+  if(b.w >= n) l = (.05 + .16*br)*(.75 + .25*sin(t*1.3 + a.w*90.)); /* empty seats: the size of the place is always visible */
   float w = abs(a.y - 3. - tap*19.); l += 2.*max(0., 1. - w/2.4)*(1. - m);
   float f = sin(a.x*8.5 + a.y*.21 - t*.55) + .35*sin(a.x*21. - a.y*.4 + t*.3);
   vec3 col = vec3(1., .93, .82);
@@ -79,7 +80,7 @@ void main(){
     if(s < .004){
       vec2 v = q/vec2(1.428, 3.028) + .5, w = vec2(v.x*512., (1. - v.y)*1100.);
       vec2 z = (v - .5)/(1.045 + .02*sin(t*.23)) + .5; z += vec2(.012*sin(t*.31) - lean*.02, .008*cos(t*.27));
-      vec3 l = sb < 1. ? texture2D(tp, vec2(z.x, 1. - z.y)).rgb : vec3(0.); if(sb > 0.) l = mix(l, texture2D(ts, vec2(z.x, 1. - z.y)).rgb, sb);
+      vec3 l = sb < 1. ? texture2D(tp, vec2(z.x, 1. - z.y), -.6).rgb : vec3(0.); if(sb > 0.) l = mix(l, texture2D(ts, vec2(z.x, 1. - z.y), -.6).rgb, sb);
       l *= 1. - .55*smoothstep(170., 0., w.y) - .62*smoothstep(mix(690., 830., sb), 1010., w.y);
       vec4 B = texture2D(tu, vec2(v.x, 1. - v.y), -.8)*(1. - sb*step(w.x, 420.)*step(785., w.y)*step(w.y, 1015.));
       if(abs(w.x - 458.) < 32. && abs(w.y - 560.) < 30.) B.rgb = mix(B.rgb, vec3(1., .18, .33)*B.a, lk*step(.5, B.a));
@@ -92,6 +93,8 @@ void main(){
       l = mix(l, vec3(1.), step(w.x, 512.*bar)*step(abs(w.y - 1026.), 1.6));
       float i = floor((w.y - 150.)/122.), k = i < 0. || i > 2. ? 1. : i < .5 ? ms.x : i < 1.5 ? ms.y : ms.z;
       B = texture2D(tb, vec2(v.x, 1. - v.y), -.8)*k*sb; l = l*(1. - B.a) + B.rgb;
+      if(lk > .5 && w.x > 380.) for(int i = 0; i < 3; i++){ /* small hearts drift up from the like button */
+        float j = float(i), e = fract(t*.23 + j*.333), h = heart((vec2(458. + 20.*sin(e*7. + j*2.) , 556. - e*330.) - w)/vec2(-1., 1.)/(22. + 9.*e) ); l = mix(l, vec3(1., .3 + .1*j, .45), smoothstep(.06, -.06, h)*(1. - e)*smoothstep(0., .12, e)*.95); }
       if(pop > 0.){ float e = pop < .18 ? pop/.18 : 1., h = heart((q - vec2(0., .1 + pop*.3))/(.42*e*(1.2 - .2*min(1., pop*4.)))); l = mix(l, vec3(1., .18, .33), smoothstep(.03, -.03, h)*smoothstep(1., .65, pop)); }
       c = mix(c, l, smoothstep(.004, -.004, s));
     }
@@ -113,7 +116,19 @@ void main(){
 
   /* its faint reflection on the floor */
   mirrorF: `precision mediump float; varying vec3 nn, wp; varying vec2 u; varying float part;
-void main(){ vec3 c = part > .5 && part < 1.5 ? mix(vec3(.05, .06, .08), vec3(.5, .55, .5), smoothstep(-1.2, .6, u.y)) : vec3(.3)*(.4 + abs(nn.x)); gl_FragColor = vec4(vec3(.031, .031, .043) + c*.2*exp(wp.y*1.15), 1.); }`,
+void main(){ vec3 c = part > .5 && part < 1.5 ? mix(vec3(.05, .06, .08), vec3(.5, .55, .5), smoothstep(-1.2, .6, u.y)) : vec3(.3)*(.4 + abs(nn.x)); gl_FragColor = vec4(c*.1*exp(wp.y*1.3), 1.); }`,
+
+  /* open night sky behind the stands */
+  skyV: `attribute vec4 a; varying vec2 u; void main(){ u = a.xy*2.; gl_Position = vec4(u, 0., 1.); }`,
+  skyF: `precision highp float; varying vec2 u; uniform float t, hz, asp;
+void main(){
+  float d = u.y - hz, x = u.x*min(1.4, asp + .4); vec3 ink = vec3(.039, .043, .071);
+  vec3 c = mix(ink, vec3(.035, .085, .135), smoothstep(-.15, 1.1, d));
+  float e = d - .5 - .14*sin(x*1.9 + t*.13) - .05*sin(x*4.3 - t*.21); c += vec3(.0, .095, .105)*exp(-e*e*9.);
+  e = d - .22 - .10*sin(x*1.5 - t*.11 + 2.); c += vec3(.13, .02, .05)*exp(-e*e*12.);
+  c = mix(ink, c, smoothstep(-.55, .05, d));
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.2)))*43758.5) - .5)/200.; gl_FragColor = vec4(c, 1.);
+}`,
 
   /* soft light on the floor and behind the phone */
   glowV: `precision highp float; attribute vec4 a; ${VIEW} uniform float md, gs; uniform vec3 mp; varying vec2 u;
