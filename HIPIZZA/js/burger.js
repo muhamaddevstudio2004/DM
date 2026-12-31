@@ -23,6 +23,6 @@ new IntersectionObserver(e => { const on = e[0].isIntersecting; if (on) loadBurg
 addEventListener('scroll', () => {
   wakeBurger();
   if (state.busy) return; const y = scrollY;
-  const c = y < H / 2 ? itemAt(shown).bg : y < burgerTop + burgerLen + innerHeight * .5 ? '#0f0806' : y < $('#tiktok').offsetTop - 9 ? '#ffc21a' : '#120a07';
+  const c = y < H / 2 ? itemAt(shown).bg : y < burgerTop + burgerLen + innerHeight * .5 ? '#0e0805' : y < $('#tiktok').offsetTop - 9 ? '#ffc21a' : '#120a07';
   if (themeColor.content !== c) themeColor.content = c;
 }, { passive: true });
