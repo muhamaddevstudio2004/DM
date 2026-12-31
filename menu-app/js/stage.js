@@ -24,7 +24,7 @@ let enter = 0, enterTo = 0, enterTime = 1.15;                         // کرد�
 
 function layoutStage() {
   W = stage.clientWidth; H = stage.clientHeight; wide = W / H >= 1;
-  const from = stage.firstElementChild.offsetHeight, to = info.offsetTop + 6, tall = to - from;      // شوێنی خواردن: لە نێوان سەرەوە و ناوەکەدا
+  const from = stage.firstElementChild.offsetHeight, to = info.offsetTop + 6 - (DEALS.length && !wide ? (W < 600 ? 30 : 46) : 0), tall = to - from;      // شوێنی خواردن: لە نێوان سەرەوە و ناوەکەدا
   S = wide ? Math.min(H * .7, W * .35) : Math.min(W * .8, tall / 1.14);
   cx = wide ? W * (state.rtl ? .29 : .71) : W / 2;
   cy = wide ? H * .54 : from + tall / 2;
