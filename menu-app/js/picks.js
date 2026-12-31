@@ -49,12 +49,12 @@ function makeHearts() {
 }
 /* to: بۆ کوێ بچێت. ئەگەر نەبوو، بەرز دەبێتەوە و دەڕوات */
 function bigHeart(x, y, to, size = 1) {
-  makeHearts(); const e = hearts[turnH++ % hearts.length]; if (!e) return Promise.resolve(); e.getAnimations().forEach(a => a.cancel());
+  makeHearts(); const e = hearts[turnH++ % hearts.length]; if (!e) return Promise.resolve(); e.getAnimations().forEach(a => a.cancel()); const id = e.turn = turnH; e.classList.add('on'); // تەنها لە کاتی جووڵەدا هەیە، ئەگینا هەموو فرەیمێک قورستر دەکات
   const r = Math.round(Math.random() * 40 - 20), X = x - HS / 2, Y = y - HS / 2, T = (dx, dy, s, a = r) => `translate3d(${(X + dx).toFixed(1)}px,${(Y + dy).toFixed(1)}px,0) rotate(${a}deg) scale(${(s * size).toFixed(3)})`, out = 'cubic-bezier(.2,.8,.3,1)', io = 'ease-in-out';
   const pops = (end) => [{ offset: 0, transform: T(0, 0, .25), opacity: 0, easing: out }, { offset: 90 / end, transform: T(0, 0, 1.22), opacity: 1, easing: io }, { offset: 190 / end, transform: T(0, 0, .9), opacity: 1, easing: io }, { offset: 280 / end, transform: T(0, 0, 1.05), opacity: 1, easing: io }, { offset: 360 / end, transform: T(0, 0, 1), opacity: 1 }];
   const all = to ? 900 : 1000, f = to ? [...pops(all), { offset: 470 / all, transform: T(0, 0, 1), opacity: 1, easing: 'cubic-bezier(.4,0,1,.7)' }, { offset: .8, transform: T((to.x - x) * .38, (to.y - y) * .34, .74, r / 2), opacity: 1, easing: 'cubic-bezier(.3,.3,.7,1)' }, { offset: 1, transform: T(to.x - x, to.y - y, .16, 0), opacity: .9 }]
     : [...pops(all), { offset: .58, transform: T(0, 0, 1), opacity: 1, easing: 'cubic-bezier(.4,0,.9,.6)' }, { offset: 1, transform: T(0, -120, 1.5, r * 1.4), opacity: 0 }];
-  return e.animate(f, { duration: all }).finished.catch(() => {});
+  return e.animate(f, { duration: all, fill: 'forwards' }).finished.catch(() => {}).then(() => { if (e.turn === id) e.classList.remove('on') });
 }
 const middle = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } };
 /* قاپەکە هێشتا دەرنەکەوتووە؟ شوێنەکەی هەر دەزانرێت، چونکە لە ناوەڕاستی خۆیەوە گەورە دەبێت */
