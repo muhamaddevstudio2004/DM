@@ -10,6 +10,7 @@
      sizes  ناوی قەبارەکان ئەگەر بچووک/ناوەند/گەورە نەبوون، نموونە:
             sizes: [['قتوو','قوطية','Can'], ['بتڵ','بطل','Bottle']]
      round  true بۆ خواردنی بازنەیی کە لە سەرەوە وێنە گیراوە، وەک پیتزا
+     tall   true بۆ قوتوو و بتڵ، بۆ ئەوەی گەورەتر دەربکەوێت
      color  ڕەنگی باکگراوند (ئەگەر نەینووسیت، ڕەنگی بەشەکە بەکاردێت)
      scale  گەورەیی لەسەر شاشە، 1 ئاساییە
 
@@ -38,11 +39,11 @@ const MENU = [
   {
     id: 'drinks', name: ['خواردنەوە', 'مشروبات', 'Drinks'], color: '#0b3d63',
     items: [
-      { img: 'pepsi', name: ['پێپسی', 'بيبسي', 'Pepsi'], price: 750, color: '#bcd7ff', scale: .94 },
-      { img: 'cocacola', name: ['کۆکا کۆلا', 'كوكا كولا', 'Coca-Cola'], price: 750, color: '#3b0a0d', scale: .94 },
-      { img: 'sprite', name: ['سپرایت', 'سبرايت', 'Sprite'], price: 750, color: '#f2e64b', scale: .94 },
-      { img: 'cocacola-original', name: ['کۆکا کۆلا ئۆریجیناڵ', 'كوكا كولا أوريجينال', 'Coca-Cola Original'], price: 750, color: '#f6d3cc', scale: .94 },
-      { img: 'water', name: ['ئاو', 'مي', 'Water'], price: 250, color: '#0f6fb8', scale: .94 }
+      { img: 'pepsi', name: ['پێپسی', 'بيبسي', 'Pepsi'], price: 750, color: '#bcd7ff', tall: true },
+      { img: 'cocacola', name: ['کۆکا کۆلا', 'كوكا كولا', 'Coca-Cola'], price: 750, color: '#3b0a0d', tall: true },
+      { img: 'sprite', name: ['سپرایت', 'سبرايت', 'Sprite'], price: 750, color: '#f2e64b', tall: true },
+      { img: 'cocacola-original', name: ['کۆکا کۆلا ئۆریجیناڵ', 'كوكا كولا أوريجينال', 'Coca-Cola Original'], price: 750, color: '#f6d3cc', tall: true },
+      { img: 'water', name: ['ئاو', 'مي', 'Water'], price: 250, color: '#0f6fb8', tall: true }
     ]
   },
   { id: 'sides', name: ['لەگەڵی', 'مقبلات', 'Sides'], color: '#7a2e0e', items: [] },

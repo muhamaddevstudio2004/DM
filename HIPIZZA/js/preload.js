@@ -1,5 +1,5 @@
 /* ڕیزی بارکردن، بەپێی خێرایی هێڵی ئینتەرنێت:
-   1) ڤیدیۆی ئینترۆ  2) وێنەی بچووکی هەموو خواردنەکان  3) وێنەکانی لیست  4) وێنە گەورەکانی نزیک  5) بەرگرەکە  6) ئەوانی تر
+   1) ڤیدیۆی ئینترۆ  2) وێنەی لێڵ و بچووکی هەموو خواردنەکان  3) وێنەکانی لیست  4) وێنە گەورەکانی نزیک  5) بەرگرەکە  6) ئەوانی تر
    لە هێڵی خاودا هەنگاوی 5 و 6 دەوەستن تا بەڕاستی پێویست دەبن. */
 async function loadAll(urls, lanes) {
   const q = [...new Set(urls)]; await Promise.all(Array.from({ length: lanes }, async () => { while (q.length) await load(q.shift()) }));
@@ -13,9 +13,11 @@ const videoReady = new Promise(done => {
 videoReady.then(async () => {
   showFoodImages();
   const t0 = performance.now();
+  await loadAll(ITEMS.map(soft), 6);
   await loadAll(ITEMS.map(small), 5);
   const slow = saver || performance.now() - t0 > 2500;
   await loadAll([...ITEMS.map(thumb), 'img/brand/tiktok.webp'], 4);
+  rich = true; render();
   await loadAll([...FIRST, 1, N - 1].map(i => food(ITEMS[i])), 2);
   if (slow) return;
   await idle(); loadBurger(); await idle();

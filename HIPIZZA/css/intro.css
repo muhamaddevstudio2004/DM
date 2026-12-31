@@ -4,14 +4,24 @@
 @media (min-aspect-ratio:1/1){#intro{background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAPABgDASIAAhEBAxEB/8QAGAAAAgMAAAAAAAAAAAAAAAAAAAMBBQb/xAAeEAACAgIDAQEAAAAAAAAAAAABAgADERIEITETQf/EABYBAQEBAAAAAAAAAAAAAAAAAAMBAv/EABcRAQEBAQAAAAAAAAAAAAAAAAEAAhL/2gAMAwEAAhEDEQA/AM9WHFjCwYP7HjjlWDA5B8j7bqWsJYEtmTbZUx2UsvXkLpmMk99vmSV2YCErbuVe3VZwISGGwpf/2Q==)}}
 #intro video::-webkit-media-controls-start-playback-button{display:none!important}
 #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
-#intro::after{content:"";position:absolute;inset:0;background:linear-gradient(#120a07d9,#120a07b8 42%,#120a0700 64%,#120a0700 74%,#120a07b3);pointer-events:none}
-#intro .brand{position:absolute;z-index:1;inset-inline:0;top:calc(var(--safe-t) + 5svh);text-align:center;padding:0 16px}
-#intro .logo{width:min(46vw,34svh);margin:0 auto 12px;animation:pop .7s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 12px 50px #0009}
-#intro .brand p{font-weight:800;font-size:clamp(17px,min(5vw,4svh),34px);line-height:1.6;text-shadow:0 2px 14px #000c;animation:pop .6s .35s cubic-bezier(.2,.8,.2,1) both}
-@keyframes pop{from{transform:scale(.5);opacity:0}}
-#langs{position:absolute;z-index:2;inset-inline:0;bottom:calc(var(--safe-b) + 28px);margin:auto;width:min(100% - 40px,520px);display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#langs button{height:60px;border-radius:18px;background:#fff;color:var(--tomato);font-weight:800;font-size:18px;touch-action:manipulation;animation:pop .6s .7s var(--out) both;transition:transform .12s,background .12s,color .12s}
-#langs button:nth-child(2){animation-delay:.8s}#langs button:nth-child(3){animation-delay:.9s;font-family:Archivo,sans-serif}
-#langs button:active,#langs button.on{background:var(--tomato);color:#fff;transform:scale(.96)}
-@media (min-width:700px) and (min-height:600px){#langs{bottom:calc(var(--safe-b) + 56px);gap:14px}#langs button{height:72px;font-size:22px}}
+#intro::after{content:"";position:absolute;inset:0;background:linear-gradient(#120a07d9,#120a07b8 40%,#120a0700 62%);pointer-events:none}
+/* پەنیری تواوە لە سەرەوە، هەمان ستایلی کارتی QR ـی سەر مێز */
+#intro::before{content:"";position:absolute;z-index:1;inset-inline:0;top:0;height:calc(var(--safe-t) + 21svh);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 378 132' preserveAspectRatio='none'%3E%3Cpath fill='%23ffc21a' d='M0 0H378V90C366 90 364 104 352 104S341 90 329 90 319 124 306 124 296 94 283 94 273 102 262 102 252 88 238 88H140C126 88 117 104 106 104S95 86 82 86 71 116 58 116 47 92 34 92 24 100 14 100 6 90 0 90Z'/%3E%3C/svg%3E") 50% 0/100% 100%;animation:pour .7s var(--out) both}
+@keyframes pour{from{transform:translateY(-100%)}}
+#intro .brand{position:absolute;z-index:2;inset-inline:0;top:calc(var(--safe-t) + 3.6svh);text-align:center;padding:0 16px}
+#intro .logo{width:min(42vw,26svh);margin:0 auto min(20px,2.4svh);animation:pop .6s .1s cubic-bezier(.2,1.4,.4,1) both}
+#intro .brand p{font-weight:900;font-size:clamp(24px,min(8vw,5svh),54px);line-height:1.45;animation:pop .6s .25s var(--out) both}
+#intro .brand p span{display:block}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+/* هەڵبژاردنی زمان: لە هەمان شوێن و شێوەی دوگمەی هەموو مینۆ */
+#langs{position:absolute;z-index:2;inset-inline:0;bottom:0;margin:auto;width:min(100%,640px);padding:10px 10px calc(var(--safe-b) + 10px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#fff;border-radius:28px 28px 0 0;animation:rise .6s .3s var(--out) both}
+@keyframes rise{from{transform:translateY(100%)}}
+#langs button{height:60px;border-radius:20px;background:var(--cheese);color:var(--ink);font-weight:800;font-size:20px;touch-action:manipulation;transition:transform .12s,background .12s,color .12s}
+#langs [lang=en]{font-family:Archivo,sans-serif}
+#langs button:active,#langs button.on{background:var(--tomato);color:#fff}
+#langs button:active{transform:scale(.96)}
+#langs.stay{position:fixed;z-index:55;animation:none}
+@media (min-width:700px) and (min-height:600px){#langs{padding:14px 14px calc(var(--safe-b) + 14px);gap:12px}#langs button{height:76px;font-size:25px}}
+@media (min-aspect-ratio:1/1){#intro::before{background-size:420px 100%}}
+@media (max-height:430px){#langs button{height:50px}}
 #fly{position:fixed;z-index:60;left:0;top:0;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform}

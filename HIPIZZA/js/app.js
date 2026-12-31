@@ -1,5 +1,11 @@
 /* بنەما هاوبەشەکان: زمان، ئامادەکردنی مینۆ، پەیوەندی و ڕەفتاری ئەپ */
 const $ = s => document.querySelector(s);
+/* ئەگەر پەڕەیەکی کۆنی هەڵگیراو لەگەڵ کۆدی نوێ کرایەوە (چەند خولەکی یەکەمی دوای نوێکردنەوە)، پەڕەکە دەگەیەنێتە ئێستا */
+if (!$('#sky')) {
+  const sky = document.createElement('div'); sky.id = 'sky'; $('#ca').replaceWith(sky); $('#cb').remove(); $('#tabs')?.remove();
+  $('#all').innerHTML = '<span class="tx"><strong data-t="all"></strong><small></small></span><span class="go"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5"/></svg></span>';
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/info.css?v=3' }));
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);   // هیچ ناوێک نابێت بە کۆد
 const money = n => n.toLocaleString('en-US');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;

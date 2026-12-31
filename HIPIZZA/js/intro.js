@@ -12,21 +12,21 @@ function pickVideo() {
 }
 function playIntro() {
   state.busy = true; leaving = false; intro.style.display = ''; document.body.classList.add('lock'); behind.forEach(e => e.inert = true);
-  themeColor.content = '#120a07'; swap = null; enter = enterTo = calm ? 1 : 0; enterTime = 1.15; render();
+  themeColor.content = '#ffc21a'; jump(mod(Math.round(target), N)); enter = enterTo = calm ? 1 : 0; enterTime = 1.15; render();
   pickVideo();
 }
 async function leaveIntro() {
   if (leaving) return; leaving = true; video.pause();
   const end = () => {
     intro.style.display = 'none'; video.removeAttribute('src'); video.load();      // ڤیدیۆکە لە بیرگە دەردەچێت
-    introLogo.style.visibility = headLogo.style.visibility = ''; document.body.classList.remove('lock');
+    introLogo.style.visibility = headLogo.style.visibility = $('#langs').style.visibility = ''; document.body.classList.remove('lock');
     behind.forEach(e => e.inert = false); $('#langs .on')?.classList.remove('on'); state.busy = false; themeColor.content = itemAt(shown).bg;
   };
   if (calm) { enter = enterTo = 1; render(); return end() }
-  let fly;
+  let fly, bar;
   try {
     const front = slots.find(s => s.j === shown);
-    await Promise.race([front.el.decode().catch(() => {}), new Promise(r => setTimeout(r, 400))]);
+    await Promise.race([(front.has ? front.clear : front.soft).el.decode().catch(() => {}), new Promise(r => setTimeout(r, 400))]);
     const a = introLogo.getBoundingClientRect(), b = headLogo.getBoundingClientRect(), o = { duration: 900, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' };
     fly = introLogo.cloneNode(); fly.id = 'fly'; fly.className = ''; fly.style.cssText = `width:${a.width}px;height:${a.width}px;border-radius:50%`; document.body.append(fly);
     introLogo.style.visibility = headLogo.style.visibility = 'hidden';
@@ -35,11 +35,18 @@ async function leaveIntro() {
       intro.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], o),
       video.animate([{ transform: 'none' }, { transform: 'translateY(42%)' }], o)
     ];
-    for (const q of [intro.querySelector('.brand p'), $('#langs')]) A.push(q.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }));
-    [txt, $('#nav'), $('#dock')].forEach((q, i) => q.animate([{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 480 + i * 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    /* لە مۆبایلدا هێڵی زمانەکان لە شوێنی خۆی دەمێنێتەوە و نەرم دەبێتە دوگمەی هەموو مینۆ */
+    const langs = $('#langs'), fade = [intro.querySelector('.brand p')];
+    if (wide) fade.push(langs);
+    else {
+      bar = langs.cloneNode(true); bar.className = 'stay'; document.body.append(bar); langs.style.visibility = 'hidden';
+      A.push(bar.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: 420, fill: 'forwards' }));
+    }
+    for (const q of fade) A.push(q.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }));
+    [txt, $('#nav'), ...(wide ? [$('#dock')] : [])].forEach((q, i) => q.animate([{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 480 + i * 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     setTimeout(() => { enterTo = 1; wake() }, 330);
-    await A[1].finished; end(); fly.remove(); A.forEach(q => q.cancel());
-  } catch (e) { fly?.remove(); enter = enterTo = 1; render(); end() }
+    await A[1].finished; end(); fly.remove(); bar?.remove(); A.forEach(q => q.cancel());
+  } catch (e) { fly?.remove(); bar?.remove(); enter = enterTo = 1; render(); end() }
 }
 $('#langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || leaving) return; b.classList.add('on'); state.ready = true; showFoodImages(); setLanguage(b.dataset.l); fit(); leaveIntro() });
 $('#replay').onclick = $('#lang').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); playIntro() };
@@ -47,7 +54,7 @@ $('#replay').onclick = $('#lang').onclick = () => { scrollTo({ top: 0, behavior:
 /* دەستپێکردن */
 history.scrollRestoration = 'manual'; scrollTo(0, 0);
 setLanguage('ku'); layoutStageFirst(); playIntro();
-function layoutStageFirst() { S = 300; seatX = seatY = [0, 0, 0, 0, 0, 0, 0]; cx = cy = 0; render(); fit() }
+function layoutStageFirst() { S = 300; render(); fit() }
 document.fonts?.ready.then(() => { refreshStage(); fit() });
 addEventListener('resize', () => { fit(); if (state.busy && !leaving) pickVideo() });
 addEventListener('load', fit);
