@@ -33,7 +33,7 @@
   /* a tap on a price only selects it: the stage above shows what it brings. Its button is what orders */
   function choose(d, quiet) {
     const list = HS[tab]; chosen[tab] = d; [...$('rows').children].forEach((r, i) => { const on = list[i] === d; r.classList.toggle('on', on); r.firstChild.setAttribute('aria-pressed', on); });
-    $('yours').textContent = d === top1 ? HS.t.best : HS.t.yours; $('costN').textContent = HS.t.n(d.p); $('costU').textContent = HS.t.unit; HS.turn.pick(d.hi * 1000, quiet);
+    $('yours').textContent = d === top1 ? HS.t.best : HS.t.yours; $('costN').textContent = HS.t.n(d.p); $('costU').textContent = HS.t.unit; HS.turn.pick(d.hi * 1000, HS.rings(d.hi, every().map(x => x.hi)), quiet);
   }
   function rows() {
     const biz = tab === 'business', list = HS[tab], cheap = d => d.p / (d.lo + d.hi), best = list.length > 2 ? list.reduce((a, b) => cheap(b) < cheap(a) ? b : a) : null; top1 = best;
@@ -42,11 +42,11 @@
       a.href = wa(biz ? HS.t.wantB(cost, views(d) + (time ? (HS.ltr ? ', ' : '، ') + time : '')) : HS.t.wantA(cost, views(d))); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', `${HS.t.order}: ${views(d)}, ${cost}`);
       const what = put('span', 'wh', '', [put('span', 'li', '', [el('b', range(d)), ' ', put('small', '', HS.t.views)]), m]); if (time) what.append(put('em', '', HS.t.time(time)));
       const price = put('span', 'co', '', [el('b', HS.t.n(d.p)), el('small', HS.t.unit)]); if (d.old) price.prepend(el('s', HS.t.n(d.old)));
-      sel.type = 'button'; sel.append(what, price); sel.onclick = () => { choose(d); const at = r.getBoundingClientRect().top, stage = document.querySelector('.keep').getBoundingClientRect(); if (at < stage.bottom + 4 && stage.right > r.getBoundingClientRect().left + 40) scrollBy({ top: at - stage.bottom - 8, behavior: still ? 'instant' : 'smooth' }); }; a.addEventListener('click', () => { if (chosen[tab] !== d) choose(d); });
+      sel.type = 'button'; sel.append(what, price); sel.onclick = () => { choose(d); const at = r.getBoundingClientRect(), stage = document.querySelector('.keep').getBoundingClientRect(); /* half hidden under the stage */ if (at.top < stage.bottom + 4 && stage.right > at.left + 40 && stage.left < at.right - 40) scrollBy({ top: at.top - stage.bottom - 8, behavior: still ? 'instant' : 'smooth' }); }; a.addEventListener('click', () => { if (chosen[tab] !== d) choose(d); });
       r.append(sel, a); if (d === best) r.append(put('span', 'tg', HS.t.best)); return r;
     }));
     [['tabA', !biz], ['tabB', biz]].forEach(([i, on]) => { $(i).setAttribute('aria-selected', on); $(i).tabIndex = on ? 0 : -1; }); $('list').setAttribute('aria-labelledby', biz ? 'tabB' : 'tabA');
-    $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; $('each').textContent = HS.t.each(HS.t.num(HS.perLight(Math.max(...every().map(d => d.hi)) * 1000))); poster(biz); HS.turn.side(tab);
+    $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; poster(biz); HS.turn.side(tab);
     const was = chosen[tab]; choose((was && (list.find(d => d.hi === was.hi && d.p === was.p) || list.find(d => d.hi === was.hi))) || best || list[list.length - 1], true); /* the best one is selected to begin with */
     const low = Math.min(...every().map(d => d.p)); $('low').textContent = HS.t.n(low); $('lowU').textContent = HS.t.unit;
   }
@@ -76,7 +76,7 @@
     if (filling) { fill = Math.min(1, fill + dt / 2.6); number(); }
     spin.step(dt);
     const k = ease(fill), w = clock - tapAt, once = ease(clamp((fill - .3) / .7)); /* while the numbers climb the phone shows itself from every side, once */
-    scene.draw({ ...H, v: HS.reach * k }, clock, ms, { turn: spin.ang - Math.PI * 2 * (1 - once), tilt: spin.tilt, lit: .10 + .90 * k, grow: filling ? 1 - k : 0, tap: w < 2.4 ? w : -9, still });
+    scene.draw({ ...H, v: HS.reach * k }, clock, ms, { turn: spin.ang - Math.PI * 2 * (1 - once), tilt: spin.tilt, lit: k, grow: filling ? 1 - k : 0, tap: w < 2.4 ? w : -9, still });
     if (drawn < 2) { cv.classList.add('on'); drawn = 1; if (scene.seen()) { front.classList.add('on'); drawn = 2; } }
   }
   if (!scene) { root.classList.add('no'); fill = 1; plain(); } number(); HS.wake = () => { wake(); HS.turn.wake(); };

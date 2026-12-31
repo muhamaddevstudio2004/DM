@@ -113,25 +113,24 @@ void main(){
   gl_FragColor = vec4(c, 1.);
 }`,
 
-  /* the stands: one point is one light. a: angle, distance, height | b: three random numbers and its turn to light up */
+  /* the stands: one point is one light. a: angle, distance, height, ring | b: three random numbers and its row in the ring */
   standsV: `precision highp float; attribute vec4 a, b; ${VIEW}
 uniform float t, lit, tap, grow, arc, px, flip, gain; uniform vec3 c1, c2; varying vec3 c;
 void main(){
-  float th = a.x*arc; vec3 p = vec3(sin(th)*a.y, a.z, -cos(th)*a.y); p.xy += vec2(sin(t*1.6 + b.x*50.), cos(t*1.2 + b.y*50.))*.035;
-  float on = smoothstep(b.w - 1., b.w + 1., lit), q = b.x*b.x, l = mix(.022 + .030*b.y, .34 + 2.6*q*q*q, on);
-  l *= .82 + .18*sin(t*(1. + b.y*2.5) + b.y*90.);
-  float pop = on*pow(max(0., sin(t*.8 + b.z*6283.)), 1400.); l += pop*3.; /* a camera flash now and then */
-  l += on*grow*1.5*smoothstep(lit*.75 - 300., lit, b.w); /* the ones that have just come on */
-  float w = abs(a.y - 5. - tap*17.); l += on*step(0., tap)*1.3*max(0., 1. - w/2.6);
-  /* wide washes of colour drift over warm and cool white */
-  float f = sin(a.x*7. + a.y*.17 - t*.22) + .35*sin(a.x*17. - a.y*.3 + t*.15); vec3 k = mix(vec3(1., .90, .76), vec3(.84, .92, 1.), smoothstep(.3, .8, b.y));
-  k = mix(k, c1, smoothstep(.1, 1.1, f)*(.25 + .55*b.z)); k = mix(k, c2, smoothstep(.1, 1.1, -f)*(.22 + .50*b.z));
-  l *= gain*mix(1.2, .55, smoothstep(6., 24., a.y)); p.y *= flip; if(flip < 0.) l *= .20*exp(-a.z*.55);
-  gl_Position = V(p); float z = gl_Position.w, sz = px*(.035 + .034*q*q)*(1. + .8*pop)*(flip < 0. ? 1.6 : 1.)/z, m = min(1., sz/1.25);
-  gl_PointSize = clamp(sz*3.6, 3., px*.06); c = k*l*m*m*smoothstep(1.5, 4., z);
+  float th = a.x*arc; vec3 p = vec3(sin(th)*a.y, a.z, -cos(th)*a.y);
+  /* a ring comes on from the middle to both ends, and then all of it is on */
+  float s = (lit - a.w)*1.5 - abs(a.x)*.9, on = smoothstep(0., .16, s), edge = on*(1. - smoothstep(.16, .75, s));
+  float l = mix(.050, .92 + .22*b.x, on); l *= .95 + .05*sin(t*(1. + b.y*2.) + b.z*60.);
+  l += edge*grow*1.5 + on*pow(max(0., sin(t*.7 + b.z*6283.)), 1800.)*2.;
+  float w = abs(a.y - 5. - tap*17.); l += on*step(0., tap)*.7*max(0., 1. - w/2.2);
+  /* white in front, more and more of the mood's colour towards the top */
+  vec3 k = mix(mix(vec3(1., .95, .88), vec3(.90, .95, 1.), b.y), c1*1.15 + .08, smoothstep(1.5, 8.5, a.w)*.88);
+  p.y *= flip; l *= gain; if(flip < 0.) l *= .16*exp(-a.z*.7);
+  gl_Position = V(p); float z = gl_Position.w, sz = px*.086*(flip < 0. ? 1.5 : 1.)/z, m = min(1., sz/1.2);
+  gl_PointSize = clamp(sz*4.6, 4., px*.09); c = k*l*m*m*smoothstep(1.5, 4., z);
 }`,
   standsF: `precision mediump float; varying vec3 c;
-void main(){ vec2 d = gl_PointCoord*2. - 1.; float r = dot(d, d); if(r > 1.) discard; gl_FragColor = vec4(c*(1.25*exp(-r*13.) + .20*exp(-r*3.6))*(1. - r), 1.); }`,
+void main(){ vec2 d = gl_PointCoord*2. - 1.; float r = dot(d, d); if(r > 1.) discard; gl_FragColor = vec4(c*(1.5*smoothstep(.085, .02, r) + .34*exp(-r*5.2))*(1. - r), 1.); }`,
 
   /* the air in the arena: haze above the stands, light behind the phone, beams from the roof and a glossy floor */
   airV: `attribute vec4 a; varying vec2 u; void main(){ u = a.xy*2.; gl_Position = vec4(u, 0., 1.); }`,
