@@ -110,6 +110,7 @@ HS.createScene = (cvBack, cvFront) => {
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     [[gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
     if (mips && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(unit === 2 || unit === 4 ? [24, 34, 40, 255] : 4)); if (mips) gl.generateMipmap(gl.TEXTURE_2D);
     return paint => {
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.textBaseline = 'alphabetic'; paint(x, w, h);
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); if (mips) gl.generateMipmap(gl.TEXTURE_2D);
@@ -129,7 +130,7 @@ HS.createScene = (cvBack, cvFront) => {
     inbox: 'M3.5 3h17c1.100 0 2 .9 2 2v11.500c0 1.100-.9 2-2 2H15L12 22l-3-3.5H3.5c-1.100 0-2-.9-2-2V5c0-1.100.9-2 2-2zM7 9.300v2.400h10V9.300z', me: 'M12 12a4.800 4.800 0 1 0 0-9.600A4.800 4.800 0 0 0 12 12zM2.600 21.600c0-4.600 4-7.400 9.400-7.400s9.400 2.800 9.400 7.400z',
     play: 'M6 3.5v17l14.500-8.500z'
   };
-  const big = n => n >= 1000 ? (n < 9950 ? (n / 1000).toFixed(1).replace('.0', '') : Math.round(n / 1000)) + 'K' : String(Math.round(n));
+  const big = HS.big = n => n >= 999500 ? (n < 9950000 ? (n / 1e6).toFixed(1).replace('.0', '') : Math.round(n / 1e6)) + 'M' : n >= 1000 ? (n < 9950 ? (n / 1000).toFixed(1).replace('.0', '') : Math.round(n / 1000)) + 'K' : String(Math.round(n));
 
   /* numbers that climb with the crowd (sample ratios, for the preview only) */
   let shown = '', shownAt = 0;
@@ -142,10 +143,9 @@ HS.createScene = (cvBack, cvFront) => {
       x.shadowBlur = 0;
     });
   };
-  let shot = null, car = null, card = null;
-  const paint = () => {
-    count(0, 0, true);
-    [[photo, shot], [sale, car]].forEach(([put, img]) => put((x, w, h) => { if (img) x.drawImage(img, 0, 0, w, h); else { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2c4a5a'); g.addColorStop(1, '#14100e'); x.fillStyle = g; x.fillRect(0, 0, w, h); } }));
+  let shot = null, card = null;
+  const fill = (put, img) => put((x, w, h) => x.drawImage(img, 0, 0, w, h));
+  const paintPost = () => {
     ui(x => {
       units(x);
       /* status bar and tabs */
@@ -169,6 +169,8 @@ HS.createScene = (cvBack, cvFront) => {
       x.fillStyle = '#000'; x.fillRect(0, 1028, 512, 72); icon(x, ICON.home, 56, 1056, 34); x.globalAlpha = .75; icon(x, ICON.pals, 154, 1056, 36); icon(x, ICON.inbox, 358, 1056, 34); icon(x, ICON.me, 456, 1056, 34); x.globalAlpha = 1;
       plate(x, 224, 1036, 64, 40, 13, '#fff'); x.strokeStyle = '#000'; x.lineWidth = 5; x.beginPath(); x.moveTo(246, 1056); x.lineTo(266, 1056); x.moveTo(256, 1046); x.lineTo(256, 1066); x.stroke(); plate(x, 176, 1088, 160, 5, 3, '#fff');
     });
+  };
+  const paintSale = () => {
     chat(x => {
       units(x);
       HS.messages.forEach((m, i) => {
@@ -181,11 +183,14 @@ HS.createScene = (cvBack, cvFront) => {
       else { plate(x, 20, 904, 398, 111, 44, '#fff'); write(x, 'کلیک بکە', 219, 982, 62, { a: 'center', d: 'rtl', c: '#08080b' }); }
     });
   };
-  paint(); if (document.fonts) Promise.all(['700 40px NRT', '400 40px NRT'].map(f => document.fonts.load(f, 'سپ1a'))).then(paint).catch(() => {});
+  /* load in order of need: the post first; the car and its button once the first screen is up */
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const type = document.fonts ? Promise.race([Promise.all(['700 40px NRT', '400 40px NRT'].map(f => document.fonts.load(f, 'سپ1a'))).catch(() => {}), wait(2500)]) : wait(0);
   const picture = url => fetch(url).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(b); }));
-  picture('img/post.jpg').then(i => { shot = i; paint(); if (HS.wake) HS.wake(); }).catch(() => {});
-  picture('img/car.jpg').then(i => { car = i; paint(); if (HS.wake) HS.wake(); }).catch(() => {});
-  picture('img/card.webp').then(i => { card = i; paint(); }).catch(() => {});
+  const again = u => picture(u).catch(() => wait(1200).then(() => picture(u))), nudge = () => HS.wake && HS.wake();
+  const first = Promise.allSettled([again('img/post.webp').then(i => { shot = i; fill(photo, i); nudge(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
+  first.then(() => wait(250)).then(() => again('img/car.webp')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
+  first.then(() => wait(250)).then(() => again('img/card.webp')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
 
   let W, H, wide, soft = 1.5, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
   const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh));
@@ -232,13 +237,13 @@ HS.createScene = (cvBack, cvFront) => {
 
     /* front canvas */
     if (s.ph <= .02) { if (!bare) { bare = true; near.clearColor(0, 0, 0, 0); near.clear(near.COLOR_BUFFER_BIT); } return; }
-    bare = false; count(s.n, now);
+    bare = false; count(s.v, now);
     const [bx, by, bw, bh] = box, crop = [W / bw, H / bh, (W - 2 * bx - bw) / bw, (2 * by + bh - H) / bh];
     near.viewport(0, 0, cvFront.width, cvFront.height); near.clearColor(0, 0, 0, 0); near.clear(near.COLOR_BUFFER_BIT | near.DEPTH_BUFFER_BIT);
     near.disable(near.BLEND); near.enable(near.DEPTH_TEST); B.bind(phone.b, 32, true);
     const c = o.still ? 3 : (t * .5) % 5.4;
     const ms = [0, .8, 1.6].map(d => { const k = clamp((c - d) * 3); return k * k * (3 - 2 * k) * (c > 4.8 ? clamp((5.4 - c) * 1.8) : 1); });
-    body({ ...u, ...pose, crop, fl: 1, lean: yaw, lk: clamp(s.n / 4000), pop: o.tap > 0 && o.tap < 1.1 ? o.tap / 1.1 : 0, sb: clamp(s.st * 3 - 1), bar: t * .07 % 1, ms, ta: 0, tb: 1, tp: 2, tu: 3, ts: 4 });
+    body({ ...u, ...pose, crop, fl: 1, lean: yaw, lk: clamp(s.v / 4000), pop: o.tap > 0 && o.tap < 1.1 ? o.tap / 1.1 : 0, sb: clamp(s.st * 3 - 1), bar: t * .07 % 1, ms, ta: 0, tb: 1, tp: 2, tu: 3, ts: 4 });
     near.drawArrays(near.TRIANGLES, 0, phone.n);
     if (s.st > .02) { /* travelling lights show here only where the phone is */
       near.disable(near.DEPTH_TEST); near.enable(near.BLEND); near.blendFuncSeparate(near.DST_ALPHA, near.ONE, near.ZERO, near.ONE);

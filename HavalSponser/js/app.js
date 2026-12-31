@@ -31,12 +31,12 @@
   /* ---------- timeline: what the scene does at each scroll point ---------- */
   const all = () => HS.maxViews, VA = o => HS.video[pickA][o] * 1000, VB = o => HS.business[pickB][o] * 1000;
   const K = {
-    start: { n: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    full: { n: all, dist: 9.4, pitch: .1, yaw: 0, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    video: { n: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
-    biz: { n: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, mo: 0, ph: 1, dim: .62 },
-    how: { n: all, dist: 13, pitch: .16, yaw: .3, spin: 1.5, st: 0, mo: 0, ph: 1, dim: .5 },
-    end: { n: all, dist: 12, pitch: 0, yaw: 0, spin: 2, st: 0, mo: 1, ph: 0, dim: 1 }
+    start: { n: () => 0, v: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
+    full: { n: all, v: () => HS.reach, dist: 9.4, pitch: .1, yaw: 0, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
+    video: { n: VA, v: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, mo: 0, ph: 1, dim: 1 },
+    biz: { n: VB, v: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, mo: 0, ph: 1, dim: .62 },
+    how: { n: all, v: VB, dist: 13, pitch: .16, yaw: .3, spin: 1.5, st: 0, mo: 0, ph: 1, dim: .5 },
+    end: { n: all, v: VB, dist: 12, pitch: 0, yaw: 0, spin: 2, st: 0, mo: 1, ph: 0, dim: 1 }
   };
   let stops = [], parts = [], vh = 1;
   const measure = () => { /* the only place that reads layout */
@@ -53,8 +53,8 @@
   function target(y) {
     let i = 0; while (i < stops.length - 1 && y >= stops[i + 1].y) i++;
     const p = stops[i], q = stops[Math.min(i + 1, stops.length - 1)], k = p === q ? 1 : ease(clamp((y - p.y) / (q.y - p.y || 1))), kn = i ? k : Math.pow(k, 2.2), r = {};
-    for (const f in p.k) if (f !== 'n') r[f] = mix(p.k[f], q.k[f], k);
-    r.n = mix(p.k.n('hi'), q.k.n('hi'), kn); r.lo = mix(p.k.n('lo'), q.k.n('lo'), kn);
+    for (const f in p.k) if (f !== 'n' && f !== 'v') r[f] = mix(p.k[f], q.k[f], k);
+    r.n = mix(p.k.n('hi'), q.k.n('hi'), kn); r.lo = mix(p.k.n('lo'), q.k.n('lo'), kn); r.v = mix(p.k.v('hi'), q.k.v('hi'), kn);
     const open = y - p.y > 0 && (i || (y - p.y) / (q.y - p.y) > .13);
     if (open !== said) { said = open; $('h0').classList.toggle('off', !!open); $('h1').classList.toggle('off', !open); }
     return r;
@@ -83,6 +83,7 @@
   HS.video.forEach(d => $('peek').append(el('span', '', [el('b', d.p + ' '), el('small', 'هەزار')])));
 
   /* ---------- render loop: full speed while moving, half speed at rest, asleep when left alone ---------- */
+  const big = n => HS.big ? HS.big(n) : n >= 1e6 ? Math.round(n / 1e6) + 'M' : Math.round(n / 1000) + 'K';
   const cv = $('gl'), front = $('fx'), scene = HS.createScene(cv, front);
   let S = null, raf = 0, last = 0, drawn = 0, touched = 0, speed = 1, grow = 0, drag = 0, dv = 0, held = null, slow = 0, frames = 0, num = '', numAt = 0;
   const REST = 12000;
@@ -98,14 +99,14 @@
     if (gap < (busy ? 12 : 30)) return; /* at rest: about 30 frames a second */
     const dt = Math.min(.1, gap / 1000); last = ms;
 
-    if (busy && scene && !window.HS_TEST) { slow = mix(slow, gap, .06); if (++frames > 60 && slow > 24) { frames = 0; const bad = slow > 42; slow = 16; $('one').textContent = `هەر ڕووناکییەک ${scene.lighter(bad)} بینەرە. ژمارەکانی سەر مۆبایلەکە نموونەن.`; } }
+    if (busy && scene && !window.HS_TEST) { slow = mix(slow, gap, .06); if (++frames > 60 && slow > 24) { frames = 0; const bad = slow > 42; slow = 16; scene.lighter(bad); } }
     speed = mix(speed, idle > REST - 1500 || still ? 0 : 1, .08); clock += dt * speed;
     const was = S.n, a = still ? 1 : 1 - Math.pow(.0004, dt), b = still ? 1 : 1 - Math.pow(.006, dt);
-    for (const f in T) S[f] = mix(S[f], T[f], f === 'n' || f === 'lo' ? b : a);
-    if (Math.abs(S.n - T.n) < 40) { S.n = T.n; S.lo = T.lo; }
+    for (const f in T) S[f] = mix(S[f], T[f], f === 'n' || f === 'lo' || f === 'v' ? b : a);
+    if (Math.abs(S.n - T.n) < 40) { S.n = T.n; S.lo = T.lo; S.v = T.v; }
     grow = mix(grow, clamp((S.n - was) / (dt * 30000 + 1)), .15);
     if (!held) { dv *= .93; drag = (drag + dv) * .985; }
-    const s = Math.round(S.n).toLocaleString('en');
+    const s = big(S.v);
     if (s !== num && scrollY < stops[2].y && (ms - numAt > 45 || S.n === T.n)) { num = s; numAt = ms; $('num').textContent = s; }
     if (scene) { const w = clock - tapAt; scene.draw(S, clock, ms, { drag, grow, tap: w < 2.4 ? w : -9, still }); if (!drawn) { drawn = 1; cv.classList.add('on'); front.classList.add('on'); } }
   }
