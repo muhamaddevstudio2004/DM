@@ -1,0 +1,74 @@
+/* The three languages of the page. Loaded before anything is drawn, so a returning visitor sees their own language at once.
+   Kurdish is what index.html already contains; ?lang=ar or ?lang=en in a link opens the page in that language. */
+(() => {
+  'use strict';
+  const KEEP = 'hs-lang', root = document.documentElement, num = n => (n * 1000).toLocaleString('en-US');
+  /* Arabic counts: one, two, a few, many */
+  const AR = { day: ['يوم', 'يومين', 'أيام'], week: ['أسبوع', 'أسبوعين', 'أسابيع'], month: ['شهر', 'شهرين', 'أشهر'], hour: ['ساعة', 'ساعتين', 'ساعات'], min: ['دقيقة', 'دقيقتين', 'دقايق'] };
+  const KU = { day: 'ڕۆژ', week: 'هەفتە', month: 'مانگ', hour: 'کاتژمێر', min: 'خولەک' };
+  const ar = (n, u) => n === 1 ? AR[u][0] : n === 2 ? AR[u][1] : `${n} ${AR[u][n < 11 ? 2 : 0]}`, en = (n, u) => `${n} ${u}${n === 1 ? '' : 's'}`, ku = (n, u) => `${n} ${KU[u]}`;
+
+  const T = HS.LANGS = {
+    ku: {
+      html: 'ckb', dir: 'rtl', name: 'کوردی', sub: 'سۆرانی', mark: 'ک', short: 'کوردی', count: ku, and: ' و ', left: s => `${s} ماوە`,
+      unit: 'هەزار', n: p => String(p), cost: p => `${p} هەزار`, to: 'تا', views: 'بینەر',
+      title: (n, c) => `${n} | سپۆنسەری تیکتۆک${c ? ' لە ' + c : ''}`,
+      tag: 'سپۆنسەری تیکتۆک', h0k: 'سپۆنسەری تیکتۆک بۆ ڤیدیۆ و کارەکەت', h0: 'ئێستا چەند کەس ڤیدیۆکەت دەبینێت؟', h1k: 'بە سپۆنسەری ئێمە تاکو', h1p: 'تایبەتمەندە لە سپۆنسەری تیکتۆک. ڤیدیۆی خۆت بێت یان ڕیکلامی کارەکەت، دەیگەیەنینە خەڵکی زیاتر.',
+      offer: 'ئۆفەری تایبەت', vidk: 'بۆ ڕەسم یاخود ڤیدیۆی خۆت', bizh: 'تایبەت بە ئیش و کارەکەت', bizp: 'ژمارەی واتسئاپ یان هەرچیت بوێت بۆت دادەنێین، خەڵکیش ڕاستەوخۆ پەیوەندیت پێوە دەکات.',
+      workh: 'فیدباک و کارەکانمان', workp: 'ئەمە ئەو ڤیدیۆیانەن کە بۆ خەڵکی سپۆنسەرمان کردوون. دەستیان لێ بدە و سەیریان بکە.', endh: 'با ڤیدیۆکەت ببینرێت', endp: 'تەنها لە ڕێگەی واتسئاپەوە:', open: 'واتسئاپ بکەرەوە', office: 'ئۆفیسەکەمان', map: 'نەخشە',
+      f1: 'نرخەکان', f2: 'کارەکانمان', f3: 'گەڕانەوە بۆ سەرەوە', down: 'بڕۆ خوارەوە', downp: 'نرخەکان و داواکردن لە خوارەوەن',
+      next: { offer: 'ئۆفەری تایبەت', vid: 'نرخەکان ببینە', biz: 'بۆ ئیش و کارەکەت', work: 'فیدباک و کارەکانمان', end: 'پەیوەندی' },
+      get: c => c ? `بە ${c} داوای بکە` : 'داوای ئەم ئۆفەرە بکە', time: d => 'ماوە: ' + d,
+      hello: 'سڵاو، زانیاریم دەوێت دەربارەی سپۆنسەری تیکتۆک.', wantA: (c, v) => `سڵاو، سپۆنسەری ${c}م دەوێت (${v}) بۆ ڕەسم یاخود ڤیدیۆی خۆم.`, wantB: (c, v) => `سڵاو، سپۆنسەری ${c}م دەوێت (${v}) تایبەت بە ئیش و کارەکەم.`, wantO: (o, c) => `سڵاو، ئۆفەری «${o}»م دەوێت${c ? ' بە ' + c : ''}.`,
+      ask: { wa: 'واتسئاپ بکرێتەوە؟', map: 'نەخشە بکرێتەوە؟', tt: 'تیکتۆک بکرێتەوە؟', web: 'وێبسایت بکرێتەوە؟', yes: 'کردنەوە', no: 'پاشگەزبوونەوە' }, watch: 'لە تیکتۆک بیبینە', close: 'داخستن', langs: 'گۆڕینی زمان',
+      chat: null
+    },
+    ar: {
+      html: 'ar-IQ', dir: 'rtl', name: 'عربي', sub: 'عراقي', mark: 'ع', short: 'عربي', count: ar, and: ' و', left: s => `باقي ${s}`,
+      unit: 'ألف', n: p => String(p), cost: p => `${p} ألف`, to: 'إلى', views: 'مشاهدة',
+      title: (n, c) => `${n} | سبونسر تيك توك${c ? ' في ' + c : ''}`,
+      tag: 'سبونسر تيك توك', h0k: 'سبونسر تيك توك لفيديوك وشغلك', h0: 'هسه چم واحد ديشوف فيديوك؟', h1k: 'ويانا فيديوك يوصل لحد', h1p: 'متخصص بسبونسر التيك توك. فيديو إلك لو إعلان لشغلك، نوصله لناس أكثر.',
+      offer: 'عرض خاص', vidk: 'لصورتك لو لفيديوك', bizh: 'خاص لشغلك', bizp: 'نحطلك رقم الواتساب لو أي شي تريده، والناس تتواصل وياك مباشرة.',
+      workh: 'شغلنا وتقييم الزباين', workp: 'هاي الفيديوهات اللي سوينالها سبونسر. دوس على أي فيديو وشوفه.', endh: 'خلي فيديوك ينشاف', endp: 'بس عن طريق الواتساب:', open: 'افتح الواتساب', office: 'مكتبنا', map: 'الخريطة',
+      f1: 'الأسعار', f2: 'شغلنا', f3: 'ارجع لفوق', down: 'انزل جوه', downp: 'الأسعار والطلب جوه',
+      next: { offer: 'العرض الخاص', vid: 'شوف الأسعار', biz: 'لشغلك', work: 'شغلنا وتقييم الزباين', end: 'تواصل ويانا' },
+      get: c => c ? `اطلبه بـ ${c}` : 'اطلب هذا العرض', time: d => 'المدة: ' + d,
+      hello: 'هلو، أريد معلومات عن سبونسر التيك توك.', wantA: (c, v) => `هلو، أريد سبونسر بـ ${c} (${v}) لصورتي لو لفيديوي.`, wantB: (c, v) => `هلو، أريد سبونسر بـ ${c} (${v}) لشغلي.`, wantO: (o, c) => `هلو، أريد «${o}»${c ? ' بـ ' + c : ''}.`,
+      ask: { wa: 'نفتح الواتساب؟', map: 'نفتح الخريطة؟', tt: 'نفتح التيك توك؟', web: 'نفتح الموقع؟', yes: 'افتح', no: 'لا، ارجع' }, watch: 'شوفه بالتيك توك', close: 'سد', langs: 'غير اللغة',
+      chat: ['هلو، شكد السعر؟', 'بعدها للبيع؟', 'أگدر أجي أشوفها؟'], tap: 'دوس هنا وتواصل', by: 'سبونسر من'
+    },
+    en: {
+      html: 'en', dir: 'ltr', name: 'English', sub: 'Easy English', mark: 'A', short: 'English', count: en, and: ' ', left: s => `${s} left`,
+      unit: 'IQD', n: num, cost: p => `${num(p)} IQD`, to: 'to', views: 'views',
+      title: (n, c) => `${n} | TikTok sponsor${c ? ' in ' + c : ''}`,
+      tag: 'TikTok sponsor', h0k: 'TikTok sponsor for your video and business', h0: 'How many people see your video now?', h1k: 'With us, your video can get up to', h1p: 'is a TikTok sponsor service. We show your video or your business ad to more people.',
+      offer: 'Special offer', vidk: 'For your photo or video', bizh: 'For your business', bizp: 'We add your WhatsApp number or anything you want. People can contact you directly.',
+      workh: 'Our work', workp: 'We sponsored these videos. Tap a video to watch it.', endh: 'Let people see your video', endp: 'Only on WhatsApp:', open: 'Open WhatsApp', office: 'Our office', map: 'Map',
+      f1: 'Prices', f2: 'Our work', f3: 'Back to top', down: 'Scroll down', downp: 'See prices and order below',
+      next: { offer: 'Special offer', vid: 'See prices', biz: 'For your business', work: 'Our work', end: 'Contact us' },
+      get: c => c ? `Order for ${c}` : 'Get this offer', time: d => 'Time: ' + d,
+      hello: 'Hello, I want to know more about TikTok sponsor.', wantA: (c, v) => `Hello, I want the ${c} sponsor (${v}) for my photo or video.`, wantB: (c, v) => `Hello, I want the ${c} sponsor (${v}) for my business.`, wantO: (o, c) => `Hello, I want this offer: ${o}${c ? ', ' + c : ''}.`,
+      ask: { wa: 'Open WhatsApp?', map: 'Open the map?', tt: 'Open TikTok?', web: 'Open this website?', yes: 'Open', no: 'Cancel' }, watch: 'Watch on TikTok', close: 'Close', langs: 'Change language',
+      chat: ['Hi, how much is it?', 'Is it still for sale?', 'Can I come see it?'], tap: 'Tap to contact us', by: 'Sponsored by'
+    }
+  };
+
+  /* how long a price lasts is typed in Kurdish by the owner; the usual ways to write it are understood */
+  const WORD = ['', 'یەک', 'دوو', 'سێ', 'چوار', 'پێنج', 'شەش', 'حەوت', 'هەشت', 'نۆ', 'دە'];
+  HS.lasts = s => {
+    const m = String(s).trim().match(/^(\S+)\s*(ڕۆژ|هەفتە|مانگ|کاتژمێر)$/), u = m && Object.keys(KU).find(k => KU[k] === m[2]), n = m && (WORD.indexOf(m[1]) > 0 ? WORD.indexOf(m[1]) : +m[1]);
+    if (HS.lang === 'ku' || !(n > 0)) return s; return HS.lang === 'ar' && n === 1 ? `${AR[u][0]} ${u === 'hour' ? 'وحدة' : 'واحد'}` : HS.t.count(n, u);
+  };
+  /* the owner's own words, when there is a translation of them */
+  HS.said = (o, k) => (o.tr && o.tr[HS.lang] && o.tr[HS.lang][k]) || o[k];
+
+  const set = l => { HS.lang = l; HS.t = T[l]; HS.ltr = T[l].dir === 'ltr'; root.lang = T[l].html; root.dir = T[l].dir; };
+  const words = () => { const b = document.getElementById('lang'); if (b) b.setAttribute('aria-label', HS.t.langs); document.querySelectorAll('[data-t]').forEach(e => { e.textContent = HS.t[e.dataset.t]; }); };
+  /* called by the language sheet: everything on the page changes where it stands */
+  HS.useLang = l => { try { localStorage.setItem(KEEP, l); } catch { /* private mode */ } HS.asks = false; if (l === HS.lang) return; HS.refresh(() => { set(l); words(); HS.redo(); }); HS.repaint && HS.repaint(); };
+
+  let l = new URLSearchParams(location.search).get('lang'), kept = null; try { kept = localStorage.getItem(KEEP); if (T[l]) localStorage.setItem(KEEP, l); } catch { /* private mode */ }
+  l = T[l] ? l : T[kept] ? kept : null; HS.asks = !l; set(l || 'ku');
+  if (HS.lang !== 'ku') { root.classList.add('hush'); document.addEventListener('DOMContentLoaded', () => root.classList.remove('hush')); }
+  HS.words = words;
+})();

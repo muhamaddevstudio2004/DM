@@ -39,7 +39,7 @@
 
   HS.panel = () => {
     if (box) return; HS.hold = true;
-    box = tag('dialog', 'adm'); note = tag('p', 'note'); note.setAttribute('role', 'status'); body = tag('div', 'body');
+    box = tag('dialog', 'adm'); box.dir = 'rtl'; box.lang = 'ckb'; /* the panel is always in Kurdish */ note = tag('p', 'note'); note.setAttribute('role', 'status'); body = tag('div', 'body');
     const x = btn('ax', '✕', () => box.close()); x.setAttribute('aria-label', 'داخستن');
     box.append(tag('div', 'bar', '', [el('b', 'بەڕێوەبردنی وێبسایت'), x]), body, note); document.body.append(box);
     box.oncancel = e => { e.preventDefault(); if (sub) shut(); else box.close(); };
@@ -169,7 +169,10 @@
     return { nodes: [sw, f], f, read: p => { if (f.hidden) return null; const n = num(f.i.value); return n > p ? n : fail(f, 'نرخی پێش داشکاندن دەبێت لە نرخی ئێستا زیاتر بێت'); } };
   };
   const pills = (list, pick) => tag('div', 'pills', '', list.map(([t, v]) => btn('', t, () => pick(v))));
-  const span = HS.range;
+  const span = d => HS.range(d, HS.LANGS.ku);
+  /* Arabic and English beside the Kurdish text: optional; without them everyone reads the Kurdish */
+  const extra = (open, nodes) => { const g = tag('div', 'cost', '', nodes), sw = btn('sw', 'بە عەرەبی و ئینگلیزیش بنووسە', () => flip(g.hidden)), flip = on => { sw.setAttribute('aria-checked', on); g.hidden = !on; }; sw.setAttribute('role', 'switch'); flip(open); return [sw, g]; };
+  const same = (a, b) => JSON.stringify(a || {}) === JSON.stringify(b || {}), LATER = '. عەرەبی و ئینگلیزییەکەش نوێ بکەرەوە';
   const line = (main, old, side, small, fn) => { const b = btn('ln', '', fn), m = tag('span', 'lp', '', main ? [el('b', main), el('small', 'هەزار')] : [el('small', 'بێ نرخ')]); if (old) m.append(el('s', old)); b.append(m, tag('span', 'ls', '', small ? [el('b', side), el('small', small)] : [el('b', side)]), tag('i', 'go2', 'گۆڕین')); return b; };
 
   let kind = 'video';
@@ -203,16 +206,19 @@
 
   async function offers(view) {
     let list = await call('/rest/v1/offers?select=*&order=sort,id'); const pad = n => String(n).padStart(2, '0'), day = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }, over = o => o.ends_at && new Date(o.ends_at) < Date.now();
-    const store = async (l, done) => { const r = l.map(({ title, note, p, old, ends_at, active }) => ({ title, note: note || '', p: p || null, old: p && old || null, ends_at: ends_at || null, active: active !== false })); await call('/rest/v1/rpc/save_offers', { method: 'POST', json: { r } }); list = r; shut(); show(); live(); say(done); };
+    const store = async (l, done) => { const r = l.map(({ title, note, p, old, ends_at, active, tr }) => ({ title, note: note || '', p: p || null, old: p && old || null, ends_at: ends_at || null, active: active !== false, tr: tr || {} })); await call('/rest/v1/rpc/save_offers', { method: 'POST', json: { r } }); list = r; shut(); show(); live(); say(done); };
     function edit(d) {
       const isNew = !d; d = d || {}; const f = { title: field('ناوی ئۆفەر', d.title, { text: 1, max: 60, ph: 'ئۆفەری سەری ساڵ' }), note: field('ڕوونکردنەوە (ئارەزوومەندانە)', d.note, { text: 1, max: 160, long: 1, ph: 'دوو جار سپۆنسەر بکە، جاری سێیەم بەخۆڕاییە' }), p: field('نرخ', d.p, { unit: 'هەزار' }), end: field('تا کەی بەردەوامە؟', d.ends_at ? day(d.ends_at) : '', { date: 1 }) }, s = sale(d);
       /* the price is optional: many offers are only words */
       const cost = tag('div', 'cost', '', [f.p, ...s.nodes]), has = btn('sw', 'نرخ لەگەڵ ئۆفەرەکە بنووسرێت', () => flip(has.getAttribute('aria-checked') !== 'true')), flip = on => { has.setAttribute('aria-checked', on); cost.hidden = !on; }; has.setAttribute('role', 'switch'); flip(!!d.p);
+      const was = d.tr || {}, w = (l, k) => (was[l] || {})[k], g = { ar: { title: field('ناوی ئۆفەر بە عەرەبی', w('ar', 'title'), { text: 1, max: 60, ph: 'عرض راس السنة' }), note: field('ڕوونکردنەوە بە عەرەبی', w('ar', 'note'), { text: 1, max: 160, long: 1 }) }, en: { title: field('ناوی ئۆفەر بە ئینگلیزی', w('en', 'title'), { text: 1, max: 60, ph: 'New Year offer' }), note: field('ڕوونکردنەوە بە ئینگلیزی', w('en', 'note'), { text: 1, max: 160, long: 1 }) } }; [g.en.title, g.en.note].forEach(x => { x.i.dir = 'ltr'; x.i.classList.add('url2'); });
+      const more = extra(!!(was.ar || was.en), [g.ar.title, g.ar.note, g.en.title, g.en.note]), words = () => { const o = {}; for (const l of ['ar', 'en']) for (const k of ['title', 'note']) { const v = g[l][k].i.value.trim(); if (v) (o[l] = o[l] || {})[k] = v; } return o; };
       const save = btn('main', 'پاشەکەوتکردن', () => work(save, async () => {
         const title = f.title.i.value.trim(); if (!title) fail(f.title, 'ناوێک بۆ ئۆفەرەکە بنووسە'); const p = cost.hidden ? null : price(f.p), e = f.end.i.value, ends_at = e ? new Date(e + 'T23:59:59').toISOString() : null; if (over({ ends_at })) fail(f.end, 'ئەم ڕۆژە تێپەڕیوە');
-        const n = { title, note: f.note.i.value.trim(), p, old: p ? s.read(p) : null, ends_at, active: isNew ? true : d.active }; await store(isNew ? [n, ...list] : list.map(x => x === d ? n : x), isNew ? 'ئۆفەرەکە لە وێبەکە دانرا' : 'ئۆفەرەکە گۆڕدرا');
+        const n = { title, note: f.note.i.value.trim(), p, old: p ? s.read(p) : null, ends_at, active: isNew ? true : d.active, tr: words() };
+        const stale = !isNew && (n.title !== d.title || n.note !== d.note) && same(n.tr, was) && !same(was, {}); if (stale) n.tr = {}; /* an old translation of a new text would mislead */ await store(isNew ? [n, ...list] : list.map(x => x === d ? n : x), isNew ? 'ئۆفەرەکە لە وێبەکە دانرا' : 'ئۆفەرەکە گۆڕدرا' + (stale ? LATER : ''));
       }));
-      const nodes = [f.title, f.note, has, cost, f.end, pills([['بێ کۆتایی', 0], ['3 ڕۆژ', 3], ['یەک هەفتە', 7], ['یەک مانگ', 30]], v => { f.end.i.value = v ? day(Date.now() + v * 864e5) : ''; f.end.i.classList.remove('bad'); }), save];
+      const nodes = [f.title, f.note, ...more, has, cost, f.end, pills([['بێ کۆتایی', 0], ['3 ڕۆژ', 3], ['یەک هەفتە', 7], ['یەک مانگ', 30]], v => { f.end.i.value = v ? day(Date.now() + v * 864e5) : ''; f.end.i.classList.remove('bad'); }), save];
       if (!isNew) { const h = btn('sec', d.active ? 'شاردنەوە لە وێبەکە' : 'پیشاندانەوە لە وێبەکە', () => work(h, () => store(list.map(x => x === d ? { ...d, active: !d.active } : x), d.active ? 'ئۆفەرەکە شاردرایەوە' : 'ئۆفەرەکە دەردەکەوێت'))), del = btn('rem', 'سڕینەوەی ئەم ئۆفەرە'); sure(del, () => store(list.filter(x => x !== d), 'ئۆفەرەکە سڕایەوە')); nodes.push(h, del); }
       page(isNew ? 'ئۆفەری نوێ' : 'گۆڕینی ئۆفەر', nodes);
     }
@@ -243,19 +249,21 @@
   /* ---------- name, number and address ---------- */
   async function info(view) {
     const d = (await call('/rest/v1/settings?select=*&id=eq.1'))[0];
-    const f = { name: field('ناوی بازرگانی', d.name, { text: 1, max: 24 }), phone: field('ژمارەی واتسئاپ', '0' + d.phone.replace(/^964/, ''), {}), address: field('ناونیشانی ئۆفیس', d.address, { text: 1, max: 60, ph: 'شار، شەقام' }), map: field('لینکی نەخشە (Apple یان Google)', d.map, { text: 1, max: 600, ph: 'https://maps...' }) };
+    const f = { name: field('ناوی بازرگانی', d.name, { text: 1, max: 24 }), phone: field('ژمارەی واتسئاپ', '0' + d.phone.replace(/^964/, ''), {}), address: field('ناونیشانی ئۆفیس', d.address, { text: 1, max: 60, ph: 'شار، شەقام' }), ar: field('ناونیشان بە عەرەبی', (d.tr || {}).ar, { text: 1, max: 60, ph: 'أربيل، شارع...' }), en: field('ناونیشان بە ئینگلیزی', (d.tr || {}).en, { text: 1, max: 60, ph: 'Erbil, ... Street' }), map: field('لینکی نەخشە (Apple یان Google)', d.map, { text: 1, max: 600, ph: 'https://maps...' }) };
+    f.en.i.dir = 'ltr'; f.en.i.classList.add('url2'); const more = extra(!!(d.tr && (d.tr.ar || d.tr.en)), [f.ar, f.en]);
     if (!/^964/.test(d.phone)) f.phone.i.value = '+' + d.phone; f.phone.i.type = 'tel'; f.phone.i.inputMode = 'tel'; f.map.i.dir = 'ltr'; f.map.i.classList.add('url2'); f.map.i.inputMode = 'url'; f.map.i.autocapitalize = 'off';
     const tel = () => { let n = west(f.phone.i.value).replace(/[^\d]/g, '').replace(/^00/, ''); if (/^0?7\d{9}$/.test(n)) n = '964' + n.replace(/^0/, ''); return /^964/.test(n) ? (/^9647\d{9}$/.test(n) ? n : '') : /^[1-9]\d{9,14}$/.test(n) ? n : ''; };
     const see = tag('p', 'hint'), test = tag('a', 'try', 'تاقیکردنەوەی نەخشە'); see.dir = 'ltr'; test.target = '_blank'; test.rel = 'noopener noreferrer';
     const draft = () => { see.textContent = tel() ? HS.phone(tel()) : '...'; const m = f.map.i.value.trim(); test.hidden = !/^https:\/\//.test(m); if (!test.hidden) test.href = m; }; f.phone.i.addEventListener('input', draft); f.map.i.addEventListener('input', draft); draft();
     const save = btn('main', 'پاشەکەوتکردن', () => work(save, async () => {
-      const name = f.name.i.value.trim(), phone = tel(), map = f.map.i.value.trim() || null, n = { name, phone, address: f.address.i.value.trim(), map };
+      const name = f.name.i.value.trim(), phone = tel(), map = f.map.i.value.trim() || null, n = { name, phone, address: f.address.i.value.trim(), map, tr: {} }; for (const l of ['ar', 'en']) { const v = f[l].i.value.trim(); if (v) n.tr[l] = v; }
+      const stale = n.address !== d.address && same(n.tr, d.tr) && !same(d.tr, {}); if (stale) n.tr = {};
       if (name.length < 2) fail(f.name, 'ناوەکە بنووسە'); if (!phone) fail(f.phone, 'ژمارەکە تەواو نییە. بۆ نموونە 0750 123 4567'); if (n.address && !map) fail(f.map, 'لینکی نەخشەکەش دابنێ');
       if (map && !/^https:\/\/(maps\.apple|maps\.apple\.com|maps\.app\.goo\.gl|goo\.gl|(www|maps)?\.?google\.com)\/\S+$/.test(map)) fail(f.map, 'لینکەکە لە Apple Maps یان Google Maps کۆپی بکە');
       if (map !== d.map) n.geo = map ? await own({ map }).then(r => r.geo || null).catch(e => { if (e.c === 'out') throw e; return null; }) : null;
-      await call('/rest/v1/settings?id=eq.1', { method: 'PATCH', json: n }); Object.assign(d, n); live(); say('لە هەموو وێبەکەدا گۆڕدرا');
+      await call('/rest/v1/settings?id=eq.1', { method: 'PATCH', json: n }); Object.assign(d, n); if (stale) f.ar.i.value = f.en.i.value = ''; live(); say('لە هەموو وێبەکەدا گۆڕدرا' + (stale ? LATER : ''));
     }));
-    view.replaceChildren(tag('div', 'form2', '', [f.name, tag('div', 'grp', '', [f.phone, see]), f.address, tag('div', 'grp', '', [f.map, test]), save]));
+    view.replaceChildren(tag('div', 'form2', '', [f.name, tag('div', 'grp', '', [f.phone, see]), f.address, ...more, tag('div', 'grp', '', [f.map, test]), save]));
   }
 
   HS.panel();

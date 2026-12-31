@@ -7,38 +7,38 @@
 
   /* ---------- prices and links ---------- */
   const wa = m => `https://wa.me/${HS.whatsapp}?text=${encodeURIComponent(m)}`;
-  const kilo = n => n >= 1000 ? n / 1000 + 'M' : n + 'K', range = HS.range = d => d.lo === d.hi ? kilo(d.hi) : `${kilo(d.lo)} تا ${kilo(d.hi)}`, views = d => range(d) + ' بینەر';
+  const kilo = n => n >= 1000 ? n / 1000 + 'M' : n + 'K', range = HS.range = (d, t = HS.t) => d.lo === d.hi ? kilo(d.hi) : `${kilo(d.lo)} ${t.to} ${kilo(d.hi)}`, views = d => `${range(d)} ${HS.t.views}`;
   /* name, number and address: from config.js first, then whatever the owner saved */
   HS.phone = p => '+' + p.replace(/^(964)(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3 $4');
   const apple = /iP(hone|ad|od)|Mac/.test(navigator.platform || navigator.userAgent);
   const contact = () => {
-    document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa('سڵاو، زانیاریم دەوێت دەربارەی سپۆنسەری تیکتۆک.'); a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+    document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa(HS.t.hello); a.target = '_blank'; a.rel = 'noopener noreferrer'; });
     document.querySelectorAll('[data-name]').forEach(e => { e.textContent = HS.name; });
     $('tel').textContent = HS.phone(HS.whatsapp);
     const to = !apple && HS.geo ? 'https://www.google.com/maps/search/?api=1&query=' + HS.geo : HS.map; /* Android opens Google Maps */
-    $('loc').hidden = !(HS.address && to); if (to) $('loc').href = to; $('adr').textContent = HS.address;
+    $('loc').hidden = !(HS.address && to); if (to) $('loc').href = to; const at = (HS.tr && HS.tr[HS.lang]) || HS.address; $('adr').textContent = HS.place = at; document.title = HS.t.title(HS.name, at.split(/[،,]/)[0].trim());
   };
-  contact();
+  HS.words(); contact();
 
   let pickA = HS.video.length - 1, pickB = HS.business.length - 1, tapAt = -9, clock = 0;
   const el = (tag, txt, kids = []) => { const e = document.createElement(tag); if (txt) e.textContent = txt; kids.forEach(k => e.append(k)); return e; };
   const chips = (box, list, lines, pick) => list.forEach((d, i) => {
-    const b = el('button', '', [el('b', d.p + ' ', [el('small', 'هەزار')]), ...lines(d).map(s => el('span', s))]);
-    b.type = 'button'; b.addEventListener('click', () => { pick(i); label(); tapAt = clock; wake(); }); if (d.old) b.append(el('s', d.old)); box.append(b);
+    const b = el('button', '', [el('b', HS.t.n(d.p) + ' ', [el('small', HS.t.unit)]), ...lines(d).map(s => el('span', s))]);
+    b.type = 'button'; b.addEventListener('click', () => { pick(i); label(); tapAt = clock; wake(); }); if (d.old) b.append(el('s', HS.t.n(d.old))); box.append(b);
   });
   const press = (box, n) => [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
   function label() {
     const a = HS.video[pickA], b = HS.business[pickB];
     press($('ca'), pickA); press($('cb'), pickB);
     $('va').textContent = views(a);
-    $('ga').textContent = `بە ${a.p} هەزار داوای بکە`; $('ga').href = wa(`سڵاو، سپۆنسەری ${a.p} هەزارم دەوێت (${views(a)}) بۆ ڕەسم یاخود ڤیدیۆی خۆم.`);
-    $('gb').textContent = `بە ${b.p} هەزار داوای بکە`; $('gb').href = wa(`سڵاو، سپۆنسەری ${b.p} هەزارم دەوێت (${views(b)}${b.d ? '، ' + b.d : ''}) تایبەت بە ئیش و کارەکەم.`);
+    $('ga').textContent = HS.t.get(HS.t.cost(a.p)); $('ga').href = wa(HS.t.wantA(HS.t.cost(a.p), views(a)));
+    $('gb').textContent = HS.t.get(HS.t.cost(b.p)); $('gb').href = wa(HS.t.wantB(HS.t.cost(b.p), views(b) + (b.d ? (HS.ltr ? ', ' : '، ') + HS.lasts(b.d) : '')));
   }
   const fill = () => {
     ['ca', 'cb', 'peek'].forEach(i => $(i).replaceChildren());
     chips($('ca'), HS.video, d => [range(d)], i => pickA = i);
-    chips($('cb'), HS.business, d => d.d ? [views(d), 'ماوە: ' + d.d] : [views(d)], i => pickB = i);
-    HS.video.forEach(d => $('peek').append(el('span', '', [el('b', d.p + ' '), el('small', 'هەزار')])));
+    chips($('cb'), HS.business, d => d.d ? [views(d), HS.t.time(HS.lasts(d.d))] : [views(d)], i => pickB = i);
+    HS.video.forEach(d => $('peek').append(el('span', '', [el('b', HS.t.n(d.p) + ' '), el('small', HS.t.unit)])));
   };
   fill();
 
@@ -56,8 +56,8 @@
     work: { n: all, v: VB, dist: 11, pitch: .16, yaw: -.3, spin: 1.5, st: 0, zoom: 1, ph: 0, dim: .85, em: 1 },
     end: { n: all, v: () => HS.reach, dist: 2.6, pitch: .02, yaw: .1, spin: 2, st: 0, zoom: 1.85, ph: 1, dim: .9, em: 1 }
   };
-  /* sections in page order, with the words the "next" button uses for each; empty ones stay hidden and are skipped */
-  const SEC = [['hero'], ['offer', 'ئۆفەری تایبەت'], ['vid', 'نرخەکان ببینە'], ['biz', 'بۆ ئیش و کارەکەت'], ['work', 'فیدباک و کارەکانمان'], ['end', 'پەیوەندی']], on = i => !$(i).hidden;
+  /* sections in page order; empty ones stay hidden and are skipped */
+  const SEC = [['hero'], ['offer'], ['vid'], ['biz'], ['work'], ['end']], on = i => !$(i).hidden;
   let stops = [], parts = [], secs = SEC, vh = 1, part = -1, sheet = null, deep = null;
   const measure = () => { /* the only place that reads layout */
     vh = $('vid').firstElementChild.offsetHeight;
@@ -86,7 +86,7 @@
   function guide(y) {
     let p = 0; while (p < fin() && y >= parts[p + 1] - vh * .45) p++;
     const first = y < vh * .05; if (deep !== p > 0) { deep = p > 0; document.querySelector('header').classList.toggle('deep', deep); }
-    if (p !== part) { if (p === fin() && part >= 0) setTimeout(() => { if (part === fin()) { tapAt = clock; wake(); } }, 1100); part = p; if (p < fin()) $('nextT').textContent = secs[p + 1][1]; }
+    if (p !== part) { if (p === fin() && part >= 0) setTimeout(() => { if (part === fin()) { tapAt = clock; wake(); } }, 1100); part = p; if (p < fin()) $('nextT').textContent = HS.t.next[secs[p + 1][0]]; }
     const state = first ? 'sheet' : p < fin() ? 'next' : 'done';
     if (state !== sheet) { sheet = state; $('sheet').classList.toggle('off', state !== 'sheet'); $('next').classList.toggle('off', state !== 'next'); $('sheet').inert = state !== 'sheet'; $('next').inert = state !== 'next'; }
   }
@@ -158,7 +158,7 @@
   /* ---------- new content from the owner's panel ---------- */
   HS.wa = wa; HS.el = el;
   HS.refresh = change => {
-    const read = scrollY > vh * .5 && secs[part] ? $(secs[part][0]) : null, was = read && read.offsetTop, a = HS.video[pickA].p, b = HS.business[pickB].p; change(); contact();
+    const read = scrollY > vh * .5 && secs[part] ? $(secs[part][0]) : null, was = read && read.offsetTop, a = HS.video[pickA].p, b = HS.business[pickB].p; change(); contact(); part = -1;
     const same = (list, p) => { const i = list.findIndex(d => d.p === p); return i < 0 ? list.length - 1 : i; };
     pickA = same(HS.video, a); pickB = same(HS.business, b); fill(); label(); relayout();
     if (read && !read.hidden && read.offsetTop !== was) scrollTo({ top: scrollY + read.offsetTop - was, behavior: 'instant' }); /* what is being read stays in place */

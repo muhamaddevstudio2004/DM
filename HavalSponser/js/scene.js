@@ -171,16 +171,24 @@ HS.createScene = (cvBack, cvFront) => {
       plate(x, 224, 1036, 64, 40, 13, '#fff'); x.strokeStyle = '#000'; x.lineWidth = 5; x.beginPath(); x.moveTo(246, 1056); x.lineTo(266, 1056); x.moveTo(256, 1046); x.lineTo(256, 1066); x.stroke(); plate(x, 176, 1088, 160, 5, 3, '#fff');
     });
   };
+  /* the picture of the button has Kurdish words on it; for the other languages they are painted over */
+  const button = img => {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), t = HS.t; c.width = 800; c.height = 224; x.drawImage(img, 0, 0);
+    const wipe = (from, a, b, y, h) => x.drawImage(img, from, y, 2, h, a, y, b - a, h);
+    wipe(154, 156, 670, 12, 138); write(x, t.tap, 412, 102, 58, { a: 'center', d: t.dir, c: '#0a3d1c' });
+    if (HS.ltr) { wipe(692, 152, 692, 164, 46); write(x, `${t.by}: ${HS.name}`, 166, 197, 30); } else { wipe(692, 418, 692, 164, 46); write(x, ': ' + t.by, 684, 196, 26, { a: 'right', d: 'rtl' }); }
+    return c;
+  };
   const paintSale = () => {
     chat(x => {
       units(x);
-      HS.messages.forEach((m, i) => {
+      (HS.t.chat || HS.messages).forEach((m, i) => {
         const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 398, y + 17, 70, 70, 22, '#1fae5b');
         x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
-        write(x, m, 380, y + 64, 36, { a: 'right', d: 'rtl', c: '#101014' });
+        write(x, m, HS.ltr ? 52 : 380, y + 64, 36, { a: HS.ltr ? 'left' : 'right', d: HS.t.dir, c: '#101014' });
       });
       plate(x, 24, 850, 142, 42, 12, '#ff2f55'); write(x, 'For Sale', 95, 881, 29, { a: 'center' }); x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, HS.name, 180, 882, 32); x.shadowBlur = 0;
-      if (card) x.drawImage(card, 18, 903, 402, 112);
+      if (card) x.drawImage(HS.t.tap ? button(card) : card, 18, 903, 402, 112);
       else { plate(x, 20, 904, 398, 111, 44, '#fff'); write(x, 'کلیک بکە', 219, 982, 62, { a: 'center', d: 'rtl', c: '#0a0b12' }); }
     });
   };
@@ -209,7 +217,7 @@ HS.createScene = (cvBack, cvFront) => {
     const dpr = devicePixelRatio || 1, b = Math.min(dpr, soft); size(cvBack, W * b, H * b);
     if (!spots.length) return;
     /* the smallest area that holds the phone in every scene */
-    let x = 0, y0 = H, y1 = 0; const cx = W * (wide ? .3 : .5);
+    let x = 0, y0 = H, y1 = 0; const cx = W * (wide ? HS.ltr ? .7 : .3 : .5);
     spots.forEach(s => { const h = 3.1 * F() * H / (2 * reach(s)); x = Math.max(x, h * .36); y0 = Math.min(y0, s.cy - h * .57); y1 = Math.max(y1, s.cy + h * .57); });
     const x0 = Math.max(0, cx - x), x1 = Math.min(W, cx + x); y0 = Math.max(0, y0); y1 = Math.min(H, y1);
     box = [Math.floor(x0), Math.floor(y0), Math.ceil(x1 - x0), Math.ceil(y1 - y0)];
@@ -225,7 +233,7 @@ HS.createScene = (cvBack, cvFront) => {
     const yaw = s.yaw + o.drag + (o.still ? 0 : .05 * Math.sin(t * .35)), bob = o.still ? 0 : .04 * Math.sin(t * 1.1);
     const u = {
       C: [0, 1.9, 0], yw: [Math.cos(yaw), Math.sin(yaw)], pt: [Math.cos(s.pitch), Math.sin(s.pitch)], crop: [1, 1, 0, 0],
-      off: [wide ? -.4 : 0, 1 - 2 * s.cy / H], F: f, asp, dist, t, dim: s.dim, gs: s.ph
+      off: [wide ? HS.ltr ? .4 : -.4 : 0, 1 - 2 * s.cy / H], F: f, asp, dist, t, dim: s.dim, gs: s.ph
     };
     const a = s.spin * Math.PI * 2 + s.yaw * .55 - (1 - s.ph) * 3 + (o.still ? 0 : .08 * Math.sin(t * .6));
     const pose = { rot: [Math.cos(a), Math.sin(a), .99875, -.04998], mp: [0, 1.95 + bob, 0], sc: s.ph }, trip = { arc, st: s.st, btn: [-.12, .72, .3] };

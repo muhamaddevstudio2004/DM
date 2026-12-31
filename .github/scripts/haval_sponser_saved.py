@@ -78,7 +78,7 @@ firm = {
     "alternateName": ["HavalSponser", "Haval Sponsor", "هەڤاڵ سپۆنسەر"], "url": site, "description": about,
     "image": site + "img/share.jpg", "logo": site + "img/icon-180.png", "telephone": "+" + info["phone"],
     "priceRange": f"{number(low * 1000)}-{number(high * 1000)} IQD", "currenciesAccepted": "IQD",
-    "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+" + info["phone"], "url": f"https://wa.me/{info['phone']}", "availableLanguage": ["ckb"]},
+    "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+" + info["phone"], "url": f"https://wa.me/{info['phone']}", "availableLanguage": ["ckb", "ar", "en"]},
     "makesOffer": [offer(f"سپۆنسەری تیکتۆک، {span(d)} بینەر", d["p"]) for d in videos]
     + [offer(f"سپۆنسەری تیکتۆک بۆ ئیش و کار، {span(d)} بینەر", d["p"], d.get("d") or "") for d in business]
     + [offer(o["title"], o["p"], o["note"], o["ends"]) for o in data["offers"] if not o["ends"] or datetime.datetime.fromisoformat(o["ends"]) > now],
@@ -91,7 +91,7 @@ if info.get("geo"):
 if info.get("map"):
     firm["hasMap"] = info["map"]
 graph = {"@context": "https://schema.org", "@graph": [
-    {"@type": "WebSite", "@id": site + "#website", "name": name, "alternateName": ["HavalSponser", "HavalSponser.com"], "url": site, "inLanguage": "ckb", "publisher": {"@id": site + "#business"}}, firm]}
+    {"@type": "WebSite", "@id": site + "#website", "name": name, "alternateName": ["HavalSponser", "HavalSponser.com"], "url": site, "inLanguage": ["ckb", "ar", "en"], "publisher": {"@id": site + "#business"}}, firm]}
 
 e = lambda text: html.escape(text, quote=True)
 head = "\n".join([

@@ -10,15 +10,15 @@
 
   /* ---------- offers ---------- */
   let timer = 0, running = [];
-  const left = ms => { const m = Math.ceil(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} ڕۆژ${h ? ` و ${h} کاتژمێر` : ''} ماوە` : h ? `${h} کاتژمێر${m % 60 ? ` و ${m % 60} خولەک` : ''} ماوە` : `${m} خولەک ماوە`; };
+  const left = ms => { const t = HS.t, m = Math.ceil(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), two = (a, ua, b, ub) => t.count(a, ua) + (b ? t.and + t.count(b, ub) : ''); return t.left(d ? two(d, 'day', h, 'hour') : h ? two(h, 'hour', m % 60, 'min') : t.count(m, 'min')); };
   function offers(list) {
     clearInterval(timer); running = [];
     const live = list.filter(o => !o.ends || new Date(o.ends) > Date.now());
     $('of').replaceChildren(...live.map(o => {
-      const go = tag('a', 'go', o.p ? `بە ${o.p} هەزار داوای بکە` : 'داوای ئەم ئۆفەرە بکە'), price = tag('p', 'pr', '', o.p ? [el('b', o.p), el('span', 'هەزار')] : []), c = tag('article', o.p ? 'of' : 'of say', '', [el('h2', o.title)]);
-      go.href = HS.wa(`سڵاو، ئۆفەری «${o.title}»م دەوێت${o.p ? ` بە ${o.p} هەزار` : ''}.`); go.target = '_blank'; go.rel = 'noopener noreferrer';
-      if (o.p && o.old) price.append(el('s', `${o.old} هەزار`));
-      if (o.note) c.append(tag('p', 'nt', o.note)); c.append(price);
+      const go = tag('a', 'go', HS.t.get(o.p && HS.t.cost(o.p))), price = tag('p', 'pr', '', o.p ? [el('b', HS.t.n(o.p)), el('span', HS.t.unit)] : []), title = HS.said(o, 'title'), note = HS.said(o, 'note'), c = tag('article', o.p ? 'of' : 'of say', '', [el('h2', title)]);
+      go.href = HS.wa(HS.t.wantO(title, o.p && HS.t.cost(o.p))); go.target = '_blank'; go.rel = 'noopener noreferrer';
+      if (o.p && o.old) price.append(el('s', HS.t.cost(o.old)));
+      if (note) c.append(tag('p', 'nt', note)); c.append(price);
       if (o.ends) { const t = tag('p', 'tm', left(new Date(o.ends) - Date.now())); price.append(t); running.push([t, new Date(o.ends)]); }
       c.append(go); return c;
     }));
@@ -33,9 +33,9 @@
       const inner = tag('span', 'vi', ''), src = cover(w), b = tag('button', 'vc', '', [inner]); b.type = 'button';
       if (src) { const g = new Image(); g.alt = ''; g.decoding = 'async'; g.loading = 'lazy'; g.draggable = false; g.onload = () => g.classList.add('ok'); g.src = src; inner.append(g); }
       const info = tag('span', 'vt', '', [el('b', w.title || '@' + w.author)]);
-      if (w.views) info.append(tag('span', 'vn', '', [svg(PLAY), el('b', big(w.views)), el('span', ' بینەر')]));
+      if (w.views) info.append(tag('span', 'vn', '', [svg(PLAY), el('b', big(w.views)), el('span', ' ' + HS.t.views)]));
       inner.append(tag('i', 'pl', '', [svg(PLAY)]), info);
-      b.setAttribute('aria-label', `${w.title || w.author}${w.views ? `، ${big(w.views)} بینەر` : ''}`);
+      b.setAttribute('aria-label', `${w.title || w.author}${w.views ? `, ${big(w.views)} ${HS.t.views}` : ''}`);
       b.addEventListener('click', () => { if (pulled) return; if (i !== near) centre(i); else play(w, src); });
       return b;
     });
@@ -67,12 +67,12 @@
   let box = null;
   function play(w, src) {
     if (box) return;
-    const x = tag('button', 'x', '', [svg(CROSS)]), f = el('iframe'), scr = tag('div', 'scr', ''), a = tag('a', 'tt', 'لە تیکتۆک بیبینە');
-    x.type = 'button'; x.setAttribute('aria-label', 'داخستن');
+    const x = tag('button', 'x', '', [svg(CROSS)]), f = el('iframe'), scr = tag('div', 'scr', ''), a = tag('a', 'tt', HS.t.watch);
+    x.type = 'button'; x.setAttribute('aria-label', HS.t.close);
     f.src = `https://www.tiktok.com/player/v1/${w.id}?autoplay=1&loop=1&rel=0`; f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.title = w.title || w.author; f.referrerPolicy = 'strict-origin-when-cross-origin';
     if (src) { const g = new Image(); g.alt = ''; g.src = src; scr.append(g); }
     scr.append(tag('i', 'ld', ''), f); a.href = w.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    const name = tag('p', 'nm', '', [el('b', w.title || '@' + w.author)]); if (w.views) name.append(el('span', big(w.views) + ' بینەر'));
+    const name = tag('p', 'nm', '', [el('b', w.title || '@' + w.author)]); if (w.views) name.append(el('span', `${big(w.views)} ${HS.t.views}`));
     box = tag('dialog', 'play', '', [x, scr, tag('div', 'un', '', [name, a])]); document.body.append(box);
     HS.hold = true; box.showModal(); history.pushState({ hs: 1 }, '');
     x.onclick = () => box && box.close(); box.onclick = e => { if (e.target === box) box.close(); };
@@ -82,10 +82,11 @@
 
   /* ---------- load ---------- */
   const good = l => Array.isArray(l) && l.length > 0 && l.every(d => d.p > 0 && d.lo > 0 && d.hi >= d.lo);
-  let shown = '';
+  let shown = '', last = {};
+  HS.redo = () => { offers(last.offers || []); works(last.works || []); };
   const apply = d => {
-    if (!d || typeof d !== 'object') return; const j = JSON.stringify(d); if (j === shown) return; shown = j;
-    HS.refresh(() => { if (good(d.video)) HS.video = d.video; if (good(d.business)) HS.business = d.business; const i = d.info; if (i && i.name && i.phone) { const again = i.name !== HS.name; HS.useTheme(i.theme); Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address, map: i.map, geo: i.geo }); if (again && HS.repaint) HS.repaint(); } offers(d.offers || []); works(d.works || []); });
+    if (!d || typeof d !== 'object') return; const j = JSON.stringify(d); if (j === shown) return; shown = j; last = d;
+    HS.refresh(() => { if (good(d.video)) HS.video = d.video; if (good(d.business)) HS.business = d.business; const i = d.info; if (i && i.name && i.phone) { const again = i.name !== HS.name; HS.useTheme(i.theme); Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address, map: i.map, geo: i.geo, tr: i.tr }); if (again && HS.repaint) HS.repaint(); } offers(d.offers || []); works(d.works || []); });
   };
   HS.load = async () => {
     const u = HS.api + '/rest/v1/rpc/site'; /* the public key in the address saves one round trip; the usual header is the second way */
