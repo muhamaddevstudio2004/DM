@@ -121,45 +121,92 @@ function offerForm(old, fresh, remake, mine) {
 
 /* ───── وێنەی ستۆری و پۆست ───── */
 const BURST = [50, 0, 58.4, 7.7, 69.1, 3.8, 73.9, 14.2, 85.4, 14.6, 85.8, 26.1, 96.2, 30.9, 92.3, 41.6, 100, 50, 92.3, 58.4, 96.2, 69.1, 85.8, 73.9, 85.4, 85.4, 73.9, 85.8, 69.1, 96.2, 58.4, 92.3, 50, 100, 41.6, 92.3, 30.9, 96.2, 26.1, 85.8, 14.6, 85.4, 14.2, 73.9, 3.8, 69.1, 7.7, 58.4, 0, 50, 7.7, 41.6, 3.8, 30.9, 14.2, 26.1, 14.6, 14.6, 26.1, 14.2, 30.9, 3.8, 41.6, 7.7];
-async function storyImage(r, d, folder, L, H) {
-  const W = 1080, T = d.theme, pack = r.o.kind === 'pack', m = pack ? r.o : r.m, bg = T[m.color] || T[0], fg = onColor(bg, T), rtl = L < 2, F = "'Noto Kufi Arabic',Archivo,sans-serif", FE = "Archivo,'Noto Kufi Arabic',sans-serif", face = L === 2 ? FE : F, tall = H > 1600;
-  await Promise.all([document.fonts.load(`900 60px ${F}`, 'ئۆفەر 0'), document.fonts.load('900 60px Archivo', 'Offer 0')]).catch(() => {});
-  const [pic, logo, pat] = await Promise.all([openImage(imageURL(m.img, 'l')), openImage(logoURL(d, folder)), openImage(ENGINE + 'img/brand/pattern-light.svg').catch(() => null)]);
-  const c = canvasOf(W, H), x = pen(c), base = H - (tall ? 330 : 214), cy = tall ? 760 : 440, S = tall ? 860 : 560; x.fillStyle = bg; x.fillRect(0, 0, W, H);
-  /* تیشک */
-  const q = canvasOf(W, H), y = pen(q); y.fillStyle = '#ffffff'; for (let a = 0; a < 20; a++) { const t = a * Math.PI / 10 + .07; y.beginPath(); y.moveTo(W / 2, cy); y.arc(W / 2, cy, H, t, t + Math.PI / 20); y.fill() }
-  y.globalCompositeOperation = 'destination-in'; const g = y.createRadialGradient(W / 2, cy, S * .3, W / 2, cy, S * 1.15); g.addColorStop(0, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); y.fillStyle = g; y.fillRect(0, 0, W, H); x.drawImage(q, 0, 0);
-  if (pat) { x.globalAlpha = .55; for (let X = -80; X < W; X += 520) for (let Y = -60; Y < base; Y += 520) x.drawImage(pat, X, Y, 520, 520); x.globalAlpha = 1 }
-  /* خواردنەکە */
-  const sc = (m.scale || 1) * (pack ? 1.06 : 1), P = S * PAD * sc; x.drawImage(pic, (W - P) / 2, cy - P / 2, P, P);
-  const lg = tall ? 200 : 150, ly = tall ? 130 : 36, lx = tall ? (W - lg) / 2 : rtl ? W - lg - 44 : 44; x.save(); x.beginPath(); x.arc(lx + lg / 2, ly + lg / 2, lg / 2, 0, 7); x.clip(); x.fillStyle = '#fff'; x.fillRect(lx, ly, lg, lg); x.drawImage(logo, lx, ly, lg, lg); x.restore();
-  const type = (px, w, face) => { x.font = `${w} ${px}px ${face}` }, text = (s, X, Y, max) => { x.direction = rtl ? 'rtl' : 'ltr'; x.fillText(s, X, Y, max) }; x.textAlign = 'center';
-  /* ستیکەر */
-  const tag = pack ? ['پاکێج', 'كومبو', 'Combo'][L] : r.off ? `-${r.off}%` : ['ئۆفەر', 'عرض', 'Offer'][L], B = tall ? 250 : 190, sb = bg === T[1] ? T[0] : T[1]; x.save(); x.translate(W / 2 + S * .36, cy - S * .33); x.rotate(.16); x.fillStyle = sb; x.beginPath(); for (let i = 0; i < BURST.length; i += 2) x.lineTo((BURST[i] / 100 - .5) * B, (BURST[i + 1] / 100 - .5) * B); x.fill(); x.fillStyle = onColor(sb, T); x.direction = 'ltr'; type(B * (r.off && !pack ? .3 : L === 2 ? .2 : .235), 900, r.off && !pack ? FE : face); x.textBaseline = 'middle'; x.fillText(tag, 0, B * .02); x.restore();
-  /* ناو: یەک یان دوو دێڕ */
-  const wrap = (s, px, w, max) => { type(px, w, face); const out = ['']; for (const k of s.split(' ')) { const t = (out[out.length - 1] + ' ' + k).trim(); if (x.measureText(t).width > max && out[out.length - 1]) out.push(k); else out[out.length - 1] = t } if (out.length === 2) { const ws = s.split(' '); let best = null; for (let i = 1; i < ws.length; i++) { const a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' '), z = Math.max(x.measureText(a).width, x.measureText(b).width); if (z <= max && (!best || z < best[0])) best = [z, a, b] } if (best) return best.slice(1) } return out };
-  let px = tall ? 92 : 70, lines; do { lines = wrap(r.name[L], px, 900, 960); px -= 4 } while (lines.length > (px > 58 ? 1 : 2) && px > 36); px += 4;
-  const many = r.now.length > 1, priceH = many ? (tall ? 190 : 150) : tall ? 170 : 124, pill = sayDeal(r.save ? cheaper(r.save)[L] : '', untilText(r.o.until, workday(), true)[L], L), pillH = pill ? (tall ? 84 : 62) : 0, inH = r.inside ? (tall ? 58 : 44) : 0, lh = px * (rtl ? 1.42 : 1.12), need = pillH + lines.length * lh + inH + priceH, top = cy + S * .5 * Math.min(1.02, sc), room = base - top; let Y = top + Math.max(tall ? 20 : 8, (room - need) / 2);
-  if (pill) { const z = tall ? 36 : 28; type(z, 800, face); const w = x.measureText(pill).width + z * 2, h = z * 1.75; x.fillStyle = fg; x.beginPath(); x.roundRect((W - w) / 2, Y, w, h, h / 2); x.fill(); x.fillStyle = bg; x.textBaseline = 'middle'; text(pill, W / 2, Y + h * .52); Y += pillH }
-  x.fillStyle = fg; x.textBaseline = 'middle'; for (const s of lines) { type(px, 900, face); text(s, W / 2, Y + lh / 2, 990); Y += lh }
-  if (r.inside) { type(tall ? 36 : 28, 600, face); text(r.inside[L], W / 2, Y + inH / 2, 980); Y += inH }
-  const strike = (s, X, Yc, z) => { x.globalAlpha = .72; type(z, 600, FE); x.direction = 'ltr'; const w = x.measureText(s).width; x.fillText(s, X, Yc); x.fillRect(X - w / 2 - 6, Yc - z * .02, w + 12, Math.max(4, z * .08)); x.globalAlpha = 1; return w };
-  if (many) { const n = r.now.length, w = Math.min(300, 980 / n), z = tall ? 62 : 48; r.now.forEach((p, i) => { const X = W / 2 + (rtl ? -1 : 1) * (i - (n - 1) / 2) * w; type(z * .52, 700, face); text(sizeNames(r.m)[i][L], X, Y + z * .6); strike(number(r.was[i]), X, Y + z * 1.3, z * .55); type(z, 900, FE); x.fillText(number(p), X, Y + z * 2.2) }) }
-  else {
-    const z = tall ? 132 : 96, a = number(r.now[0]), b = number(r.was[0]), u = ['دینار', 'دينار', 'IQD'][L]; type(z, 900, FE); const wa = x.measureText(a).width; type(z * .46, 600, FE); const wb = x.measureText(b).width; type(z * .32, 700, face); const wu = x.measureText(u).width, gp = z * .24, full = wa + wb + wu + 2 * gp, s = rtl ? -1 : 1, Yc = Y + priceH * .52; let X = W / 2 - s * full / 2;
-    strike(b, X + s * wb / 2, Yc + z * .1, z * .46); X += s * (wb + gp); type(z, 900, FE); x.direction = 'ltr'; x.fillText(a, X + s * wa / 2, Yc); X += s * (wa + gp); type(z * .32, 700, face); text(u, X + s * wu / 2, Yc + z * .12);
+/* فۆنتی خۆی: تەنها لەسەر ئەم مۆبایلە هەڵدەگیرێت و تەنها بۆ وێنەکان بەکاردێت، هەرگیز بۆ سایتەکە نانێردرێت */
+let ownFace = null;
+function lettersOf(buf) {      // کام پیت لە فۆنتەکەدایە (cmap 4 و 12)
+  const v = new DataView(buf), n = v.getUint16(4), has = new Set; let at = 0; for (let i = 0; i < n; i++) if (v.getUint32(12 + i * 16) === 0x636d6170) at = v.getUint32(20 + i * 16); if (!at) return has;
+  for (let i = 0; i < v.getUint16(at + 2); i++) {
+    const p = at + v.getUint32(at + 8 + i * 8), f = v.getUint16(p);
+    if (f === 4) { const c = v.getUint16(p + 6), E = p + 14, S = E + c + 2, D = S + c, R = D + c; for (let k = 0; k < c; k += 2) { const e = v.getUint16(E + k), s = v.getUint16(S + k), d = v.getUint16(D + k), r = v.getUint16(R + k); for (let u = s; u <= e && u < 65535; u++) { const g = r ? v.getUint16(R + k + r + (u - s) * 2) : (u + d) & 65535; if (g) has.add(u) } } }
+    if (f === 12) for (let k = 0, m = v.getUint32(p + 12); k < m; k++) { const s = v.getUint32(p + 16 + k * 12), e = v.getUint32(p + 20 + k * 12); for (let u = s; u <= e && u - s < 70000; u++) has.add(u) }
   }
-  /* خوارەوە: QR، ژمارە و ناونیشان */
-  const ink = inkOf(T); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(0, base, W, H - base + 80, 56); x.fill(); const url = SITE + folder + '/', M2 = qrMatrix(url), n = M2.length, Q = tall ? 196 : 146, u = Q / n, qx = rtl ? 60 : W - 60 - Q, qy = base + (tall ? 36 : 34); x.fillStyle = light(ink) < .12 ? ink : '#000';
-  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (M2[a][b]) { const X0 = Math.round(qx + b * u), Y0 = Math.round(qy + a * u); x.fillRect(X0, Y0, Math.round(qx + (b + 1) * u) - X0, Math.round(qy + (a + 1) * u) - Y0) }
-  x.fillStyle = ink; x.textAlign = rtl ? 'right' : 'left'; const X = rtl ? W - 60 : 60, z = tall ? 46 : 36, at = [d.contact.street[L] || d.contact.street[0], d.contact.city[L] || d.contact.city[0]].filter(Boolean).join(rtl ? '، ' : ', '), rowsOf = [[['مینۆکەمان ببینە', 'شوف المنيو', 'See our menu'][L], z, 900, face], [at, z * .66, 600, face], [d.contact.phones.slice(0, 2).join('   '), z * .72, 700, FE]].filter(k => k[0]); let yy = qy + Q / 2 - (rowsOf.length - 1) * z * .72;
-  for (const [s, p, w, ff] of rowsOf) { type(p, w, ff); if (ff === FE) { x.direction = 'ltr'; x.fillText(s, X, yy, 720) } else text(s, X, yy, 720); yy += z * 1.44 }
+  return has;
+}
+async function useOwnFont(buf, name) { const has = lettersOf(buf); if (![...'ئبپتجچخدرڕسشعفڤکگلڵمنوۆهەیێ0123456789'].every(k => has.has(k.codePointAt(0)))) throw fail('bad_font'); const f = new FontFace('Own', buf); await f.load(); if (ownFace) document.fonts.delete(ownFace.f); document.fonts.add(f); ownFace = { f, has, name } }
+const ownFontReady = async () => { const k = keep.get('own-font'); if (ownFace || !k) return; try { await useOwnFont(Uint8Array.from(atob(k.data), c => c.charCodeAt(0)).buffer, k.name) } catch { keep.set('own-font', null) } };
+
+const DRIP = 'M0 0H260V6C250 6 248 15 239 15S230 6 220 6 212 25 201 25 192 7 180 7 171 12 162 12 153 5 142 5 133 20 122 20 113 6 101 6 93 13 84 13 76 5 64 5 55 27 44 27 35 6 24 6 16 11 9 11 4 6 0 6Z';
+/* پۆستەر: سەرەوە ڕەنگ و خواردنەکە، خوارەوە سپی بۆ ناو و نرخ، وەک کارتەکانی مینۆکە.
+   هەموو نووسینەکان لەسەر یەک لێواری ڕاستن (بۆ ئینگلیزی چەپ)، لۆگۆکەش هەر لەوێ */
+async function storyImage(r, d, folder, L, H) {
+  const W = 1080, T = d.theme, pack = r.o.kind === 'pack', m = pack ? r.o : r.m, bg = T[m.color] || T[0], fg = onColor(bg, T), ink = inkOf(T), rtl = L < 2, tall = H > 1600, G = 72, side = rtl ? W - G : G, dir = rtl ? -1 : 1, start = rtl ? 'right' : 'left';
+  await Promise.all([document.fonts.load("900 60px 'Noto Kufi Arabic'", 'ئۆفەر 0'), document.fonts.load('900 60px Archivo', 'Offer 0'), ownFontReady()]).catch(() => {});
+  const [pic, logo, pat] = await Promise.all([openImage(imageURL(m.img, 'l')), openImage(logoURL(d, folder)), openImage(ENGINE + `img/brand/pattern-${fg === '#ffffff' ? 'light' : 'dark'}.svg`).catch(() => null)]);
+  /* شوێنەکان: ستۆری سەرەوەی چۆڵ دەبێت، چونکە ئینستاگرام ناو و وێنەی خۆی لەوێ دادەنێت */
+  const A = tall ? { logo: 156, top: 176, name: 46, sub: 29, S: 780, cy: 722, edge: 1062, drip: 2.1, tag: 232, title: 88, low: 48, price: 138, pill: 36, foot: 1640, qr: 184, f1: 42, f2: 30, f3: 34 } : { logo: 118, top: 44, name: 38, sub: 24, S: 560, cy: 436, edge: 690, drip: 1.6, tag: 178, title: 64, low: 38, price: 100, pill: 28, foot: 1140, qr: 146, f1: 34, f2: 25, f3: 28 };
+  const c = canvasOf(W, H), x = pen(c); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
+  const face = s => ownFace && [...s].every(k => k === ' ' || k === '\u00a0' || ownFace.has.has(k.codePointAt(0))) ? 'Own' : /[؀-ۿ]/.test(s) ? "'Noto Kufi Arabic',Archivo,sans-serif" : "Archivo,'Noto Kufi Arabic',sans-serif";
+  const set = (s, px, w) => { x.font = `${w} ${px}px ${face(s)}`; return x.measureText(s) };
+  /* X و Y: Y هێڵی ژێر نووسینەکەیە. right: ڕاستەوخۆ لەسەر لێوارەکە، بەبێ بۆشایی شاراوەی پیتەکان */
+  const put = (s, px, w, X, Y, al = start, edge) => { const ar = /[؀-ۿ]/.test(s); x.direction = ar ? 'rtl' : 'ltr'; x.textAlign = al; const t = set(s, px, w), off = edge ? al === 'right' ? -(t.actualBoundingBoxRight) : t.actualBoundingBoxLeft : 0; x.fillText(s, X + off, Y); return t };
+  const inkBox = (s, px, w) => { x.direction = /[؀-ۿ]/.test(s) ? 'rtl' : 'ltr'; x.textAlign = 'left'; const t = set(s, px, w); return { up: t.actualBoundingBoxAscent, down: t.actualBoundingBoxDescent, w: t.actualBoundingBoxRight + t.actualBoundingBoxLeft } };
+  const centred = (s, px, w, X, Y) => { const b = inkBox(s, px, w); x.textAlign = 'left'; const t = x.measureText(s); x.fillText(s, X - b.w / 2 + t.actualBoundingBoxLeft, Y + (b.up - b.down) / 2) };
+
+  /* ڕەنگی سەرەوە، بە لێواری سۆسەکە */
+  const area = new Path2D; area.rect(0, 0, W, A.edge + 1); for (let X = -90; X < W; X += 260 * A.drip) area.addPath(new Path2D(DRIP), new DOMMatrix([A.drip, 0, 0, A.drip, X, A.edge]));
+  x.save(); x.clip(area); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  if (pat) { x.globalAlpha = .6; for (let X = -80; X < W; X += 520) for (let Y = -60; Y < A.edge + 80; Y += 520) x.drawImage(pat, X, Y, 520, 520); x.globalAlpha = 1 }
+  const q = canvasOf(W, H), y = pen(q); y.fillStyle = '#fff'; for (let a = 0; a < 20; a++) { const t = a * Math.PI / 10 + .07; y.beginPath(); y.moveTo(W / 2, A.cy); y.arc(W / 2, A.cy, H, t, t + Math.PI / 20); y.fill() }
+  y.globalCompositeOperation = 'destination-in'; const g = y.createRadialGradient(W / 2, A.cy, A.S * .3, W / 2, A.cy, A.S); g.addColorStop(0, 'rgba(0,0,0,.24)'); g.addColorStop(1, 'rgba(0,0,0,0)'); y.fillStyle = g; y.fillRect(0, 0, W, H); x.drawImage(q, 0, 0); x.restore();
+
+  /* خواردنەکە */
+  const t0 = canvasOf(100, 100), p0 = pen(t0); p0.drawImage(pic, 0, 0, 100, 100); const a0 = p0.getImageData(0, 0, 100, 100).data, box = [99, 99, 0, 0]; for (let i = 0; i < 1e4; i++) if (a0[i * 4 + 3] > 215) { const u = i % 100, v = i / 100 | 0; box[0] = Math.min(box[0], u); box[1] = Math.min(box[1], v); box[2] = Math.max(box[2], u); box[3] = Math.max(box[3], v) }
+  const P = A.S * 100 / Math.max(40, box[2] - box[0] + 1, box[3] - box[1] + 1), foot = box[3];
+  const sit = A.edge + (tall ? 30 : 18) - ((foot + 1) / 100 - .5) * P, cy = Math.max(A.cy, sit); x.drawImage(pic, W / 2 - (box[0] + box[2] + 1) / 200 * P, cy - P / 2, P, P);      // خواردنەکە لەسەر لێواری سۆسەکە دادەنیشێت، ناوەستێتە هەوا
+  /* لۆگۆ لە گۆشەیە، ناو و دروشم لە تەنیشتی */
+  const lr = A.logo / 2, lx = side + dir * lr, ly = A.top + lr; x.save(); x.beginPath(); x.arc(lx, ly, lr, 0, 7); x.clip(); x.fillStyle = '#fff'; x.fillRect(lx - lr, ly - lr, A.logo, A.logo); x.drawImage(logo, lx - lr, ly - lr, A.logo, A.logo); x.restore();
+  const nx = side + dir * (A.logo + 24), sub = d.slogan?.[L] || ''; x.fillStyle = fg; const nm = d.name[L] || d.name[0]; put(nm, A.name, 900, nx, ly + (sub ? -A.name * .12 : A.name * .32)); if (sub) put(sub, A.sub, 600, nx, ly + A.sub * 1.42);
+  /* ستیکەر: لە لای بەرامبەری لۆگۆکە */
+  const tag = pack ? ['پاکێج', 'كومبو', 'Combo'][L] : r.off ? `-${r.off}%` : ['ئۆفەر', 'عرض', 'Offer'][L], sb = bg === T[1] ? T[0] : T[1], B = A.tag; x.save(); x.translate(W / 2 + (rtl ? -1 : 1) * A.S * .4, A.cy - A.S * .34); x.rotate(rtl ? -.14 : .14); x.fillStyle = sb; x.beginPath(); for (let i = 0; i < BURST.length; i += 2) x.lineTo((BURST[i] / 100 - .5) * B, (BURST[i + 1] / 100 - .5) * B); x.fill(); x.fillStyle = onColor(sb, T); let tp = B * .32; while (inkBox(tag, tp, 900).w > B * .66) tp -= 2; centred(tag, tp, 900, 0, 0); x.restore();
+
+  /* ناو: یەک یان دوو دێڕ. «و» هەرگیز بە تەنیا لە کۆتایی دێڕ نامێنێتەوە */
+  /* پێش هەموو شت ناوی خواردنێک نابڕدرێت: دێڕەکان لە نێوان خواردنەکاندا دەشکێن */
+  const glued = r.name[L].replace(/ و /g, ' و\u00a0').replace(/ \+ /g, ' +\u00a0'), whole = r.name[L].split(L < 2 ? ' و ' : ' + ').map((s, i) => (i ? (L < 2 ? 'و ' : '+ ') : '') + s).map(s => s.replace(/ /g, '\u00a0')); let words = pack && !r.inside ? whole : glued.split(' '); const max = W - 2 * G, wide = (s, px) => set(s, px, 900).width;
+  const split = (px, n) => { if (n === 1) return wide(words.join(' '), px) <= max ? [words.join(' ')] : null; let best = null; const go = (from, left, acc) => { if (left === 1) { const l = [...acc, words.slice(from).join(' ')], ws = l.map(s => wide(s, px)), z = Math.max(...ws); if (z <= max && (!best || z < best.z)) best = { z, l }; return } for (let i = from + 1; i <= words.length - left + 1; i++) go(i, left - 1, [...acc, words.slice(from, i).join(' ')]) }; if (words.length >= n) go(0, n, []); return best && best.l };
+  let px = A.title, lines = null; const both = pack && !r.inside ? [whole, glued.split(' ')] : [glued.split(' ')];
+  for (let k = 1; k < 6 && !lines; k++) for (const w of both) { words = w; const top = k === 1 ? A.title : k === 2 ? A.title * .86 : A.low, low = k < 3 ? A.low : A.low * .72; for (px = Math.floor(top); px >= low && !lines; px -= 2) lines = split(px, k); if (lines) break }
+  if (!lines) lines = [words.join(' ')]; px += 2;
+  const lh = px * (rtl ? 1.45 : 1.16), many = r.now.length > 1, pill = sayDeal(r.save ? cheaper(r.save)[L] : '', untilText(r.o.until, workday(), true)[L], L), pillH = pill ? A.pill * 1.95 : 0, inside = r.inside?.[L], inPx = A.pill * .95, z = many ? A.price * .5 : A.price;
+  /* چوار پارچە: ناو، ناوەڕۆک، نرخ، ماوە. بۆشایی نێوانیان یەکسانە */
+  const tU = inkBox(lines[0], px, 900), tL = inkBox(lines[lines.length - 1], px, 900), titleH = tU.up + (lines.length - 1) * lh + tL.down, inB = inside ? inkBox(inside, inPx, 600) : null, inH = inB ? inB.up + inB.down : 0, num = inkBox(number(r.now[0]), z, 900), priceH = many ? z * .62 + z * .75 + num.up + z * .2 : num.up + num.down;
+  const from = A.edge + 27 * A.drip, parts = [titleH, inH, priceH, pillH].filter(Boolean), gap = Math.min(tall ? 58 : 40, (A.foot - from - parts.reduce((a, b) => a + b, 0)) / (parts.length + 1)); let Y = from + (A.foot - from - parts.reduce((a, b) => a + b, 0) - gap * (parts.length - 1)) / 2;
+  x.fillStyle = ink; lines.forEach((s, i) => put(s, px, 900, side, Y + tU.up + i * lh, start, true)); Y += titleH + gap;
+  if (inB) { x.globalAlpha = .78; put(inside, inPx, 600, side, Y + inB.up, start, true); x.globalAlpha = 1; Y += inH + gap }
+  /* نرخی کۆن بە هێڵ، نوێ گەورە، دراو بچووک: هەموویان لەسەر یەک هێڵ */
+  const left = (s, px, w, X, Yb) => { const b = inkBox(s, px, w), at = rtl ? X - b.w : X; x.textAlign = 'left'; x.fillText(s, at + x.measureText(s).actualBoundingBoxLeft, Yb); return b }, strike = (s, px, X, Yb) => { x.globalAlpha = .6; const b = left(s, px, 700, X, Yb), t = Math.max(4, px * .085); x.fillRect((rtl ? X - b.w : X) - 7, Yb - b.up / 2 - t / 2 + b.down * .3, b.w + 14, t); x.globalAlpha = 1; return b };
+  if (many) { const col = max / Math.max(3, r.now.length), sz = sizeNames(r.m); let b = Y; r.now.forEach((p, i) => { const X = side + dir * i * col; left(sz[i][L], z * .5, 700, X, b + z * .45); strike(number(r.was[i]), z * .55, X, b + z * 1.17); left(number(p), z, 900, X, b + z * 1.37 + num.up + z * .1) }) }
+  else { const b = Y + num.up, n = left(number(r.now[0]), z, 900, side, b); let X = side + dir * (n.w + z * .16); const u = left(['دینار', 'دينار', 'IQD'][L], z * .3, 800, X, b); X += dir * (u.w + z * .3); strike(number(r.was[0]), z * .42, X, b) }
+  Y += priceH + gap;
+  if (pill) { const b = inkBox(pill, A.pill, 800), w = b.w + A.pill * 1.7; x.fillStyle = bg; x.beginPath(); x.roundRect(rtl ? side - w : side, Y, w, pillH, pillH / 2); x.fill(); x.fillStyle = fg; centred(pill, A.pill, 800, side + dir * w / 2, Y + pillH / 2) }
+
+  /* خوارەوە: QR لە لایەک، ناونیشان لە لایەک */
+  x.fillStyle = ink; x.globalAlpha = .14; x.fillRect(G, A.foot, W - 2 * G, 3); x.globalAlpha = 1;
+  const M2 = qrMatrix(SITE + folder + '/'), n = M2.length, u = Math.max(1, Math.round(A.qr / n)), Q = u * n, qx = rtl ? G : W - G - Q, qy = A.foot + (tall ? 42 : 30); x.fillStyle = light(ink) < .12 ? ink : '#000'; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (M2[a][b]) x.fillRect(qx + b * u, qy + a * u, u, u);
+  const at = [d.contact.street[L] || d.contact.street[0], d.contact.city[L] || d.contact.city[0]].filter(Boolean).join(rtl ? '، ' : ', '), rows = [[['مینۆکەمان ببینە', 'شوف المنيو', 'See our menu'][L], A.f1, 900], [at, A.f2, 600], [d.contact.phones.slice(0, 2).join('    '), A.f3, 700]].filter(k => k[0]).map(k => [...k, inkBox(k[0], k[1], k[2])]), free = (Q - rows.reduce((s, k) => s + k[3].up + k[3].down, 0)) / Math.max(1, rows.length - 1); let yy = qy; x.fillStyle = ink;
+  for (const [s, p, w, b] of rows) { left(s, p, w, side, yy + b.up); yy += b.up + b.down + free }
   return c;
 }
 function storySheet(o) {
-  const r = offerOf(o), d = sheet('وێنەی ئۆفەر', `<fieldset class="seg"><label><input type="radio" name="fmt" value="1920" checked><span>ستۆری</span></label><label><input type="radio" name="fmt" value="1350"><span>پۆست</span></label></fieldset><fieldset class="seg">${LANGS.map((w, i) => `<label><input type="radio" name="lang" value="${i}"${i ? '' : ' checked'}><span>${w}</span></label>`).join('')}</fieldset><div class="cardview story"><span class="spin"></span></div><div class="stick"><button class="big go" data-send disabled>${icon('share')} ناردن یان هەڵگرتن</button></div>`, 'tall'), b = $('[data-send]', d); let file = null, turn = 0;
+  const r = offerOf(o), d = sheet('وێنەی ئۆفەر', `<fieldset class="seg"><label><input type="radio" name="fmt" value="1920" checked><span>ستۆری</span></label><label><input type="radio" name="fmt" value="1350"><span>پۆست</span></label></fieldset><fieldset class="seg">${LANGS.map((w, i) => `<label><input type="radio" name="lang" value="${i}"${i ? '' : ' checked'}><span>${w}</span></label>`).join('')}</fieldset><div class="cardview story"><span class="spin"></span></div><div class="links font"></div><div class="stick"><button class="big go" data-send disabled>${icon('share')} ناردن یان هەڵگرتن</button></div>`, 'tall'), b = $('[data-send]', d); let file = null, turn = 0;
   const make = async () => { const my = ++turn; b.disabled = true; try { const L = +$('[name=lang]:checked', d).value, H = +$('[name=fmt]:checked', d).value, c = await storyImage(r, M.d, M.r.folder, L, H), blob = await new Promise(k => c.toBlob(k, 'image/jpeg', .93)); if (my !== turn) return; c.className = 'card'; $('.cardview', d).replaceChildren(c); file = new File([blob], `${M.r.slug}-offer-${H > 1600 ? 'story' : 'post'}.jpg`, { type: 'image/jpeg' }); b.disabled = false } catch (e) { if (my === turn) $('.cardview', d).textContent = sayError(e) } };
-  make(); d.addEventListener('change', make);
+  /* فۆنتی خۆی، یەک جار لەسەر هەر مۆبایلێک */
+  const fontLine = () => $('.font', d).innerHTML = `<label class="link file">${ownFace ? 'فۆنتێکی تر' : 'فۆنتی خۆم'}<input type="file" data-font></label>${ownFace ? '<button type="button" class="link" data-nofont>لابردنی فۆنت</button>' : ''}`;
+  ownFontReady().then(fontLine); make();
+  d.addEventListener('change', async e => {
+    if (!('font' in e.target.dataset)) return make(); const f = e.target.files[0]; if (!f) return;
+    try { if (f.size > 1.5e6) throw fail('bad_font'); const buf = await f.arrayBuffer(); await useOwnFont(buf.slice(0), f.name).catch(() => { throw fail('bad_font') }); let t = ''; for (const k of new Uint8Array(buf)) t += String.fromCharCode(k); keep.set('own-font', { name: f.name, data: btoa(t) }); toast('فۆنتەکە دانرا') } catch (x) { toast(sayError(x)) } fontLine(); make();
+  });
+  d.addEventListener('click', e => { if ('nofont' in e.target.dataset) { document.fonts.delete(ownFace.f); ownFace = null; keep.set('own-font', null); fontLine(); make() } });
   /* لە مۆبایلدا پەنجەرەی ناردن دەکرێتەوە: ئینستاگرام، واتساپ، تیکتۆک، یان هەڵگرتنی وێنە */
   b.onclick = async () => { if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return } catch (e) { if (e.name === 'AbortError') return } } download(file, file.name) };
 }
