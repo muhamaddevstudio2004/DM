@@ -123,7 +123,7 @@
   HS.wa = wa; HS.el = el;
   HS.refresh = change => {
     const read = scrollY > tall * .5 ? [...document.querySelectorAll('main>section:not([hidden])')].filter(s => s.offsetTop <= scrollY + innerHeight * .4).pop() : null, was = read && read.offsetTop;
-    change(); contact(); rows(); plain(); measure();
+    change(); contact(); rows(); plain(); if (HS.tiles) HS.tiles(); measure();
     if (read && !read.hidden && read.offsetTop !== was) scrollTo({ top: scrollY + read.offsetTop - was, behavior: 'instant' }); /* what is being read stays in place */
   };
 

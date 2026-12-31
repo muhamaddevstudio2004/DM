@@ -22,7 +22,7 @@
       if (o.ends) { const t = tag('p', 'tm', left(new Date(o.ends) - Date.now())); price.append(t); running.push([t, new Date(o.ends)]); }
       c.append(go); return c;
     }));
-    $('of').classList.toggle('many', live.length > 1); $('offer').hidden = !live.length;
+    $('of').classList.toggle('many', live.length > 1); $('offer').hidden = !live.length; HS.now = { ...HS.now, offer: live[0] };
     if (running.length) timer = setInterval(() => { if (running.some(r => r[1] <= Date.now())) return HS.refresh(() => offers(list)); running.forEach(r => r[0].textContent = left(r[1] - Date.now())); }, 3e4);
   }
 
@@ -38,7 +38,7 @@
       b.addEventListener('click', () => { if (!pulled) play(w, src); });
       return b;
     }));
-    $('work').hidden = $('fw').hidden = !list.length;
+    $('work').hidden = $('fw').hidden = !list.length; HS.now = { ...HS.now, peak: Math.max(0, ...list.map(w => w.views || 0)) };
   }
   /* a mouse can pull the row too */
   let pull = null, pulled = false;

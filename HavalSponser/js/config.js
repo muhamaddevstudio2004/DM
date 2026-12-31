@@ -11,6 +11,9 @@ window.HS = {
   map: 'https://maps.apple/p/aZ0gbYjPhhApHz',
   geo: '36.181880,44.044838',
 
+  /* هەژماری تیکتۆک، بێ @ */
+  tiktok: 'haval.sponsar',
+
   /* داتابەیس. ئەم کلیلە گشتییە و نهێنی نییە: مافەکان لەناو داتابەیسەکە خۆیدا پارێزراون */
   api: 'https://tlhtayxofgytqjpufoje.supabase.co',
   key: 'sb_publishable_x-WOYXWyUFDn0rlAf58mRw_cwdR-mk7',
