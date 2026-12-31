@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 if (!$('#sky')) {
   const sky = document.createElement('div'); sky.id = 'sky'; $('#ca').replaceWith(sky); $('#cb').remove(); $('#tabs')?.remove();
   $('#all').innerHTML = '<span class="tx"><strong data-t="all"></strong><small></small></span><span class="go"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5"/></svg></span>';
-  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/info.css?v=3' }));
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/info.css?v=4' }));
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);   // هیچ ناوێک نابێت بە کۆد
 const money = n => n.toLocaleString('en-US');
@@ -30,7 +30,7 @@ const smooth = calm ? 'instant' : 'smooth';
 /* ڕەنگی نووسین خۆی هەڵدەبژێردرێت بەپێی تاریکی باکگراوندەکە */
 function inkFor(hex) {
   const [r, g, b] = [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4 });
-  return .2126 * r + .7152 * g + .0722 * b > .3 ? '#2a100b' : '#ffffff';
+  return .2126 * r + .7152 * g + .0722 * b > .3 ? '#3c2213' : '#ffffff';
 }
 
 /* هەموو خواردنەکان لە یەک ڕیزدا، لەگەڵ بەشەکەیان */

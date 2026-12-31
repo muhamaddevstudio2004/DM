@@ -45,6 +45,6 @@ function nearBurger() {
 addEventListener('scroll', () => {
   nearBurger();
   if (state.busy) return; const y = scrollY;
-  const c = y < H / 2 ? itemAt(shown).bg : y < burgerTop + burgerLen + innerHeight * .5 ? '#0e0805' : y < tiktokTop - 9 ? '#ffc21a' : '#120a07';
+  const c = y < H / 2 ? itemAt(shown).bg : y < burgerTop + burgerLen + innerHeight * .5 ? '#0e0805' : y < tiktokTop - 9 ? '#18b7b2' : '#1e1009';
   if (themeColor.content !== c) themeColor.content = c;
 }, { passive: true });
