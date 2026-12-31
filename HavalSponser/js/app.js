@@ -27,6 +27,9 @@
   const DOTS = 20, every = () => [...HS.video, ...HS.business];
   /* the row of lights: the smallest price has only a few, every next one clearly more, the largest all of them */
   const lights = d => { const l = [...new Set(every().map(x => x.hi))].sort((a, b) => a - b); return Math.max(2, Math.round(Math.pow((l.indexOf(d.hi) + 1) / l.length, 1.5) * DOTS)); };
+  /* the still phone behind the 3D one, seen while that loads or where 3D is not possible */
+  const poster = biz => { const p = HS.picture(tab), src = p.own ? p.src : `img/${biz ? 'biz-' + HS.lang : 'vid'}.webp?i=2`; $('pose').classList.toggle('flat', !!p.own); if ($('pose').getAttribute('src') !== src) $('pose').src = src; };
+  const plain = () => { const p = HS.picture('hero'), on = p.own && root.classList.contains('no'); root.classList.toggle('pic', !!on); if (on && !$('flat')) { const g = put('img', 'flat'); g.id = 'flat'; g.alt = ''; g.crossOrigin = 'anonymous'; hero.prepend(g); } if (on && $('flat').src !== p.src) $('flat').src = p.src; };
   function rows() {
     const biz = tab === 'business', list = HS[tab], cheap = d => d.p / (d.lo + d.hi), best = list.length > 2 ? list.reduce((a, b) => cheap(b) < cheap(a) ? b : a) : null;
     $('rows').replaceChildren(...list.map(d => {
@@ -38,7 +41,7 @@
       a.append(what, price, put('span', 'bt', HS.t.order)); if (d === best) a.prepend(put('span', 'tg', HS.t.best)); return a;
     }));
     [['tabA', !biz], ['tabB', biz]].forEach(([i, on]) => { $(i).setAttribute('aria-selected', on); $(i).tabIndex = on ? 0 : -1; }); $('list').setAttribute('aria-labelledby', biz ? 'tabB' : 'tabA');
-    $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; $('pose').src = `img/${biz ? 'biz-' + HS.lang : 'vid'}.webp?i=2`; HS.turn.side(tab);
+    $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; poster(biz); HS.turn.side(tab);
     const low = Math.min(...every().map(d => d.p)); $('low').textContent = HS.t.n(low); $('lowU').textContent = HS.t.unit;
   }
   const pick = t => { if (t === tab) return; tab = t; rows(); if (!still && $('list').animate) $('rows').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); };
@@ -70,7 +73,7 @@
     scene.draw({ ...H, yaw: H.yaw - (1 - k) * .4, n, lo: n, v: HS.reach * k }, clock, ms, { drag, grow: filling ? .6 * (1 - k) : 0, tap: w < 2.4 ? w : -9, still });
     if (drawn < 2) { cv.classList.add('on'); drawn = 1; if (scene.seen()) { front.classList.add('on'); drawn = 2; } }
   }
-  if (!scene) { root.classList.add('no'); fill = 1; } number(); HS.wake = () => { wake(); HS.turn.wake(); };
+  if (!scene) { root.classList.add('no'); fill = 1; plain(); } number(); HS.wake = () => { wake(); HS.turn.wake(); };
 
   /* the phone is centred in the room above the words, or beside them on a wide screen */
   const measure = () => {
@@ -90,7 +93,7 @@
   }, { passive: true });
   addEventListener('pointerup', e => { if (held && held.m < 8 && e.timeStamp - held.t < 400) tapAt = clock; held = null; }, { passive: true });
   addEventListener('pointercancel', () => held = null, { passive: true });
-  if (scene) [cv, front].forEach(c => c.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no'); }));
+  if (scene) [cv, front].forEach(c => c.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no'); plain(); }));
 
   /* ---------- every section rises softly into place the first time it is seen ---------- */
   const seen = document.querySelectorAll('.rv');
@@ -109,13 +112,13 @@
     tap = n;
   }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault());
-  ['selectstart', 'dragstart', 'contextmenu'].forEach(k => addEventListener(k, e => { if (!e.target.closest || !e.target.closest('.adm')) e.preventDefault(); }));
+  ['selectstart', 'dragstart', 'contextmenu'].forEach(k => addEventListener(k, e => { if (!e.target.closest || !e.target.closest('.adm input,.adm textarea')) e.preventDefault(); }));
 
   /* ---------- new content from the owner's panel, or another language ---------- */
   HS.wa = wa; HS.el = el;
   HS.refresh = change => {
     const read = scrollY > tall * .5 ? [...document.querySelectorAll('main>section:not([hidden])')].filter(s => s.offsetTop <= scrollY + innerHeight * .4).pop() : null, was = read && read.offsetTop;
-    change(); contact(); rows(); measure();
+    change(); contact(); rows(); plain(); measure();
     if (read && !read.hidden && read.offsetTop !== was) scrollTo({ top: scrollY + read.offsetTop - was, behavior: 'instant' }); /* what is being read stays in place */
   };
 

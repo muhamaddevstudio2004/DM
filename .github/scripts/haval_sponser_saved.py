@@ -107,6 +107,11 @@ head = "\n".join([
 page = ROOT.parent / "index.html"
 old = page.read_text(encoding="utf-8")
 new = re.sub(r"(<!-- search:[^>]*-->\n).*?(<!-- /search -->)", lambda m: m[1] + head + "\n" + m[2], old, count=1, flags=re.S)
+# the first phone's picture is asked for early: the owner's own, if there is one
+hero = ((info.get("pics") or {}).get("hero") or {}).get("f") or ""
+early = (f'<link rel="preload" href="{api}/storage/v1/object/public/covers/{hero}" as="image" type="image/jpeg" crossorigin fetchpriority="high">' if re.fullmatch(r"screen-hero-\d{13}\.jpg", hero)
+         else '<link rel="preload" href="img/post.webp?i=13" as="image" type="image/webp" fetchpriority="high">')
+new = re.sub(r'<link rel="preload" href="[^"]*" as="image"[^>]*>', lambda m: early, new, count=1)
 if "<!-- /search -->" not in new:
     sys.exit("index.html has no search block")
 write(page, new)

@@ -1,6 +1,6 @@
 /* The phone itself, drawn in 3D: its body, its screen and what is on the screen.
    HS.kit(gl) helps with WebGL programs and buffers.
-   HS.createPhone(gl, kit, options) returns { draw, count, seen }; options: size (screen detail), shop (the business screen too), nudge (called when something new can be drawn). */
+   HS.createPhone(gl, kit, options) returns { draw, count, seen }; options: size (screen detail), post (whose picture: hero or video), shop (the business screen too), nudge (called when something new can be drawn). */
 (() => {
   'use strict';
   const kit = HS.kit = gl => {
@@ -85,13 +85,69 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const type = document.fonts ? Promise.race([Promise.all(['700 40px NRT', '400 40px NRT'].map(f => document.fonts.load(f, 'سپ1a'))).catch(() => {}), wait(2500)]) : wait(0);
   const picture = url => new Promise((ok, no) => {
-    const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); i.onerror = no; i.src = url;
+    const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); i.onerror = no; if (/^http/.test(url)) i.crossOrigin = 'anonymous'; i.src = url;
   });
   /* a dropped connection is retried, a little later each time */
-  const again = (u, n = 0) => picture(u).catch(() => { if (n > 4) throw u; return wait(700 * 2 ** n).then(() => again(u, n + 1)); });
+  const again = (u, want = () => true, n = 0) => picture(u).catch(() => { if (n > 4 || !want()) throw u; return wait(700 * 2 ** n).then(() => again(u, want, n + 1)); });
   const paints = []; HS.repaint = () => type.then(() => paints.forEach(f => f()));
 
-  HS.createPhone = (gl, B, { size = 1, shop = false, nudge }) => {
+  /* which picture each of the three phone screens shows: the owner's own, or the original */
+  const ORIGINAL = { hero: 'img/post.webp?i=13', video: 'img/post.webp?i=13', business: 'img/car.webp?i=14' }, own = k => (HS.pics || {})[k], swaps = []; HS.CARD = 'img/card.webp?i=14';
+  HS.picture = k => { const o = own(k); return o && o.f ? { own: true, src: `${HS.api}/storage/v1/object/public/covers/${o.f}`, small: o.s } : { src: ORIGINAL[k], small: k === 'business' ? '' : HS.first }; };
+  HS.useScreens = p => { p = p || {}; if (JSON.stringify(p) === JSON.stringify(HS.pics || {})) return; HS.pics = p; type.then(() => swaps.forEach(f => f())); };
+
+  /* everything TikTok draws over a post, in a 512 x 1100 grid. For a business the caption gives way to the button */
+  const over = (x, biz) => {
+    /* status bar and tabs */
+    write(x, '9:41', 62, 62, 27); [0, 1, 2, 3].forEach(i => plate(x, 372 + i * 8, 58 - i * 5, 5, 6 + i * 5, 2, '#fff')); plate(x, 414, 42, 42, 21, 7, '#fff6'); plate(x, 417, 45, 30, 15, 4, '#fff'); plate(x, 458, 48, 4, 9, 2, '#fff6');
+    x.shadowColor = '#0009'; x.shadowBlur = 8;
+    write(x, 'For You', 312, 132, 31, { a: 'center' }); write(x, 'Following', 184, 132, 29, { a: 'center', c: '#ffffffb0' }); plate(x, 294, 146, 36, 5, 3, '#fff');
+    x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(466, 118, 13, 0, 7); x.moveTo(476, 128); x.lineTo(486, 138); x.stroke();
+    /* right rail */
+    icon(x, ICON.heart, 458, 560, 58); icon(x, ICON.talk, 458, 655, 56); icon(x, ICON.save, 458, 750, 51); icon(x, ICON.send, 458, 845, 56);
+    x.shadowBlur = 0;
+    const face = (cx, cy, r) => { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#ff2f55'; x.fill(); x.translate(cx, cy); x.scale(r / 62, r / 62); x.transform(1, 0, -.21, 1, 0, 0); x.fillStyle = '#fff'; const one = [...HS.name][0].toUpperCase(); if (one === 'H') x.fill(new Path2D('M-34-38h22v27h24v-27h22v76h-22v-30h-24v30h-22z')); else write(x, one, 0, 32, 90, { a: 'center' }); x.restore(); };
+    face(458, 466, 34); x.lineWidth = 4; x.beginPath(); x.arc(458, 466, 35, 0, 7); x.stroke();
+    plate(x, 444, 488, 28, 28, 14, '#ff2f55'); x.lineWidth = 4; x.beginPath(); x.moveTo(451, 502); x.lineTo(465, 502); x.moveTo(458, 495); x.lineTo(458, 509); x.stroke();
+    x.beginPath(); x.arc(458, 966, 32, 0, 7); x.fillStyle = '#17171b'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff3'; [26, 21].forEach(r => { x.beginPath(); x.arc(458, 966, r, 0, 7); x.stroke(); }); face(458, 966, 15);
+    /* name, caption, sound */
+    if (!biz) { x.shadowColor = '#000a'; x.shadowBlur = 8;
+    write(x, HS.name, 28, 920, 34); const nw = 28 + x.measureText(HS.name).width + 14; if (nw < 280) { plate(x, nw, 893, 132, 36, 8, '#ffffff33'); write(x, 'Sponsored', nw + 66, 919, 23, { a: 'center' }); }
+    write(x, 'Your video could be here', 28, 962, 28, { w: 400 }); write(x, '♫', 28, 1003, 28); write(x, 'original sound - ' + HS.name, 60, 1002, 24, { w: 400 });
+    x.shadowBlur = 0; }
+    /* bottom bar */
+    x.fillStyle = '#000'; x.fillRect(0, 1028, 512, 72); icon(x, ICON.home, 56, 1056, 34); x.globalAlpha = .75; icon(x, ICON.pals, 154, 1056, 36); icon(x, ICON.inbox, 358, 1056, 34); icon(x, ICON.me, 456, 1056, 34); x.globalAlpha = 1;
+    plate(x, 224, 1036, 64, 40, 13, '#fff'); x.strokeStyle = '#000'; x.lineWidth = 5; x.beginPath(); x.moveTo(246, 1056); x.lineTo(266, 1056); x.moveTo(256, 1046); x.lineTo(256, 1066); x.stroke(); plate(x, 176, 1088, 160, 5, 3, '#fff');
+  };
+  /* the picture of the button has Kurdish words on it; for the other languages they are painted over */
+  const button = img => {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), t = HS.t; c.width = 800; c.height = 224; x.drawImage(img, 0, 0);
+    const wipe = (from, a, b, y, h) => x.drawImage(img, from, y, 2, h, a, y, b - a, h);
+    wipe(154, 156, 670, 12, 138); write(x, t.tap, 412, 102, 58, { a: 'center', d: t.dir, c: '#0a3d1c' });
+    if (HS.ltr) { wipe(692, 152, 692, 164, 46); write(x, `${t.by}: ${HS.name}`, 166, 197, 30); } else { wipe(692, 418, 692, 164, 46); write(x, ': ' + t.by, 684, 196, 26, { a: 'right', d: 'rtl' }); }
+    return c;
+  };
+  /* messages that arrive, and the button. A thing for sale and a shop get different messages */
+  const forSale = () => (own('business') || {}).sale !== false;
+  const trade = (x, card, sell = forSale()) => {
+    HS.t[sell ? 'chat' : 'chat2'].forEach((m, i) => {
+      const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 398, y + 17, 70, 70, 22, '#1fae5b');
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
+      write(x, m, HS.ltr ? 52 : 380, y + 64, 36, { a: HS.ltr ? 'left' : 'right', d: HS.t.dir, c: '#101014' });
+    });
+    if (sell) plate(x, 24, 850, 142, 42, 12, '#ff2f55'), write(x, 'For Sale', 95, 881, 29, { a: 'center' });
+    x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, HS.name, sell ? 180 : 28, 882, 32); x.shadowBlur = 0;
+    if (card) x.drawImage(HS.lang === 'ku' ? card : button(card), 18, 903, 402, 112);
+  };
+  /* the same screen, flat: for the owner's panel. put(x, w, h) paints the picture itself */
+  HS.sketch = (x, w, h, biz, put, card, sell) => {
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#17171b'; x.fillRect(0, 0, w, h); put(x, w, h); x.setTransform(w / 512, 0, 0, h / 1100, 0, 0); x.textBaseline = 'alphabetic';
+    [[0, 170, '#0000008c', '#0000'], [biz ? 830 : 690, 1010, '#0000', '#0000009e']].forEach(([a, b, p, q]) => { const g = x.createLinearGradient(0, a, 0, b); g.addColorStop(0, p); g.addColorStop(1, q); x.fillStyle = g; x.fillRect(0, a, 512, a ? 1100 - a : b); });
+    over(x, biz); x.shadowColor = '#000a'; x.shadowBlur = 5; ['18K', '850', '2.3K', '1.3K'].forEach((n, i) => write(x, n, 458, 614 + 95 * i, 28, { a: 'center' }));
+    if (!biz) { icon(x, ICON.play, 46, 847, 34); write(x, '250K', 70, 862, 46); } x.shadowBlur = 0; if (biz) trade(x, card, sell); plate(x, 190, 28, 132, 38, 19, '#000');
+  };
+
+  HS.createPhone = (gl, B, { size = 1, shop = false, post = 'hero', nudge }) => {
     const body = B.program(HS.shaders.phoneV, HS.shaders.phoneF), buffer = B.buffer(shape), corners = shape.length / 8;
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -123,58 +179,24 @@
       });
     };
     const fill = (put, img) => put((x, w, h) => x.drawImage(img, 0, 0, w, h)); let card = null;
-    const paintPost = () => {
-      ui(x => {
-        units(x);
-        /* status bar and tabs */
-        write(x, '9:41', 62, 62, 27); [0, 1, 2, 3].forEach(i => plate(x, 372 + i * 8, 58 - i * 5, 5, 6 + i * 5, 2, '#fff')); plate(x, 414, 42, 42, 21, 7, '#fff6'); plate(x, 417, 45, 30, 15, 4, '#fff'); plate(x, 458, 48, 4, 9, 2, '#fff6');
-        x.shadowColor = '#0009'; x.shadowBlur = 8;
-        write(x, 'For You', 312, 132, 31, { a: 'center' }); write(x, 'Following', 184, 132, 29, { a: 'center', c: '#ffffffb0' }); plate(x, 294, 146, 36, 5, 3, '#fff');
-        x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(466, 118, 13, 0, 7); x.moveTo(476, 128); x.lineTo(486, 138); x.stroke();
-        /* right rail */
-        icon(x, ICON.heart, 458, 560, 58); icon(x, ICON.talk, 458, 655, 56); icon(x, ICON.save, 458, 750, 51); icon(x, ICON.send, 458, 845, 56);
-        x.shadowBlur = 0;
-        const face = (cx, cy, r) => { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#ff2f55'; x.fill(); x.translate(cx, cy); x.scale(r / 62, r / 62); x.transform(1, 0, -.21, 1, 0, 0); x.fillStyle = '#fff'; const one = [...HS.name][0].toUpperCase(); if (one === 'H') x.fill(new Path2D('M-34-38h22v27h24v-27h22v76h-22v-30h-24v30h-22z')); else write(x, one, 0, 32, 90, { a: 'center' }); x.restore(); };
-        face(458, 466, 34); x.lineWidth = 4; x.beginPath(); x.arc(458, 466, 35, 0, 7); x.stroke();
-        plate(x, 444, 488, 28, 28, 14, '#ff2f55'); x.lineWidth = 4; x.beginPath(); x.moveTo(451, 502); x.lineTo(465, 502); x.moveTo(458, 495); x.lineTo(458, 509); x.stroke();
-        x.beginPath(); x.arc(458, 966, 32, 0, 7); x.fillStyle = '#17171b'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff3'; [26, 21].forEach(r => { x.beginPath(); x.arc(458, 966, r, 0, 7); x.stroke(); }); face(458, 966, 15);
-        /* name, caption, sound */
-        x.shadowColor = '#000a'; x.shadowBlur = 8;
-        write(x, HS.name, 28, 920, 34); const nw = 28 + x.measureText(HS.name).width + 14; if (nw < 280) { plate(x, nw, 893, 132, 36, 8, '#ffffff33'); write(x, 'Sponsored', nw + 66, 919, 23, { a: 'center' }); }
-        write(x, 'Your video could be here', 28, 962, 28, { w: 400 }); write(x, '♫', 28, 1003, 28); write(x, 'original sound - ' + HS.name, 60, 1002, 24, { w: 400 });
-        x.shadowBlur = 0;
-        /* bottom bar */
-        x.fillStyle = '#000'; x.fillRect(0, 1028, 512, 72); icon(x, ICON.home, 56, 1056, 34); x.globalAlpha = .75; icon(x, ICON.pals, 154, 1056, 36); icon(x, ICON.inbox, 358, 1056, 34); icon(x, ICON.me, 456, 1056, 34); x.globalAlpha = 1;
-        plate(x, 224, 1036, 64, 40, 13, '#fff'); x.strokeStyle = '#000'; x.lineWidth = 5; x.beginPath(); x.moveTo(246, 1056); x.lineTo(266, 1056); x.moveTo(256, 1046); x.lineTo(256, 1066); x.stroke(); plate(x, 176, 1088, 160, 5, 3, '#fff');
-      });
+    /* load in order of need: the post first, then the logo on the back, then the business screen.
+       A picture the owner chose comes with a tiny copy of itself, so the screen is never empty and never shows an old one */
+    let seen = false, now = '', nowB = '', sharp = false; const show = () => { seen = true; nudge(); }, paintPost = () => ui(x => { units(x); over(x); }), paintSale = () => chat(x => { units(x); trade(x, card); });
+    paints.push(() => { paintPost(); if (card) paintSale(); nudge(); });
+    const load = () => {
+      const p = HS.picture(post), id = p.src; if (id === now) return Promise.resolve(); now = id; const mine = () => now === id;
+      if (!sharp && p.small) picture(p.small).then(i => { if (mine() && !sharp) fill(photo, i); }).catch(() => {}).then(show);
+      return again(id, mine).catch(e => p.own && mine() ? again(ORIGINAL[post], mine) : Promise.reject(e)).then(i => { if (!mine()) return; sharp = true; fill(photo, i); show(); });
     };
-    /* the picture of the button has Kurdish words on it; for the other languages they are painted over */
-    const button = img => {
-      const c = document.createElement('canvas'), x = c.getContext('2d'), t = HS.t; c.width = 800; c.height = 224; x.drawImage(img, 0, 0);
-      const wipe = (from, a, b, y, h) => x.drawImage(img, from, y, 2, h, a, y, b - a, h);
-      wipe(154, 156, 670, 12, 138); write(x, t.tap, 412, 102, 58, { a: 'center', d: t.dir, c: '#0a3d1c' });
-      if (HS.ltr) { wipe(692, 152, 692, 164, 46); write(x, `${t.by}: ${HS.name}`, 166, 197, 30); } else { wipe(692, 418, 692, 164, 46); write(x, ': ' + t.by, 684, 196, 26, { a: 'right', d: 'rtl' }); }
-      return c;
+    const loadB = () => {
+      const p = HS.picture('business'), id = p.src; if (id === nowB) return Promise.resolve(); nowB = id; const mine = () => nowB === id;
+      return again(id, mine).catch(e => p.own && mine() ? again(ORIGINAL.business, mine) : Promise.reject(e)).then(i => { if (mine()) { fill(sale, i); nudge(); } });
     };
-    const paintSale = () => {
-      chat(x => {
-        units(x);
-        HS.t.chat.forEach((m, i) => {
-          const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 398, y + 17, 70, 70, 22, '#1fae5b');
-          x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
-          write(x, m, HS.ltr ? 52 : 380, y + 64, 36, { a: HS.ltr ? 'left' : 'right', d: HS.t.dir, c: '#101014' });
-        });
-        plate(x, 24, 850, 142, 42, 12, '#ff2f55'); write(x, 'For Sale', 95, 881, 29, { a: 'center' }); x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, HS.name, 180, 882, 32); x.shadowBlur = 0;
-        if (card) x.drawImage(HS.lang === 'ku' ? card : button(card), 18, 903, 402, 112);
-      });
-    };
-
-    /* load in order of need: the post first, then the logo on the back, then the business screen */
-    let seen = false, sharpIn = false; const show = () => { seen = true; nudge(); }, all = () => { paintPost(); if (card) paintSale(); nudge(); }; paints.push(all);
-    picture(HS.first).then(i => { if (!sharpIn) fill(photo, i); }).catch(() => {}).then(show); wait(600).then(show);
-    const first = Promise.allSettled([again('img/post.webp?i=13').then(i => { sharpIn = true; fill(photo, i); show(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
+    wait(600).then(show);
+    const first = Promise.allSettled([load(), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
     first.then(() => again('img/back.webp')).then(i => { fill(logo, i); nudge(); }).catch(() => {});
-    if (shop) first.then(() => Promise.all([again('img/car.webp?i=14'), again('img/card.webp?i=14')])).then(([a, b]) => { fill(sale, a); card = b; paintSale(); nudge(); }).catch(() => {});
+    if (shop) first.then(() => Promise.all([again(HS.CARD), loadB()])).then(([b]) => { card = b; paintSale(); nudge(); }).catch(() => {});
+    swaps.push(() => { load().catch(() => {}); if (card) { loadB().catch(() => {}); paintSale(); } });
 
     const draw = o => { B.bind(buffer, 32, true); body({ fl: 1, ta: 0, tb: 1, tp: 2, tu: 3, ts: 4, tl: 5, ...o }); gl.drawArrays(gl.TRIANGLES, 0, corners); };
     return { draw, count, seen: () => seen, shop: () => !!card };

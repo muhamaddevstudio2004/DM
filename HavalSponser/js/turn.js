@@ -31,7 +31,7 @@
   /* made only when the list is about to be seen */
   const make = () => {
     if (phone || document.documentElement.classList.contains('no')) return; gl = HS.context(cv, { antialias: true, depth: true }); if (!gl) return;
-    phone = HS.createPhone(gl, HS.kit(gl), { size: .5, shop: true, nudge: () => { if (next !== side && phone && phone.shop() && !moved()) flip(); wake(); } });
+    phone = HS.createPhone(gl, HS.kit(gl), { size: .5, post: 'video', shop: true, nudge: () => { if (next !== side && phone && phone.shop() && !moved()) flip(); wake(); } });
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); phone = null; box.classList.remove('live'); });
     new ResizeObserver(size).observe(cv); size();
   };

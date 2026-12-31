@@ -25,5 +25,5 @@
     HS.sc = t.sc; HS.light = !!t.light; if (HS.wake) HS.wake();
   };
   let kept = null; try { kept = JSON.parse(localStorage.getItem('hs-site')); } catch { /* first visit */ }
-  HS.useTheme(((kept || HS.saved || {}).info || {}).theme || 'dark');
+  const info = (kept || HS.saved || {}).info || {}; HS.useTheme(info.theme || 'dark'); HS.pics = info.pics || {};
 })();
