@@ -86,7 +86,7 @@
   let shown = '';
   const apply = d => {
     if (!d || typeof d !== 'object') return; const j = JSON.stringify(d); if (j === shown) return; shown = j;
-    HS.refresh(() => { if (good(d.video)) HS.video = d.video; if (good(d.business)) HS.business = d.business; offers(d.offers || []); works(d.works || []); });
+    HS.refresh(() => { if (good(d.video)) HS.video = d.video; if (good(d.business)) HS.business = d.business; const i = d.info; if (i && i.name && i.phone) { const again = i.name !== HS.name; Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address, map: i.map, geo: i.geo }); if (again && HS.repaint) HS.repaint(); } offers(d.offers || []); works(d.works || []); });
   };
   HS.load = async () => {
     const r = await fetch(HS.api + '/rest/v1/rpc/site', { headers: head, cache: 'no-store' }); if (!r.ok) throw new Error(r.status);

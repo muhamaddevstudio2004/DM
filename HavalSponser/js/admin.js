@@ -47,10 +47,10 @@
   function draw() {
     if (!box) return; shut(); body.replaceChildren(); if (!ses) return login();
     const tabs = tag('div', 'tabs'), view = tag('div', 'view');
-    [['v', 'ڤیدیۆکان'], ['p', 'نرخەکان'], ['o', 'ئۆفەرەکان']].forEach(([k, t]) => { const b = btn('', t, () => { if (k !== tab) { tab = k; draw(); } }); b.setAttribute('aria-pressed', k === tab); tabs.append(b); });
+    [['v', 'ڤیدیۆکان'], ['p', 'نرخەکان'], ['o', 'ئۆفەرەکان'], ['i', 'زانیاری']].forEach(([k, t]) => { const b = btn('', t, () => { if (k !== tab) { tab = k; draw(); } }); b.setAttribute('aria-pressed', k === tab); tabs.append(b); });
     body.append(tabs, view, btn('out', 'چوونە دەرەوە', () => { const t = ses && ses.a; keep(null); draw(); if (t) send('/auth/v1/logout?scope=local', { method: 'POST', headers: { authorization: 'Bearer ' + t } }).catch(() => {}); }));
     view.append(tag('p', 'hint', 'چاوەڕێ بە...'));
-    ({ v: videos, p: prices, o: offers })[tab](view).catch(e => { if (e.message) view.replaceChildren(tag('p', 'hint', e.message), btn('sec', 'دووبارە هەوڵ بدەوە', draw)); });
+    ({ v: videos, p: prices, o: offers, i: info })[tab](view).catch(e => { if (e.message) view.replaceChildren(tag('p', 'hint', e.message), btn('sec', 'دووبارە هەوڵ بدەوە', draw)); });
   }
 
   function login() {
@@ -67,7 +67,7 @@
   }
 
   /* ---------- videos ---------- */
-  const picture = src => new Promise((ok, no) => { const g = new Image(); g.onload = () => ok(g); g.onerror = () => no(Err('ئەم وێنەیە ناکرێتەوە، وێنەیەکی تر هەڵبژێرە')); g.src = src; });
+  const picture = src => new Promise((ok, no) => { const g = new Image(); g.onload = () => ok(g); g.onerror = () => no(Err('ئەم وێنەیە ناکرێتەوە، وێنەیەکی تر هەڵبژێرە')); if (/^http/.test(src)) g.crossOrigin = 'anonymous'; g.src = src; });
   /* every cover becomes one small 9:16 picture, so the page stays fast */
   async function cover(id, src) {
     const g = await picture(src), W = 540, H = 960, c = el('canvas'), k = Math.max(W / g.naturalWidth, H / g.naturalHeight); c.width = W; c.height = H;
@@ -76,52 +76,60 @@
     await call('/storage/v1/object/covers/' + name, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'cache-control': 'max-age=31536000' }, body: b }); return name;
   }
   const drop = name => name ? call('/storage/v1/object/covers', { method: 'DELETE', json: { prefixes: [name] } }).catch(() => {}) : 0;
-  const look = url => call('/functions/v1/tiktok', { method: 'POST', json: { url } }).catch(e => { if (e.c === 'net' || e.c === 'out') throw e; throw Err(e.c === 'link' ? 'ئەمە لینکی ڤیدیۆی تیکتۆک نییە' : 'تیکتۆک وەڵامی نەدایەوە، دووبارە هەوڵ بدەوە', e.c); });
+  const SAY = { link: 'ئەمە لینکی تیکتۆک نییە', twice: 'ئەم ڤیدیۆیە پێشتر زیادکراوە', tiktok: 'تیکتۆک وەڵامی نەدایەوە' };
+  const own = json => call('/functions/v1/owner', { method: 'POST', json }).catch(e => { if (e.c === 'net' || e.c === 'out') throw e; throw Err(SAY[e.c] || 'نەکرا، دووبارە هەوڵ بدەوە', e.c); });
   const V = '/rest/v1/videos', patch = (id, d) => call(`${V}?id=eq.${id}`, { method: 'PATCH', json: d });
 
   async function videos(view) {
     let list = await call(V + '?select=*&order=sort,id.desc');
-    const box1 = el('textarea'), ul = tag('div', 'rows'), add = btn('main', 'زیادکردن'), up = btn('sec', 'نوێکردنەوەی ژمارەی بینەر');
-    box1.rows = 2; box1.dir = 'ltr'; box1.placeholder = 'https://vt.tiktok.com/...'; box1.setAttribute('aria-label', 'لینکی ڤیدیۆ'); box1.autocapitalize = 'off'; box1.spellcheck = false;
-    const paste = navigator.clipboard && navigator.clipboard.readText ? btn('sec', 'پەیستکردنی لینک', async () => { try { box1.value = (box1.value + ' ' + await navigator.clipboard.readText()).trim(); } catch { box1.focus(); } }) : null;
-    add.onclick = () => work(add, async () => {
-      const links = [...new Set((box1.value.match(/(?:https?:\/\/)?(?:[a-z]+\.)?tiktok\.com\/[^\s]+/gi) || []).map(u => u.replace(/^(?:https?:\/\/)?/i, 'https://')))];
-      if (!links.length) throw Err('سەرەتا لینکی ڤیدیۆکە لە تیکتۆک کۆپی بکە و لێرە دایبنێ');
-      let done = 0, bad = '', left = [], bare = false;
-      for (const u of links) {
-        say(links.length > 1 ? `ڤیدیۆی ${done + left.length + 1} لە ${links.length} دەهێنرێت...` : 'ڤیدیۆکە لە تیکتۆک دەهێنرێت...'); clearTimeout(noteT);
-        try {
-          const d = await look(u); if (list.some(v => v.tiktok_id === d.id)) throw Err('ئەم ڤیدیۆیە پێشتر زیادکراوە', 'twice');
-          let c = null; if (d.cover) c = await cover(d.id, d.cover).catch(e => { if (e.c === 'out') throw e; return null; }); if (!c) bare = true;
-          let r; try { r = await call(V, { method: 'POST', headers: { prefer: 'return=representation' }, json: { tiktok_id: d.id, url: d.url, author: d.author, views: d.views, cover: c, sort: Math.min(0, ...list.map(v => v.sort)) - 1 } }); } catch (e) { drop(c); throw e; }
-          list.unshift(r[0]); done++; rows();
-        } catch (e) { if (e.c === 'out') throw e; bad = e.message; if (e.c !== 'twice') left.push(u); }
-      }
-      box1.value = left.join('\n'); if (done) live();
-      if (bad) throw Err((done ? `${done} ڤیدیۆ زیادکرا، بەڵام یەکێکیان نەکرا: ` : '') + bad); say('زیادکرا و ئێستا لە وێبەکە دیارە'); if (bare) heal();
-    });
-    /* fills in whatever is missing: picture and number of viewers */
-    const fresh = async v => { const d = await look(v.url), n = {}; if (d.views && d.views !== v.views) n.views = d.views; if (!v.cover && d.cover) n.cover = await cover(v.tiktok_id, d.cover); if (Object.keys(n).length) { await patch(v.id, n); Object.assign(v, n); } return Object.keys(n).length; };
-    up.onclick = () => work(up, async () => { let n = 0; for (const v of list) { say(`${++n} لە ${list.length}...`); clearTimeout(noteT); await fresh(v).catch(e => { if (e.c === 'out') throw e; }); } rows(); live(); say('ژمارەکان نوێکرانەوە'); });
-    async function heal() { let n = 0; for (const v of list.filter(v => !v.cover)) { v.busy = true; rows(); n += await fresh(v).catch(() => 0); v.busy = false; v.tried = true; if (!box) return; rows(); } if (n) live(); }
-    const swap = async (i, j) => { const l = list.slice(); [l[i], l[j]] = [l[j], l[i]]; for (let k = 0; k < l.length; k++) if (l[k].sort !== k) { await patch(l[k].id, { sort: k }); l[k].sort = k; } list = l; rows(); live(); };
-    function rows() {
-      up.hidden = !list.length;
-      ul.replaceChildren(...(list.length ? list.map((v, i) => {
-        const file = el('input'), th = tag('label', 'th'), name = el('input'); file.type = 'file'; file.accept = 'image/*'; file.className = 'file'; file.setAttribute('aria-label', 'گۆڕینی وێنە');
-        if (v.cover) { const g = new Image(); g.src = `${api}/storage/v1/object/public/covers/${v.cover}`; g.alt = ''; th.append(g); } if (v.busy) { th.classList.add('wait'); th.append(tag('span', '', 'وێنەکە دێت...')); } else if (!v.cover && v.tried) th.append(tag('span', '', 'وێنە دابنێ'), file); /* only when TikTok gives none */
-        file.onchange = () => { const f = file.files[0]; if (!f) return; const u = URL.createObjectURL(f); say('وێنەکە دادەنرێت...'); cover(v.tiktok_id, u).then(async c => { const old = v.cover; await patch(v.id, { cover: c }); v.cover = c; drop(old); rows(); live(); say('وێنەکە گۆڕدرا'); }).catch(e => { if (e.message) say(e.message, true); }).finally(() => URL.revokeObjectURL(u)); };
-        name.value = v.title; name.maxLength = 80; name.placeholder = 'ناوێک (ئارەزوومەندانە)'; name.setAttribute('aria-label', 'ناوی ڤیدیۆ');
-        name.onchange = () => patch(v.id, { title: name.value.trim() }).then(() => { v.title = name.value.trim(); live(); say('پاشەکەوت کرا'); }).catch(e => { if (e.message) say(e.message, true); });
-        const u = btn('', '↑'), d = btn('', '↓'), s = btn('', v.active ? 'شاردنەوە' : 'پیشاندان'), del = btn('del', 'سڕینەوە');
-        u.disabled = !i; d.disabled = i === list.length - 1; u.setAttribute('aria-label', 'بردنە سەرەوە'); d.setAttribute('aria-label', 'بردنە خوارەوە');
-        u.onclick = () => work(u, () => swap(i, i - 1)); d.onclick = () => work(d, () => swap(i, i + 1));
-        s.onclick = () => work(s, async () => { await patch(v.id, { active: !v.active }); v.active = !v.active; rows(); live(); });
-        sure(del, async () => { await call(`${V}?id=eq.${v.id}`, { method: 'DELETE' }); drop(v.cover); list = list.filter(q => q !== v); rows(); live(); say('سڕایەوە'); });
-        return tag('div', 'item' + (v.active ? '' : ' hid'), '', [th, tag('div', 'mid', '', [tag('p', 'by', '', [el('b', '@' + v.author), el('span', v.views ? big(v.views) + ' بینەر' : '')]), name, tag('div', 'acts', '', [u, d, s, del])])]);
-      }) : [tag('p', 'hint', 'هێشتا ڤیدیۆ نییە. یەکەم لینک زیاد بکە و بەشی فیدباک لە وێبەکە دەردەکەوێت.')]));
+    const box1 = el('textarea'), ul = tag('div', 'rows'), up = btn('sec', 'نوێکردنەوەی ژمارەی بینەر'), pub = c => `${api}/storage/v1/object/public/covers/${c}`;
+    box1.rows = 1; box1.dir = 'ltr'; box1.placeholder = 'https://vt.tiktok.com/...'; box1.setAttribute('aria-label', 'لینکی ڤیدیۆ'); box1.autocapitalize = 'off'; box1.spellcheck = false;
+    const links = t => [...new Set((t.match(/(?:https?:\/\/)?(?:[a-z]+\.)?tiktok\.com\/[^\s]+/gi) || []).map(u => u.replace(/^(?:https?:\/\/)?/i, 'https://')))];
+    const show1 = v => { const k = list.indexOf(v), n = ul.children[k]; if (box && n) n.replaceWith(item(v, k)); }; /* only this row: typing elsewhere is not disturbed */
+    const oops = e => { if (e.message) say(e.message, true); };
+
+    /* a big or unusual picture is made light in the background, after the post is already on the website */
+    const slim = async (v, d) => { if (!d.raw && !(d.size > 190000)) return; const old = v.cover, c = await cover(v.tiktok_id, d.raw || pub(v.cover) + '?s'); await patch(v.id, { cover: c }); v.cover = c; drop(old); show1(v); live(); };
+    /* the row appears at once; saving goes on behind it, three posts at a time */
+    async function save1(v) {
+      v.bad = ''; show1(v);
+      try { const d = await own({ add: v.link, sort: v.sort }), k = list.indexOf(v); list[k] = d.row; if (ul.children[k]) ul.children[k].replaceWith(item(d.row, k)); live(); slim(d.row, d).catch(() => {}); return true; }
+      catch (e) { if (e.c === 'out') return; if (e.c === 'twice') { list = list.filter(q => q !== v); rows(); oops(e); } else { v.bad = e.message || 'نەکرا'; show1(v); } }
     }
-    rows(); view.replaceChildren(tag('p', 'hint', 'لینکی ڤیدیۆکە لە تیکتۆک کۆپی بکە و لێرە دایبنێ. دەتوانیت چەند لینکێک پێکەوە دابنێیت.'), box1, tag('div', 'two', '', paste ? [paste, add] : [add]), ul, up); heal();
+    async function start(text) {
+      const l = links(text); if (!l.length) return say('سەرەتا لە تیکتۆک لینکی ڤیدیۆکە کۆپی بکە', true);
+      box1.value = ''; add.hidden = !!paste; const base = Math.min(0, ...list.map(v => v.sort)) - l.length, fresh = l.map((link, i) => ({ link, wait: true, sort: base + i, title: '', author: '' }));
+      list = [...fresh, ...list]; rows(); const q = fresh.slice(); await Promise.all([0, 1, 2].map(async () => { while (q.length) await save1(q.shift()); }));
+    }
+    const add = btn('main', 'زیادکردن', () => start(box1.value));
+    box1.addEventListener('paste', () => setTimeout(() => { if (links(box1.value).length) start(box1.value); }));
+    const paste = navigator.clipboard && navigator.clipboard.readText ? btn('main', 'پەیستکردن و زیادکردن', async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch { return box1.focus(); } start(t); }) : null;
+    if (paste) { add.className = 'sec'; add.hidden = true; box1.addEventListener('input', () => { add.hidden = !box1.value.trim(); }); }
+
+    /* fills in whatever is missing: picture and number of viewers */
+    const fresh = async v => { const d = await own({ look: v.url, cover: !v.cover }), n = {}; if (d.views && d.views !== v.views) n.views = d.views; if (!v.cover && d.cover) n.cover = d.cover; if (!v.cover && d.raw) n.cover = await cover(v.tiktok_id, d.raw); if (Object.keys(n).length) { await patch(v.id, n); Object.assign(v, n); } return Object.keys(n).length; };
+    const saved = () => list.filter(v => v.id);
+    up.onclick = () => work(up, async () => { const q = saved(); await Promise.all([0, 1, 2].map(async () => { while (q.length) { const v = q.shift(); await fresh(v).then(n => { if (n) show1(v); }).catch(e => { if (e.c === 'out') throw e; }); } })); live(); say('ژمارەکان نوێکرانەوە'); });
+    async function heal() { let n = 0; for (const v of saved().filter(v => !v.cover)) { v.busy = true; show1(v); n += await fresh(v).catch(() => 0); v.busy = false; v.tried = true; if (!box) return; show1(v); } if (n) live(); }
+    const swap = async (v, by) => { const i = list.indexOf(v), j = i + by; if (j < 0 || j >= list.length) return; if (list.some(q => !q.id)) return say('با ڤیدیۆ نوێیەکە تەواو بێت'); const l = list.slice(); [l[i], l[j]] = [l[j], l[i]]; list = l; rows(); await Promise.all(l.map((q, k) => { if (q.sort === k) return 0; q.sort = k; return patch(q.id, { sort: k }); })); live(); };
+
+    function item(v, i) {
+      if (!v.id) { /* not saved yet */
+        const again = btn('', 'دووبارە', () => save1(v)), no = btn('del', 'لابردن', () => { list = list.filter(q => q !== v); rows(); });
+        return tag('div', 'item' + (v.bad ? '' : ' wait'), '', [tag('span', 'th'), tag('div', 'mid', '', [tag('p', v.bad ? 'err' : '', v.bad || 'زیاد دەکرێت...'), tag('p', 'url', v.link.replace('https://', '')), tag('div', 'acts', '', v.bad ? [again, no] : [])])]);
+      }
+      const file = el('input'), th = tag('label', 'th'), name = el('input'); file.type = 'file'; file.accept = 'image/*'; file.className = 'file'; file.setAttribute('aria-label', 'دانانی وێنە');
+      if (v.cover) { const g = new Image(); g.src = pub(v.cover); g.alt = ''; th.append(g); } if (v.busy) { th.classList.add('wait'); th.append(tag('span', '', 'وێنەکە دێت...')); } else if (!v.cover && v.tried) th.append(tag('span', '', 'وێنە دابنێ'), file); /* only when TikTok gives none */
+      file.onchange = () => { const f = file.files[0]; if (!f) return; const u = URL.createObjectURL(f); cover(v.tiktok_id, u).then(async c => { await patch(v.id, { cover: c }); v.cover = c; show1(v); live(); say('وێنەکە دانرا'); }).catch(oops).finally(() => URL.revokeObjectURL(u)); };
+      name.value = v.title; name.maxLength = 80; name.placeholder = 'ناوێک (ئارەزوومەندانە)'; name.setAttribute('aria-label', 'ناوی ڤیدیۆ');
+      name.onchange = () => { const t = name.value.trim(); patch(v.id, { title: t }).then(() => { v.title = t; live(); say('پاشەکەوت کرا'); }).catch(oops); };
+      const u = btn('', '↑', () => swap(v, -1).catch(oops)), d = btn('', '↓', () => swap(v, 1).catch(oops)), s = btn('', v.active ? 'شاردنەوە' : 'پیشاندان', () => { v.active = !v.active; show1(v); patch(v.id, { active: v.active }).then(live).catch(e => { v.active = !v.active; show1(v); oops(e); }); }), del = btn('del', 'سڕینەوە');
+      u.disabled = !i; d.disabled = i === list.length - 1; u.setAttribute('aria-label', 'بردنە سەرەوە'); d.setAttribute('aria-label', 'بردنە خوارەوە');
+      sure(del, async () => { await call(`${V}?id=eq.${v.id}`, { method: 'DELETE' }); drop(v.cover); list = list.filter(q => q !== v); rows(); live(); say('سڕایەوە'); });
+      return tag('div', 'item' + (v.active ? '' : ' hid'), '', [th, tag('div', 'mid', '', [tag('p', 'by', '', [el('b', '@' + v.author), el('span', v.views ? big(v.views) + ' بینەر' : '')]), name, tag('div', 'acts', '', [u, d, s, del])])]);
+    }
+    function rows() { up.hidden = !saved().length; ul.replaceChildren(...(list.length ? list.map(item) : [tag('p', 'hint', 'هێشتا ڤیدیۆ نییە. یەکەم لینک زیاد بکە و بەشی فیدباک لە وێبەکە دەردەکەوێت.')])); }
+    rows(); view.replaceChildren(tag('p', 'hint', 'لە تیکتۆک لینکەکە کۆپی بکە و ئەم دوگمەیە دابگرە. وێنە و ژمارەی بینەر خۆیان دێن.'), ...(paste ? [paste] : []), box1, add, ul, up); heal();
   }
   /* deleting asks once more on the same button */
   function sure(b, fn) { let t = 0; const txt = b.textContent; b.onclick = () => { if (t) { clearTimeout(t); t = 0; return work(b, fn); } b.textContent = 'دڵنیایت؟'; b.classList.add('ask'); t = setTimeout(() => { t = 0; b.textContent = txt; b.classList.remove('ask'); }, 3200); }; }
@@ -197,6 +205,24 @@
       view.replaceChildren(list.length ? tag('div', 'lines', '', list.map(d => { const b = line(d.p, d.old, d.title, !d.active ? 'شاراوەیە' : over(d) ? 'کاتی بەسەرچووە' : d.ends_at ? `تا \u2066${new Date(d.ends_at).getDate()}/${new Date(d.ends_at).getMonth() + 1}/${new Date(d.ends_at).getFullYear()}\u2069` : 'بێ کۆتایی', () => edit(d)); if (!d.active || over(d)) b.classList.add('hid'); return b; })) : tag('p', 'hint', 'هێشتا ئۆفەر نییە. کە یەکێک زیاد بکەیت، پێش نرخەکان دەردەکەوێت.'), add);
     }
     show();
+  }
+
+  /* ---------- name, number and address ---------- */
+  async function info(view) {
+    const d = (await call('/rest/v1/settings?select=*&id=eq.1'))[0];
+    const f = { name: field('ناوی بازرگانی', d.name, { text: 1, max: 24 }), phone: field('ژمارەی واتسئاپ', '0' + d.phone.replace(/^964/, ''), {}), address: field('ناونیشانی ئۆفیس', d.address, { text: 1, max: 60, ph: 'شار، شەقام' }), map: field('لینکی نەخشە (Apple یان Google)', d.map, { text: 1, max: 600, ph: 'https://maps...' }) };
+    if (!/^964/.test(d.phone)) f.phone.i.value = '+' + d.phone; f.phone.i.type = 'tel'; f.phone.i.inputMode = 'tel'; f.map.i.dir = 'ltr'; f.map.i.classList.add('url2'); f.map.i.inputMode = 'url'; f.map.i.autocapitalize = 'off';
+    const tel = () => { let n = west(f.phone.i.value).replace(/[^\d]/g, '').replace(/^00/, ''); if (/^0?7\d{9}$/.test(n)) n = '964' + n.replace(/^0/, ''); return /^964/.test(n) ? (/^9647\d{9}$/.test(n) ? n : '') : /^[1-9]\d{9,14}$/.test(n) ? n : ''; };
+    const see = tag('p', 'hint'), test = tag('a', 'try', 'تاقیکردنەوەی نەخشە'); see.dir = 'ltr'; test.target = '_blank'; test.rel = 'noopener noreferrer';
+    const draft = () => { see.textContent = tel() ? HS.phone(tel()) : '...'; const m = f.map.i.value.trim(); test.hidden = !/^https:\/\//.test(m); if (!test.hidden) test.href = m; }; f.phone.i.addEventListener('input', draft); f.map.i.addEventListener('input', draft); draft();
+    const save = btn('main', 'پاشەکەوتکردن', () => work(save, async () => {
+      const name = f.name.i.value.trim(), phone = tel(), map = f.map.i.value.trim() || null, n = { name, phone, address: f.address.i.value.trim(), map };
+      if (name.length < 2) fail(f.name, 'ناوەکە بنووسە'); if (!phone) fail(f.phone, 'ژمارەکە تەواو نییە. بۆ نموونە 0750 123 4567'); if (n.address && !map) fail(f.map, 'لینکی نەخشەکەش دابنێ');
+      if (map && !/^https:\/\/(maps\.apple|maps\.apple\.com|maps\.app\.goo\.gl|goo\.gl|(www|maps)?\.?google\.com)\/\S+$/.test(map)) fail(f.map, 'لینکەکە لە Apple Maps یان Google Maps کۆپی بکە');
+      if (map !== d.map) n.geo = map ? await own({ map }).then(r => r.geo || null).catch(e => { if (e.c === 'out') throw e; return null; }) : null;
+      await call('/rest/v1/settings?id=eq.1', { method: 'PATCH', json: n }); Object.assign(d, n); live(); say('لە هەموو وێبەکەدا گۆڕدرا');
+    }));
+    view.replaceChildren(tag('div', 'form2', '', [f.name, tag('div', 'grp', '', [f.phone, see]), f.address, tag('div', 'grp', '', [f.map, test]), save]));
   }
 
   HS.panel();

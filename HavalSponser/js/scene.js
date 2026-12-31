@@ -155,14 +155,14 @@ HS.createScene = (cvBack, cvFront) => {
       /* right rail */
       icon(x, ICON.heart, 458, 560, 58); icon(x, ICON.talk, 458, 655, 56); icon(x, ICON.save, 458, 750, 51); icon(x, ICON.send, 458, 845, 56);
       x.shadowBlur = 0;
-      const face = (cx, cy, r) => { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#ff2f55'; x.fill(); x.translate(cx, cy); x.scale(r / 62, r / 62); x.transform(1, 0, -.21, 1, 0, 0); x.fillStyle = '#fff'; x.fill(new Path2D('M-34-38h22v27h24v-27h22v76h-22v-30h-24v30h-22z')); x.restore(); };
+      const face = (cx, cy, r) => { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#ff2f55'; x.fill(); x.translate(cx, cy); x.scale(r / 62, r / 62); x.transform(1, 0, -.21, 1, 0, 0); x.fillStyle = '#fff'; const one = [...HS.name][0].toUpperCase(); if (one === 'H') x.fill(new Path2D('M-34-38h22v27h24v-27h22v76h-22v-30h-24v30h-22z')); else write(x, one, 0, 32, 90, { a: 'center' }); x.restore(); };
       face(458, 466, 34); x.lineWidth = 4; x.beginPath(); x.arc(458, 466, 35, 0, 7); x.stroke();
       plate(x, 444, 488, 28, 28, 14, '#ff2f55'); x.lineWidth = 4; x.beginPath(); x.moveTo(451, 502); x.lineTo(465, 502); x.moveTo(458, 495); x.lineTo(458, 509); x.stroke();
       x.beginPath(); x.arc(458, 966, 32, 0, 7); x.fillStyle = '#17171b'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff3'; [26, 21].forEach(r => { x.beginPath(); x.arc(458, 966, r, 0, 7); x.stroke(); }); face(458, 966, 15);
       /* name, caption, sound */
       x.shadowColor = '#000a'; x.shadowBlur = 8;
-      write(x, 'Haval Sponser', 28, 920, 34); plate(x, 270, 893, 132, 36, 8, '#ffffff33'); write(x, 'Sponsored', 336, 919, 23, { a: 'center' });
-      write(x, 'Your video could be here', 28, 962, 28, { w: 400 }); write(x, '♫', 28, 1003, 28); write(x, 'original sound - Haval Sponser', 60, 1002, 24, { w: 400 });
+      write(x, HS.name, 28, 920, 34); const nw = 28 + x.measureText(HS.name).width + 14; if (nw < 280) { plate(x, nw, 893, 132, 36, 8, '#ffffff33'); write(x, 'Sponsored', nw + 66, 919, 23, { a: 'center' }); }
+      write(x, 'Your video could be here', 28, 962, 28, { w: 400 }); write(x, '♫', 28, 1003, 28); write(x, 'original sound - ' + HS.name, 60, 1002, 24, { w: 400 });
       x.shadowBlur = 0;
       /* bottom bar */
       x.fillStyle = '#000'; x.fillRect(0, 1028, 512, 72); icon(x, ICON.home, 56, 1056, 34); x.globalAlpha = .75; icon(x, ICON.pals, 154, 1056, 36); icon(x, ICON.inbox, 358, 1056, 34); icon(x, ICON.me, 456, 1056, 34); x.globalAlpha = 1;
@@ -177,7 +177,7 @@ HS.createScene = (cvBack, cvFront) => {
         x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
         write(x, m, 380, y + 64, 36, { a: 'right', d: 'rtl', c: '#101014' });
       });
-      plate(x, 24, 850, 142, 42, 12, '#ff2f55'); write(x, 'For Sale', 95, 881, 29, { a: 'center' }); x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, 'Haval Sponser', 180, 882, 32); x.shadowBlur = 0;
+      plate(x, 24, 850, 142, 42, 12, '#ff2f55'); write(x, 'For Sale', 95, 881, 29, { a: 'center' }); x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, HS.name, 180, 882, 32); x.shadowBlur = 0;
       if (card) x.drawImage(card, 18, 903, 402, 112);
       else { plate(x, 20, 904, 398, 111, 44, '#fff'); write(x, 'کلیک بکە', 219, 982, 62, { a: 'center', d: 'rtl', c: '#0a0b12' }); }
     });
@@ -196,6 +196,8 @@ HS.createScene = (cvBack, cvFront) => {
   first.then(() => wait(250)).then(() => again('img/car.webp?v=13')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
   first.then(() => again('img/back.webp')).then(i => { fill(logo, i); nudge(); }).catch(() => {});
   first.then(() => wait(250)).then(() => again('img/card.webp?v=13')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
+
+  HS.repaint = () => type.then(() => { paintPost(); paintSale(); nudge(); });
 
   let W, H, wide, soft = 1.35, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
   const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh * s.zoom));

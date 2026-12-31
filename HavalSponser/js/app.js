@@ -8,8 +8,17 @@
   /* ---------- prices and links ---------- */
   const wa = m => `https://wa.me/${HS.whatsapp}?text=${encodeURIComponent(m)}`;
   const kilo = n => n >= 1000 ? n / 1000 + 'M' : n + 'K', range = HS.range = d => d.lo === d.hi ? kilo(d.hi) : `${kilo(d.lo)} تا ${kilo(d.hi)}`, views = d => range(d) + ' بینەر';
-  document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa('سڵاو، زانیاریم دەوێت دەربارەی سپۆنسەری تیکتۆک.'); a.target = '_blank'; a.rel = 'noopener noreferrer'; });
-  $('tel').textContent = '+' + HS.whatsapp.replace(/^(964)(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3 $4');
+  /* name, number and address: from config.js first, then whatever the owner saved */
+  HS.phone = p => '+' + p.replace(/^(964)(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3 $4');
+  const apple = /iP(hone|ad|od)|Mac/.test(navigator.platform || navigator.userAgent);
+  const contact = () => {
+    document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa('سڵاو، زانیاریم دەوێت دەربارەی سپۆنسەری تیکتۆک.'); a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+    document.querySelectorAll('[data-name]').forEach(e => { e.textContent = HS.name; });
+    $('tel').textContent = HS.phone(HS.whatsapp);
+    const to = !apple && HS.geo ? 'https://www.google.com/maps/search/?api=1&query=' + HS.geo : HS.map; /* Android opens Google Maps */
+    $('loc').hidden = !(HS.address && to); if (to) $('loc').href = to; $('adr').textContent = HS.address;
+  };
+  contact();
 
   let pickA = HS.video.length - 1, pickB = HS.business.length - 1, tapAt = -9, clock = 0;
   const el = (tag, txt, kids = []) => { const e = document.createElement(tag); if (txt) e.textContent = txt; kids.forEach(k => e.append(k)); return e; };
@@ -43,18 +52,19 @@
     offer: { n: all, v: () => HS.reach, dist: 6.4, pitch: .07, yaw: -.24, spin: 0, st: 0, zoom: 1, ph: 1, dim: .85 },
     video: { n: o => VA(o) * fit(), v: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1 },
     biz: { n: o => VB(o) * fit(), v: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, zoom: 1, ph: 1, dim: .62 },
-    work: { n: all, v: VB, dist: 14, pitch: .2, yaw: -.3, spin: 1.5, st: 0, zoom: 1, ph: 0, dim: .5 },
+    work: { n: all, v: VB, dist: 11, pitch: .16, yaw: -.3, spin: 1.5, st: 0, zoom: 1, ph: 0, dim: .85 },
     end: { n: all, v: () => HS.reach, dist: 2.6, pitch: .02, yaw: .1, spin: 2, st: 0, zoom: 1.85, ph: 1, dim: .9 }
   };
   /* sections in page order, with the words the "next" button uses for each; empty ones stay hidden and are skipped */
   const SEC = [['hero'], ['offer', 'ئۆفەری تایبەت'], ['vid', 'نرخەکان ببینە'], ['biz', 'بۆ ئیش و کارەکەت'], ['work', 'فیدباک و کارەکانمان'], ['end', 'پەیوەندی']], on = i => !$(i).hidden;
-  let stops = [], parts = [], secs = SEC, vh = 1, part = -1, sheet = null;
+  let stops = [], parts = [], secs = SEC, vh = 1, part = -1, sheet = null, deep = null;
   const measure = () => { /* the only place that reads layout */
     vh = $('vid').firstElementChild.offsetHeight;
     stops = [['hero', .06, 'start'], ['hero', 1.2, 'full'], ['offer', 0, 'offer'], ['offer', .3, 'offer'], ['vid', 0, 'video'], ['vid', .3, 'video'], ['biz', 0, 'biz'], ['biz', .3, 'biz'], ['work', 0, 'work'], ['work', .3, 'work'], ['end', .2, 'end']].filter(s => on(s[0]))
       .map(([i, o, k]) => ({ y: $(i).offsetTop + o * vh, k: K[k] }));
     /* free space above (or beside) the text: the phone is centred in it and never covers the words */
-    const wide = innerWidth >= 640 && innerWidth > innerHeight, top = document.querySelector('header').offsetHeight + 4;
+    const wide = innerWidth >= 640 && innerWidth > innerHeight, near = wide ? .8 : 1; K.full.dist = 7.4 * near; K.offer.dist = 6.4 * near; K.video.dist = 7 * near; K.biz.dist = 5.4 * near;
+    const top = document.querySelector('header').offsetHeight + 4;
     const room = (st, id) => { let y = vh * .55; if (id) { const e = $(id); y = e.getBoundingClientRect().top - e.closest('.pin').getBoundingClientRect().top; } st.cy = wide ? vh * .52 : (top + y) / 2 - 4; st.fh = Math.max(120, wide ? vh - Math.min(130, vh * .24) : y - top); };
     room(K.start, 'h0'); if (wide) { const free = vh - $('sheet').offsetHeight + 30; K.start.cy = (top + free) / 2 - 6; K.start.fh = free - top - 12; } room(K.full, 'h1'); if (on('offer')) room(K.offer, 'boxO'); room(K.video, 'boxA'); room(K.biz, 'boxB'); room(K.work); room(K.end, 'boxE'); K.end.zoom = wide ? 1.12 : 1.36; if (!wide) K.end.cy = top + 6 + .46 * K.end.fh * K.end.zoom; /* phone starts under the header and runs behind the words */
     const now = SEC.filter(s => on(s[0])); if (now.length !== secs.length) part = -1; secs = now; parts = secs.map(s => $(s[0]).offsetTop).concat(root.scrollHeight);
@@ -74,7 +84,7 @@
   const fin = () => secs.length - 1;
   function guide(y) {
     let p = 0; while (p < fin() && y >= parts[p + 1] - vh * .45) p++;
-    const first = y < vh * .05;
+    const first = y < vh * .05; if (deep !== p > 0) { deep = p > 0; document.querySelector('header').classList.toggle('deep', deep); }
     if (p !== part) { if (p === fin() && part >= 0) setTimeout(() => { if (part === fin()) { tapAt = clock; wake(); } }, 1100); part = p; if (p < fin()) $('nextT').textContent = secs[p + 1][1]; }
     const state = first ? 'sheet' : p < fin() ? 'next' : 'done';
     if (state !== sheet) { sheet = state; $('sheet').classList.toggle('off', state !== 'sheet'); $('next').classList.toggle('off', state !== 'next'); $('sheet').inert = state !== 'sheet'; $('next').inert = state !== 'next'; }
@@ -147,7 +157,7 @@
   /* ---------- new content from the owner's panel ---------- */
   HS.wa = wa; HS.el = el;
   HS.refresh = change => {
-    const read = scrollY > vh * .5 && secs[part] ? $(secs[part][0]) : null, was = read && read.offsetTop, a = HS.video[pickA].p, b = HS.business[pickB].p; change();
+    const read = scrollY > vh * .5 && secs[part] ? $(secs[part][0]) : null, was = read && read.offsetTop, a = HS.video[pickA].p, b = HS.business[pickB].p; change(); contact();
     const same = (list, p) => { const i = list.findIndex(d => d.p === p); return i < 0 ? list.length - 1 : i; };
     pickA = same(HS.video, a); pickB = same(HS.business, b); fill(); label(); relayout();
     if (read && !read.hidden && read.offsetTop !== was) scrollTo({ top: scrollY + read.offsetTop - was, behavior: 'instant' }); /* what is being read stays in place */
