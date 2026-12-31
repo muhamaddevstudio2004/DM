@@ -18,7 +18,7 @@
       sc: { top: [.93, .885, .81], au1: [-.03, -.05, -.10], au2: [-.02, -.05, -.07], c0: [.45, .55, .65], c1: [.42, .95, 1.6], c2: [1.45, .72, .95], c3: [.1, .3, .5], g1: [.12, .15, .19], g2: [.04, .05, .06], g3: [.05, .1, .17], g4: [.02, .02, .03], co: [.5, .9, 1.4] } }
   };
   HS.useTheme = id => {
-    const t = T[id] || T.dark, r = document.documentElement; id = T[id] ? id : 'dark'; if (HS.theme === id) return; HS.theme = id;
+    const t = T[id] || T.dark, r = document.documentElement; id = T[id] ? id : 'dark'; if (HS.theme === id) return; HS.theme = r.dataset.mood = id;
     for (const k in t.css) r.style.setProperty('--' + k, t.css[k]);
     r.style.colorScheme = t.light ? 'light' : 'dark'; r.classList.toggle('lit', !!t.light); t.sc.ink = t.css.i.split(' ').map(v => v / 255);
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = `rgb(${t.css.i.replace(/ /g, ',')})`;

@@ -10,8 +10,10 @@
 
   /* ---------- session: kept for this tab only ---------- */
   let ses = null; try { ses = JSON.parse(sessionStorage.getItem(KEEP)); } catch { /* none */ }
+  const OLD = 5 * 36e5, stale = () => ses && !(Date.now() - ses.e < OLD); /* unused for about six hours: the password is asked again */
   const keep = s => { ses = s; try { s ? sessionStorage.setItem(KEEP, JSON.stringify(s)) : sessionStorage.removeItem(KEEP); } catch { /* private mode */ } };
   const take = j => keep({ a: j.access_token, r: j.refresh_token, e: Date.now() + j.expires_in * 1000 });
+  if (stale()) keep(null);
   const Err = (m, c) => Object.assign(new Error(m), { c });
   const send = async (path, o = {}) => {
     let r; try { r = await fetch(api + path, { cache: 'no-store', ...o, headers: { apikey: key, ...(o.json ? { 'content-type': 'application/json' } : {}), ...o.headers }, body: o.json ? JSON.stringify(o.json) : o.body }); } catch { throw Err('ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەوە', 'net'); }
@@ -20,7 +22,7 @@
   };
   let renew = null;
   const token = async () => {
-    if (!ses) throw Err('', 'out'); if (ses.e - Date.now() > 6e4) return ses.a;
+    if (!ses || stale()) throw Err('', 'out'); if (ses.e - Date.now() > 6e4) return ses.a;
     renew = renew || send('/auth/v1/token?grant_type=refresh_token', { method: 'POST', json: { refresh_token: ses.r } }).then(take).finally(() => renew = null);
     try { await renew; } catch (e) { if (e.c === 'net') throw e; throw Err('', 'out'); } return ses.a;
   };

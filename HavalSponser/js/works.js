@@ -3,7 +3,6 @@
 (() => {
   'use strict';
   const $ = i => document.getElementById(i), { el, big } = HS, KEEP = 'hs-site';
-  const head = { apikey: HS.key };
   const cover = w => w.cover ? `${HS.api}/storage/v1/object/public/covers/${w.cover}` : '';
   const svg = (d, box = 24) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', `0 0 ${box} ${box}`); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
   const PLAY = 'M7 4.200v15.600c0 .9 1 1.500 1.800 1l12-7.800c.7-.5.7-1.500 0-2l-12-7.800c-.8-.5-1.800.1-1.800 1z', CROSS = 'M5 5l14 14M19 5 5 19';
@@ -89,7 +88,8 @@
     HS.refresh(() => { if (good(d.video)) HS.video = d.video; if (good(d.business)) HS.business = d.business; const i = d.info; if (i && i.name && i.phone) { const again = i.name !== HS.name; HS.useTheme(i.theme); Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address, map: i.map, geo: i.geo }); if (again && HS.repaint) HS.repaint(); } offers(d.offers || []); works(d.works || []); });
   };
   HS.load = async () => {
-    const r = await fetch(HS.api + '/rest/v1/rpc/site', { headers: head, cache: 'no-store' }); if (!r.ok) throw new Error(r.status);
+    const u = HS.api + '/rest/v1/rpc/site'; /* the public key in the address saves one round trip; the usual header is the second way */
+    let r = await fetch(u + '?apikey=' + HS.key, { cache: 'no-store' }).catch(() => null); if (!r || !r.ok) r = await fetch(u, { headers: { apikey: HS.key }, cache: 'no-store' }); if (!r.ok) throw new Error(r.status);
     const d = await r.json(); apply(d); try { localStorage.setItem(KEEP, JSON.stringify(d)); } catch { /* private mode */ }
   };
   let kept = null; try { kept = JSON.parse(localStorage.getItem(KEEP)); } catch { /* nothing kept yet */ }

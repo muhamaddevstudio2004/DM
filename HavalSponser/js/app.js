@@ -166,6 +166,7 @@
   /* three quick taps on "Developed by" open the owner's panel; its files load only then */
   let taps = [];
   $('dev').addEventListener('pointerup', e => {
+    if (top !== self) return; /* never inside another website's frame */
     taps = taps.filter(t => e.timeStamp - t < 1300).concat(e.timeStamp); if (taps.length < 3) return; taps = [];
     if (HS.panel) return HS.panel(); if (HS.asked) return; HS.asked = true;
     const v = document.querySelector('script[src*="app.js"]').src.split('?')[1] || '', c = document.createElement('link'), s = document.createElement('script');

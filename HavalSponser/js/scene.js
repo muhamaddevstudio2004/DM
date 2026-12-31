@@ -5,9 +5,11 @@
 HS.each = 4; /* one light = 4 viewers */
 
 HS.createScene = (cvBack, cvFront) => {
-  const opts = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default' };
+  const opts = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'default', failIfMajorPerformanceCaveat: !window.HS_TEST }; /* without a graphics chip 3D would stutter: a picture is shown instead */
   const far = cvBack.getContext('webgl', opts), near = cvFront.getContext('webgl', { ...opts, alpha: true, antialias: true, depth: true });
   if (!far || !near) return null;
+  const chip = far.getExtension('WEBGL_debug_renderer_info'), by = String(far.getParameter(chip ? chip.UNMASKED_RENDERER_WEBGL : far.RENDERER));
+  if (!window.HS_TEST && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(by)) return null; /* 3D drawn by the processor alone */
   const S = HS.shaders, clamp = v => Math.max(0, Math.min(1, v));
 
   const kit = gl => {
@@ -192,10 +194,10 @@ HS.createScene = (cvBack, cvFront) => {
   const again = (u, n = 0) => picture(u).catch(() => { if (n > 4) throw u; return wait(700 * 2 ** n).then(() => again(u, n + 1)); }), nudge = () => HS.wake && HS.wake();
   let seen = false, sharpIn = false; const show = () => { seen = true; nudge(); };
   picture(HS.first).then(i => { if (!sharpIn) fill(photo, i); }).catch(() => {}).then(show); wait(600).then(show);
-  const first = Promise.allSettled([again('img/post.webp?v=13').then(i => { sharpIn = true; fill(photo, i); show(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
-  first.then(() => wait(250)).then(() => again('img/car.webp?v=13')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
+  const first = Promise.allSettled([again('img/post.webp?i=13').then(i => { sharpIn = true; fill(photo, i); show(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
+  first.then(() => wait(250)).then(() => again('img/car.webp?i=13')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
   first.then(() => again('img/back.webp')).then(i => { fill(logo, i); nudge(); }).catch(() => {});
-  first.then(() => wait(250)).then(() => again('img/card.webp?v=13')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
+  first.then(() => wait(250)).then(() => again('img/card.webp?i=13')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
 
   HS.repaint = () => type.then(() => { paintPost(); paintSale(); nudge(); });
 
