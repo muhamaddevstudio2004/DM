@@ -77,6 +77,7 @@
     for (const f in p.k) if (f !== 'n' && f !== 'v') r[f] = mix(p.k[f], q.k[f], k);
     r.n = mix(p.k.n('hi'), q.k.n('hi'), kn); r.lo = mix(p.k.n('lo'), q.k.n('lo'), kn); r.v = mix(p.k.v('hi'), q.k.v('hi'), kn);
     const open = y - p.y > 0 && (i || (y - p.y) / (q.y - p.y) > .13);
+    if (open && !i) r.v = Math.max(r.v, 1e6); /* the big number is always in whole millions, so its shape never changes */
     if (open !== said) { said = open; $('h0').classList.toggle('off', !!open); $('h1').classList.toggle('off', !open); }
     return r;
   }
@@ -101,7 +102,7 @@
   $('next').addEventListener('click', () => { if (part < fin()) glide(part + 1 === fin() ? root.scrollHeight : parts[part + 1] + 2, 1300); });
 
   /* ---------- render loop: full speed while moving, half speed at rest, asleep when left alone ---------- */
-  const big = n => HS.big(n);
+  $('num').dataset.max = Math.round(HS.reach / 1e6) + 'M'; /* keeps the width of the final number from the start: the word beside it stands still */
   const cv = $('gl'), front = $('fx'), scene = HS.createScene(cv, front); HS.big = HS.big || (n => n >= 1e6 ? +(n / 1e6).toFixed(n < 1e7 ? 1 : 0) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'K' : String(Math.round(n)));
   let S = null, raf = 0, last = 0, drawn = 0, touched = 0, speed = 1, grow = 0, drag = 0, dv = 0, held = null, slow = 0, frames = 0, num = '', numAt = 0;
   const REST = 12000;
@@ -124,7 +125,7 @@
     if (Math.abs(S.n - T.n) < 40) { S.n = T.n; S.lo = T.lo; S.v = T.v; }
     grow = mix(grow, clamp((S.n - was) / (dt * 30000 + 1)), .15);
     if (!held) { dv *= .93; drag = (drag + dv) * .985; }
-    const s = big(S.v);
+    const s = Math.max(1, Math.round(S.v / 1e6)) + 'M';
     if (s !== num && scrollY < stops[2].y && (ms - numAt > 45 || S.n === T.n)) { num = s; numAt = ms; $('num').textContent = s; }
     if (scene) { const w = clock - tapAt; scene.draw(S, clock, ms, { drag, grow, tap: w < 2.4 ? w : -9, still }); if (drawn < 2) { cv.classList.add('on'); drawn = 1; if (scene.seen()) { front.classList.add('on'); drawn = 2; } } }
   }

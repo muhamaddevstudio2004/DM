@@ -136,7 +136,7 @@ HS.createScene = (cvBack, cvFront) => {
   /* numbers that climb with the crowd (sample ratios, for the preview only) */
   let shown = '', shownAt = 0;
   const count = (n, now, force) => {
-    const v = big(n); if (!force && (v === shown || now - shownAt < 100)) return; shown = v; shownAt = now;
+    const v = n >= 999500 ? Math.round(n / 1e6) + 'M' : big(n); if (!force && (v === shown || now - shownAt < 100)) return; shown = v; shownAt = now;
     live(x => {
       x.shadowColor = '#000a'; x.shadowBlur = 10;
       icon(x, ICON.play, 44, 82, 68); write(x, v, 92, 112, 92);
