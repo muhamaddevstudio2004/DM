@@ -17,7 +17,7 @@ function pickVideo() {
 }
 function playIntro() {
   state.busy = true; leaving = false; intro.style.display = ''; document.body.classList.add('lock'); behind.forEach(e => e.inert = true);
-  themeColor.content = COLORS[1]; jump(mod(Math.round(target), N)); enter = enterTo = calm ? 1 : 0; enterTime = 1.15; render();
+  tintTop(COLORS[1]); jump(mod(Math.round(target), N)); enter = enterTo = calm ? 1 : 0; enterTime = 1.15; render();
   pickVideo();
 }
 async function leaveIntro() {
@@ -26,7 +26,7 @@ async function leaveIntro() {
     intro.style.display = 'none'; video.removeAttribute('src'); video.load();      // ڤیدیۆکە لە بیرگە دەردەچێت
     introLogo.style.visibility = headLogo.style.visibility = $('#langs').style.visibility = ''; document.body.classList.remove('lock');
     if (stage.clientWidth !== W) { fit(); refreshStage() }      // هێڵی سکرۆڵی کۆمپیوتەر شوێنی گرت: دووبارە بپێوە
-    behind.forEach(e => e.inert = false); $('#langs .on')?.classList.remove('on'); state.busy = false; syncPicks(); heartHint(); themeColor.content = itemAt(shown).bg; countVisit(); looked(itemAt(shown));
+    behind.forEach(e => e.inert = false); $('#langs .on')?.classList.remove('on'); state.busy = false; syncPicks(); heartHint(); tintTop(itemAt(shown).bg); countVisit(); looked(itemAt(shown));
   };
   if (calm) { enter = enterTo = 1; render(); return end() }
   let fly, bar;

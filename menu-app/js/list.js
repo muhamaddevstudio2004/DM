@@ -28,5 +28,5 @@ addEventListener('scroll', () => {
 }, { passive: true });
 $('#home').onclick = $('#top').onclick = () => toStage(mod(shown, N));
 list.addEventListener('pointerdown', e => { const b = e.target.closest('.card'); if (b && !e.target.closest('.like')) prepare(+b.dataset.i) });
-list.addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; const h = e.target.closest('.like'), m = ITEMS[b.dataset.i]; if (!h) return toStage(+b.dataset.i); pop(h.firstChild); picked(m.id) ? unlike(m.id) : like(m, b.querySelector('img')) });
+list.addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; const h = e.target.closest('.like'), m = ITEMS[b.dataset.i]; if (!h) return toStage(+b.dataset.i); pop(h.firstChild); if (picked(m.id)) return unlike(m.id); const c = middle(h); like(m, c.x, c.y, .42) });
 cats.addEventListener('click', e => { const b = e.target.closest('button'); if (b) list.children[b.dataset.cat].scrollIntoView({ behavior: smooth }) });

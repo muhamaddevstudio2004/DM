@@ -4,6 +4,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);   
 const money = n => n.toLocaleString('en-US');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const themeColor = $('meta[name=theme-color]');
+/* ڕەنگی سەرەوەی وێبگەڕ. سافاری نوێ (iOS 26) سەیری theme-color ناکات: ڕەنگی توخمێکی جێگیر لە لێواری سەرەوە وەردەگرێت، بۆیە هێڵێکی باریکی هەمان ڕەنگ دادەنێین */
+const tint = CSS.supports('-webkit-touch-callout', 'none') ? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tint' })) : null;
+function tintTop(c) { if (themeColor.content !== c) themeColor.content = c; if (tint) tint.style.backgroundColor = c }
 /* بارکەری وێنەکان: ئەگەر هێڵ پچڕا، خۆی دووبارە هەوڵ دەداتەوە */
 const kept = new Map(), got = new Set(), coming = new Map();
 function load(url) {

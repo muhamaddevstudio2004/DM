@@ -47,5 +47,5 @@ addEventListener('scroll', () => {
   nearBurger();
   if (state.busy) return; const y = scrollY;
   const c = y < H / 2 ? itemAt(shown).bg : BURGER && y < burgerTop + burgerLen + innerHeight * .5 ? '#0e0805' : y < tiktokTop - 9 ? COLORS[1] : NIGHT;
-  if (themeColor.content !== c) themeColor.content = c;
+  tintTop(c);
 }, { passive: true });

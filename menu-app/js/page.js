@@ -11,7 +11,6 @@ document.write(`<div id="intro" role="dialog" aria-label="زمان، اللغة�
     <div id="txt"></div>
     <div id="nav"><button class="ar" id="prev" data-label="prev"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
     <button class="ar" id="next" data-label="next"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div>
-    <button id="heart" data-label="like" aria-pressed="false"></button>
     <div id="dock"><button id="all"><span class="tx"><strong data-t="all"></strong><small></small></span><span class="go"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5"/></svg></span></button></div>
   </div>
 </section>

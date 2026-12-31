@@ -10,7 +10,7 @@ const TEXT = {
   offer: ['ئۆفەر', 'عرض', 'Offer'],
   pack: ['پاکێج', 'كومبو', 'Combo'],
   like: ['حەزم لێیەتی', 'عجبني', 'I like this'],
-  likeHint: ['حەزت لێیە؟ دڵەکە دابگرە', 'عجبك؟ اضغط القلب', 'Like it? Tap the heart'],
+  likeHint: ['حەزت لێیە؟ دوو جار لێی بدە', 'عجبك؟ دگ عليه مرتين', 'Like it? Double-tap'],
   picks: ['ئەوانەی هەڵتبژاردوون', 'اختياراتك', 'Your picks'],
   plateHint: ['کە کاپتن هات، ئەمەی پیشان بدە', 'من يجي الكابتن، راويه هذا', 'Show this to your waiter'],
   piece: ['دانە', 'قطعة', 'item'],

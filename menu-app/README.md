@@ -24,4 +24,4 @@
 
 ## Hearts and the plate
 
-A guest taps the heart (or double-taps the first screen) and the dish flies to the plate at the bottom. The plate opens a large list to show the waiter: number of each, size, total. Nothing is sent anywhere: `js/picks.js` keeps it on that phone for the same working day only. `options.likes: false` in a menu turns it off (developer part of the panel).
+A guest double-taps a dish on the first screen (or taps the heart on a card in the list) and a heart flies to the plate at the bottom. The plate shows the last five dishes and opens a large list to show the waiter: number of each, size, total. Nothing is sent anywhere: `js/picks.js` keeps it on that phone for the same working day only. `options.likes: false` in a menu turns it off (developer part of the panel).
