@@ -14,7 +14,7 @@ let preloading = false;
 async function preloadAll() {
   if (preloading) return; preloading = true;
   showFoodImages();
-  await fetchImages(ITEMS.map(thumb));
+  await fetchImages([...ITEMS.map(thumb), 'img/brand/tiktok.webp']);
   slots.forEach(sharpen);
   loadBurger();
   if (ITEMS.length <= 40) fetchImages(ITEMS.map(food), 2);
