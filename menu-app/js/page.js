@@ -11,6 +11,7 @@ document.write(`<div id="intro" role="dialog" aria-label="زمان، اللغة�
     <div id="txt"></div>
     <div id="nav"><button class="ar" id="prev" data-label="prev"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
     <button class="ar" id="next" data-label="next"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div>
+    <button id="heart" data-label="like" aria-pressed="false"></button>
     <div id="dock"><button id="all"><span class="tx"><strong data-t="all"></strong><small></small></span><span class="go"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5"/></svg></span></button></div>
   </div>
 </section>
@@ -35,7 +36,9 @@ document.write(`<div id="intro" role="dialog" aria-label="زمان، اللغة�
     <li id="place"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s7.5-6.3 7.5-12a7.5 7.5 0 0 0-15 0c0 5.7 7.5 12 7.5 12z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><div><small data-t="address"></small><strong data-t="street"></strong></div><a class="btn" id="maplink" href="#" target="_blank" rel="noopener noreferrer" data-t="map"></a></li>
     <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.3l3.4 2"/></svg></span><div><small data-t="daily"></small><strong data-t="hours"></strong></div><span class="btn state" id="state"></span></li>
   </ul><div id="end"><button id="top" data-t="top"></button><button id="replay" data-t="language"></button></div><p id="credit" dir="ltr" lang="en"><span>Developed</span> by DevMuhamad.Com</p></div>
-</footer>`);
+</footer>
+<button id="plate" inert><span class="on"></span><span class="n"></span><span class="say" aria-live="polite"></span></button>
+<dialog id="ticket" aria-labelledby="tt"><header><img class="logo" src="${esc0(LOOK.logo)}" alt="" width="52" height="52"><h2 id="tt" data-t="show"></h2><button id="shut" data-label="close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><svg class="drip" viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="true"><path d="M0-2H400V16C388 16 386 30 374 30S362 14 350 14 340 46 327 46 316 18 303 18 292 27 281 27 270 12 256 12 246 56 231 56 219 20 205 20 194 33 183 33 172 13 158 13 147 41 134 41 123 17 110 17 99 25 88 25 78 12 65 12 55 51 41 51 30 19 18 19 10 24 0 22Z"/></svg></header><ul id="rowsT"></ul><footer><p id="sum"><strong data-t="total"></strong><small></small><span><b></b> <i data-t="currency"></i></span></p><div id="tline"><p data-t="note"></p><button id="undo" data-t="undo" hidden></button><button id="clear" data-t="clear"></button></div></footer></dialog>`);
 (function () {
   /* وێنەی یەکەمی ئینترۆ دەستبەجێ دەردەکەوێت */
   var box = document.querySelector('#intro'), v = box.querySelector('video'), k = innerWidth / innerHeight >= 1 ? 'wide' : 'tall';

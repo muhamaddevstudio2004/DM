@@ -1,0 +1,65 @@
+/* ───── دڵ ───── */
+html{--love:#e8173f}
+#heart{position:absolute;right:calc(var(--side) - 4px);bottom:calc(100% + 38px);width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--fg);color:var(--bg);transition:background .2s,transform .15s}
+#heart svg{width:27px;height:27px}#heart path,.like path{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linejoin:round}
+#heart:active{transform:scale(.92)}
+#heart[aria-pressed=true]{background:#fff;color:var(--love)}#heart[aria-pressed=true] path,.like[aria-pressed=true] path{fill:currentColor}
+#hint{position:absolute;right:calc(var(--side) + 56px);bottom:calc(100% + 47px);padding:4px 15px;border-radius:99px;background:#fff;color:var(--ink);font-size:14.5px;font-weight:700;line-height:1.75;white-space:nowrap;animation:slip .4s var(--out);transition:opacity .35s}
+#hint.off{opacity:0}
+@keyframes slip{from{opacity:0;transform:translateX(16px)}}
+/* لەسەر کارتەکان: لە گۆشەیەک، جیا لە خودی کارتەکە */
+.card .hit{position:absolute;inset:0;z-index:1;width:100%;border-radius:inherit;touch-action:manipulation}
+.like{position:absolute;z-index:3;right:7px;top:7px;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 2px 8px -2px #1a060459;touch-action:manipulation;transition:transform .15s}
+.like::after{content:"";position:absolute;inset:-6px}.like svg{width:20px;height:20px}.like:active{transform:scale(.88)}.like[aria-pressed=true]{color:var(--love)}
+.full .like,.deal .like{right:auto;inset-inline-end:9px;top:9px}.full strong{padding-inline-end:30px}.deal .like{top:auto;bottom:9px}
+@media (min-width:700px){.like{right:14px;top:14px;width:46px;height:46px}.like svg{width:25px;height:25px}[dir] .g .full .like{left:auto;right:14px}.g .full strong{padding:0}.deal .like{right:auto;inset-inline:auto 14px;top:auto;bottom:14px}}
+
+/* ───── قاپ: قاپێکی ڕاستەقینە، لە سەرەوە. هەمیشە لە هەمان شوێن ───── */
+#plate{position:fixed;z-index:40;right:12px;bottom:calc(var(--safe-b) + 9px);width:76px;height:76px;padding:0;border-radius:50%;color:var(--ink);background:radial-gradient(circle,#fff 0 54%,#eee4da 56%,#fff 60% 88%,#efe6dd 100%);box-shadow:0 10px 22px -6px #1a060480,0 2px 5px #1a060433;transform:scale(0);visibility:hidden;transition:transform .42s cubic-bezier(.3,1.5,.5,1),visibility 0s .42s;touch-action:manipulation}
+.plated #plate{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.3,1.5,.5,1)}.plated #plate:active{transform:scale(.94)}
+#plate .on{position:absolute;inset:9px;display:block}
+#plate .on img{position:absolute;object-fit:contain;filter:drop-shadow(0 2px 2px #1a060440)}
+#plate [data-n="1"] img{inset:0;width:100%;height:100%}
+#plate [data-n="2"] img{width:62%;height:62%;left:-2%;top:6%}#plate [data-n="2"] img+img{left:40%;top:34%}
+#plate [data-n="3"] img{width:54%;height:54%;left:23%;top:-5%}#plate [data-n="3"] img+img{left:-5%;top:43%}#plate [data-n="3"] img+img+img{left:50%;top:44%}
+#plate .n{position:absolute;left:-4px;top:-4px;min-width:27px;height:27px;padding:0 7px;border-radius:99px;background:var(--love);color:#fff;font:800 15px/27px var(--en);text-align:center;box-shadow:0 0 0 2.5px #fff}
+#plate .say{position:absolute;right:calc(100% + 10px);top:50%;padding:7px 16px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 8px 22px -8px #1a060480;font-size:14.5px;font-weight:700;line-height:1.6;white-space:nowrap;opacity:0;transform:translate(14px,-50%);transition:opacity .22s,transform .35s var(--out);pointer-events:none}
+#plate.says .say{opacity:1;transform:translate(0,-50%)}
+/* لە شانۆدا دوگمەی «هەموو مینۆ» شوێنی بۆ دەکاتەوە */
+@media (max-aspect-ratio:1/1){#all{transition:padding .35s var(--out)}.plated #all{padding-right:104px}}
+@media (max-height:600px) and (max-aspect-ratio:1/1){#plate{width:62px;height:62px;bottom:calc(var(--safe-b) + 7px)}.plated #all{padding-right:86px}#heart{width:46px;height:46px}}
+@media (max-width:374px){.plated #all{gap:8px;padding-left:14px;padding-right:94px}.plated #all strong{font-size:18px}.plated #all small{font-size:11.5px}}
+@media (min-width:600px) and (max-aspect-ratio:1/1){#plate{width:100px;height:100px;right:24px;bottom:calc(var(--safe-b) + 14px)}#plate .on{inset:13px}#plate .n{min-width:33px;font-size:18px;height:33px;line-height:33px}#plate .say{font-size:18px}.plated #all{padding-right:max(150px,calc(var(--side) + 4px))}#heart{width:66px;height:66px;bottom:calc(100% + 56px)}#heart svg{width:34px;height:34px}#hint{font-size:18px;right:calc(var(--side) + 76px);bottom:calc(100% + 70px)}}
+/* شاشەی پان: دڵەکە لە تەنیشت «هەموو مینۆ»یە، قاپەکە لە لای خواردنەکە */
+@media (min-aspect-ratio:1/1){
+ #heart{position:relative;right:auto;bottom:auto;grid-area:2/1;justify-self:end;align-self:end;width:var(--ah);height:var(--ah);border-radius:22px}#dock{grid-area:2/1;padding-inline-end:calc(var(--ah) + 12px)}#heart svg{width:42%;height:42%}
+ #hint{right:auto;inset-inline-end:var(--g);bottom:14px;bottom:max(14px,calc(50% - 220px))}
+ #plate{right:auto;inset-inline-end:24px;bottom:22px;width:88px;height:88px}#plate .on{inset:11px}
+ [dir=rtl] #plate .say{right:auto;left:calc(100% + 10px)}
+}
+@media (min-aspect-ratio:1/1) and (max-height:430px){#plate{width:60px;height:60px;inset-inline-end:14px;bottom:12px}#plate .on{inset:7px}#heart{border-radius:18px}}
+.fly,.burst{position:fixed;z-index:55;pointer-events:none}.fly img{display:block;width:100%;height:100%;object-fit:contain}
+.burst{width:124px;height:124px;margin:-62px}.burst svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 14px #1a060459)}.burst path{fill:var(--love);stroke:#fff;stroke-width:1.1}
+
+/* ───── لیستەکە بۆ کاپتن: گەورە و ڕوون، بۆ ئەوەی لە دوورەوە بخوێنرێتەوە ───── */
+#ticket{position:fixed;inset:auto 0 0;width:100%;max-width:none;height:auto;max-height:min(92vh,900px);max-height:min(92svh,900px);margin:0;padding:0;border:0;border-radius:28px 28px 0 0;background:#fff;color:var(--ink);overflow:hidden}
+#ticket[open]{display:flex;flex-direction:column;animation:rise .42s var(--out)}#ticket::backdrop{background:color-mix(in srgb,var(--night) 74%,transparent);animation:dim .3s}
+@keyframes rise{from{transform:translateY(60%)}}@keyframes dim{from{opacity:0}}
+#ticket header{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:12px;padding:16px 18px 14px;background:var(--teal);color:var(--on-teal)}
+#ticket header .drip{position:absolute;inset:calc(100% - 1px) 0 auto;width:100%;height:20px;fill:var(--teal);z-index:1}
+#ticket header .logo{width:52px;height:52px;flex:none}#ticket h2{flex:1;min-width:0;white-space:nowrap;font-size:clamp(17px,5.7vw,27px);font-weight:900;line-height:1.4}
+#shut{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--on-teal);color:var(--teal)}
+#rowsT{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;list-style:none;padding:26px 18px 6px}
+#rowsT li{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:13px 0;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 11%,transparent)}#rowsT li:last-child{border:0}
+#rowsT img{flex:none;width:60px;height:60px;object-fit:contain}
+.who{flex:1;min-width:0;display:grid;justify-items:start;gap:1px}.who strong{font-size:18px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}.who small{font-size:14px;font-weight:600;line-height:1.55}.who em{font-style:normal;font-size:14px;font-weight:600;line-height:1.6;color:color-mix(in srgb,var(--ink) 74%,#fff)}
+.sizes{grid-column:2/-1;display:flex;gap:6px;margin-top:8px}.sizes button{flex:0 1 auto;min-width:0;min-height:40px;padding:0 15px;white-space:nowrap;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,#fff);font-size:13.5px;font-weight:700}.sizes [aria-pressed=true]{background:var(--ink);color:#fff}
+.count{flex:none;display:flex;align-items:center}.count b{min-width:34px;text-align:center;font:900 25px/1 var(--en)}.count button{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--ink) 8%,#fff);touch-action:manipulation}.count button:active{transform:scale(.92)}
+#ticket footer{flex:none;padding:0 18px calc(var(--safe-b) + 16px);background:none;color:inherit}
+#sum{display:flex;align-items:baseline;gap:8px;padding:12px 0 6px;border-top:2.5px solid var(--ink);font-weight:800;font-size:17px}#sum{white-space:nowrap}#sum small{font-size:13.5px;font-weight:600}.none #sum,.none #tline p{visibility:hidden}#sum span{margin-inline-start:auto;font-size:15px}#sum i{font-style:normal}#sum b{font:900 29px/1.3 var(--en)}
+#tline{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px}#tline p{font-size:13px;font-weight:600;line-height:1.6;color:color-mix(in srgb,var(--ink) 74%,#fff)}#tline button{flex:none;min-height:44px;padding:0 2px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+#undo:not([hidden]){padding:0 18px!important;border-radius:99px;background:var(--ink);color:#fff;text-decoration:none!important}#undo:not([hidden])~#clear,#ticket.none #clear,#undo[hidden]{display:none}
+@media (max-width:359px){#rowsT,#ticket footer,#ticket header{padding-inline:12px}#rowsT li{grid-template-columns:46px minmax(0,1fr) auto;gap:0 9px}#rowsT img{width:46px;height:46px}#ticket header .logo{width:42px;height:42px}#sum{font-size:15px}#sum b{font-size:24px}.sizes{grid-column:1/-1}.sizes button{flex:1;padding:0 6px}#tline p{font-size:12px}.who strong{font-size:16px}.count button{width:38px;height:38px}.count b{min-width:28px;font-size:22px}}
+@media (min-width:600px){#ticket{inset:0;margin:auto;width:min(560px,92vw);height:fit-content;max-height:90vh;border-radius:28px}#ticket[open]{animation-name:lift}@keyframes lift{from{opacity:0;transform:translateY(30px)}}#rowsT,#ticket footer{padding-inline:26px}#ticket footer{padding-bottom:18px}}
+@media (max-height:480px){#ticket{max-height:96vh}#ticket header{padding-block:7px 5px}#ticket header .logo{width:38px;height:38px}#ticket h2{font-size:20px}#rowsT{padding-top:20px}#sum{padding:5px 0 0}#sum b{font-size:23px}#tline{min-height:40px}#ticket footer{padding-bottom:6px}}
+@media (min-aspect-ratio:1/1) and (max-width:740px){#all{justify-content:center}#all .go{display:none}}

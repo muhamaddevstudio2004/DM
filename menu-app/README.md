@@ -21,3 +21,7 @@
 ## Offers
 
 `offers` in a menu is a list of `{id, kind: 'cut', item, price, until, off?}` (one dish, cheaper) or `{id, kind: 'pack', items: [{id, n, s?}], price, img, color, name, until, own?}` (`own`: the owner put his own photo) (several dishes together). `js/deal.js` reads them for both the menu and the panel: the old price always comes from the menu, a finished offer or one with a missing dish is not shown. `panel/offer.js` makes the picture of a package and the story/post image on the phone. The database refuses an offer that is not cheaper (`app.check_menu`).
+
+## Hearts and the plate
+
+A guest taps the heart (or double-taps the first screen) and the dish flies to the plate at the bottom. The plate opens a large list to show the waiter: number of each, size, total. Nothing is sent anywhere: `js/picks.js` keeps it on that phone for the same working day only. `options.likes: false` in a menu turns it off (developer part of the panel).

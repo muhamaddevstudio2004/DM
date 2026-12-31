@@ -26,7 +26,7 @@ async function leaveIntro() {
     intro.style.display = 'none'; video.removeAttribute('src'); video.load();      // ڤیدیۆکە لە بیرگە دەردەچێت
     introLogo.style.visibility = headLogo.style.visibility = $('#langs').style.visibility = ''; document.body.classList.remove('lock');
     if (stage.clientWidth !== W) { fit(); refreshStage() }      // هێڵی سکرۆڵی کۆمپیوتەر شوێنی گرت: دووبارە بپێوە
-    behind.forEach(e => e.inert = false); $('#langs .on')?.classList.remove('on'); state.busy = false; themeColor.content = itemAt(shown).bg; countVisit(); looked(itemAt(shown));
+    behind.forEach(e => e.inert = false); $('#langs .on')?.classList.remove('on'); state.busy = false; syncPicks(); heartHint(); themeColor.content = itemAt(shown).bg; countVisit(); looked(itemAt(shown));
   };
   if (calm) { enter = enterTo = 1; render(); return end() }
   let fly, bar;

@@ -103,6 +103,7 @@ function show(j) {
   panels[side].classList.remove('on'); side ^= 1; fillPanel(panels[side], m); panels[side].classList.add('on');
   stage.style.setProperty('--fg', m.fg); stage.style.setProperty('--bg', m.bg); stage.dataset.ink = m.fg === '#ffffff' ? 'light' : 'dark'; stage.classList.toggle('dealing', !!m.deal);
   if (!state.busy && scrollY < H / 2) themeColor.content = m.bg;
+  if (PICKS) { heart.setAttribute('aria-pressed', picked(m.id)); $('#hint')?.remove() }
   looked(m);
 }
 function refreshStage() {
@@ -178,6 +179,7 @@ addEventListener('pointermove', e => {
   if (!drag.on) { if (Math.abs(e.clientX - drag.x) < 5) return; Object.assign(drag, { on: true, x: e.clientX, p, from: Math.round(p) }); rail.classList.add('drag'); try { rail.setPointerCapture(drag.id) } catch {} }
   p = drag.p + (e.clientX - drag.x) / dragStep * dir(); v = 0;
   drag.log.push([e.timeStamp, e.clientX]); while (drag.log.length > 2 && e.timeStamp - drag.log[0][0] > 90) drag.log.shift();
+  if (picked(m.id)) { picks.find(q => q.id === m.id).s = +b.dataset.k; syncPicks() }
   wake();
 });
 function release(e) {
@@ -193,8 +195,11 @@ addEventListener('pointerup', release); addEventListener('pointercancel', releas
 function tap(e) {
   const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const hit = slots.filter(s => s.on && Math.hypot(x - s.x, y - s.y) < Math.max(s.r, 26)).sort((a, b) => b.z - a.z)[0];
-  if (hit) aim(hit.j)
+  /* دوو جار لێدان لە هەمان شوێن: دڵ. لێدان لە خواردنی تەنیشت هەر دەیهێنێتە ناوەڕاست */
+  const again = lastTap && e.timeStamp - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 44, aside = hit && hit.j !== Math.round(target);
+  if (aside) { lastTap = null; aim(hit.j) } else if (again) { lastTap = null; doubleTap(e.clientX, e.clientY) } else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
 }
+let lastTap = null;
 let wheelT;
 rail.addEventListener('wheel', e => {
   if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault();
@@ -221,5 +226,6 @@ txt.addEventListener('click', e => {
   sizeR = b.dataset.k / (m.prices.length - 1); scaleTo = zoom(sizeR);
   for (const q of panels[side].querySelectorAll('.sz')) q.setAttribute('aria-pressed', q === b);
   panels[side].querySelector('.price').style.setProperty('--k', b.dataset.k);
+  if (picked(m.id)) { picks.find(q => q.id === m.id).s = +b.dataset.k; syncPicks() }
   wake();
 });

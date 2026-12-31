@@ -1,7 +1,7 @@
 /* یەکەم فایل، لە <head>: ڕەنگەکان، شێوازەکان و زانیاری مینۆکە ئامادە دەکات.
    هەموو خواردنگەکان هەمان ئەم کۆدە بەکاردەهێنن؛ هەر یەکەیان تەنها فۆڵدەرێکی بچووکی هەیە.
    V لە هەموو نوێکردنەوەیەکی کۆددا یەک زیاد بکە. */
-var V = 7, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
+var V = 8, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
 var ENGINE = document.currentScript.src.replace(/js\/boot\.js.*$/, ''), HTML = document.documentElement;
 /* پیشاندانی پەنێل (panel/preview.html) هەمان کۆدە، بەڵام زانیاری بڵاونەکراوە لە مۆبایلی خاوەنکارەوە دەخوێنێتەوە */
 var OPEN = 'open' in HTML.dataset;      // menu-app/open: لینکی خواردنگەیەک کە فۆڵدەرەکەی هێشتا دروست نەبووە
@@ -33,11 +33,11 @@ var logoURL = function (d) { return /^lib\//.test(d.logo) ? ENGINE + 'img/brand/
   var D = HTML.dataset, draft = PREVIEW && store.get('menu-draft:' + SLUG); if (draft) { LOOK = { name: draft.name, slogan: draft.slogan, theme: draft.theme, video: false, logo: logoURL(draft) } }
   var own = { name: [D.name], slogan: [D.slogan], theme: D.theme.split(','), video: D.video !== '0', logo: D.logo };
   LOOK = LOOK || (!PREVIEW && store.get('menu-look:' + SLUG)) || own; useTheme(LOOK.theme);
-  var css = ['base', 'intro', 'stage', 'info', 'burger', 'menu', 'contact'].map(function (f) { return '<link rel="stylesheet" href="' + ENGINE + 'css/' + f + '.css?v=' + V + '">' }).join('');
+  var css = ['base', 'intro', 'stage', 'info', 'burger', 'menu', 'contact', 'picks'].map(function (f) { return '<link rel="stylesheet" href="' + ENGINE + 'css/' + f + '.css?v=' + V + '">' }).join('');
   var pre = SCRIPTS().concat(ENGINE + 'js/page.js?v=' + V).map(function (u) { return '<link rel="preload" as="script" href="' + u + '">' }).join('');
   document.write(css + pre);
 })();
-function SCRIPTS() { return ['text', 'deal', 'app', 'stage', 'list', 'burger', 'intro', 'preload'].map(function (f) { return ENGINE + 'js/' + f + '.js?v=' + V }) }
+function SCRIPTS() { return ['text', 'deal', 'app', 'picks', 'stage', 'list', 'burger', 'intro', 'preload'].map(function (f) { return ENGINE + 'js/' + f + '.js?v=' + V }) }
 
 /* هێڵی خراپ: شێوازێک کە نەهات دووبارە هەوڵی بۆ دەدرێتەوە */
 addEventListener('error', function (e) {
