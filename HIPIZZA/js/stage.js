@@ -3,7 +3,9 @@
    بۆ خواردنی دوور (گۆڕینی بەش) بازنەیەکی نوێی تەواو، بە هەموو دراوسێ ڕاستەقینەکانیەوە، دێتە ژوورەوە و کۆنەکە دەڕواتە دەرەوە؛
    واتە هەرگیز هیچ خواردنێک بە تەنیا و درەنگ دەرناکەوێت. */
 const stage = $('#stage'), rail = $('#rail'), info = $('#info'), txt = $('#txt'), tabs = $('#tabs');
-const sky = $('#sky'), scene = $('#scene'), pattern = $('#pattern');
+const sky = $('#sky') || Object.assign(document.createElement('div'), { id: 'sky' });      // ئەگەر پەڕەکە وەشانی کۆنی هەڵگیراو بوو
+if (!sky.parentNode) { $('#ca').replaceWith(sky); $('#cb').remove() }
+const scene = $('#scene'), pattern = $('#pattern');
 const PAD = 1.36;                                   // وێنەکە سێبەری تێدایە، بۆیە کەمێک لە خواردنەکە گەورەترە
 const N = ITEMS.length, SEATS = 7, POOL = 9, SPRING = 10.5, DAMP = 20;
 const mod = (n, m) => ((n % m) + m) % m;
