@@ -1,3 +1,5 @@
+/* پەنێلەکە هەرگیز لەناو وێبێکی تردا ناکرێتەوە، بۆ ئەوەی کەس بە فێڵ دوگمەکانی پێ لێنەدات */
+if (window.top !== window.self) { document.body.textContent = ''; throw new Error('framed') }
 /* ئامرازە هاوبەشەکانی پەنێل */
 const $ = (s, e = document) => e.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
