@@ -41,32 +41,54 @@
     return !window.HS_TEST && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(by) ? null : gl;
   };
 
-  /* phone body: rounded slab with bevelled edges */
+  /* the body, built from rounded outlines that are raised step by step: frame, buttons, camera plate, lens rings and lens glass */
   const shape = (() => {
-    const out = [], v = [], w = .75, h = 1.55, R = .24, Q = 12;
-    [[w - R, h - R], [R - w, h - R], [R - w, R - h], [w - R, R - h]].forEach(([x, y], q) => {
-      for (let i = 0; i <= Q; i++) { const t = (q + i / Q) * Math.PI / 2; out.push([x, y, Math.cos(t), Math.sin(t)]); }
-    });
-    const pr = [[.045, .085, .25], [.018, .075, .7], [0, .045, 1], [0, -.045, 1], [.018, -.075, .7], [.045, -.085, .25]];
-    const P = (o, [i, z, s]) => [o[0] + o[2] * (R - i), o[1] + o[3] * (R - i), z, 1, o[2] * s, o[3] * s, Math.sign(z) * Math.sqrt(1 - s * s), 0];
-    out.forEach((p, i) => {
-      const q = out[(i + 1) % out.length];
-      for (let k = 0; k < 5; k++) { const a = P(p, pr[k]), b = P(q, pr[k]), c = P(p, pr[k + 1]), d = P(q, pr[k + 1]); v.push(...a, ...c, ...b, ...b, ...c, ...d); }
-      [[0, 1, 1], [5, -1, 2]].forEach(([k, z, id]) => {
-        const f = e => [e[0], e[1], e[2], 1, 0, 0, z, id];
-        v.push(...f(P(p, pr[k])), ...f(P(q, pr[k])), 0, 0, pr[k][1], 1, 0, 0, z, id);
+    const v = [], PI = Math.PI;
+    const outline = (w, h, R, Q) => { const o = []; [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([x, y], q) => { for (let i = 0; i <= Q; i++) { const t = (q + i / Q) * PI / 2; o.push([x * (w - R), y * (h - R), Math.cos(t), Math.sin(t), R]); } }); return o; };
+    /* steps: [inwards, height, how much the surface faces outwards, how much it faces up]. put turns that into a place on the phone */
+    const raise = (line, steps, put, part, cap) => {
+      const P = (o, [d, z, s, up]) => { const r = o[4] - d; return [...put(o[0] + o[2] * r, o[1] + o[3] * r, z, 1), 1, ...put(o[2] * s, o[3] * s, up, 0), part]; };
+      line.forEach((p, i) => {
+        const q = line[(i + 1) % line.length];
+        for (let k = 0; k < steps.length - 1; k++) { const a = P(p, steps[k]), b = P(q, steps[k]), c = P(p, steps[k + 1]), d = P(q, steps[k + 1]); v.push(...a, ...c, ...b, ...b, ...c, ...d); }
+        if (cap !== undefined) { const e = steps[steps.length - 1], f = o => { const x = P(o, e); return [...x.slice(0, 4), ...put(0, 0, 1, 0), cap]; }, mid = [...put(0, 0, e[1], 1), 1, ...put(0, 0, 1, 0), cap]; v.push(...f(p), ...f(q), ...mid); }
       });
-    });
-    /* side buttons: [side, centre y, half length] */
-    [[1, .42, .2], [-1, .82, .055], [-1, .5, .12], [-1, .2, .12]].forEach(([s, y, l]) => {
-      const X = s * .75, O = s * .768, Z = .024, face = (a, b, c, d, n) => [a, b, c, c, b, d].forEach(p => v.push(...p, 1, ...n, 0));
-      face([O, y - l, Z], [O, y - l, -Z], [O, y + l, Z], [O, y + l, -Z], [s, 0, 0]);
-      [Z, -Z].forEach(z => face([X, y - l, z], [O, y - l, z], [X, y + l, z], [O, y + l, z], [s * .4, 0, Math.sign(z) * .9]));
-      [l, -l].forEach(k => face([X, y + k, Z], [O, y + k, Z], [X, y + k, -Z], [O, y + k, -Z], [0, Math.sign(k), 0]));
+    };
+    const curve = (r, z, n, d = 0) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * PI / 2; return [d + r * (1 - Math.cos(t)), z + r * Math.sin(t), Math.cos(t), Math.sin(t)]; });
+    const body = outline(.75, 1.55, .24, 14), edge = curve(.032, .053, 5);
+    raise(body, [[0, 0, 1, 0], ...edge], (x, y, z) => [x, y, z], 0, 1);
+    raise(body, [[0, 0, 1, 0], ...edge], (x, y, z) => [x, y, -z], 0, 2);
+    [[1, .42, .2], [-1, .82, .058], [-1, .5, .12], [-1, .2, .12]].forEach(([s, y, l]) => raise(outline(.027, l, .027, 5), [[0, -.01, 1, 0], ...curve(.007, .010, 3)], (a, b, h, at) => [s * (at ? .75 + h : h), at ? y + b : b, a], 0, 0));
+    const on = (cx, cy, z0) => (a, b, h, at) => at ? [cx - a, cy + b, -.085 - z0 - h] : [-a, b, -h];
+    raise(outline(.388, .388, .168, 10), [[-.012, 0, .6, .8], [0, .006, 1, 0], ...curve(.018, .014, 4)], on(.312, 1.112, 0), 3, 3);
+    [[.172, .172], [.172, -.172], [-.176, 0]].forEach(([x, y]) => {
+      const at = on(.312 + x, 1.112 + y, .032), ring = outline(.158, .158, .158, 11);
+      raise(ring, [[0, 0, 1, 0], ...curve(.009, .026, 3), [.021, .035, 0, 1]], at, 4); raise(ring, [[.021, .035, -.7, .7], [.026, .024, -1, .1]], at, 4);
+      raise(outline(.133, .133, .133, 11), [[0, .024, 0, 1], [.001, .024, 0, 1]], at, 5, 5);
     });
     return new Float32Array(v);
   })();
-  HS.phoneShape = shape;
+
+  /* how a phone is turned by hand: it follows the finger all the way round, keeps its swing, rests where it was left for a moment and then comes back to the front */
+  HS.spin = front => {
+    const TAU = Math.PI * 2, lim = (x, a, b) => Math.max(a, Math.min(b, x)); let held = null, vel = 0, home = front, rest = 0, slow = 0;
+    const me = {
+      ang: front, tilt: 0, held: () => held, busy: () => !!held || rest > 0 || Math.abs(vel) > .02 || Math.abs(me.ang - home) > .012 || Math.abs(me.tilt) > .01, free: () => !held && rest <= 0 && Math.abs(vel) < .5,
+      off: () => me.ang - home, hold: e => { held = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, far: 0, id: e.pointerId }; vel = 0; slow = 0; },
+      move: (e, wide) => { /* wide: how many pixels make half a turn */
+        const d = (e.clientX - held.x) * Math.PI / wide, dt = Math.max(.008, (e.timeStamp - held.t) / 1000); me.tilt = lim(me.tilt + (e.clientY - held.y) * 2 / wide, -.6, .6); held.far = Math.max(held.far, Math.hypot(e.clientX - held.x0, e.clientY - held.y0));
+        held.x = e.clientX; held.y = e.clientY; held.t = e.timeStamp; me.ang += d; vel = vel * .6 + lim(d / dt, -16, 16) * .4; slow = 0;
+      },
+      drop: () => { if (!held) return; const moved = held.far > 6; held = null; if (slow > .09 || !moved) vel = 0; if (moved) rest = 2.4; },
+      flip: way => { home += TAU * way; vel += way * 3; rest = 0; },
+      step: dt => {
+        if (held) { slow += dt; return; }
+        if (rest > 0) { vel *= Math.exp(-1.7 * dt); me.ang += vel * dt; if (Math.abs(vel) < .3) rest -= dt; home = front + TAU * Math.round((me.ang - front) / TAU); if (rest <= 0) vel *= .5; return; }
+        vel += ((home - me.ang) * 13 - vel * 6.2) * dt; me.ang += vel * dt; me.tilt *= Math.exp(-3.2 * dt);
+      }
+    };
+    return me;
+  };
 
   const write = (x, s, a, b, size, o = {}) => { x.font = `${o.w || 700} ${size}px NRT, sans-serif`; x.textAlign = o.a || 'left'; x.direction = o.d || 'ltr'; x.fillStyle = o.c || '#fff'; x.fillText(s, a, b); };
   const plate = (x, a, b, w, h, r, f) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); x.fillStyle = f; x.fill(); };
@@ -199,7 +221,7 @@
     if (shop) first.then(() => Promise.all([again(HS.CARD), loadB()])).then(([b]) => { card = b; paintSale(); nudge(); }).catch(() => {});
     swaps.push(() => { load().catch(() => {}); if (card) { loadB().catch(() => {}); paintSale(); } });
 
-    const draw = o => { B.bind(buffer, 32, true); body({ ta: 0, tb: 1, tp: 2, tu: 3, ts: 4, tl: 5, ...o }); gl.drawArrays(gl.TRIANGLES, 0, corners); };
+    const draw = o => { B.bind(buffer, 32, true); body({ ta: 0, tb: 1, tp: 2, tu: 3, ts: 4, tl: 5, day: HS.light ? 1 : 0, ...o }); gl.drawArrays(gl.TRIANGLES, 0, corners); };
     return { draw, count, seen: () => seen, shop: () => !!card };
   };
 })();

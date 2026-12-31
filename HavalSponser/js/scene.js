@@ -32,23 +32,23 @@ HS.createScene = (cvBack, cvFront) => {
   const room = list => { spots = list; resize(); };
   resize();
 
-  /* s: scene state, t: clock, o: { drag, open, tap, still } */
+  /* s: scene state, t: clock, o: { turn, tilt, open, tap, still } */
   const draw = (s, t, now, o) => {
-    const asp = W / H, f = F(), dist = reach(s), yaw = s.yaw + o.drag + (o.still ? 0 : .05 * Math.sin(t * .35)), bob = o.still ? 0 : .04 * Math.sin(t * 1.1), a = s.yaw * .55 + (o.still ? 0 : .08 * Math.sin(t * .6)), p = HS.sc;
+    const asp = W / H, f = F(), dist = reach(s), pitch = s.pitch + o.tilt, yaw = s.yaw + (o.still ? 0 : .05 * Math.sin(t * .35)), bob = o.still ? 0 : .04 * Math.sin(t * 1.1), a = o.turn + (o.still ? 0 : .08 * Math.sin(t * .6)), p = HS.sc;
 
     far.viewport(0, 0, cvBack.width, cvBack.height); A.bind(quad, 16); const k = cvBack.width / W;
-    room3({ res: [cvBack.width, cvBack.height], mid: [W * (wide ? side() : .5) * k, s.cy * k], hh: 3.1 * f * H / (4 * dist) * k, t: o.still ? 0 : t, open: o.open, lean: o.drag, day: HS.light ? 1 : 0, ink: p.ink, wall: p.wall, key: p.key, tx: 0 });
+    room3({ res: [cvBack.width, cvBack.height], mid: [W * (wide ? side() : .5) * k, s.cy * k], hh: 3.1 * f * H / (4 * dist) * k, t: o.still ? 0 : t, open: o.open, lean: 0, slim: .47 * Math.abs(Math.cos(a + yaw)) + .06 * Math.abs(Math.sin(a + yaw)), day: HS.light ? 1 : 0, ink: p.ink, wall: p.wall, key: p.key, tx: 0 });
     far.drawArrays(far.TRIANGLE_STRIP, 0, 4);
 
     phone.count(s.v, now); const [bx, by, bw, bh] = box, crop = [W / bw, H / bh, (W - 2 * bx - bw) / bw, (2 * by + bh - H) / bh];
     near.viewport(0, 0, cvFront.width, cvFront.height); near.clearColor(0, 0, 0, 0); near.clear(near.COLOR_BUFFER_BIT | near.DEPTH_BUFFER_BIT); near.disable(near.BLEND); near.enable(near.DEPTH_TEST);
     phone.draw({
-      C: [0, 1.9, 0], yw: [Math.cos(yaw), Math.sin(yaw)], pt: [Math.cos(s.pitch), Math.sin(s.pitch)], off: [wide ? HS.ltr ? .4 : -.4 : 0, 1 - 2 * s.cy / H], F: f, asp, dist, t, crop,
-      rot: [Math.cos(a), Math.sin(a), .99875, -.04998], mp: [0, 1.95 + bob, 0], sc: 1, lean: yaw, lk: clamp(s.v / 4000), pop: o.tap > 0 && o.tap < 1.1 ? o.tap / 1.1 : 0, sb: 0, bar: t * .07 % 1, ms: [0, 0, 0]
+      C: [0, 1.9, 0], yw: [Math.cos(yaw), Math.sin(yaw)], pt: [Math.cos(pitch), Math.sin(pitch)], off: [wide ? HS.ltr ? .4 : -.4 : 0, 1 - 2 * s.cy / H], F: f, asp, dist, t, crop,
+      rot: [Math.cos(a), Math.sin(a), .99875, -.04998], mp: [0, 1.95 + bob, 0], sc: 1, lean: Math.sin(a + yaw), lk: clamp(s.v / 4000), pop: o.tap > 0 && o.tap < 1.1 ? o.tap / 1.1 : 0, sb: 0, bar: t * .07 % 1, ms: [0, 0, 0]
     });
   };
 
   /* called when frames are slow: the wall gets softer first, the phone only on a device that is really struggling */
   const lighter = bad => { if (soft > .4) soft -= .15; else if (bad && sharp > .7) sharp -= .15; resize(); };
-  return { draw, resize, room, lighter, seen: phone.seen };
+  return { draw, resize, room, lighter, seen: phone.seen, wide: () => box[2] };
 };
