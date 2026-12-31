@@ -28,7 +28,7 @@
   };
   const call = async (path, o = {}) => {
     try { return await send(path, { ...o, headers: { ...o.headers, authorization: 'Bearer ' + await token() } }); }
-    catch (e) { if (e.c === 'out' || e.status === 401) { keep(null); draw(); throw Err('کاتەکەت تەواو بوو، دووبارە بچۆ ژوورەوە', 'out'); } throw e; }
+    catch (e) { if (e.c === 'out' || e.status === 401) { if (ses) { keep(null); draw(); } throw Err('کاتەکەت تەواو بوو، دووبارە بچۆ ژوورەوە', 'out'); } throw e; }
   };
 
   /* ---------- frame ---------- */
@@ -46,13 +46,25 @@
     box.onclose = () => { box.remove(); box = sub = null; HS.hold = false; HS.wake(); };
     box.showModal(); draw();
   };
+  /* every section is loaded at once when the panel opens and then stays ready, so changing tabs never waits */
+  let views = {}; const FRESH = 3e5;
+  function make(k) {
+    const v = tag('div', 'view'), o = { v, t: Date.now() }, idle = () => tag('i', 'bone'); v.append(idle(), idle(), idle());
+    ['input', 'click'].forEach(e => v.addEventListener(e, () => { o.used = true; }));
+    o.done = ({ v: videos, p: prices, o: offers, c: moods, i: info })[k](v).then(() => { o.ok = true; }).catch(e => { if (e.message && e.c !== 'out') v.replaceChildren(tag('p', 'hint', e.message), btn('sec', 'دووبارە هەوڵ بدەوە', () => { const n = views[k] = make(k); v.replaceWith(n.v); })); });
+    return o;
+  }
   function draw() {
-    if (!box) return; shut(); body.replaceChildren(); if (!ses) return login();
-    const tabs = tag('div', 'tabs'), view = tag('div', 'view');
-    [['v', 'ڤیدیۆ'], ['p', 'نرخ'], ['o', 'ئۆفەر'], ['c', 'ڕەنگ'], ['i', 'زانیاری']].forEach(([k, t]) => { const b = btn('', t, () => { if (k !== tab) { tab = k; draw(); } }); b.setAttribute('aria-pressed', k === tab); tabs.append(b); });
-    body.append(tabs, view, btn('out', 'چوونە دەرەوە', () => { const t = ses && ses.a; keep(null); draw(); if (t) send('/auth/v1/logout?scope=local', { method: 'POST', headers: { authorization: 'Bearer ' + t } }).catch(() => {}); }));
-    view.append(tag('p', 'hint', 'چاوەڕێ بە...'));
-    ({ v: videos, p: prices, o: offers, c: moods, i: info })[tab](view).catch(e => { if (e.message) view.replaceChildren(tag('p', 'hint', e.message), btn('sec', 'دووبارە هەوڵ بدەوە', draw)); });
+    if (!box) return; shut(); body.replaceChildren(); if (!ses) { views = {}; return login(); }
+    const tabs = tag('div', 'tabs'), place = tag('div', 'view'), T = [['v', 'ڤیدیۆ'], ['p', 'نرخ'], ['o', 'ئۆفەر'], ['c', 'ڕەنگ'], ['i', 'زانیاری']];
+    const old = o => !o || !o.ok || Date.now() - o.t > FRESH;
+    const open = k => {
+      tab = k; [...tabs.children].forEach((b, n) => b.setAttribute('aria-pressed', T[n][0] === k)); const o = views[k]; place.replaceChildren(o.v); box.scrollTop = 0;
+      if (o.ok && old(o) && !o.used) { const n = make(k); n.done.then(() => { if (n.ok && views[k] === o && !o.used && !sub) { views[k] = n; if (o.v.isConnected) o.v.replaceWith(n.v); } }); } /* renewed quietly behind the one on screen */
+    };
+    T.forEach(([k, t]) => tabs.append(btn('', t, () => { if (k !== tab) open(k); })));
+    body.append(tabs, place, btn('out', 'چوونە دەرەوە', () => { const t = ses && ses.a; keep(null); draw(); if (t) send('/auth/v1/logout?scope=local', { method: 'POST', headers: { authorization: 'Bearer ' + t } }).catch(() => {}); }));
+    [tab, ...T.map(t => t[0]).filter(k => k !== tab)].forEach(k => { if (old(views[k])) views[k] = make(k); }); open(tab);
   }
 
   function login() {
@@ -158,7 +170,7 @@
   };
   const pills = (list, pick) => tag('div', 'pills', '', list.map(([t, v]) => btn('', t, () => pick(v))));
   const span = HS.range;
-  const line = (main, old, side, small, fn) => { const b = btn('ln', '', fn), m = tag('span', 'lp', '', [el('b', main), el('small', 'هەزار')]); if (old) m.append(el('s', old)); b.append(m, tag('span', 'ls', '', small ? [el('b', side), el('small', small)] : [el('b', side)]), tag('i', 'go2', 'گۆڕین')); return b; };
+  const line = (main, old, side, small, fn) => { const b = btn('ln', '', fn), m = tag('span', 'lp', '', main ? [el('b', main), el('small', 'هەزار')] : [el('small', 'بێ نرخ')]); if (old) m.append(el('s', old)); b.append(m, tag('span', 'ls', '', small ? [el('b', side), el('small', small)] : [el('b', side)]), tag('i', 'go2', 'گۆڕین')); return b; };
 
   let kind = 'video';
   async function prices(view) {
@@ -191,14 +203,16 @@
 
   async function offers(view) {
     let list = await call('/rest/v1/offers?select=*&order=sort,id'); const pad = n => String(n).padStart(2, '0'), day = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }, over = o => o.ends_at && new Date(o.ends_at) < Date.now();
-    const store = async (l, done) => { const r = l.map(({ title, note, p, old, ends_at, active }) => ({ title, note: note || '', p, old: old || null, ends_at: ends_at || null, active: active !== false })); await call('/rest/v1/rpc/save_offers', { method: 'POST', json: { r } }); list = r; shut(); show(); live(); say(done); };
+    const store = async (l, done) => { const r = l.map(({ title, note, p, old, ends_at, active }) => ({ title, note: note || '', p: p || null, old: p && old || null, ends_at: ends_at || null, active: active !== false })); await call('/rest/v1/rpc/save_offers', { method: 'POST', json: { r } }); list = r; shut(); show(); live(); say(done); };
     function edit(d) {
-      const isNew = !d; d = d || {}; const f = { title: field('ناوی ئۆفەر', d.title, { text: 1, max: 60, ph: 'ئۆفەری سەری ساڵ' }), note: field('ڕوونکردنەوە (ئارەزوومەندانە)', d.note, { text: 1, max: 160, long: 1 }), p: field('نرخ', d.p, { unit: 'هەزار' }), end: field('تا کەی بەردەوامە؟', d.ends_at ? day(d.ends_at) : '', { date: 1 }) }, s = sale(d);
+      const isNew = !d; d = d || {}; const f = { title: field('ناوی ئۆفەر', d.title, { text: 1, max: 60, ph: 'ئۆفەری سەری ساڵ' }), note: field('ڕوونکردنەوە (ئارەزوومەندانە)', d.note, { text: 1, max: 160, long: 1, ph: 'دوو جار سپۆنسەر بکە، جاری سێیەم بەخۆڕاییە' }), p: field('نرخ', d.p, { unit: 'هەزار' }), end: field('تا کەی بەردەوامە؟', d.ends_at ? day(d.ends_at) : '', { date: 1 }) }, s = sale(d);
+      /* the price is optional: many offers are only words */
+      const cost = tag('div', 'cost', '', [f.p, ...s.nodes]), has = btn('sw', 'نرخ لەگەڵ ئۆفەرەکە بنووسرێت', () => flip(has.getAttribute('aria-checked') !== 'true')), flip = on => { has.setAttribute('aria-checked', on); cost.hidden = !on; }; has.setAttribute('role', 'switch'); flip(!!d.p);
       const save = btn('main', 'پاشەکەوتکردن', () => work(save, async () => {
-        const title = f.title.i.value.trim(); if (!title) fail(f.title, 'ناوێک بۆ ئۆفەرەکە بنووسە'); const p = price(f.p), e = f.end.i.value, ends_at = e ? new Date(e + 'T23:59:59').toISOString() : null; if (over({ ends_at })) fail(f.end, 'ئەم ڕۆژە تێپەڕیوە');
-        const n = { title, note: f.note.i.value.trim(), p, old: s.read(p), ends_at, active: isNew ? true : d.active }; await store(isNew ? [n, ...list] : list.map(x => x === d ? n : x), isNew ? 'ئۆفەرەکە لە وێبەکە دانرا' : 'ئۆفەرەکە گۆڕدرا');
+        const title = f.title.i.value.trim(); if (!title) fail(f.title, 'ناوێک بۆ ئۆفەرەکە بنووسە'); const p = cost.hidden ? null : price(f.p), e = f.end.i.value, ends_at = e ? new Date(e + 'T23:59:59').toISOString() : null; if (over({ ends_at })) fail(f.end, 'ئەم ڕۆژە تێپەڕیوە');
+        const n = { title, note: f.note.i.value.trim(), p, old: p ? s.read(p) : null, ends_at, active: isNew ? true : d.active }; await store(isNew ? [n, ...list] : list.map(x => x === d ? n : x), isNew ? 'ئۆفەرەکە لە وێبەکە دانرا' : 'ئۆفەرەکە گۆڕدرا');
       }));
-      const nodes = [f.title, f.note, f.p, ...s.nodes, f.end, pills([['بێ کۆتایی', 0], ['3 ڕۆژ', 3], ['یەک هەفتە', 7], ['یەک مانگ', 30]], v => { f.end.i.value = v ? day(Date.now() + v * 864e5) : ''; f.end.i.classList.remove('bad'); }), save];
+      const nodes = [f.title, f.note, has, cost, f.end, pills([['بێ کۆتایی', 0], ['3 ڕۆژ', 3], ['یەک هەفتە', 7], ['یەک مانگ', 30]], v => { f.end.i.value = v ? day(Date.now() + v * 864e5) : ''; f.end.i.classList.remove('bad'); }), save];
       if (!isNew) { const h = btn('sec', d.active ? 'شاردنەوە لە وێبەکە' : 'پیشاندانەوە لە وێبەکە', () => work(h, () => store(list.map(x => x === d ? { ...d, active: !d.active } : x), d.active ? 'ئۆفەرەکە شاردرایەوە' : 'ئۆفەرەکە دەردەکەوێت'))), del = btn('rem', 'سڕینەوەی ئەم ئۆفەرە'); sure(del, () => store(list.filter(x => x !== d), 'ئۆفەرەکە سڕایەوە')); nodes.push(h, del); }
       page(isNew ? 'ئۆفەری نوێ' : 'گۆڕینی ئۆفەر', nodes);
     }

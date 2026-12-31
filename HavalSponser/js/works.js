@@ -15,9 +15,9 @@
     clearInterval(timer); running = [];
     const live = list.filter(o => !o.ends || new Date(o.ends) > Date.now());
     $('of').replaceChildren(...live.map(o => {
-      const go = tag('a', 'go', `بە ${o.p} هەزار داوای بکە`), price = tag('p', 'pr', '', [el('b', o.p), el('span', 'هەزار')]), c = tag('article', 'of', '', [el('h2', o.title)]);
-      go.href = HS.wa(`سڵاو، ئۆفەری «${o.title}»م دەوێت بە ${o.p} هەزار.`); go.target = '_blank'; go.rel = 'noopener noreferrer';
-      if (o.old) price.append(el('s', `${o.old} هەزار`));
+      const go = tag('a', 'go', o.p ? `بە ${o.p} هەزار داوای بکە` : 'داوای ئەم ئۆفەرە بکە'), price = tag('p', 'pr', '', o.p ? [el('b', o.p), el('span', 'هەزار')] : []), c = tag('article', o.p ? 'of' : 'of say', '', [el('h2', o.title)]);
+      go.href = HS.wa(`سڵاو، ئۆفەری «${o.title}»م دەوێت${o.p ? ` بە ${o.p} هەزار` : ''}.`); go.target = '_blank'; go.rel = 'noopener noreferrer';
+      if (o.p && o.old) price.append(el('s', `${o.old} هەزار`));
       if (o.note) c.append(tag('p', 'nt', o.note)); c.append(price);
       if (o.ends) { const t = tag('p', 'tm', left(new Date(o.ends) - Date.now())); price.append(t); running.push([t, new Date(o.ends)]); }
       c.append(go); return c;
