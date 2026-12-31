@@ -86,13 +86,14 @@
   let shown = '';
   const apply = d => {
     if (!d || typeof d !== 'object') return; const j = JSON.stringify(d); if (j === shown) return; shown = j;
-    HS.refresh(() => { if (good(d.video)) HS.video = d.video; if (good(d.business)) HS.business = d.business; const i = d.info; if (i && i.name && i.phone) { const again = i.name !== HS.name; Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address, map: i.map, geo: i.geo }); if (again && HS.repaint) HS.repaint(); } offers(d.offers || []); works(d.works || []); });
+    HS.refresh(() => { if (good(d.video)) HS.video = d.video; if (good(d.business)) HS.business = d.business; const i = d.info; if (i && i.name && i.phone) { const again = i.name !== HS.name; HS.useTheme(i.theme); Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address, map: i.map, geo: i.geo }); if (again && HS.repaint) HS.repaint(); } offers(d.offers || []); works(d.works || []); });
   };
   HS.load = async () => {
     const r = await fetch(HS.api + '/rest/v1/rpc/site', { headers: head, cache: 'no-store' }); if (!r.ok) throw new Error(r.status);
     const d = await r.json(); apply(d); try { localStorage.setItem(KEEP, JSON.stringify(d)); } catch { /* private mode */ }
   };
-  try { apply(JSON.parse(localStorage.getItem(KEEP))); } catch { /* nothing kept yet */ }
+  let kept = null; try { kept = JSON.parse(localStorage.getItem(KEEP)); } catch { /* nothing kept yet */ }
+  apply(kept || HS.saved); /* saved.js is refreshed a few times a day, so even a first visit starts with the owner's own content */
   const tryLoad = (n = 0) => HS.load().catch(() => { if (n < 3) setTimeout(tryLoad, 1500 * 2 ** n, n + 1); });
   tryLoad();
 })();

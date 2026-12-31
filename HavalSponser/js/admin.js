@@ -47,10 +47,10 @@
   function draw() {
     if (!box) return; shut(); body.replaceChildren(); if (!ses) return login();
     const tabs = tag('div', 'tabs'), view = tag('div', 'view');
-    [['v', 'ڤیدیۆکان'], ['p', 'نرخەکان'], ['o', 'ئۆفەرەکان'], ['i', 'زانیاری']].forEach(([k, t]) => { const b = btn('', t, () => { if (k !== tab) { tab = k; draw(); } }); b.setAttribute('aria-pressed', k === tab); tabs.append(b); });
+    [['v', 'ڤیدیۆ'], ['p', 'نرخ'], ['o', 'ئۆفەر'], ['c', 'ڕەنگ'], ['i', 'زانیاری']].forEach(([k, t]) => { const b = btn('', t, () => { if (k !== tab) { tab = k; draw(); } }); b.setAttribute('aria-pressed', k === tab); tabs.append(b); });
     body.append(tabs, view, btn('out', 'چوونە دەرەوە', () => { const t = ses && ses.a; keep(null); draw(); if (t) send('/auth/v1/logout?scope=local', { method: 'POST', headers: { authorization: 'Bearer ' + t } }).catch(() => {}); }));
     view.append(tag('p', 'hint', 'چاوەڕێ بە...'));
-    ({ v: videos, p: prices, o: offers, i: info })[tab](view).catch(e => { if (e.message) view.replaceChildren(tag('p', 'hint', e.message), btn('sec', 'دووبارە هەوڵ بدەوە', draw)); });
+    ({ v: videos, p: prices, o: offers, c: moods, i: info })[tab](view).catch(e => { if (e.message) view.replaceChildren(tag('p', 'hint', e.message), btn('sec', 'دووبارە هەوڵ بدەوە', draw)); });
   }
 
   function login() {
@@ -205,6 +205,23 @@
       view.replaceChildren(list.length ? tag('div', 'lines', '', list.map(d => { const b = line(d.p, d.old, d.title, !d.active ? 'شاراوەیە' : over(d) ? 'کاتی بەسەرچووە' : d.ends_at ? `تا \u2066${new Date(d.ends_at).getDate()}/${new Date(d.ends_at).getMonth() + 1}/${new Date(d.ends_at).getFullYear()}\u2069` : 'بێ کۆتایی', () => edit(d)); if (!d.active || over(d)) b.classList.add('hid'); return b; })) : tag('p', 'hint', 'هێشتا ئۆفەر نییە. کە یەکێک زیاد بکەیت، پێش نرخەکان دەردەکەوێت.'), add);
     }
     show();
+  }
+
+  /* ---------- colour mood of the whole website ---------- */
+  async function moods(view) {
+    let now = (await call('/rest/v1/settings?select=theme&id=eq.1'))[0].theme, busy = false; HS.useTheme(now);
+    const NS = 'http://www.w3.org/2000/svg', shape = (t, o) => { const e = document.createElementNS(NS, t); for (const k in o) e.setAttribute(k, o[k]); return e; };
+    const draw1 = t => { /* a small picture of the website in that mood */
+      const s = shape('svg', { viewBox: '0 0 160 112', 'aria-hidden': 'true' }), c = t.css, dot = [c.a, c.bt, c.mute];
+      for (let i = 0; i < 84; i++) { const k = Math.floor(i / 21), x = (i % 21) * 8 + (k % 2) * 4, y = 16 + k * 9 + Math.pow((x - 80) / 80, 2) * -7; s.append(shape('circle', { cx: x, cy: y, r: 1.9, fill: dot[(i * 7 + k * 3) % 3], opacity: .45 + (i * 5 % 6) / 11 })); }
+      s.append(shape('rect', { x: 63, y: 14, width: 34, height: 66, rx: 8, fill: '#0b0b0e', stroke: '#8b8b93', 'stroke-width': 1.5 }), shape('rect', { x: 66, y: 17, width: 28, height: 60, rx: 5.5, fill: c.a, opacity: .85 }), shape('rect', { x: 12, y: 88, width: 42, height: 18, rx: 6, fill: c.p2 }), shape('rect', { x: 59, y: 88, width: 42, height: 18, rx: 6, fill: c.c2 }), shape('rect', { x: 106, y: 88, width: 42, height: 18, rx: 6, fill: c.a })); return s;
+    };
+    const grid = tag('div', 'moods'), show = () => grid.replaceChildren(...Object.entries(HS.THEMES).map(([id, t]) => {
+      const b = tag('button', 'mood', '', [draw1(t), tag('span', '', '', [el('b', t.n), el('small', t.s)])]); b.type = 'button'; ['i', 'fg', 'mute', 'a', 'on', 'line'].forEach(k => b.style.setProperty('--' + k, t.css[k])); b.setAttribute('aria-pressed', id === now); if (id === now) b.append(tag('em', '', 'ئێستا'));
+      b.onclick = async () => { if (busy || id === now) return; busy = true; const was = now; now = id; HS.useTheme(id); show(); try { await call('/rest/v1/settings?id=eq.1', { method: 'PATCH', json: { theme: id } }); live(); say(`وێبەکە بوو بە «${t.n}»`); } catch (e) { now = was; HS.useTheme(was); if (box) show(); if (e.message) say(e.message, true); } busy = false; };
+      return b;
+    })); show();
+    view.replaceChildren(tag('p', 'hint', 'ڕەنگێک هەڵبژێرە. یەکسەر بۆ هەموو سەردانکەران دەگۆڕێت.'), grid);
   }
 
   /* ---------- name, number and address ---------- */

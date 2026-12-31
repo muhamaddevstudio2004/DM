@@ -228,19 +228,20 @@ HS.createScene = (cvBack, cvFront) => {
     const a = s.spin * Math.PI * 2 + s.yaw * .55 - (1 - s.ph) * 3 + (o.still ? 0 : .08 * Math.sin(t * .6));
     const pose = { rot: [Math.cos(a), Math.sin(a), .99875, -.04998], mp: [0, 1.95 + bob, 0], sc: s.ph }, trip = { arc, st: s.st, btn: [-.12, .72, .3] };
 
+    const p = HS.sc; /* colours of the chosen mood */
     /* back canvas */
-    far.viewport(0, 0, cvBack.width, cvBack.height); far.disable(far.BLEND); A.bind(quad, 16); sky({ t, asp, hz: 1 - 2 * s.cy / H }); far.drawArrays(far.TRIANGLE_STRIP, 0, 4);
-    far.enable(far.BLEND); far.blendFunc(far.ONE, far.ONE);
+    far.viewport(0, 0, cvBack.width, cvBack.height); far.disable(far.BLEND); A.bind(quad, 16); sky({ t, asp, hz: 1 - 2 * s.cy / H, ink: p.ink, top: p.top, au1: p.au1, au2: p.au2 }); far.drawArrays(far.TRIANGLE_STRIP, 0, 4);
+    far.enable(far.BLEND); if (HS.light) far.blendFunc(far.ZERO, far.ONE_MINUS_SRC_COLOR); else far.blendFunc(far.ONE, far.ONE);
     const px = cvBack.height * f * .5;
-    if (s.ph > .02) { A.bind(phone.a, 32, true); mirror({ ...u, ...pose, fl: -1 }); far.drawArrays(far.TRIANGLES, 0, phone.n); }
-    if (s.ph > .02) { A.bind(quad, 16); for (const md of [0, 1]) { glow({ ...u, md, mp: [0, md * 1.95, 0] }); far.drawArrays(far.TRIANGLE_STRIP, 0, 4); } }
+    if (s.ph > .02 && !HS.light) { A.bind(phone.a, 32, true); mirror({ ...u, ...pose, fl: -1 }); far.drawArrays(far.TRIANGLES, 0, phone.n); }
+    if (s.ph > .02) { A.bind(quad, 16); for (const md of [0, 1]) { glow({ ...u, g1: p.g1, g2: p.g2, g3: p.g3, g4: p.g4, md, mp: [0, md * 1.95, 0] }); far.drawArrays(far.TRIANGLE_STRIP, 0, 4); } }
     const n = N / thin;
     {
       A.bind(seats, 32 * thin, true);
-      crowd({ ...u, n: s.n, lo: s.lo, arc, px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
+      crowd({ ...u, c0: p.c0, c1: p.c1, c2: p.c2, c3: p.c3, n: s.n, lo: s.lo, arc, px: px * Math.sqrt(thin), tap: o.tap, grow: o.grow });
       far.drawArrays(far.POINTS, 0, n);
     }
-    if (s.st > .02) { A.bind(trailA, 16); cometA({ ...u, ...trip, px }); far.drawArrays(far.POINTS, 0, PATHS * TAIL); }
+    if (s.st > .02) { A.bind(trailA, 16); cometA({ ...u, ...trip, co: p.co, px }); far.drawArrays(far.POINTS, 0, PATHS * TAIL); }
 
     /* front canvas */
     if (s.ph <= .02) { if (!bare) { bare = true; near.clearColor(0, 0, 0, 0); near.clear(near.COLOR_BUFFER_BIT); } return; }
@@ -254,7 +255,7 @@ HS.createScene = (cvBack, cvFront) => {
     near.drawArrays(near.TRIANGLES, 0, phone.n);
     if (s.st > .02) { /* travelling lights show here only where the phone is */
       near.disable(near.DEPTH_TEST); near.enable(near.BLEND); near.blendFuncSeparate(near.DST_ALPHA, near.ONE, near.ZERO, near.ONE);
-      B.bind(trailB, 16); cometB({ ...u, ...trip, crop, px: cvFront.height / bh * H * f * .5 }); near.drawArrays(near.POINTS, 0, PATHS * TAIL);
+      B.bind(trailB, 16); cometB({ ...u, ...trip, co: HS.THEMES.dark.sc.co, crop, px: cvFront.height / bh * H * f * .5 }); near.drawArrays(near.POINTS, 0, PATHS * TAIL);
     }
   };
 

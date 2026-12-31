@@ -1,0 +1,43 @@
+name: Haval Sponser content
+
+# ڕۆژی چەند جارێک ناوەڕۆکی داتابەیسەکە دەهێنێت و لە HavalSponser/js/saved.js پاشەکەوتی دەکات.
+# بەمە داتابەیسەکە چالاک دەمێنێتەوە و وێبەکە هەرگیز بەتاڵ نابێت.
+on:
+  schedule:
+    - cron: "41 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: haval-sponser
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Keep this schedule enabled
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/haval-sponser.yml/enable"
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+            HavalSponser/js
+      - name: Read the database
+        run: python3 .github/scripts/haval_sponser_saved.py
+      - name: Save (only if something changed)
+        run: |
+          git add HavalSponser/js/saved.js
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git config user.name "haval-sponser-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Haval Sponser: latest content"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
