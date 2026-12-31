@@ -32,13 +32,22 @@ const onMenu = m => !(m.hide || (m.off && m.off >= workday()));
 /* هەموو خواردنەکان لە یەک ڕیزدا، لەگەڵ بەشەکەیان */
 let CATS = DATA.cats.map(c => ({ ...c, items: c.items.filter(onMenu) })).filter(c => c.items.length);
 if (!CATS.length) CATS = DATA.cats.filter(c => c.items.length);
-const ITEMS = CATS.flatMap((c, cat) => c.items.map(m => {
-  const bg = COLORS[m.color] || COLORS[0], prices = [].concat(m.price);
-  return { ...m, cat, name: three(m.name), bg, fg: inkFor(bg), prices, labels: m.sizes ? m.sizes.map(three) : prices.length < 4 ? TEXT.sizes.slice(-prices.length) : prices.map((_, i) => Array(3).fill(String(i + 1))), scale: m.scale || 1,
-    round: m.shape === 'round', tall: m.shape === 'tall', kind: m.shape === 'round' ? 'round' : 'flat' };
-}));
+const make = (m, bg) => { const prices = [].concat(m.price); return { ...m, name: three(m.name), bg, fg: inkFor(bg), prices, labels: sizeNames(m), scale: m.scale || 1,
+  round: m.shape === 'round', tall: m.shape === 'tall', kind: m.shape === 'round' ? 'round' : 'flat' } };
+const DISHES = CATS.flatMap((c, cat) => c.items.map((m, i) => ({ ...make(m, COLORS[m.color] || COLORS[0]), cat, ord: i })));
+/* ───── ئۆفەرەکان: یەکەم لەسەر شانۆ و لە لیستدا. نرخی کۆن هەمیشە نرخی ڕاستەقینەی مینۆکەیە.
+   ئەگەر کاتەکەی بەسەرچوو، یان خواردنێکی ناوی ئەمڕۆ نەمابوو، خۆی دیار نامێنێت ───── */
+const DEALS = (DATA.offers || []).map(o => readOffer(o, id => DISHES.find(m => m.id === id), workday())).filter(d => !d.why).map(d => {
+  const deal = { was: d.was, till: d.till, save: d.save, tag: d.o.kind === 'pack' ? TEXT.pack : d.off > 0 ? Array(3).fill(`-${d.off}%`) : TEXT.offer };
+  return d.o.kind === 'cut' ? { ...d.m, also: d.m.cat, prices: d.now, deal } : { ...make({ ...d.o, name: d.name }, COLORS[d.o.color] || COLORS[0]), pack: true, inside: d.inside, deal };
+});
+if (DEALS.length) CATS = [{ id: 'offers', name: TEXT.offers, items: DEALS, deals: true }, ...CATS];
+const shift = DEALS.length ? 1 : 0, taken = new Set(DEALS.filter(m => m.also !== undefined).map(m => m.id));
+/* هەر خواردنێک یەک جار لەسەر شانۆیە؛ ئەوەی داشکانی هەیە دێتە پێشەوە و لە لیستدا لە بەشی خۆیشی دەمێنێتەوە */
+const ITEMS = [...DEALS.map(m => ({ ...m, cat: 0, ...(m.also === undefined ? {} : { also: m.also + 1 }) })), ...DISHES.filter(m => !taken.has(m.id)).map(m => ({ ...m, cat: m.cat + shift }))];
+const inCat = k => ITEMS.map((m, i) => [m, i]).filter(([m]) => m.cat === k || m.also === k).sort(([a], [b]) => k || !shift ? a.ord - b.ord : 0);
 CATS.forEach(c => c.name = three(c.name));
-const FIRST = CATS.map((c, i) => ITEMS.findIndex(m => m.cat === i));
+const FIRST = CATS.map((c, i) => inCat(i)[0][1]);
 const SHOW_TABS = CATS.length > 2, BURGER = DATA.options?.burger !== false, VIDEO = DATA.options?.video !== false;
 const PLATE = ENGINE + 'img/food/plate.svg';                 // نیشانەی چاوەڕوانی
 const food = m => imageURL(m.img, 'l'), small = m => imageURL(m.img, 's'), thumb = m => imageURL(m.img, 't');

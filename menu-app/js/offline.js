@@ -3,7 +3,7 @@
    وێنە و فۆنت: دەستبەجێ لە مۆبایلەکەوە. نرخ و ناوەکان لێرە هەڵناگیرێن: js/boot.js هەمیشە داوای نوێترین دەکات و کۆپی دوایین جار دەهێڵێتەوە. */
 const CACHE = 'menu-' + SLUG + '-1', DAY = 864e5, PANEL = SLUG === 'panel', SCOPE = new URL('./', self.location).href, SHARED = new URL('/menu-app/', self.location).href;
 const PHOTOS = 'https://ofhecgnugfphvripfapj.supabase.co/storage/v1/object/public/menu/';
-const CODE = ['base', 'intro', 'stage', 'info', 'burger', 'menu', 'contact'].map(f => 'css/' + f + '.css').concat(['page', 'text', 'app', 'stage', 'list', 'burger', 'intro', 'preload'].map(f => 'js/' + f + '.js'));
+const CODE = ['base', 'intro', 'stage', 'info', 'burger', 'menu', 'contact'].map(f => 'css/' + f + '.css').concat(['page', 'text', 'deal', 'app', 'stage', 'list', 'burger', 'intro', 'preload'].map(f => 'js/' + f + '.js'));
 const START = PANEL ? [SCOPE] : [SCOPE, SHARED + 'js/boot.js', SHARED + 'js/shell.js'];
 const plain = u => u.split(/[?#]/)[0].replace(/index\.html$/, '');
 const mine = u => u.startsWith(SCOPE) || u.startsWith(SHARED) || u.startsWith(PHOTOS) || PANEL && u.startsWith(self.location.origin) && /\/img\/brand\/[^/]+$/.test(u);

@@ -6,6 +6,9 @@ const TEXT = {
   all: ['هەموو مینۆ ببینە', 'شوف كل المنيو', 'See the full menu'],
   allCount: ['خواردن و خواردنەوە', 'أكلة ومشروب', 'dishes and drinks'],
   burger: ['بەرگرەکەمان', 'برگرنا', 'Our burger'],
+  offers: ['ئۆفەر', 'عروض', 'Offers'],
+  offer: ['ئۆفەر', 'عرض', 'Offer'],
+  pack: ['پاکێج', 'كومبو', 'Combo'],
   menu: ['مینۆ', 'المنيو', 'Menu'],
   tiktok: ['لە تیکتۆک لەگەڵمان بن', 'تابعونا على التيك توك', 'Follow us on TikTok'],
   tiktokOpen: ['تیکتۆکەکەمان بکەرەوە', 'افتح التيك توك مالتنا', 'Open our TikTok'],
@@ -38,3 +41,4 @@ function hoursText(open, close) {
   return [`${a[0]} تا ${b[0]}`, `من ${a[1]} لـ ${b[1]}`, `${a[2]} to ${b[2]}`];
 }
 Object.assign(TEXT, { slogan1: three(DATA.name), slogan2: three(DATA.slogan), address: withCity, street: three(place.street), hours: hoursText(place.open, place.close) });
+

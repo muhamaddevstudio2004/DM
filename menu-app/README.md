@@ -17,3 +17,7 @@
 هیچ وشەیەکی نهێنی و کلیلێکی نهێنی لەم ڕیپۆیەدا نییە و نابێت هەبێت. کلیلی `sb_publishable_` گشتییە.
 
 `panel/webp.wasm` لە libwebp ـەوە هاتووە (BSD، بڕوانە `panel/webp.LICENSE.txt`).
+
+## Offers
+
+`offers` in a menu is a list of `{id, kind: 'cut', item, price, until, off?}` (one dish, cheaper) or `{id, kind: 'pack', items: [{id, n, s?}], price, img, color, name, until}` (several dishes together). `js/deal.js` reads them for both the menu and the panel: the old price always comes from the menu, a finished offer or one with a missing dish is not shown. `panel/offer.js` makes the picture of a package and the story/post image on the phone. The database refuses an offer that is not cheaper (`app.check_menu`).

@@ -1,7 +1,7 @@
 /* یەکەم فایل، لە <head>: ڕەنگەکان، شێوازەکان و زانیاری مینۆکە ئامادە دەکات.
    هەموو خواردنگەکان هەمان ئەم کۆدە بەکاردەهێنن؛ هەر یەکەیان تەنها فۆڵدەرێکی بچووکی هەیە.
    V لە هەموو نوێکردنەوەیەکی کۆددا یەک زیاد بکە. */
-var V = 4, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
+var V = 5, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
 var ENGINE = document.currentScript.src.replace(/js\/boot\.js.*$/, ''), HTML = document.documentElement;
 /* پیشاندانی پەنێل (panel/preview.html) هەمان کۆدە، بەڵام زانیاری بڵاونەکراوە لە مۆبایلی خاوەنکارەوە دەخوێنێتەوە */
 var OPEN = 'open' in HTML.dataset;      // menu-app/open: لینکی خواردنگەیەک کە فۆڵدەرەکەی هێشتا دروست نەبووە
@@ -37,7 +37,7 @@ var logoURL = function (d) { return /^lib\//.test(d.logo) ? ENGINE + 'img/brand/
   var pre = SCRIPTS().concat(ENGINE + 'js/page.js?v=' + V).map(function (u) { return '<link rel="preload" as="script" href="' + u + '">' }).join('');
   document.write(css + pre);
 })();
-function SCRIPTS() { return ['text', 'app', 'stage', 'list', 'burger', 'intro', 'preload'].map(function (f) { return ENGINE + 'js/' + f + '.js?v=' + V }) }
+function SCRIPTS() { return ['text', 'deal', 'app', 'stage', 'list', 'burger', 'intro', 'preload'].map(function (f) { return ENGINE + 'js/' + f + '.js?v=' + V }) }
 
 /* هێڵی خراپ: شێوازێک کە نەهات دووبارە هەوڵی بۆ دەدرێتەوە */
 addEventListener('error', function (e) {

@@ -7,7 +7,7 @@ const soldOut = m => !!(m.off && m.off >= workday());
 const FIELDS = 'restaurants?select=id,slug,folder,name,status,rev,data&';
 /* وێنەکان جارێک دەهێنرێن و دەمێننەوە، بۆیە لیستەکە هەرگیز بەتاڵ دەرناکەوێت */
 const warm = new Map;
-function warmUp(d) { for (const m of items(d)) { const u = imageURL(m.img, 't'); if (!warm.has(u)) { const i = new Image; i.src = u; warm.set(u, i) } } }
+function warmUp(d) { for (const m of [...items(d), ...(d.offers || []).filter(o => o.img)]) { const u = imageURL(m.img, 't'); if (!warm.has(u)) { const i = new Image; i.src = u; warm.set(u, i) } } }
 async function openMenu(id) {
   let r = id; if (typeof id === 'string') { app.innerHTML = '<div class="center"><span class="spin"></span></div>'; [r] = await rows(`${FIELDS}id=eq.${id}`) } if (!r) throw fail('not_allowed');
   if (!auth.dev) keep.set('menu-cache:' + r.slug, r); warmUp(r.data); if (!auth.dev) appIcon(r.data.icon && !r.data.icon.startsWith('lib/') ? imageURL(r.data.icon) : r.data.icon ? ENGINE + 'img/brand/hipizza.png' : `${SITE}${r.folder}/img/brand/icon-180.png?v=2`, r.data.name[2] || r.data.name[0]);
@@ -27,7 +27,7 @@ const pending = () => !same(M.d, M.base);
 let saving = false;
 const word = () => pending() && !saving ? 'باشە' : M.r.status === 'paused' ? 'هەڵگرتن' : 'بڵاوکردنەوە';
 async function change(text, edit, paint) {
-  const before = copyOf(M.d), direct = saving || !pending(); edit(); paint ? paint() : foodView(); touched(); if (!direct) return;
+  const before = copyOf(M.d), direct = saving || !pending(); edit(); const gone = mend(M.d); if (gone.length) { text += `. ئۆفەری «${gone[0]}»${gone.length > 1 ? ` و ${gone.length - 1}ی تر` : ''} لابرا`; paint = redrawFoods } paint ? paint() : foodView(); touched(); if (!direct) return;
   const undo = () => change('گەڕایەوە', () => { M.d = before }, () => { if (M.tab === 'food') redrawFoods(); else draw() });
   bar(); if (saving) { said = [text, undo]; return } saving = true; said = [text, undo]; bar();
   try { let ok = true; while (ok && pending()) ok = await publish(true); if (ok) toast('✓ ' + said[0], 'گەڕاندنەوە', said[1]) }
@@ -57,6 +57,9 @@ function changes(a, b) {
     if (['color', 'shape', 'scale', 'sizes'].some(k => !same(o[k], m[k]))) out.push(`${n(m)}: شێوە`);
   }
   for (const [i, m] of A) if (!B.has(i)) out.push(`${n(m)}: سڕایەوە`);
+  const O = d => new Map((d.offers || []).map(o => [o.id, o])), was = O(a), now = O(b);
+  for (const [i, o] of now) { const p = was.get(i); if (!p) out.push(`ئۆفەری نوێ «${offerName(o, b)}»: ${money(o.price)}`); else if (!same(p, o)) out.push(`ئۆفەری «${offerName(o, b)}»: ${same(p.price, o.price) ? 'نوێ کرایەوە' : `${money(p.price)} ← ${money(o.price)}`}`) }
+  for (const [i, o] of was) if (!now.has(i)) out.push(`ئۆفەری «${offerName(o, a)}» کۆتایی هات`);
   const cats = d => d.cats.map(c => [c.id, c.name, c.color]); if (!same(cats(a), cats(b))) out.push('بەشەکان');
   if (out.length === 0 && !same(items(a).map(m => m.id), items(b).map(m => m.id))) out.push('ڕیزبەندی خواردنەکان');
   for (const [k, w] of [['name', 'ناوی خواردنگە'], ['slogan', 'دروشم'], ['logo', 'لۆگۆ'], ['theme', 'ڕەنگەکان'], ['options', 'ڤیدیۆ و بەرگرەکە']]) if (!same(a[k], b[k])) out.push(w);
@@ -86,19 +89,19 @@ function bar() {
 const tile = (m, s = 't') => `<span class="tile c${m.color}"><img src="${esc(imageURL(m.img, s))}" alt="" width="64" height="64" decoding="sync"></span>`;
 function foodView() {
   const d = M.d, all = items(d), used = d.cats.filter(c => c.items.length);
-  $('#view').innerHTML = `${installCard()}<button class="big go wide" data-do="add">${icon('plus')} خواردنی نوێ</button>
+  $('#view').innerHTML = `${installCard()}<div class="two"><button class="big go" data-do="add">${icon('plus')} خواردنی نوێ</button><button class="big soft" data-do="newOffer">${icon('tag')} ئۆفەری نوێ</button></div>
   ${keep.get('menu-knows') ? '' : '<p class="hint first">دەست لە نرخ بدە بۆ گۆڕینی. «هەیە» بکوژێنەوە ئەگەر ئەمڕۆ نەماوە.</p>'}
   <div class="chips">${used.map(c => `<button data-jump="${c.id}">${esc(c.name[0])}</button>`).join('')}<button class="edit" data-do="cats" aria-label="گۆڕینی بەشەکان">${icon('pen', 20)}</button></div>
   ${all.length > 20 ? `<input id="find" type="search" placeholder="گەڕان بە ناو" value="${esc(M.find)}" aria-label="گەڕان">` : ''}<div id="foods"></div>`;
-  const list = () => { const k = M.find.trim().toLowerCase(); $('#foods').innerHTML = [...d.cats].sort((a, b) => !a.items.length - !b.items.length).map(c => { const l = c.items.filter(m => !k || m.name.some(n => n.toLowerCase().includes(k))); return k && !l.length ? '' : `<section id="s-${c.id}"><h2>${esc(c.name[0])}</h2>${l.map(row).join('') || `<button class="link" data-do="add" data-cat="${c.id}">بەتاڵە. یەکەم خواردن زیاد بکە</button>`}</section>` }).join('') || '<p class="none">هیچ خواردنێک بەم ناوە نییە.</p>' };
+  const list = () => { const k = M.find.trim().toLowerCase(); $('#foods').innerHTML = (k ? '' : offersPart()) + [...d.cats].sort((a, b) => !a.items.length - !b.items.length).map(c => { const l = c.items.filter(m => !k || m.name.some(n => n.toLowerCase().includes(k))); return k && !l.length ? '' : `<section id="s-${c.id}"><h2>${esc(c.name[0])}</h2>${l.map(row).join('') || `<button class="link" data-do="add" data-cat="${c.id}">بەتاڵە. یەکەم خواردن زیاد بکە</button>`}</section>` }).join('') || '<p class="none">هیچ خواردنێک بەم ناوە نییە.</p>' };
   list(); const f = $('#find'); if (f) f.oninput = () => { M.find = f.value; list() };
 }
 function row(m) {
   const out = soldOut(m), full = [].concat(m.price).every(Boolean);
-  return `<div class="row${m.hide || out ? ' dim' : ''}" data-id="${m.id}"><button class="pick" data-do="edit">${tile(m)}<strong>${esc(m.name[0])}</strong></button><button class="cost${full ? '' : ' red'}" data-do="price" aria-label="گۆڕینی نرخی ${esc(m.name[0])}">${full ? money(m.price) : 'نرخ؟'}</button>${m.hide ? '<button class="tag" data-do="show">شاراوە</button>' : `<button class="switch" role="switch" aria-checked="${!out}" data-do="off" aria-label="${esc(m.name[0])} ئەمڕۆ هەیە"><i></i><small>${out ? 'نەماوە' : 'هەیە'}</small></button>`}</div>`;
+  return `<div class="row${m.hide || out ? ' dim' : ''}" data-id="${m.id}"><button class="pick" data-do="edit">${tile(m)}<span class="nm"><strong>${esc(m.name[0])}</strong>${cutNow(m) ? `<small>ئۆفەر: ${money(cutNow(m).now)}</small>` : ''}</span></button><button class="cost${full ? '' : ' red'}" data-do="price" aria-label="گۆڕینی نرخی ${esc(m.name[0])}">${full ? money(m.price) : 'نرخ؟'}</button>${m.hide ? '<button class="tag" data-do="show">شاراوە</button>' : `<button class="switch" role="switch" aria-checked="${!out}" data-do="off" aria-label="${esc(m.name[0])} ئەمڕۆ هەیە"><i></i><small>${out ? 'نەماوە' : 'هەیە'}</small></button>`}</div>`;
 }
 /* تەنها ئەو دێڕە نوێ دەبێتەوە کە گۆڕا */
-const paintRow = id => () => { const e = document.querySelector(`.row[data-id="${id}"]`); if (e) e.outerHTML = row(spot(id).m) };
+const paintRow = id => () => { const e = document.querySelector(`.row[data-id="${id}"]`); if (e) e.outerHTML = row(spot(id).m); const s = $('#s-offers'); if (s) s.outerHTML = offersPart() };
 const redrawFoods = () => { const y = scrollY; foodView(); scrollTo(0, y) };
 const spot = id => { for (const c of M.d.cats) { const i = c.items.findIndex(m => m.id === id); if (i >= 0) return { c, i, m: c.items[i] } } };
 function editPrice(id) {
@@ -240,7 +243,7 @@ async function statsView() {
   try {
     const from = day(new Date(Date.now() - 29 * 864e5)), l = await lastSeen('stats', () => rows(`stats?select=day,opens,visitors,items&restaurant_id=eq.${M.r.id}&day=gte.${from}&order=day.asc`)); if (M.tab !== 'stats') return;
     const by = new Map(l.map(x => [x.day, x])), days = Array.from({ length: 30 }, (_, i) => day(new Date(Date.now() - (29 - i) * 864e5))), val = days.map(k => by.get(k)?.visitors || 0), max = Math.max(1, ...val), sum = val.reduce((a, b) => a + b, 0), today = val[29], week = val.slice(-7).reduce((a, b) => a + b, 0);
-    const seen = {}; l.forEach(x => Object.entries(x.items).forEach(([k, n]) => seen[k] = (seen[k] || 0) + n)); const all = items(M.d).map(m => ({ m, n: seen[m.id] || 0 })).sort((a, b) => b.n - a.n), top = all.filter(x => x.n).slice(0, 8), most = top[0]?.n || 1;
+    const seen = {}; l.forEach(x => Object.entries(x.items).forEach(([k, n]) => seen[k] = (seen[k] || 0) + n)); const all = [...(M.d.offers || []).filter(o => o.kind === 'pack').map(o => ({ ...o, name: [offerName(o)] })), ...items(M.d)].map(m => ({ m, n: seen[m.id] || 0 })).sort((a, b) => b.n - a.n), top = all.filter(x => x.n).slice(0, 8), most = top[0]?.n || 1;
     $('#view').innerHTML = `<section class="stats"><h2>کڕیارەکان</h2><dl><div><dt>ئەمڕۆ</dt><dd>${number(today)}</dd></div><div><dt>7 ڕۆژ</dt><dd>${number(week)}</dd></div><div><dt>30 ڕۆژ</dt><dd>${number(sum)}</dd></div></dl>
      <div class="chart" dir="ltr" role="img" aria-label="کڕیار لە 30 ڕۆژی ڕابردوو، زۆرترین ${max}">${val.map((v, i) => `<i data-n="${days[i].slice(5).replace('-', '/')}: ${v}" data-h="${(v / max * 100).toFixed(1)}"></i>`).join('')}</div><p class="axis" dir="ltr"><span>${days[0].slice(5).replace('-', '/')}</span><output></output><span>${days[29].slice(5).replace('-', '/')}</span></p>
      <h2>زۆرترین بینراو</h2>${top.length ? `<ol class="rank">${top.map(x => `<li>${tile(x.m)}<div><strong>${esc(x.m.name[0])}</strong><span class="meter"><b data-w="${x.n / most * 100}"></b></span></div><em>${number(x.n)}</em></li>`).join('')}</ol>` : '<p class="none">هێشتا هیچ ژمارەیەک نییە. لەگەڵ یەکەم کڕیار دەست پێدەکات.</p>'}
@@ -274,7 +277,7 @@ function weak(p) {
 }
 
 /* ───── پیشاندان و بڵاوکردنەوە ───── */
-function clean(d) { d = copyOf(d); const t = a => a.map(s => s.trim()); d.name = t(d.name); d.slogan = t(d.slogan); d.contact.city = t(d.contact.city); d.contact.street = t(d.contact.street); d.cats.forEach(c => { c.name = t(c.name); c.items.forEach(m => { m.name = t(m.name); if (m.off && !soldOut(m)) delete m.off }) }); d.cats = d.cats.filter(c => c.items.length || c.name[0]); return d }
+function clean(d) { d = copyOf(d); const t = a => a.map(s => s.trim()); d.name = t(d.name); d.slogan = t(d.slogan); d.contact.city = t(d.contact.city); d.contact.street = t(d.contact.street); d.cats.forEach(c => { c.name = t(c.name); c.items.forEach(m => { m.name = t(m.name); if (m.off && !soldOut(m)) delete m.off }) }); d.cats = d.cats.filter(c => c.items.length || c.name[0]); mend(d); return d }
 function wrong(d) {
   if (!d.name[0]) return 'ناوی خواردنگەکە بنووسە'; if (d.cats.some(c => !c.name[0])) return 'بەشێک ناوی کوردی نییە'; const c = d.contact;
   if (c.phones.some(p => !/^[0-9 +]{6,20}$/.test(p))) return 'ژمارەیەکی مۆبایل دروست نییە'; if (!/^[A-Za-z0-9_.]{0,30}$/.test(c.tiktok)) return 'ناوی تیکتۆک دروست نییە'; if (c.map && !/^https:\/\/[^\s"<>]{3,}$/.test(c.map)) return 'لینکی نەخشە دەبێت بە https:// دەست پێبکات';
@@ -308,11 +311,11 @@ function review() {
 }
 
 app.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const id = b.closest('[data-id]')?.dataset.id, t = b.dataset;
+  const b = e.target.closest('button'); if (!b) return; const id = b.closest('[data-id]')?.dataset.id, t = b.dataset, deal = (M.d?.offers || []).find(o => o.id === b.closest('[data-offer]')?.dataset.offer);
   if (t.tab) { $('#toast').classList.remove('on'); M.tab = t.tab; $('#tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-current', x.dataset.tab === M.tab)); scrollTo(0, 0); return view() }
   if (t.back) { const v = M.old[t.back]; M.d = copyOf(v.data); if (!auth.dev) { M.d.theme = M.base.theme; M.d.options = M.base.options } useTheme(M.d.theme); touched(); draw(); return toast('ئامادەیە. سەیری بکە و بڵاوی بکەرەوە', 'پیشاندان', preview) }
   if (t.jump) return scrollTo({ top: $('#s-' + t.jump).offsetTop - 84, behavior: 'smooth' });
-  ({ add: () => editFood(null, t.cat), edit: () => editFood(id), price: () => editPrice(id), cats: catsSheet, preview, review, publish: () => busy(b, publish), password: passwordSheet,
+  ({ newOffer: () => pickOffer(), offer: () => anyFood(M.d)(deal.item || deal.items[0].id) && offerForm(deal), story: () => storySheet(deal), add: () => editFood(null, t.cat), edit: () => editFood(id), price: () => editPrice(id), cats: catsSheet, preview, review, publish: () => busy(b, publish), password: passwordSheet,
     off() { const { m } = spot(id), out = soldOut(m); keep.set('menu-knows', 1); change(out ? `${m.name[0]} هەیە` : `${m.name[0]} ئەمڕۆ نەماوە. بەیانی خۆی دەگەڕێتەوە`, () => { const x = spot(id).m; out ? delete x.off : x.off = workday() }, paintRow(id)) },
     show() { const { m } = spot(id); change(`${m.name[0]} دیارە`, () => { delete spot(id).m.hide }, paintRow(id)) },
     out: () => busy(b, async () => { if (!same(M.d, M.base) && !await ask('دەرچوون', 'گۆڕانکارییەکانت بڵاو نەکراونەتەوە. لەسەر ئەم مۆبایلە دەمێننەوە.', 'دەرچوون')) return; await signOut(); start() }), home: () => devHome(), install: installSheet, later() { keep.set('menu-app-later', 1); $('.install')?.remove() } })[t.do]?.();

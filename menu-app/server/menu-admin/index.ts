@@ -59,6 +59,7 @@ const actions: Record<string, (b: any, who: { dev: boolean; restaurant: string |
       // a second branch starts as a full copy, with its own images, then lives its own life
       await inTurn(await images(from.id), 8, (p) => http("/storage/v1/object/copy", { method: "POST", json: { bucketId: "menu", sourceKey: p, destinationKey: id + p.slice(36) } }));
       data = { ...JSON.parse(JSON.stringify(src).replaceAll(from.id + "/", id + "/")), name: b.data?.name ?? src.name };
+      delete data.offers;      // offers belong to one place and one time
       if (!data.logo) data.logo = data.icon = data.og = "lib/hipizza";      // Hi Pizza keeps its own files in its folder
     } else data = JSON.parse(JSON.stringify(data ?? {}).replaceAll("{{id}}/", id + "/"));
     await rpc("svc_check", { d: data, r: id });

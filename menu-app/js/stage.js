@@ -11,8 +11,8 @@ const itemAt = j => ITEMS[mod(j, N)];
 /* هەر خواردنێک دوو وێنەیە لەسەر یەک: soft = لێڵ (پێشتر دروستکراوە، بۆیە هیچ blur ـێک بە زیندوویی حیساب ناکرێت) و clear = ڕوون */
 const img = () => Object.assign(new Image, { alt: '', decoding: 'sync' });
 const slots = Array.from({ length: POOL }, () => {
-  const s = { el: document.createElement('div'), soft: { el: img() }, clear: { el: img() }, j: null, x: 0, y: 0, r: 0, z: -1, on: false, sight: 0 };
-  s.el.className = 'dish'; s.el.style.visibility = 'hidden'; s.el.append(s.soft.el, s.clear.el); scene.append(s.el); return s;
+  const s = { tag: Object.assign(document.createElement('b'), { className: 'sticker', hidden: true, dir: 'ltr' }), el: document.createElement('div'), soft: { el: img() }, clear: { el: img() }, j: null, x: 0, y: 0, r: 0, z: -1, on: false, sight: 0 };
+  s.el.className = 'dish'; s.el.style.visibility = 'hidden'; s.el.append(s.soft.el, s.clear.el, s.tag); scene.append(s.el); return s;
 });
 
 let W, H, S, room = 0, cx = 0, cy = 0, gap = 0, dragStep, wide = false;
@@ -37,7 +37,10 @@ function layoutStage() {
 }
 const sgn = () => state.rtl ? -1 : 1;
 const sizeOf = m => (m.tall ? Math.min(S * 1.3, room) : S) * m.scale;
-const sizeSlot = s => s.el.style.width = s.el.style.height = sizeOf(s.m) * PAD + 'px';
+const sizeSlot = s => { s.el.style.width = s.el.style.height = sizeOf(s.m) * PAD + 'px'; s.tag.style.fontSize = Math.min(S, room) * .062 + 'px' };
+/* ستیکەری ئۆفەر، بە ڕەنگێک کە لە پشتەوەکەی جیا بێت */
+function paintSticker(e, m) { const c = m.bg === COLORS[1] ? COLORS[0] : COLORS[1]; e.style.setProperty('--sb', c); e.style.setProperty('--sf', inkFor(c)); e.classList.toggle('word', !!m.pack) }
+function setTag(s) { const m = s.m; s.tag.hidden = !m.deal; if (m.deal) { s.tag.innerHTML = `<span>${esc(m.deal.tag[state.lang])}</span>`; paintSticker(s.tag, m) } }
 
 /* وێنەی هەر شوێنێک: نیشانەی چاوەڕوانی، پاشان بچووک، پاشان گەورە کە نزیک دەبێتەوە */
 const soft = m => imageURL(m.img, 'b');
@@ -70,8 +73,8 @@ function paint(s) {
   s.look = null; if (!running && s.on) sight(s);
 }
 /* تا خواردنەکە لە ناوەڕاست نزیکتر بێت ڕوونترە */
-function sight(s) { const q = s.has ? s.sight : 0; if (q === s.look) return; s.look = q; const c = s.clear.el.style; c.opacity = q; c.visibility = q ? '' : 'hidden' }
-function assign(s, j) { s.m = itemAt(j); s.j = j; s.has = false; s.near = Math.abs(j - p) < bigFrom(); sizeSlot(s); paint(s) }
+function sight(s) { const q = s.has ? s.sight : 0; if (q === s.look) return; s.look = q; const c = s.clear.el.style; c.opacity = q; c.visibility = q ? '' : 'hidden'; s.tag.style.opacity = s.sight; s.tag.style.visibility = s.sight > .02 ? '' : 'hidden' }
+function assign(s, j) { s.m = itemAt(j); s.j = j; s.has = false; s.near = Math.abs(j - p) < bigFrom(); sizeSlot(s); setTag(s); paint(s) }
 
 const ease = m => { m = Math.max(0, Math.min(1, m)); return m * m * (3 - 2 * m) };
 
@@ -80,14 +83,14 @@ const fits = new Map(), panels = [0, 1].map(() => { const e = document.createEle
 let side = 0;
 const sizeIndex = m => Math.round(sizeR * (m.prices.length - 1));
 function fillPanel(e, m) {
-  e.innerHTML = `<h2 class="name">${esc(m.name[state.lang])}</h2><div class="price${m.prices.length > 1 ? ' seg' : ''}">${m.prices.length > 1
-    ? '<i class="thumb"></i>' + m.prices.map((n, k) => `<button class="sz" data-k="${k}" aria-pressed="${k === sizeIndex(m)}"><span>${esc(m.labels[k][state.lang])}</span><strong>${money(n)}</strong></button>`).join('')
-    : `<p class="one">${money(m.prices[0])} <small>${t('currency')}</small></p>`}</div>`;
+  const D = m.deal; e.innerHTML = `${D ? `<p class="till">${esc(sayDeal(D.save ? cheaper(D.save)[state.lang] : t('offer'), D.till[state.lang], state.lang))}</p>` : ''}<h2 class="name${m.inside ? ' with' : ''}"><span>${esc(m.name[state.lang])}</span>${m.inside ? `<small>${esc(m.inside[state.lang])}</small>` : ''}</h2><div class="price${m.prices.length > 1 ? ' seg' : ''}">${m.prices.length > 1
+    ? '<i class="thumb"></i>' + m.prices.map((n, k) => `<button class="sz" data-k="${k}" aria-pressed="${k === sizeIndex(m)}"><span>${esc(m.labels[k][state.lang])}${D ? ` <s>${money(D.was[k])}</s>` : ''}</span><strong>${money(n)}</strong></button>`).join('')
+    : `<p class="one">${D ? `<s>${money(D.was[0])}</s>` : ''}<span>${money(m.prices[0])}</span> <small>${t('currency')}</small></p>`}</div>`;
   const q = e.lastChild.style; q.setProperty('--n', m.prices.length); q.setProperty('--k', sizeIndex(m));
   /* ناوی درێژ خۆی بچووک دەبێتەوە بۆ ئەوەی لە نێوان تیرەکان بمێنێتەوە. جارێک دەپێورێت و لەبیر دەکرێت */
-  const h = e.firstChild, key = m.name[state.lang] + W, set = f => { h.style.fontSize = f.size; h.classList.toggle('duo', f.two) };
+  const h = e.querySelector('.name'), key = m.name[state.lang] + W, set = f => { h.style.fontSize = f.size; h.classList.toggle('duo', f.two) };
   if (fits.has(key)) return set(fits.get(key));
-  const r = document.createRange(); r.selectNodeContents(h);
+  const r = document.createRange(); r.selectNodeContents(h.firstChild);
   const css = getComputedStyle(h), room = h.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), need = r.getBoundingClientRect().width;
   if (room <= 0) return;
   const px = parseFloat(css.fontSize), one = Math.min(px, px * room / need), two = one < px * .62;      // ناوی زۆر درێژ دەبێتە دوو دێڕ
@@ -98,12 +101,12 @@ function show(j) {
   if (j === shown) return;
   const m = itemAt(j); shown = j;
   panels[side].classList.remove('on'); side ^= 1; fillPanel(panels[side], m); panels[side].classList.add('on');
-  stage.style.setProperty('--fg', m.fg); stage.style.setProperty('--bg', m.bg); stage.dataset.ink = m.fg === '#ffffff' ? 'light' : 'dark';
+  stage.style.setProperty('--fg', m.fg); stage.style.setProperty('--bg', m.bg); stage.dataset.ink = m.fg === '#ffffff' ? 'light' : 'dark'; stage.classList.toggle('dealing', !!m.deal);
   if (!state.busy && scrollY < H / 2) themeColor.content = m.bg;
   looked(m);
 }
 function refreshStage() {
-  fits.clear(); $('#all small').textContent = `${N} ${t('allCount')}`;
+  fits.clear(); { const k = ITEMS.filter(m => m.deal).length; $('#all small').textContent = `${ITEMS.filter(m => !m.pack).length} ${t('allCount')}${k ? (state.rtl ? '، ' : ', ') + k + ' ' + (state.lang === 2 && k === 1 ? 'offer' : state.lang === 2 ? 'offers' : t('offer')) : ''}` } slots.forEach(s => s.m && setTag(s));
   if (shown !== null) fillPanel(panels[side], itemAt(shown));
 }
 

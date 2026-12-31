@@ -105,8 +105,15 @@ $$;
 create function app.good_img(v text, rid uuid) returns boolean language sql immutable set search_path = '' as $$
   select v = '' or v ~ '^lib/[a-z0-9-]{1,40}$' or v ~ ('^' || rid::text || '/[a-z0-9.-]{4,40}$');
 $$;
+/* an offer must really be cheaper than the menu */
+create function app.cheaper(a jsonb, b jsonb) returns boolean language sql immutable set search_path = '' as $$
+  select case when jsonb_typeof(a) = 'number' and jsonb_typeof(b) = 'number' then (a #>> '{}')::int between 1 and (b #>> '{}')::int - 1
+    when jsonb_typeof(a) = 'array' and jsonb_typeof(b) = 'array' and jsonb_array_length(a) = jsonb_array_length(b) then
+      (select bool_and((a ->> i)::int between 1 and (b ->> i)::int - 1) from generate_series(0, jsonb_array_length(a) - 1) i)
+    else false end;
+$$;
 create function app.check_menu(d jsonb, rid uuid) returns void language plpgsql immutable set search_path = '' as $$
-declare c jsonb; m jsonb; k jsonb; n int := 0; ids text[] := '{}'; x text;
+declare c jsonb; m jsonb; k jsonb; n int := 0; ids text[] := '{}'; x text; prices jsonb := '{}'; usual bigint; one jsonb;
 begin
   if jsonb_typeof(d) is distinct from 'object' or length(d::text) > 200000 then raise exception 'bad_menu' using errcode = 'P0001'; end if;
   if not app.three(d -> 'name', true, 60) or not app.three(d -> 'slogan', false, 90) then raise exception 'bad_name'; end if;
@@ -132,6 +139,7 @@ begin
       ids := ids || x;
       if not app.three(m -> 'name', true, 80) then raise exception 'bad_item_name'; end if;
       if not app.good_price(m -> 'price') then raise exception 'bad_price'; end if;
+      prices := prices || jsonb_build_object(x, m -> 'price');
       if not app.good_img(coalesce(m ->> 'img', ''), rid) or coalesce(m ->> 'img', '') = '' then raise exception 'bad_image'; end if;
       if coalesce(m ->> 'color', '') !~ '^[0-3]$' then raise exception 'bad_item'; end if;
       if m ? 'sizes' then
@@ -141,6 +149,29 @@ begin
     end loop;
   end loop;
   if n not between 1 and 300 then raise exception 'no_items'; end if;
+  if d ? 'offers' then
+    if jsonb_typeof(d -> 'offers') <> 'array' or jsonb_array_length(d -> 'offers') > 30 then raise exception 'bad_offer'; end if;
+    for m in select * from jsonb_array_elements(d -> 'offers') loop
+      x := coalesce(m ->> 'id', '');
+      if x !~ '^[a-z0-9-]{1,40}$' or x = any (ids) or coalesce(m ->> 'until', '') !~ '^([0-9]{4}-[0-9]{2}-[0-9]{2})?$' then raise exception 'bad_offer'; end if;
+      ids := ids || x;
+      if m ->> 'kind' = 'cut' then
+        if not app.good_price(m -> 'price') or not prices ? coalesce(m ->> 'item', '') or not app.cheaper(m -> 'price', prices -> (m ->> 'item')) then raise exception 'bad_offer'; end if;
+      elsif m ->> 'kind' = 'pack' then
+        if not app.three(m -> 'name', false, 80) or coalesce(m ->> 'color', '') !~ '^[0-3]$' or coalesce(m ->> 'img', '') = '' or not app.good_img(m ->> 'img', rid)
+           or jsonb_typeof(m -> 'price') is distinct from 'number' or not app.good_price(m -> 'price') or jsonb_typeof(m -> 'items') is distinct from 'array' or jsonb_array_length(m -> 'items') not between 1 and 8 then raise exception 'bad_offer'; end if;
+        usual := 0;
+        for k in select * from jsonb_array_elements(m -> 'items') loop
+          one := prices -> coalesce(k ->> 'id', '');
+          if one is null or coalesce(k ->> 'n', '') !~ '^[1-9]$' then raise exception 'bad_offer'; end if;
+          if jsonb_typeof(one) = 'array' then one := one -> coalesce(nullif(k ->> 's', ''), '0')::int; end if;
+          if one is null then raise exception 'bad_offer'; end if;
+          usual := usual + (one #>> '{}')::bigint * (k ->> 'n')::int;
+        end loop;
+        if (m ->> 'price')::bigint not between 1 and usual - 1 then raise exception 'bad_offer'; end if;
+      else raise exception 'bad_offer'; end if;
+    end loop;
+  end if;
 end $$;
 
 -- ───────────── public endpoints (thin wrappers; the work is in the private schema) ─────────────
@@ -157,7 +188,7 @@ begin
   select id, data into r from public.restaurants where slug = s and status = 'active';
   if not found then return; end if;
   select coalesce(array_agg(distinct m ->> 'id'), '{}') into good
-    from jsonb_array_elements(r.data -> 'cats') c, jsonb_array_elements(c -> 'items') m where m ->> 'id' = any (seen[1:60]);
+    from (select jsonb_array_elements(c -> 'items') m from jsonb_array_elements(r.data -> 'cats') c union all select jsonb_array_elements(coalesce(r.data -> 'offers', '[]'))) q where m ->> 'id' = any (seen[1:60]);
   insert into public.stats as t (restaurant_id, day, opens, visitors, items)
     values (r.id, today, (seen is null)::int, (seen is null and fresh)::int, coalesce((select jsonb_object_agg(g, 1) from unnest(good) g), '{}'))
   on conflict (restaurant_id, day) do update set
@@ -282,7 +313,7 @@ grant execute on function app.menu_read(text), app.hit_write(text, boolean, text
 grant execute on function public.me(), public.publish(uuid, int, jsonb), public.overview(), public.invite(uuid), public.settings(uuid, text, date, text, text), public.unused(uuid) to authenticated;
 grant execute on function app.me_read(), app.publish_write(uuid, int, jsonb), app.overview_read(), app.invite_new(uuid), app.settings_write(uuid, text, date, text, text), app.unused_read(uuid), app.is_dev(), app.can_edit(uuid) to authenticated;
 grant execute on function public.svc_claim(text), public.svc_unclaim(text), public.svc_expect(text), public.svc_role(text, uuid, uuid), public.svc_check(jsonb, uuid), public.svc_signout(uuid) to service_role;
-grant execute on function app.check_menu(jsonb, uuid), app.three(jsonb, boolean, int), app.good_price(jsonb), app.good_img(text, uuid), app.end_sessions(uuid) to service_role;
+grant execute on function app.check_menu(jsonb, uuid), app.cheaper(jsonb, jsonb), app.three(jsonb, boolean, int), app.good_price(jsonb), app.good_img(text, uuid), app.end_sessions(uuid) to service_role;
 
 -- ───────────── images ─────────────
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
