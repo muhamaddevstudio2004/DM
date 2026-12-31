@@ -1,0 +1,60 @@
+/* لیستی هەموو مینۆ: هەر خواردنێک کارتێکی خۆی هەیە، بە هەمان ڕەنگی شانۆکە */
+#menu{position:relative;background:var(--paper);color:var(--ink);padding:0 var(--g) 72px;overflow-x:clip;--n:3}
+.in{max-width:1240px;margin:auto}
+#menu h2{background:var(--teal);color:var(--on-teal);box-shadow:0 0 0 100vmax var(--teal);clip-path:inset(0 -100vmax)}
+#menu h2{font-size:clamp(44px,13vw,104px);font-weight:900;line-height:1.4;padding-top:calc(var(--safe-t) + 34px)}
+#menu h3{font-size:clamp(27px,7.4vw,44px);font-weight:900;line-height:1.5}
+
+/* هێڵی بەشەکان: هێڵێکی چۆڕاو کە لەگەڵ سکرۆڵ لە سەرەوە دەمێنێتەوە */
+#catbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 8px) 0 6px}
+#catbar::before{content:"";position:absolute;z-index:-1;left:50%;top:-1px;bottom:0;width:100vw;transform:translateX(-50%);background:var(--teal)}
+#catbar::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100vw;height:26px;transform:translateX(-50%);background:var(--teal);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 28' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 0H260V6C250 6 248 15 239 15S230 6 220 6 212 25 201 25 192 7 180 7 171 12 162 12 153 5 142 5 133 20 122 20 113 6 101 6 93 13 84 13 76 5 64 5 55 27 44 27 35 6 24 6 16 11 9 11 4 6 0 6Z'/%3E%3C/svg%3E") 50% 0/260px 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 28' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 0H260V6C250 6 248 15 239 15S230 6 220 6 212 25 201 25 192 7 180 7 171 12 162 12 153 5 142 5 133 20 122 20 113 6 101 6 93 13 84 13 76 5 64 5 55 27 44 27 35 6 24 6 16 11 9 11 4 6 0 6Z'/%3E%3C/svg%3E") 50% 0/260px 100% repeat-x;pointer-events:none}
+#home{flex:none;padding:0;width:50px;height:50px;border-radius:50%;touch-action:manipulation;transition:transform .15s}#home img{display:block;width:50px;height:50px;border-radius:50%}
+#home:active,.card:active{transform:scale(.97)}
+#cats{color:var(--on-teal);flex:1;min-width:0;gap:4px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--on-teal) 14%,transparent)}
+#cats button{flex:1 0 auto;height:42px;padding:0 12px;font-size:15px;font-weight:800}
+#cats [aria-current=true]{background:var(--ink);color:#fff}
+#list section{padding-top:46px;scroll-margin-top:calc(var(--safe-t) + 50px)}
+#list section+section{padding-top:52px}
+
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;grid-auto-flow:dense}
+.card{position:relative;display:flex;padding:0;border-radius:26px;background:var(--c);color:var(--f);touch-action:manipulation;transition:transform .15s}
+.card img{display:block;object-fit:contain;transition:transform .5s var(--out)}
+.card strong{display:block;font-size:17px;font-weight:800;line-height:1.55}
+.card .pr{display:flex;font-weight:800;line-height:1.5}
+.card small{font-size:12.5px;font-weight:600}
+/* یەک نرخ: کارتی نیوە، وێنەکە لە سەرەوەی کارتەکە دەردەچێت */
+.half{flex-direction:column;align-items:center;text-align:center;margin-top:44px;padding:0 6px 14px}
+.half img{width:calc(100% - 8px);height:132px;margin-top:-32px;margin-bottom:8px}
+.half .bd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.half .pr{margin-top:6px;padding:3px 16px;border-radius:99px;background:var(--f);color:var(--c);font-size:17px}
+/* چەند قەبارە، یان دوایین خواردن: کارتی پان */
+.full{grid-column:1/-1;align-items:center;text-align:start;min-height:128px;margin-top:26px;gap:12px;padding-block:12px;padding-inline-end:16px}
+.full img{flex:none;width:clamp(116px,35vw,150px);height:clamp(116px,35vw,150px);margin:-20px 0;margin-inline-start:-4px}
+.full .bd{flex:1;min-width:0}
+.full strong{font-size:20px}
+.full .pr{margin-top:6px;font-size:clamp(14.5px,4.1vw,17px);justify-content:space-between}
+.full .pr>span{line-height:1.45}.full.multi small{display:block;line-height:1.5}
+.full:not(.multi) .pr{display:inline-flex;padding:3px 16px;border-radius:99px;background:var(--f);color:var(--c)}
+.card .pr small{margin-inline-start:4px}.multi .pr small{margin:0}
+@media (max-width:359px){.full{gap:8px;padding-inline-end:10px}.full strong{font-size:17px}.full .pr{font-size:14px}.full img{width:112px;height:112px}.full{min-height:104px}.full small{font-size:11px}.card strong{font-size:15.5px}}
+@media (max-width:389px){#catbar{gap:8px}#cats{gap:0}#cats button{font-size:13.5px;padding:0 7px}}
+@media (max-width:340px){.full img{width:104px;height:104px}.full .pr{font-size:13.5px}#cats button{font-size:12px;padding:0 6px}}
+
+@media (min-width:700px){
+ #menu{padding-bottom:110px}
+ #menu h2,#menu h3{text-align:center}#menu h2{padding-top:52px}
+ #catbar{justify-content:center;padding-block:12px 10px}#cats{flex:0 1 auto}#cats button{height:50px;padding:0 30px;font-size:19px}#home,#home img{width:58px;height:58px}
+ #list section{padding-top:64px;scroll-margin-top:66px}
+ .g{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px}
+ .g .card{width:calc((100% - 24px*(var(--n) - 1))/var(--n));min-height:0;flex-direction:column;align-items:center;gap:0;text-align:center;margin-top:clamp(74px,8vw,112px);padding:0 16px 24px;border-radius:32px}
+ .g .card img{width:calc(100% - 12px);height:clamp(170px,20vw,270px);margin:clamp(-88px,-6.4vw,-58px) 0 16px}
+ .g .card .bd{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+ .g .card strong{font-size:clamp(19px,1.9vw,27px)}
+ .g .card .pr{font-size:clamp(18px,1.6vw,23px);margin-top:8px}
+ .g .card:not(.multi) .pr{display:inline-flex;padding:4px 20px}
+ .g .multi .pr{align-self:stretch;justify-content:space-around}.card small{font-size:14px}
+}
+@media (min-width:700px) and (max-width:999px){.g .card{padding-inline:10px}.g .multi .pr{font-size:15.5px}}
+@media (min-width:1000px){.c4{--n:4}.c5{--n:5}.c5 .card img{height:clamp(150px,15vw,220px)}}
+@media (hover:hover){.card:hover img{transform:translateY(-8px) rotate(-4deg)}}

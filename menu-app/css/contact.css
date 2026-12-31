@@ -1,0 +1,59 @@
+#tiktok{background:var(--night);color:#fff}
+#tiktok .tkin{display:grid;gap:22px;justify-items:center;text-align:center;text-decoration:none;padding:72px var(--g)}
+#tiktok h2{font-size:clamp(20px,5.4vw,34px);font-weight:600;line-height:1.6}
+#tiktok .at{direction:ltr;font-family:Archivo,'Arial Black',sans-serif;font-weight:900;font-size:clamp(20px,calc(131.4vw/var(--len,9)),190px);line-height:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:99px;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap}
+#tiktok .btn{background:var(--orange);color:var(--on-orange)}
+#contact{background:#fff;color:var(--ink)}
+#brand{background:var(--amber);color:var(--on-amber);display:grid;justify-items:center;align-content:center;gap:24px;padding:60px var(--g);text-align:center}
+#brand .logo{width:clamp(148px,40vw,260px)}
+#brand h2{font-size:clamp(25px,7vw,46px);font-weight:800;line-height:1.55}
+#brand h2 span{display:block}
+#rows{padding:20px var(--g) calc(var(--safe-b) + 24px)}
+#rows ul{list-style:none;padding:0}
+#tiktok.bare .tkin{display:none}#tiktok.bare{height:58px;background:var(--amber)}#tiktok.bare::before,#tiktok.bare::after{display:none}
+#rows li{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;min-height:92px;border-bottom:1px solid #3c22131f}
+#rows .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#d9f3f2;color:var(--ink)}
+#rows .ic svg{width:22px;height:22px}
+#rows small{display:block;font-size:12.5px;line-height:1.6;color:#7a5f50}
+#rows strong{display:block;font-size:17px;font-weight:800;line-height:1.55}
+#rows .num{font-size:19px;white-space:nowrap}
+#rows .btn{min-height:42px;padding:0 16px;font-size:13.5px;background:var(--orange);color:var(--on-orange);min-width:88px}
+@media (max-width:379px){#rows li{gap:10px}#rows strong{font-size:15px}#rows .num{font-size:17px}#rows .btn{min-width:80px;padding:0 10px}}
+#rows .state{background:#eee7e5;color:var(--ink)}#rows .state.yes{background:#dcf1e0;color:#0d5a2a}
+#end{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
+#end button{min-height:46px;padding:0 20px;border-radius:99px;font-size:14px;font-weight:600;color:var(--ink);background:#f6efec}
+@media (min-width:900px),(min-width:640px) and (min-aspect-ratio:1/1){
+ #contact{display:grid;grid-template-columns:5fr 6fr;min-height:min(100svh,820px)}
+ #brand h2{font-size:clamp(24px,3.1vw,50px)}#brand .logo{width:clamp(140px,19vw,290px)}
+ #rows{padding-block:40px 28px;display:grid;align-content:center}
+}
+@media (min-width:900px){#rows li{grid-template-columns:60px 1fr auto;gap:20px;min-height:112px}#rows .ic{width:60px;height:60px}#rows .ic svg{width:27px;height:27px}#rows strong{font-size:21px}#rows .num{font-size:25px}#rows small{font-size:14px}#rows .btn{min-height:48px;padding:0 24px;font-size:15px;min-width:118px}#tiktok .tkin{padding-block:110px}}
+@media (min-width:640px) and (max-width:899px) and (max-aspect-ratio:1/1){#rows li{min-height:108px}#rows strong{font-size:21px}#rows .num{font-size:24px}#rows .btn{min-height:48px;min-width:120px;font-size:15px}}
+
+/* وردەکاری: نەخشی خواردن، هێڵی چۆڕاو، ڕووناکی و خواردنی لێوارەکان */
+.deco{position:relative;overflow:hidden;isolation:isolate}
+.deco::before{content:"";position:absolute;inset:0;z-index:-2;background:url(../img/brand/pattern-light.svg) 50% 0/360px}
+#tiktok.deco::before{opacity:.48}
+#tiktok::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 12% 42%,#25f4ee2b,#25f4ee00 46%),radial-gradient(circle at 88% 58%,#fe2c5533,#fe2c5500 46%)}
+#tiktok .tkin{padding-top:108px;gap:18px}
+.drip{position:absolute;top:-1px;left:0;width:100%;height:58px;fill:var(--paper);}
+.tk{width:clamp(118px,31vw,176px);height:auto;border-radius:25%;margin-bottom:8px;box-shadow:0 0 0 1px #ffffff24;transition:transform .5s var(--out)}
+#tiktok .at{text-shadow:-.022em -.016em #25f4ee,.022em .016em #fe2c55}
+#brand{padding-block:72px 64px}
+#brand::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 38%,#ffffff33,#fff0 46%),radial-gradient(ellipse 90% 85% at 50% 45%,#0000 52%,#00000030)}
+#brand .logo{box-shadow:0 8px 22px #3c221340}
+.peek{position:absolute;width:calc(clamp(128px,34vw,230px)*1.36);height:auto}
+.peek.one{left:calc(clamp(128px,34vw,230px)*-.64);top:10px;transform:rotate(-18deg)}
+.peek.two{right:calc(clamp(128px,34vw,230px)*-.6);top:110px;transform:rotate(12deg)}
+.swoosh{width:clamp(170px,48vw,300px);fill:var(--teal);margin-top:-14px}
+@media (min-width:700px){.deco::before{background-size:440px}.drip{height:78px}#tiktok .tkin{padding-top:150px}}
+@media (min-width:900px),(min-width:640px) and (min-aspect-ratio:1/1){.peek{width:calc(clamp(120px,17vw,270px)*1.36)}.peek.one{left:-8.5vw;top:3%}.peek.two{right:-10vw;top:auto;bottom:-3%}.swoosh{width:clamp(150px,20vw,300px)}}
+
+/* کۆتایی: ناوی گەشەپێدەر */
+#credit{margin-top:14px;text-align:center;font:600 13px/1.6 Archivo,system-ui,sans-serif;color:#7a5f50}
+#credit span{display:inline-block;padding:12px 0 12px 12px;touch-action:manipulation;cursor:default}
+
+/* ڕەنگە کاڵەکان لە ڕەنگی خواردنگەکەوە */
+@supports (color:color-mix(in srgb,red,blue)){#rows .ic{background:color-mix(in srgb,var(--teal) 17%,#fff)}#end button{background:color-mix(in srgb,var(--ink) 6%,#fff)}#rows small,#credit{color:color-mix(in srgb,var(--ink) 74%,#fff)}}
+@media (max-width:899px){#rows .num.long{font-size:16px}}@media (max-width:379px){#rows .num.long{font-size:13.5px}}
