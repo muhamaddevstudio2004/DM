@@ -306,3 +306,21 @@ grant execute on function app.can_upload(text), app.can_touch(text) to authentic
 create policy "menu images: add to own restaurant" on storage.objects for insert to authenticated with check (bucket_id = 'menu' and app.can_upload(name));
 create policy "menu images: see own" on storage.objects for select to authenticated using (bucket_id = 'menu' and app.can_touch(name));
 create policy "menu images: delete own" on storage.objects for delete to authenticated using (bucket_id = 'menu' and app.can_touch(name));
+
+-- ───────────── folders in the repository: made by .github/workflows/menus.yml, which needs no key ─────────────
+create table app.gone (id uuid primary key, folder text not null, at timestamptz not null default now());
+alter table app.gone enable row level security;
+grant all on app.gone to service_role;
+create function app.remember_gone() returns trigger language plpgsql security definer set search_path = '' as $$
+begin insert into app.gone (id, folder) values (old.id, old.folder) on conflict do nothing; return old; end $$;
+create trigger remember_gone after delete on public.restaurants for each row execute function app.remember_gone();
+/* what a link preview needs; a closed menu shows neither dishes nor contact details */
+create function app.sites_read() returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'list', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'slug', r.slug, 'folder', r.folder,
+      'data', case when r.status = 'active' then r.data else r.data - 'cats' - 'contact' end) order by r.created_at), '[]') from public.restaurants r),
+    'gone', (select coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'folder', g.folder)), '[]') from app.gone g));
+$$;
+create function public.sites() returns jsonb language sql stable set search_path = '' as $$ select app.sites_read() $$;
+revoke execute on function app.remember_gone(), app.sites_read(), public.sites() from public, anon, authenticated;
+grant execute on function app.sites_read(), public.sites() to anon, authenticated;

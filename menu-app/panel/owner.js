@@ -233,13 +233,11 @@ function preview() {
 }
 async function publish(over) {
   const d = clean(M.d), bad = wrong(d); if (bad) { toast(bad); return false }
-  const face = x => [x.name, x.slogan, x.theme, x.logo, x.icon, x.og, x.options?.video], changed = !same(face(d), face(M.base));
   try { M.rev = await rpc('publish', { r: M.r.id, base: M.rev, d }) } catch (e) {
     if (e.code !== 'changed_elsewhere') throw e; const [now] = await rows(`restaurants?select=rev,data&id=eq.${M.r.id}`);
     if (await ask('مینۆکە لە شوێنێکی تر گۆڕدراوە', 'کەسێکی تر، یان مۆبایلێکی تر، دوای تۆ شتێکی بڵاو کردووەتەوە. دەتەوێت هی تۆ جێی ئەو بگرێتەوە؟ ئەوەی ئەو لە مێژوودا دەمێنێتەوە.', 'هی من دابنێ')) { M.rev = now.rev; M.base = now.data; return publish() } return false;
   }
   M.base = copyOf(d); M.d = copyOf(d); keep.drop('menu-edit:' + M.r.slug); draw(); toast(M.r.status === 'paused' ? 'هەڵگیرا. مینۆکە هێشتا بۆ کڕیار داخراوە' : 'بڵاوکرایەوە. کڕیار ئێستا دەیبینێت');
-  if (changed) server('site', { restaurant: M.r.id }).catch(e => { if (auth.dev) toast('مینۆکە نوێ بووەوە، بەڵام وێنەی واتساپ نا: ' + sayError(e)) });
   rpc('unused', { r: M.r.id }).then(l => l.length && erase(l)).catch(() => {});
   return true;
 }

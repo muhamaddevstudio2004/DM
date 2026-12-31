@@ -72,6 +72,6 @@ const ERRORS = {
   offline: 'هێڵی ئینتەرنێت نییە. دووبارە هەوڵ بدەرەوە', invalid_credentials: 'وشەی نهێنی هەڵەیە', over_request_rate_limit: 'زۆر هەوڵت دا. پێنج خولەک چاوەڕێ بکە', mfa_verification_failed: 'کۆدەکە هەڵەیە. کۆدی نوێ بنووسە',
   same_password: 'ئەمە هەمان وشەی نهێنی کۆنە', weak_password: 'وشەی نهێنی لاوازە: لانیکەم 10 پیت، و ژمارە یان پیتی ڕیزکراو نەبێت', bad_link: 'ئەم لینکە بەکارهاتووە یان بەسەرچووە', bad_email: 'ئیمەیڵەکە دروست نییە', email_exists: 'ئەم ئیمەیڵە پێشتر هەیە',
   not_allowed: 'مۆڵەتت نییە. دووبارە بچۆرە ژوورەوە', signed_out: 'دووبارە بچۆرە ژوورەوە', changed_elsewhere: 'مینۆکە لە شوێنێکی تر گۆڕدراوە', bad_price: 'نرخێک دروست نییە', bad_item_name: 'خواردنێک ناوی کوردی نییە', bad_image: 'وێنەیەک دروست نییە', bad_contact: 'ژمارە، نەخشە یان کاتێک دروست نییە', bad_name: 'ناوی خواردنگەکە دروست نییە', bad_cats: 'بەشێک ناوی نییە', no_items: 'لانیکەم یەک خواردن پێویستە',
-  github_missing: 'سەرەتا کلیلی GitHub دابنێ', github_refused: 'GitHub کلیلەکەی قبوڵ نەکرد', folder_taken: 'ئەم ناوە لە GitHub بەکارهاتووە', bad_folder: 'ناوی لینک: تەنها پیتی ئینگلیزی، ژمارە و -', name_differs: 'ناوەکە وەک خۆی نەنووسرا', no_templates: 'فۆڵدەری menu-app لە GitHub نییە'
+  folder_taken: 'ئەم لینکە پێشتر بەکارهاتووە. ناوێکی تر بنووسە', bad_folder: 'لینک دەبێت دوو وشەی ئینگلیزی بێت بە - لە نێوانیان، وەک Kawa-Kebab', name_differs: 'ناوەکە وەک خۆی نەنووسرا'
 };
 const sayError = e => ERRORS[e?.code] || ERRORS[e?.message] || (console.error(e), 'سەرکەوتوو نەبوو. دووبارە هەوڵ بدەرەوە');

@@ -1,10 +1,11 @@
 /* یەکەم فایل، لە <head>: ڕەنگەکان، شێوازەکان و زانیاری مینۆکە ئامادە دەکات.
    هەموو خواردنگەکان هەمان ئەم کۆدە بەکاردەهێنن؛ هەر یەکەیان تەنها فۆڵدەرێکی بچووکی هەیە.
    V لە هەموو نوێکردنەوەیەکی کۆددا یەک زیاد بکە. */
-var V = 1, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
+var V = 2, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
 var ENGINE = document.currentScript.src.replace(/js\/boot\.js.*$/, ''), HTML = document.documentElement;
 /* پیشاندانی پەنێل (panel/preview.html) هەمان کۆدە، بەڵام زانیاری بڵاونەکراوە لە مۆبایلی خاوەنکارەوە دەخوێنێتەوە */
-var PREVIEW = !HTML.dataset.slug, SLUG = HTML.dataset.slug || (/[?&]r=([a-z0-9-]+)/.exec(location.search) || [])[1], LOOK, DATA;
+var OPEN = 'open' in HTML.dataset;      // menu-app/open: لینکی خواردنگەیەک کە فۆڵدەرەکەی هێشتا دروست نەبووە
+var PREVIEW = !HTML.dataset.slug && !OPEN, SLUG = HTML.dataset.slug || (/[?&]r=([a-z0-9-]+)/.exec(location.search) || [])[1], LOOK, DATA;
 var store = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} }, drop: function (k) { try { localStorage.removeItem(k) } catch (e) {} } };
 
 /* ───── ڕەنگەکان: چوار ڕەنگی خواردنگەکە، ئەوانی تر لێیانەوە دروست دەبن ───── */
@@ -25,7 +26,7 @@ function imageURL(ref, size) {
   if (/^lib\//.test(ref)) return ENGINE + 'img/food/' + { l: '', s: 'sm/', b: 'soft/', t: 'thumb/' }[size] + ref.slice(4) + '.webp';
   return SB + '/storage/v1/object/public/menu/' + ref + (size ? '/' + size + '.webp' : '');
 }
-var logoURL = function (d) { return d.logo ? imageURL(d.logo) : d._logo || HTML.dataset.logo };
+var logoURL = function (d) { return /^lib\//.test(d.logo) ? ENGINE + 'img/brand/' + d.logo.slice(4) + '.svg' : d.logo ? imageURL(d.logo) : d._logo || HTML.dataset.logo };
 
 /* ڕووی یەکەم: لە دوایین سەردانەوە، یان لەوەی لە فۆڵدەرەکەدا نووسراوە */
 (function () {
@@ -55,7 +56,7 @@ var menuReady = (async function () {
   var d = await Promise.race([net, whenTapped.then(function () { return wait(1500) }), wait(6000)]).catch(function () {});
   if (d) return d;
   if (saved && saved.cats) return saved;
-  try { d = await (await fetch('menu.json', { cache: 'no-cache' })).json() } catch (e) {}
+  if (!OPEN) try { d = await (await fetch('menu.json', { cache: 'no-cache' })).json() } catch (e) {}
   return d && d.cats ? d : net;                       // بێ هیچ کۆپییەک: چاوەڕێی ئینتەرنێت دەکات
 })();
 menuReady.then(function (d) {

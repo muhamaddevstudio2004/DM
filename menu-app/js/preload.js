@@ -29,4 +29,4 @@ addEventListener('pointerdown', () => { if (state.busy && !leaving && video.paus
 document.addEventListener('visibilitychange', () => { if (calm || !state.busy || leaving) return; if (document.hidden) video.pause(); else video.play().catch(() => {}) });
 
 /* جاری دووەم دەستبەجێ دەکرێتەوە، تەنانەت بە هێڵی زۆر خراپیش (sw.js) */
-{ const go = () => { try { if ((location.protocol === 'https:' || location.hostname === 'localhost') && top === self && !PREVIEW) navigator.serviceWorker?.register('sw.js').catch(() => {}) } catch {} }; document.readyState === 'complete' ? go() : addEventListener('load', go) }
+{ const go = () => { try { if ((location.protocol === 'https:' || location.hostname === 'localhost') && top === self && !PREVIEW && !OPEN) navigator.serviceWorker?.register('sw.js').catch(() => {}) } catch {} }; document.readyState === 'complete' ? go() : addEventListener('load', go) }
