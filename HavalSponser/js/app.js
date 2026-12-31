@@ -107,7 +107,7 @@
     if (!held) { dv *= .93; drag = (drag + dv) * .985; }
     const s = big(S.v);
     if (s !== num && scrollY < stops[2].y && (ms - numAt > 45 || S.n === T.n)) { num = s; numAt = ms; $('num').textContent = s; }
-    if (scene) { const w = clock - tapAt; scene.draw(S, clock, ms, { drag, grow, tap: w < 2.4 ? w : -9, still }); if (!drawn) { drawn = 1; cv.classList.add('on'); front.classList.add('on'); } }
+    if (scene) { const w = clock - tapAt; scene.draw(S, clock, ms, { drag, grow, tap: w < 2.4 ? w : -9, still }); if (drawn < 2) { cv.classList.add('on'); drawn = 1; if (scene.seen()) { front.classList.add('on'); drawn = 2; } } }
   }
   if (!scene) root.classList.add('no');
 

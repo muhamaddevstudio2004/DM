@@ -185,12 +185,16 @@ HS.createScene = (cvBack, cvFront) => {
   /* load in order of need: the post first; the car and its button once the first screen is up */
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const type = document.fonts ? Promise.race([Promise.all(['700 40px NRT', '400 40px NRT'].map(f => document.fonts.load(f, 'سپ1a'))).catch(() => {}), wait(2500)]) : wait(0);
-  const picture = url => fetch(url).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(b); }));
-  const again = u => picture(u).catch(() => wait(1200).then(() => picture(u))), nudge = () => HS.wake && HS.wake();
-  const first = Promise.allSettled([again('img/post.webp').then(i => { shot = i; fill(photo, i); nudge(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
-  first.then(() => wait(250)).then(() => again('img/car.webp')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
+  const picture = url => new Promise((ok, no) => {
+    const i = new Image(); i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); i.onerror = no; i.src = url;
+  });
+  /* a dropped connection is retried, a little later each time */
+  const again = (u, n = 0) => picture(u).catch(() => { if (n > 4) throw u; return wait(700 * 2 ** n).then(() => again(u, n + 1)); }), nudge = () => HS.wake && HS.wake();
+  let seen = false, sharpIn = false; const show = () => { seen = true; nudge(); };
+  picture(HS.first).then(i => { if (!sharpIn) fill(photo, i); }).catch(() => {}).then(show); wait(600).then(show);
+  const first = Promise.allSettled([again('img/post.webp?v=11').then(i => { sharpIn = true; fill(photo, i); show(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
   first.then(() => again('img/back.webp')).then(i => { fill(logo, i); nudge(); }).catch(() => {});
-  first.then(() => wait(250)).then(() => again('img/card.webp?v=10')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
+  first.then(() => wait(250)).then(() => again('img/card.webp?v=11')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
 
   let W, H, wide, soft = 1.35, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
   const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh * s.zoom));
@@ -257,5 +261,5 @@ HS.createScene = (cvBack, cvFront) => {
     if (soft > 1) soft -= .25; else if (bad && sharp > .7) sharp -= .15; else if (bad && thin < 4) thin *= 2;
     resize(); return HS.each * thin;
   };
-  return { draw, resize, room, lighter };
+  return { draw, resize, room, lighter, seen: () => seen };
 };
