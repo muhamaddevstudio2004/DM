@@ -5,6 +5,7 @@ const $ = (s, e = document) => e.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const params = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
 const SLUG = /^[a-z0-9][a-z0-9-]{1,30}$/.test(params.get('r') || '') ? params.get('r') : '';
+const APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;      // لە ئایکۆنی سەر شاشەوە کراوەتەوە
 const ENGINE = new URL('../', location.href).href, SITE = new URL('../../', location.href).href;
 const keep = {
   get(k, box = localStorage) { try { return JSON.parse(box.getItem(k)) } catch { return null } },
@@ -51,10 +52,21 @@ function toast(text, act, run) {
 function sheet(title, html, cls = '') {
   $('#toast').classList.remove('on'); const d = document.createElement('dialog'); d.className = 'sheet ' + cls;
   d.innerHTML = `<header><h2>${esc(title)}</h2><button class="round" data-close aria-label="داخستن">${icon('close')}</button></header><div class="body">${html}</div>`;
-  document.body.append(d); d.showModal(); document.documentElement.classList.add('still');
+  document.body.append(d); d.showModal(); if (net.off) net.raise(); guard(); pull(d); document.documentElement.classList.add('still');
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close() });
   d.addEventListener('close', () => { const t = $('#toast', d); if (t) document.body.append(t); d.remove(); if (!$('dialog[open]')) document.documentElement.classList.remove('still') });
   return d;
+}
+/* گەڕانەوەی مۆبایل (دوگمە یان ڕاکێشان لە لێوارەوە): پەنجەرەکە دادەخات، نەک ئەپەکە */
+let guarded = false;
+function guard() { if (!guarded) { guarded = true; history.pushState({ g: 1 }, '') } }
+addEventListener('popstate', () => { guarded = false; const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) { d.close(); if ($('dialog[open]')) guard(); return } if (window.stepBack?.()) return });
+/* ڕاکێشانی پەنجەرە بۆ خوارەوە دایدەخات */
+function pull(d) {
+  const h = $('header', d); let y0 = null, y = 0;
+  h.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; y = 0; d.style.transition = 'none' }, { passive: true });
+  h.addEventListener('touchmove', e => { if (y0 === null) return; y = Math.max(0, e.touches[0].clientY - y0); d.style.transform = `translateY(${y}px)` }, { passive: true });
+  h.addEventListener('touchend', () => { y0 = null; d.style.transition = 'transform .22s'; if (y > 90) { d.style.transform = 'translateY(100%)'; setTimeout(() => d.close(), 180) } else d.style.transform = '' });
 }
 function ask(title, text, yes, danger) {
   return new Promise(done => {
@@ -71,9 +83,21 @@ async function copyText(t) { try { await navigator.clipboard.writeText(t) } catc
 function download(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000) }
 
 const ERRORS = {
-  offline: 'هێڵی ئینتەرنێت نییە. دووبارە هەوڵ بدەرەوە', invalid_credentials: 'وشەی نهێنی هەڵەیە', over_request_rate_limit: 'زۆر هەوڵت دا. پێنج خولەک چاوەڕێ بکە', mfa_verification_failed: 'کۆدەکە هەڵەیە. کۆدی نوێ بنووسە',
+  offline: 'ئینتەرنێت نییە. کە گەڕایەوە دووبارە هەوڵ بدەرەوە', slow: 'هێڵی ئینتەرنێت زۆر خاوە. دووبارە هەوڵ بدەرەوە', invalid_credentials: 'وشەی نهێنی هەڵەیە', over_request_rate_limit: 'زۆر هەوڵت دا. پێنج خولەک چاوەڕێ بکە', mfa_verification_failed: 'کۆدەکە هەڵەیە. کۆدی نوێ بنووسە',
   same_password: 'ئەمە هەمان وشەی نهێنی کۆنە', weak_password: 'وشەی نهێنی لاوازە: لانیکەم 10 پیت، و ناوی خواردنگەکەی تێدا نەبێت', bad_link: 'ئەم لینکە بەکارهاتووە یان بەسەرچووە', bad_email: 'ئیمەیڵەکە دروست نییە', email_exists: 'ئەم ئیمەیڵە پێشتر هەیە',
   not_allowed: 'مۆڵەتت نییە. دووبارە بچۆرە ژوورەوە', signed_out: 'دووبارە بچۆرە ژوورەوە', changed_elsewhere: 'مینۆکە لە شوێنێکی تر گۆڕدراوە', bad_price: 'نرخێک دروست نییە', bad_item_name: 'خواردنێک ناوی کوردی نییە', bad_image: 'وێنەیەک دروست نییە', bad_contact: 'ژمارە، نەخشە یان کاتێک دروست نییە', bad_name: 'ناوی خواردنگەکە دروست نییە', bad_cats: 'بەشێک ناوی نییە', no_items: 'لانیکەم یەک خواردن پێویستە',
   folder_taken: 'ئەم لینکە پێشتر بەکارهاتووە. ناوێکی تر بنووسە', bad_folder: 'لینک دەبێت دوو وشەی ئینگلیزی بێت بە - لە نێوانیان، وەک Kawa-Kebab', name_differs: 'ناوەکە وەک خۆی نەنووسرا'
 };
 const sayError = e => ERRORS[e?.code] || ERRORS[e?.message] || (console.error(e), 'سەرکەوتوو نەبوو. دووبارە هەوڵ بدەرەوە');
+
+/* ───── وەک ئەپ لەسەر شاشەی مۆبایل ───── */
+{ const l = document.createElement('link'); l.rel = 'manifest'; l.href = SLUG ? `../apps/${SLUG}.webmanifest` : 'dev.webmanifest'; document.head.append(l) }
+function appIcon(url, name) { let l = $('link[rel=apple-touch-icon]'); if (!l) { l = document.createElement('link'); l.rel = 'apple-touch-icon'; document.head.append(l) } l.href = url; let m = $('meta[name=apple-mobile-web-app-title]'); if (!m) { m = document.createElement('meta'); m.name = 'apple-mobile-web-app-title'; document.head.append(m) } m.content = name }
+let installer = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e });
+async function installSheet() {
+  if (installer) { const p = installer; installer = null; p.prompt(); return }
+  const ios = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+  sheet('بیخە سەر شاشەی مۆبایل', `<p class="say">وەک ئەپێک دەکرێتەوە: بە ئایکۆنی خۆی، بێ هێڵی ناونیشان.</p><ol class="steps">${ios ? '<li>لە خوارەوەی Safari دوگمەی <b dir="ltr">•••</b> لێبدە، پاشان <b dir="ltr">Share</b>.</li><li><b dir="ltr">Add to Home Screen</b> هەڵبژێرە.</li><li><b dir="ltr">Add</b> لێبدە.</li>' : '<li>لە سەرەوەی وێبگەڕەکە دوگمەی <b dir="ltr">⋮</b> لێبدە.</li><li><b dir="ltr">Add to Home screen</b> یان <b dir="ltr">Install app</b> هەڵبژێرە.</li>'}</ol><p class="hint">یەکەم جار لەناو ئەپەکە دووبارە پاسۆردەکەت دەنووسیت. دوای ئەوە پێویست ناکات.</p><div class="stick"><button class="big go" data-close>باشە</button></div>`);
+}
+const installCard = () => APP || keep.get('menu-app-later') ? '' : `<div class="install"><button data-do="install"><strong>وەک ئەپ بەکاریبهێنە</strong><span>بیخە سەر شاشەی مۆبایلەکەت</span></button><button class="round" data-do="later" aria-label="داخستن">${icon('close', 18)}</button></div>`;
+for (const n of ['contextmenu', 'dragstart']) addEventListener(n, e => { if (!e.target.closest('input,textarea,pre,.link-box')) e.preventDefault() });

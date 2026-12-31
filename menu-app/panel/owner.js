@@ -10,10 +10,10 @@ const warm = new Map;
 function warmUp(d) { for (const m of items(d)) { const u = imageURL(m.img, 't'); if (!warm.has(u)) { const i = new Image; i.src = u; warm.set(u, i) } } }
 async function openMenu(id) {
   let r = id; if (typeof id === 'string') { app.innerHTML = '<div class="center"><span class="spin"></span></div>'; [r] = await rows(`${FIELDS}id=eq.${id}`) } if (!r) throw fail('not_allowed');
-  if (!auth.dev) keep.set('menu-cache:' + r.slug, r); warmUp(r.data);
+  if (!auth.dev) keep.set('menu-cache:' + r.slug, r); warmUp(r.data); if (!auth.dev) appIcon(r.data.icon && !r.data.icon.startsWith('lib/') ? imageURL(r.data.icon) : r.data.icon ? ENGINE + 'img/brand/hipizza.png' : `${SITE}${r.folder}/img/brand/icon-180.png?v=2`, r.data.name[2] || r.data.name[0]);
   Object.assign(M, { r, rev: r.rev, base: r.data, d: copyOf(r.data), tab: 'food', find: '' }); useTheme(r.data.theme); keep.set('menu-staff', true);
   const old = keep.get('menu-edit:' + r.slug);
-  if (old && !same(old.d, M.base)) { if (old.rev === r.rev) { M.d = old.d; toast('گۆڕانکارییە بڵاونەکراوەکانت هێشتا لێرەن') } else { keep.drop('menu-edit:' + r.slug); toast('مینۆکە لە شوێنێکی تر نوێ کراوەتەوە') } }
+  if (old && !same(old.d, M.base)) { if (old.rev === r.rev) { M.d = old.d; queued = !!old.q; if (queued) flush(); else toast('گۆڕانکارییە بڵاونەکراوەکانت هێشتا لێرەن') } else { keep.drop('menu-edit:' + r.slug); toast('مینۆکە لە شوێنێکی تر نوێ کراوەتەوە') } }
   draw();
 }
 /* دوای کردنەوەی خێرا: ئەگەر لە شوێنێکی تر گۆڕابوو، نوێیەکە دێتە جێی */
@@ -30,10 +30,18 @@ async function change(text, edit, paint) {
   const before = copyOf(M.d), direct = saving || !pending(); edit(); paint ? paint() : foodView(); touched(); if (!direct) return;
   const undo = () => change('گەڕایەوە', () => { M.d = before }, () => { if (M.tab === 'food') redrawFoods(); else draw() });
   bar(); if (saving) { said = [text, undo]; return } saving = true; said = [text, undo]; bar();
-  try { let ok = true; while (ok && pending()) ok = await publish(true); if (ok) toast('✓ ' + said[0], 'گەڕاندنەوە', said[1]) } catch (e) { toast(sayError(e)) } finally { saving = false; bar() }
+  try { let ok = true; while (ok && pending()) ok = await publish(true); if (ok) toast('✓ ' + said[0], 'گەڕاندنەوە', said[1]) }
+  catch (e) { if (e.code === 'offline' || e.code === 'slow') { queued = true; touched(); toast('لەسەر مۆبایلەکەت هەڵگیرا. کە ئینتەرنێت گەڕایەوە خۆی دەنێردرێت') } else toast(sayError(e)) } finally { saving = false; bar() }
 }
+/* ئەوانەی بێ ئینتەرنێت کران، کە هێڵ گەڕایەوە خۆیان بڵاو دەبنەوە */
+let queued = false;
+async function flush() {
+  if (!queued || saving || !M.r || !pending()) return; saving = true; bar();
+  try { let ok = true; while (ok && pending()) ok = await publish(true); if (ok) { queued = false; toast('✓ گۆڕانکارییەکانت نێردران') } } catch (e) { if (e.code !== 'offline' && e.code !== 'slow') { queued = false; toast(sayError(e)) } } finally { saving = false; bar() }
+}
+addEventListener('netback', () => setTimeout(flush, 400));
 let said;
-const touched = () => { if (same(M.d, M.base)) keep.drop('menu-edit:' + M.r.slug); else keep.set('menu-edit:' + M.r.slug, { rev: M.rev, d: M.d }); bar() };
+const touched = () => { if (same(M.d, M.base)) keep.drop('menu-edit:' + M.r.slug); else keep.set('menu-edit:' + M.r.slug, { rev: M.rev, d: M.d, q: queued }); bar() };
 
 /* چی گۆڕدراوە؟ بە زمانی ئاسایی */
 function changes(a, b) {
@@ -65,9 +73,12 @@ function draw() {
   <nav id="tabs">${tabs.map(([k, w]) => `<button data-tab="${k}" aria-current="${k === M.tab}">${icon(k, 24)}<span>${w}</span></button>`).join('')}</nav>`;
   view(); bar();
 }
-function view() { $('#view').innerHTML = '<div class="center"><span class="spin"></span></div>'; ({ food: foodView, info: infoView, stats: statsView, more: moreView })[M.tab]() }
+/* گەڕانەوەی مۆبایل: سەرەتا بۆ خواردنەکان، پاشان (گەشەپێدەر) بۆ لیستی خواردنگەکان */
+window.stepBack = () => { if (!M.r) return false; if (M.tab !== 'food') { M.tab = 'food'; draw(); return true } if (auth.dev) { devHome(); return true } return false };
+function view() { if (M.tab !== 'food' || auth.dev) guard(); $('#view').innerHTML = '<div class="center"><span class="spin"></span></div>'; ({ food: foodView, info: infoView, stats: statsView, more: moreView })[M.tab]() }
 function bar() {
   const e = $('#bar'); if (!e) return; document.documentElement.classList.toggle('hasbar', saving || pending()); if (saving) { e.className = 'on calm'; e.innerHTML = '<span class="spin"></span><strong>بڵاو دەکرێتەوە…</strong>'; return } const n = same(M.d, M.base) ? 0 : changes(M.base, M.d).length || 1; e.className = n ? 'on' : '';
+  if (n && queued) { e.innerHTML = `<button class="count" data-do="review"><strong>${n} گۆڕانکاری هەڵگیراوە</strong><span>چاوەڕێی ئینتەرنێتە، خۆی دەنێردرێت</span></button>${net.off ? '' : '<button class="pill go" data-do="publish">ئێستا بینێرە</button>'}`; return }
   if (n) e.innerHTML = `<button class="count" data-do="review"><strong>${n} گۆڕانکاری</strong><span>هێشتا بڵاو نەکراوە</span></button><button class="pill" data-do="preview">پیشاندان</button><button class="pill go" data-do="publish">بڵاوکردنەوە</button>`;
 }
 
@@ -75,7 +86,7 @@ function bar() {
 const tile = (m, s = 't') => `<span class="tile c${m.color}"><img src="${esc(imageURL(m.img, s))}" alt="" width="64" height="64" decoding="sync"></span>`;
 function foodView() {
   const d = M.d, all = items(d), used = d.cats.filter(c => c.items.length);
-  $('#view').innerHTML = `<button class="big go wide" data-do="add">${icon('plus')} خواردنی نوێ</button>
+  $('#view').innerHTML = `${installCard()}<button class="big go wide" data-do="add">${icon('plus')} خواردنی نوێ</button>
   ${keep.get('menu-knows') ? '' : '<p class="hint first">دەست لە نرخ بدە بۆ گۆڕینی. «هەیە» بکوژێنەوە ئەگەر ئەمڕۆ نەماوە.</p>'}
   <div class="chips">${used.map(c => `<button data-jump="${c.id}">${esc(c.name[0])}</button>`).join('')}<button class="edit" data-do="cats" aria-label="گۆڕینی بەشەکان">${icon('pen', 20)}</button></div>
   ${all.length > 20 ? `<input id="find" type="search" placeholder="گەڕان بە ناو" value="${esc(M.find)}" aria-label="گەڕان">` : ''}<div id="foods"></div>`;
@@ -203,7 +214,7 @@ function infoView() {
   document.querySelectorAll('.part').forEach(p => p.addEventListener('toggle', () => { if (p.open) { M.open = p.dataset.part; document.querySelectorAll('.part[open]').forEach(q => q !== p && (q.open = false)) } else if (M.open === p.dataset.part) M.open = null }));
   const f = $('.info'); f.onsubmit = e => e.preventDefault();
   f.addEventListener('input', e => {
-    const t = e.target, p = t.dataset.path;
+    queued = false; const t = e.target, p = t.dataset.path;
     if (p) { const k = p.split('.'), last = k.pop(); let v = t.value; if (last === 'tiktok') v = v.trim().replace(/^.*@/, '').replace(/[/?].*$/, ''); if (last === 'map') v = (v.match(/https:\/\/\S+/) || [v.trim()])[0]; if ((last === 'open' || last === 'close') && !v) return; k.reduce((o, q) => o[q], M.d)[last] = v }
     if (t.dataset.phone) c.phones = [...f.querySelectorAll('[data-phone]')].map(i => digits(i.value).trim()).filter(Boolean);
     if (t.dataset.paint) { M.d.theme[t.dataset.paint] = t.value.toLowerCase(); useTheme(M.d.theme) }
@@ -222,9 +233,12 @@ function infoView() {
 }
 
 /* ───── ئامار ───── */
+/* بێ ئینتەرنێت: ئەوەی دوایین جار بینراوە */
+const seenLast = {};
+async function lastSeen(k, get) { k += M.r.id; try { return seenLast[k] = await get() } catch (e) { if ((e.code === 'offline' || e.code === 'slow') && seenLast[k]) return seenLast[k]; throw e } }
 async function statsView() {
   try {
-    const from = day(new Date(Date.now() - 29 * 864e5)), l = await rows(`stats?select=day,opens,visitors,items&restaurant_id=eq.${M.r.id}&day=gte.${from}&order=day.asc`); if (M.tab !== 'stats') return;
+    const from = day(new Date(Date.now() - 29 * 864e5)), l = await lastSeen('stats', () => rows(`stats?select=day,opens,visitors,items&restaurant_id=eq.${M.r.id}&day=gte.${from}&order=day.asc`)); if (M.tab !== 'stats') return;
     const by = new Map(l.map(x => [x.day, x])), days = Array.from({ length: 30 }, (_, i) => day(new Date(Date.now() - (29 - i) * 864e5))), val = days.map(k => by.get(k)?.visitors || 0), max = Math.max(1, ...val), sum = val.reduce((a, b) => a + b, 0), today = val[29], week = val.slice(-7).reduce((a, b) => a + b, 0);
     const seen = {}; l.forEach(x => Object.entries(x.items).forEach(([k, n]) => seen[k] = (seen[k] || 0) + n)); const all = items(M.d).map(m => ({ m, n: seen[m.id] || 0 })).sort((a, b) => b.n - a.n), top = all.filter(x => x.n).slice(0, 8), most = top[0]?.n || 1;
     $('#view').innerHTML = `<section class="stats"><h2>کڕیارەکان</h2><dl><div><dt>ئەمڕۆ</dt><dd>${number(today)}</dd></div><div><dt>7 ڕۆژ</dt><dd>${number(week)}</dd></div><div><dt>30 ڕۆژ</dt><dd>${number(sum)}</dd></div></dl>
@@ -240,9 +254,9 @@ const oops = e => { if (e.code === 'signed_out' || e.code === 'not_allowed') ret
 /* ───── مێژوو و هەژمار ───── */
 async function moreView() {
   try {
-    const l = await rows(`versions?select=rev,by_dev,created_at,data&restaurant_id=eq.${M.r.id}&order=rev.desc&limit=31`); if (M.tab !== 'more') return; M.old = l;
+    const l = await lastSeen('versions', () => rows(`versions?select=rev,by_dev,created_at,data&restaurant_id=eq.${M.r.id}&order=rev.desc&limit=31`)); if (M.tab !== 'more') return; M.old = l;
     $('#view').innerHTML = `<section><h2>مێژووی بڵاوکردنەوە</h2><p class="hint">هەر کاتێک هەڵەیەک کرا، لێرە دەیگەڕێنیتەوە بۆ پێشتر.</p><ol class="past">${l.slice(0, 30).map((v, i) => { const w = l[i + 1] ? changes(l[i + 1].data, v.data) : []; return `<li><div><strong>${when(v.created_at)}</strong>${v.by_dev ? '<span class="tag">گەشەپێدەر</span>' : ''}<p>${w.length ? esc(w.slice(0, 3).join('، ')) + (w.length > 3 ? ` و ${w.length - 3}ی تر` : '') : v.rev === 1 ? 'سەرەتا' : 'بێ گۆڕانکاری دیار'}</p></div>${i ? `<button class="pill" data-back="${i}">${icon('undo', 18)} گەڕاندنەوە</button>` : '<span class="tag now">ئێستا</span>'}</li>` }).join('')}</ol></section>
-    <section class="account"><h2>هەژمار</h2>${auth.dev ? '' : '<button class="big soft" data-do="password">گۆڕینی وشەی نهێنی</button>'}<button class="big soft" data-do="out">${icon('out')} دەرچوون</button></section>`;
+    <section class="account"><h2>هەژمار</h2>${APP ? '' : '<button class="big soft" data-do="install">بیخە سەر شاشەی مۆبایل</button>'}${auth.dev ? '' : '<button class="big soft" data-do="password">گۆڕینی وشەی نهێنی</button>'}<button class="big soft" data-do="out">${icon('out')} دەرچوون</button></section>`;
   } catch (e) { oops(e) }
 }
 function passwordSheet() {
@@ -272,13 +286,18 @@ function preview() {
   const d = sheet('پیشاندان', `<iframe title="پیشاندانی مینۆ" src="preview.html?r=${M.r.slug}"></iframe><div class="stick"><button class="big go" data-pub>بڵاوکردنەوە</button></div>`, 'full'), b = $('[data-pub]', d);
   if (same(M.d, M.base)) b.remove(); else b.onclick = () => busy(b, async () => { if (await publish()) d.close() });
 }
+/* یەکسانن، هەرچەند ڕیزبەندی ناوەوەیان جیاواز بێت */
+const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x;
+const alike = (a, b) => same(sorted(a), sorted(b));
 async function publish(quiet) {
   const d = clean(M.d), bad = wrong(d); if (bad) { toast(bad); return false }
   try { M.rev = await rpc('publish', { r: M.r.id, base: M.rev, d }) } catch (e) {
     if (e.code !== 'changed_elsewhere') throw e; const [now] = await rows(`restaurants?select=rev,data&id=eq.${M.r.id}`);
+    if (alike(now.data, d)) M.rev = now.rev;      // پێشتر گەیشتبوو، تەنها وەڵامەکە لە هێڵی خاودا ون بوو
+    else
     if (await ask('مینۆکە لە شوێنێکی تر گۆڕدراوە', 'کەسێکی تر، یان مۆبایلێکی تر، دوای تۆ شتێکی بڵاو کردووەتەوە. دەتەوێت هی تۆ جێی ئەو بگرێتەوە؟ ئەوەی ئەو لە مێژوودا دەمێنێتەوە.', 'هی من دابنێ')) { M.rev = now.rev; M.base = now.data; return publish(quiet) } return false;
   }
-  M.base = copyOf(d); if (same(clean(M.d), d)) M.d = copyOf(d); if (!pending()) keep.drop('menu-edit:' + M.r.slug); if (!auth.dev) keep.set('menu-cache:' + M.r.slug, { ...M.r, rev: M.rev, data: M.base });
+  M.base = copyOf(d); if (same(clean(M.d), d)) M.d = copyOf(d); if (!pending()) { queued = false; keep.drop('menu-edit:' + M.r.slug) } if (!auth.dev) keep.set('menu-cache:' + M.r.slug, { ...M.r, rev: M.rev, data: M.base });
   if (!quiet) draw(); if (!quiet) toast(M.r.status === 'paused' ? 'هەڵگیرا. مینۆکە هێشتا بۆ کڕیار داخراوە' : 'بڵاوکرایەوە. کڕیار ئێستا دەیبینێت');
   rpc('unused', { r: M.r.id }).then(l => l.length && erase(l)).catch(() => {});
   return true;
@@ -296,5 +315,5 @@ app.addEventListener('click', e => {
   ({ add: () => editFood(null, t.cat), edit: () => editFood(id), price: () => editPrice(id), cats: catsSheet, preview, review, publish: () => busy(b, publish), password: passwordSheet,
     off() { const { m } = spot(id), out = soldOut(m); keep.set('menu-knows', 1); change(out ? `${m.name[0]} هەیە` : `${m.name[0]} ئەمڕۆ نەماوە. بەیانی خۆی دەگەڕێتەوە`, () => { const x = spot(id).m; out ? delete x.off : x.off = workday() }, paintRow(id)) },
     show() { const { m } = spot(id); change(`${m.name[0]} دیارە`, () => { delete spot(id).m.hide }, paintRow(id)) },
-    out: () => busy(b, async () => { if (!same(M.d, M.base) && !await ask('دەرچوون', 'گۆڕانکارییەکانت بڵاو نەکراونەتەوە. لەسەر ئەم مۆبایلە دەمێننەوە.', 'دەرچوون')) return; await signOut(); start() }), home: () => devHome() })[t.do]?.();
+    out: () => busy(b, async () => { if (!same(M.d, M.base) && !await ask('دەرچوون', 'گۆڕانکارییەکانت بڵاو نەکراونەتەوە. لەسەر ئەم مۆبایلە دەمێننەوە.', 'دەرچوون')) return; await signOut(); start() }), home: () => devHome(), install: installSheet, later() { keep.set('menu-app-later', 1); $('.install')?.remove() } })[t.do]?.();
 });

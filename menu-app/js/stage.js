@@ -43,6 +43,7 @@ const sizeSlot = s => s.el.style.width = s.el.style.height = sizeOf(s.m) * PAD +
 const soft = m => imageURL(m.img, 'b');
 let rich = false;                                  // لە هێڵی خاودا سەرەتا تەنها خواردنی ناوەڕاست وێنەی گەورەی بۆ دێت
 const bigFrom = () => rich ? 1.6 : .6;
+let hold = true;                                    // لە هێڵی خاودا وێنەی گەورە چاوەڕێی بچووکەکان دەکات (preload.js)
 let imagesOn = false;                               // دوای ڤیدیۆکە دەست پێدەکات (preload.js)
 function showFoodImages() { if (!imagesOn) { imagesOn = true; slots.forEach(paint) } }
 const sharp = new Set();                            // ئەو وێنانەی کراونەتەوە و دەستبەجێ دەردەکەون
@@ -65,7 +66,7 @@ function paint(s) {
   const best = sharp.has(big) ? big : got.has(sm) ? sm : null, had = s.has; s.has = !!best;
   if (best) { put(s, s.clear, best, false); if (!had && s.on && s.sight && !calm) s.clear.el.animate([{ opacity: 0 }, { opacity: s.sight }], 260) }
   else if (imagesOn) load(sm).then(again);
-  if (imagesOn && s.near && best !== big) openImg(big).then(() => sharp.has(big) && again());
+  if (imagesOn && !hold && s.near && best !== big) openImg(big).then(() => sharp.has(big) && again());
   s.look = null; if (!running && s.on) sight(s);
 }
 /* تا خواردنەکە لە ناوەڕاست نزیکتر بێت ڕوونترە */

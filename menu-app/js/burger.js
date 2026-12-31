@@ -13,7 +13,7 @@ async function loadBurger() {
   if (asked || !BURGER) return; asked = true;
   const order = [0, FRAMES - 1]; for (let s = 8; s >= every(); s /= 2) for (let i = 0; i < FRAMES; i += s) if (!order.includes(i)) order.push(i);
   await Promise.all(Array.from({ length: 4 }, async () => {
-    while (order.length) { const i = order.shift(), u = `${ENGINE}img/burger/${String(i).padStart(2, '0')}.webp`; const b = await blob(u); if (b) { files[i] = b; wakeBurger() } }
+    while (order.length) { const i = order.shift(), u = `${ENGINE}img/burger/${String(i).padStart(2, '0')}.webp`; const b = await blob(u); if (b) { files[i] = b; wakeBurger() } else if (!files.length && !navigator.onLine && scrollY < burgerTop - innerHeight) { burger.hidden = true; fit() } }
   }));
 }
 /* کردنەوەی وێنەکە لە دەرەوەی ڕیزی سەرەکی، بۆ ئەوەی سکرۆڵ نەوەستێت */

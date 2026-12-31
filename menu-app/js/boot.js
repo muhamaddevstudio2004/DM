@@ -1,7 +1,7 @@
 /* یەکەم فایل، لە <head>: ڕەنگەکان، شێوازەکان و زانیاری مینۆکە ئامادە دەکات.
    هەموو خواردنگەکان هەمان ئەم کۆدە بەکاردەهێنن؛ هەر یەکەیان تەنها فۆڵدەرێکی بچووکی هەیە.
    V لە هەموو نوێکردنەوەیەکی کۆددا یەک زیاد بکە. */
-var V = 3, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
+var V = 4, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
 var ENGINE = document.currentScript.src.replace(/js\/boot\.js.*$/, ''), HTML = document.documentElement;
 /* پیشاندانی پەنێل (panel/preview.html) هەمان کۆدە، بەڵام زانیاری بڵاونەکراوە لە مۆبایلی خاوەنکارەوە دەخوێنێتەوە */
 var OPEN = 'open' in HTML.dataset;      // menu-app/open: لینکی خواردنگەیەک کە فۆڵدەرەکەی هێشتا دروست نەبووە
@@ -34,10 +34,19 @@ var logoURL = function (d) { return /^lib\//.test(d.logo) ? ENGINE + 'img/brand/
   var own = { name: [D.name], slogan: [D.slogan], theme: D.theme.split(','), video: D.video !== '0', logo: D.logo };
   LOOK = LOOK || (!PREVIEW && store.get('menu-look:' + SLUG)) || own; useTheme(LOOK.theme);
   var css = ['base', 'intro', 'stage', 'info', 'burger', 'menu', 'contact'].map(function (f) { return '<link rel="stylesheet" href="' + ENGINE + 'css/' + f + '.css?v=' + V + '">' }).join('');
-  var pre = SCRIPTS().map(function (u) { return '<link rel="preload" as="script" href="' + u + '">' }).join('');
+  var pre = SCRIPTS().concat(ENGINE + 'js/page.js?v=' + V).map(function (u) { return '<link rel="preload" as="script" href="' + u + '">' }).join('');
   document.write(css + pre);
 })();
 function SCRIPTS() { return ['text', 'app', 'stage', 'list', 'burger', 'intro', 'preload'].map(function (f) { return ENGINE + 'js/' + f + '.js?v=' + V }) }
+
+/* هێڵی خراپ: شێوازێک کە نەهات دووبارە هەوڵی بۆ دەدرێتەوە */
+addEventListener('error', function (e) {
+  var l = e.target; if (!l || l.tagName !== 'LINK' || l.rel !== 'stylesheet') return; var n = +(l.dataset.n || 0); if (n > 6) return;
+  setTimeout(function () { var k = document.createElement('link'); k.rel = 'stylesheet'; k.href = l.href; k.dataset.n = n + 1; l.after(k); l.remove() }, 500 * Math.pow(1.7, n));
+}, true);
+function script(u, n) {
+  return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = function () { s.remove(); n > 7 ? no() : setTimeout(function () { script(u, (n || 0) + 1).then(ok, no) }, Math.min(6000, 500 * Math.pow(1.7, n || 0))) }; document.head.append(s) });
+}
 
 /* ───── زانیاری مینۆ: ئینتەرنێت ← دوایین سەردان ← کۆپی ناو فۆڵدەرەکە ───── */
 var EARLY = null, tapped, whenTapped = new Promise(function (r) { tapped = r });
@@ -53,10 +62,12 @@ var menuReady = (async function () {
   });
   net.catch(function () {});
   /* چاوەڕێی نوێترین نرخ دەکات؛ تەنها ئەگەر هێڵ خراپ بوو، ئەوەی هەڵگیراوە بەکاردێت */
-  var d = await Promise.race([net, whenTapped.then(function () { return wait(1500) }), wait(6000)]).catch(function () {});
+  var copy = OPEN || saved ? null : wait(2000).then(function () { return fetch('menu.json') }).then(function (r) { return r.ok ? r.json() : null }).catch(function () {});      // لە پشتەوە ئامادە دەکرێت ئەگەر هێڵ خاو بوو
+  var d = await Promise.race([net, whenTapped.then(function () { return wait(saved ? 700 : 1500) }), wait(saved ? 3500 : 6000)]).catch(function () {});
   if (d) return d;
   if (saved && saved.cats) return saved;
-  if (!OPEN) try { d = await (await fetch('menu.json', { cache: 'no-cache' })).json() } catch (e) {}
+  d = copy && await copy; if (d && d.cats) return d;
+  if (!OPEN) try { d = await (await fetch('menu.json')).json() } catch (e) {}
   return d && d.cats ? d : net;                       // بێ هیچ کۆپییەک: چاوەڕێی ئینتەرنێت دەکات
 })();
 menuReady.then(function (d) {
@@ -64,7 +75,7 @@ menuReady.then(function (d) {
   if (d.off) return closedPage(d);
   DATA = d; useTheme(d.theme);
   if (!PREVIEW) store.set('menu-look:' + SLUG, { name: d.name, slogan: d.slogan, theme: d.theme, video: !d.options || d.options.video !== false, logo: new URL(logoURL(d), location.href).href });
-  var go = function () { SCRIPTS().forEach(function (u) { var s = document.createElement('script'); s.src = u; s.async = false; document.head.append(s) }) };
+  var go = async function () { for (var u of SCRIPTS()) await script(u) };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
 }, function () { var e = document.querySelector('#langs'); if (e) e.classList.add('offline') });
 

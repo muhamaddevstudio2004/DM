@@ -7,12 +7,13 @@ const daysTo = d => d ? Math.round((Date.parse(d) - Date.parse(day())) / 864e5) 
 const paid = r => { const n = daysTo(r.paid_until); return n === null ? ['بەرواری بەشداری دانەنراوە', ''] : n < 0 ? [`بەشداری ${-n} ڕۆژە تەواو بووە`, 'red'] : n <= 14 ? [`${n} ڕۆژ ماوە لە بەشداری`, 'yellow'] : [`بەشداری تا ${r.paid_until}`, ''] };
 
 async function devHome() {
-  M.r = null; useTheme(['#f58030', '#18b7b2', '#1f2b33', '#f7881f']); app.innerHTML = '<div class="center"><span class="spin"></span></div>';
-  try { O = await rpc('overview') } catch (e) { if (['signed_out', 'not_allowed'].includes(e.code)) return start(sayError(e)); app.innerHTML = `<div class="center"><p>${esc(sayError(e))}</p><button class="big soft" data-dev="again">دووبارە</button></div>`; return }
+  M.r = null; appIcon(SITE + 'apple-touch-icon.png', 'مینۆکان'); useTheme(['#f58030', '#18b7b2', '#1f2b33', '#f7881f']); app.innerHTML = '<div class="center"><span class="spin"></span></div>';
+  const [b0] = auth.box(); try { O = await rpc('overview'); keep.set('menu-over', O, b0) } catch (e) { if (['signed_out', 'not_allowed'].includes(e.code)) return start(sayError(e)); if (e.code === 'offline' || e.code === 'slow') O = keep.get('menu-over', b0); if (!O || e.code !== 'offline' && e.code !== 'slow') { app.innerHTML = `<div class="center"><p>${esc(sayError(e))}</p><button class="big soft" data-dev="again">دووبارە</button></div>`; return } }
   if (M.r) return;
   const ping = (Date.now() - Date.parse(O.ping)) / 36e5, meter = (w, n, max, note) => { const p = n / max * 100, c = p >= 90 ? 'red' : p >= 70 ? 'yellow' : 'green'; return `<div class="gauge"><p><strong>${w}</strong><span dir="ltr">${size(n)} / ${max > 1e9 ? '1 GB' : '500 MB'}</span></p><span class="meter ${c}"><b data-w="${Math.max(1, p)}"></b></span><small>${note}</small></div>` };
   const soon = O.list.filter(r => { const n = daysTo(r.paid_until); return n !== null && n <= 14 });
   app.innerHTML = `<header class="top"><h1>خواردنگەکان</h1><button class="see" data-dev="out">دەرچوون</button></header><main class="home">
+   ${installCard()}
    ${soon.map(r => `<p class="alert">${esc(r.name)}: ${paid(r)[0]}</p>`).join('')}
    <div class="tools"><button class="big go" data-dev="new">${icon('plus')} خواردنگەی نوێ</button></div>
    <section>${O.list.map(r => `<button class="place" data-dev="open" data-r="${r.id}"><img src="${esc(logoURL({ logo: r.logo }, r.folder))}" alt="" width="58" height="58"><span><strong>${esc(r.name)}</strong><small dir="ltr">/${esc(r.folder)}/</small><small class="${paid(r)[1]}">${r.status === 'paused' ? 'ڕاگیراوە. ' : ''}${paid(r)[0]}</small></span><em>${number(r.opens)}<small>کردنەوە</small></em></button>`).join('') || '<p class="none">هێشتا هیچ خواردنگەیەک نییە.</p>'}</section>
@@ -79,4 +80,4 @@ function newPlace() {
     const r = await server('create', body); d.close(); await devHome(); toast('دروست بوو. ئێستا نرخەکان دابنێ', 'با دەست پێبکەین', () => openMenu(r.id));
   }) };
 }
-app.addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (!b) return; ({ again: devHome, new: newPlace, open: () => placeSheet(b.dataset.r), out: () => busy(b, async () => { await signOut(); start() }) })[b.dataset.dev]() });
+app.addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (!b) return; ({ again: devHome, new: newPlace, open: () => placeSheet(b.dataset.r), install: installSheet, out: () => busy(b, async () => { await signOut(); start() }) })[b.dataset.dev]() });

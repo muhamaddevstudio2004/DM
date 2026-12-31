@@ -11,7 +11,7 @@ async function start(message) {
   /* خاوەنکار: مینۆکە دەستبەجێ لە مۆبایلەکەوە دەکرێتەوە، پاشان لە پشتەوە نوێ دەبێتەوە */
   const had = !auth.dev && keep.get('menu-cache:' + SLUG);
   if (!had) app.innerHTML = '<div class="center"><span class="spin"></span></div>';
-  try { if (had) { await openMenu(had); await refresh().catch(e => { if (['signed_out', 'not_allowed'].includes(e.code)) throw e; toast(sayError(e)) }) } else await enter() } catch (e) { if (['signed_out', 'not_allowed'].includes(e.code)) { auth.forget(); keep.drop('menu-cache:' + SLUG); return login(message || sayError(e)) } app.innerHTML = `<div class="center"><p>${esc(sayError(e))}</p><button class="big soft" id="again">دووبارە</button></div>`; $('#again').onclick = () => start() }
+  try { if (had) { await openMenu(had); await refresh().catch(e => { if (['signed_out', 'not_allowed'].includes(e.code)) throw e; if (!net.off) toast(sayError(e)) }) } else await enter() } catch (e) { if (['signed_out', 'not_allowed'].includes(e.code)) { auth.forget(); keep.drop('menu-cache:' + SLUG); return login(message || sayError(e)) } app.innerHTML = `<div class="center"><p>${esc(sayError(e))}</p><button class="big soft" id="again">دووبارە</button></div>`; $('#again').onclick = () => start(); addEventListener('netback', () => { if ($('#again')) start() }, { once: true }) }
 }
 async function enter() {
   $('#toast').classList.remove('on');
@@ -56,6 +56,7 @@ async function secondStep() {
   const f = $('form'); if (have) f.code.focus(); f.code.oninput = () => { f.code.value = digits(f.code.value).replace(/\D/g, ''); if (f.code.value.length === 6 && have) f.requestSubmit() };
   f.onsubmit = e => { e.preventDefault(); busy($('button.go', f), async () => { try { const c = await http(`/auth/v1/factors/${id}/challenge`, { method: 'POST', body: {} }); auth.dev = true; auth.save(await http(`/auth/v1/factors/${id}/verify`, { body: { challenge_id: c.id, code: digits(f.code.value) } })) } catch (x) { f.code.value = ''; throw x } await enter() }) };
 }
+if (navigator.onLine === false) net.set(true);
 start();
-/* وێنەکانی لیستەکە لەسەر مۆبایل دەمێننەوە */
-if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});
+/* پەنێلەکە و وێنەکانی لەسەر مۆبایل دەمێننەوە، بۆیە بێ ئینتەرنێتیش دەکرێتەوە */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => r.active.postMessage({ keep: performance.getEntriesByType('resource').map(e => e.name) }), 2500)).catch(() => {});

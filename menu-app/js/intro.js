@@ -2,12 +2,16 @@
 const intro = $('#intro'), video = intro.querySelector('video'), introLogo = intro.querySelector('.logo'), headLogo = stage.querySelector('.logo');
 const behind = document.querySelectorAll('#stage,#open,#menu,#tiktok,#contact');
 let leaving = false, rest;
+/* ڤیدیۆکە دوای خواردنی یەکەم دێت (preload.js). تا ئەوکات وێنەکەی دیارە */
+let waiting = true;
 let tiktokTop = 1e9;
 function fit() { layoutStage(); render(); measureBurger(); tiktokTop = $('#tiktok').offsetTop }
 function pickVideo() {
   if (!VIDEO) return;
   const k = innerWidth / innerHeight >= 1 ? 'wide' : 'tall';
-  if (!video.src.includes(k)) { video.poster = `${ENGINE}video/intro-${k}.webp`; video.src = `${ENGINE}video/intro-${k}.mp4` }
+  if (!video.poster.includes(k)) video.poster = `${ENGINE}video/intro-${k}.webp`;
+  if (waiting) return;
+  if (!video.src.includes(k)) video.src = `${ENGINE}video/intro-${k}.mp4`;
   if (!calm) video.play().catch(() => {});
   clearTimeout(rest); rest = setTimeout(() => { if (state.busy && !leaving) video.pause() }, 25000);      // ئەگەر کەس زمان هەڵنەبژێرێت، مۆبایل گەرم نابێت
 }

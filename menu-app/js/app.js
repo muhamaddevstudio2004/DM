@@ -63,7 +63,7 @@ function markTab(bar, i) {
 
 function setLanguage(code) {
   state.lang = ['ku', 'ar', 'en'].indexOf(code); state.rtl = state.lang < 2;
-  const h = document.documentElement; h.lang = ['ckb', 'ar-IQ', 'en'][state.lang]; h.dir = state.rtl ? 'rtl' : 'ltr';
+  const h = document.documentElement; if (code === 'en') h.classList.add('has-en'); h.lang = ['ckb', 'ar-IQ', 'en'][state.lang]; h.dir = state.rtl ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.label)));
   updateOpen(); if (state.ready) buildList(); refreshStage();
@@ -90,7 +90,8 @@ if (!place.phones.length) $('#tocontact').remove();
 if (!BURGER) $('#open').hidden = true;
 /* لۆگۆ و دوو خواردنی لێواری کۆتایی */
 document.querySelectorAll('img.logo,#home img').forEach(i => { const u = logoURL(DATA); if (i.getAttribute('src') !== u) i.src = u });
-{ const one = ITEMS.find(m => m.round) || ITEMS[0], two = ITEMS.find(m => !m.round && !m.tall && m !== one) || ITEMS[ITEMS.length - 1]; for (const [q, m] of [['.peek.one', one], ['.peek.two', two]]) { const i = $(q); i.loading = 'lazy'; i.src = food(m) } }
+/* لە کۆتاییدا دادەبەزن (preload.js)، بۆ ئەوەی ڕێگا لە خواردنەکان نەگرن */
+function edgePictures() { const one = ITEMS.find(m => m.round) || ITEMS[0], two = ITEMS.find(m => !m.round && !m.tall && m !== one) || ITEMS[ITEMS.length - 1]; for (const [q, m] of [['.peek.one', one], ['.peek.two', two]]) { const i = $(q); if (!i.src) i.src = food(m) } const t = $('.tk'); if (t && !t.src) t.src = t.dataset.src }
 
 /* «Developed» سێ جار لەسەر یەک: دەرگای پەنێل. پاراستنی ڕاستەقینە لە چوونەژوورەوەکەیە، نەک لێرە */
 { let n = 0, last = 0; $('#credit span').addEventListener('click', e => { n = e.timeStamp - last < 700 ? n + 1 : 1; last = e.timeStamp; if (n === 3 && !PREVIEW) location.href = ENGINE + 'panel/?r=' + SLUG }) }

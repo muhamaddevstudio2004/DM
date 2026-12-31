@@ -21,6 +21,12 @@ export function fill(t, r) {
   return { 'index.html': put(t['index.html'], html), 'manifest.webmanifest': put(t['manifest.webmanifest'], json), 'sw.js': put(t['sw.js'], json), 'menu.json': JSON.stringify(d, null, 1) + '\n', '.menu': r.id + '\n' };
 }
 
+/** the owner's panel as an app on his phone, with his own icon and name */
+function panelApp(r) {
+  const d = r.data, en = d.name[2] || d.name[0], img = /^lib\//.test(d.icon) ? `${SITE}menu-app/img/brand/${d.icon.slice(4)}.png` : d.icon ? PHOTOS + d.icon : `${SITE}${r.folder}/img/brand/icon-512.png?v=2`;
+  return JSON.stringify({ id: '../panel/?r=' + r.slug, name: en + ' panel', short_name: en, lang: 'ckb', dir: 'rtl', start_url: '../panel/?r=' + r.slug, scope: '../panel/', display: 'standalone', background_color: '#ffffff', theme_color: d.theme[1], icons: [{ src: img, sizes: '512x512', type: 'image/png' }] }, null, 1) + '\n';
+}
+
 export function sync(root, answer, say = console.log) {
   if (!Array.isArray(answer?.list) || !Array.isArray(answer?.gone)) throw new Error('unexpected answer, nothing changed');
   const names = readdirSync(root), t = Object.fromEntries(['index.html', 'manifest.webmanifest', 'sw.js'].map(f => [f, readFileSync(join(root, 'menu-app/folder', f), 'utf8')]));
@@ -30,12 +36,13 @@ export function sync(root, answer, say = console.log) {
     const n = names.find(x => x.toLowerCase() === r.folder.toLowerCase()); if (!n) return 'free'; if (n !== r.folder) return 'other';
     const mark = join(root, n, '.menu'); return existsSync(mark) && readFileSync(mark, 'utf8').trim() === r.id ? 'mine' : 'other';
   };
-  for (const r of answer.gone) if (!answer.list.some(x => x.id === r.id) && state(r) === 'mine') { rmSync(join(root, r.folder), { recursive: true }); names.splice(names.indexOf(r.folder), 1); say('removed', r.folder) }
+  const apps = join(root, 'menu-app/apps'); mkdirSync(apps, { recursive: true });
+  for (const r of answer.gone) if (!answer.list.some(x => x.id === r.id) && state(r) === 'mine') { rmSync(join(root, r.folder), { recursive: true }); rmSync(join(apps, r.folder.toLowerCase() + '.webmanifest'), { force: true }); names.splice(names.indexOf(r.folder), 1); say('removed', r.folder) }
   for (const r of answer.list) {
     if (state(r) === 'other') { say('::warning::' + r.folder + ' belongs to something else, left alone'); continue }
     let files; try { files = fill(t, r) } catch (e) { say('::warning::' + r.folder + ' skipped: ' + e.message); continue }
     mkdirSync(join(root, r.folder), { recursive: true });
-    for (const [f, text] of Object.entries(files)) { const p = join(root, r.folder, f); if (!existsSync(p) || readFileSync(p, 'utf8') !== text) { writeFileSync(p, text); say('wrote', r.folder + '/' + f) } }
+    for (const [f, text] of [...Object.entries(files), ['../menu-app/apps/' + r.slug + '.webmanifest', panelApp(r)]]) { const p = join(root, r.folder, f); if (!existsSync(p) || readFileSync(p, 'utf8') !== text) { writeFileSync(p, text); say('wrote', r.folder + '/' + f) } }
   }
 }
 
