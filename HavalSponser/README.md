@@ -17,7 +17,7 @@
 | `js/phone.js` | مۆبایلە 3D ـیەکە: لەشەکەی، کامێراکانی، ئەوەی لەسەر شاشەکەیەتی، و سووڕاندنی بە پەنجە |
 | `js/turn.js` | شانۆی بەشی نرخ: مۆبایل و ڕووناکییەکان، بەپێی ئەو نرخەی هەڵبژێردراوە |
 | `js/arena.js` | یاریگاکە: نۆ ڕیز ڕووناکی. سپۆنسەری بەهێزتر ڕیزی زیاتر دادەگیرسێنێت |
-| `js/finale.js` | کۆتایی لاپەڕە: پرۆفایلی تیکتۆک لەسەر مۆبایلێکی گەورە (ناوی هەژمارەکە لە `config.js` ە) |
+| `js/finale.js` | کۆتایی لاپەڕە: پرۆفایلی تیکتۆک لەسەر مۆبایلێکی گەورە (ناوی هەژمارەکە لە `config.js` ە) | The phone there is a 3D box of page elements (sides built in finale.js, back: img/phone-back.webp); it plays each time it comes into view and a sideways drag turns it.
 | `js/scene.js` | یەکەم شاشە: مۆبایلەکە لەناو یاریگاکەدا |
 | `js/shaders.js` | ڕەنگ و ڕووناکی دیمەنەکە |
 | `css/style.css` | دیزاین |

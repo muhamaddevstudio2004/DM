@@ -80,6 +80,7 @@
         held.x = e.clientX; held.y = e.clientY; held.t = e.timeStamp; me.ang += d; vel = vel * .6 + lim(d / dt, -16, 16) * .4; slow = 0;
       },
       drop: () => { if (!held) return; const moved = held.far > 6; held = null; if (slow > .09 || !moved) vel = 0; if (moved) rest = 2.4; },
+      zero: () => { held = null; vel = rest = 0; home = me.ang = front; me.tilt = 0; },
       flip: way => { home += TAU * way; vel += way * 3; rest = 0; },
       step: dt => {
         if (held) { slow += dt; return; }

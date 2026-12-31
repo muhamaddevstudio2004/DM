@@ -1,5 +1,6 @@
-/* The end of the page: the owner's TikTok profile on a large phone. It comes forward while the page is scrolled, and the rings of lights behind it come on with it.
-   Everything on its screen is real: WhatsApp, the office, his TikTok account, and three tiles that lead to prices, the offer and the feedback. */
+/* The end of the page: the owner's TikTok profile on a large phone. When it is seen, the rings of lights come on one by one while the phone,
+   far away and showing its back, turns round and comes forward until its screen fills the stage. A finger or the mouse then turns it all the way round.
+   The phone is a box made of page elements, not a picture, so everything on its screen is real: WhatsApp, the office, his TikTok account, and three tiles that lead to prices, the offer and the feedback. */
 (() => {
   'use strict';
   const $ = i => document.getElementById(i), { el } = HS, root = document.documentElement, still = matchMedia('(prefers-reduced-motion:reduce)').matches, clamp = v => Math.max(0, Math.min(1, v));
@@ -17,29 +18,76 @@
   };
   HS.tiles();
 
-  /* ---------- the phone comes forward ---------- */
-  let p = -1, near = false, raf = 0, last = 0, clock = 0, on = 0, arena = null, gl = null, soft = 2, slow = 0, frames = 0;
-  const place = () => {
-    const h = innerHeight, r = wrap.getBoundingClientRect(), end = scrollY + h >= root.scrollHeight - 6, q = still || end ? 1 : clamp((h * .98 - r.top) / Math.min(h * .78, 520)), k = q * q * (3 - 2 * q);
-    if (Math.abs(k - p) < .002 && k !== 1 && k !== 0) return; if (k === p) return; p = k;
-    phone.style.transform = k > .998 ? 'none' : `translateY(${((1 - k) * 70).toFixed(1)}px) rotateX(${((1 - k) * 24).toFixed(2)}deg) scale(${(.74 + .26 * k).toFixed(4)})`; phone.style.setProperty('--sh', (k * 100).toFixed(1) + '%');
+  /* ---------- the box: 24 narrow strips for the round corners, four long sides, the buttons and the back ---------- */
+  const node = (cls, kids = []) => { const n = document.createElement(cls === 'bk' ? 'div' : 'i'); n.className = cls; n.setAttribute('aria-hidden', 'true'); n.append(...kids); return n; };
+  let w = 0, h = 0, bh = 0, parts = [];
+  const build = () => {
+    const W = phone.offsetWidth, H = phone.offsetHeight; if (!W || (W === w && H === h)) return; w = W; h = H; bh = Math.max(Math.round(w * 2.0667), h + 96);
+    const r = w * .16, T = Math.round(w * .1), st = phone.style; st.setProperty('--w', w + 'px'); st.setProperty('--bh', bh + 'px'); st.setProperty('--r', r + 'px'); st.setProperty('--t', T + 'px'); st.transformOrigin = `50% ${bh / 2}px ${-T / 2}px`;
+    /* a strip whose middle is at x, y on the outline and that faces outwards at the angle a */
+    const strip = (x, y, a, len, deep, back) => { const n = node('sd'), s = n.style; s.width = len + 'px'; s.height = deep + 'px'; s.transform = `translate3d(${x - len / 2}px,${y - deep / 2}px,${-T / 2}px) rotateZ(${a + 90}deg) rotateX(90deg)`; s.background = back; return n; };
+    /* metal: bright edges and a calm middle; the light comes from the upper left */
+    const metal = a => { const k = .50 + .30 * Math.max(0, Math.cos((a + 125) * Math.PI / 180)) + .16 * Math.max(0, Math.cos((a - 20) * Math.PI / 180)), c = m => `rgb(${[196, 190, 183].map(v => Math.round(Math.min(255, v * k * m))).join(' ')})`; return `linear-gradient(0deg,${c(1.55)},${c(1)} 9%,${c(.82)} 24%,${c(.78)} 74%,${c(1)} 91%,${c(1.45)})`; };
+    const l = [], N = 6, step = 90 / N, seg = 2 * r * Math.tan(step * Math.PI / 360) + 1.2;
+    [[w - r, r, -90], [w - r, bh - r, 0], [r, bh - r, 90], [r, r, 180]].forEach(([cx, cy, from]) => { for (let i = 0; i < N; i++) { const a = from + step * (i + .5), t = a * Math.PI / 180; l.push(strip(cx + r * Math.cos(t), cy + r * Math.sin(t), a, seg, T, metal(a))); } });
+    l.push(strip(w / 2, 0, -90, w - 2 * r + 1.2, T, metal(-90)), strip(w / 2, bh, 90, w - 2 * r + 1.2, T, metal(90)), strip(w, bh / 2, 0, bh - 2 * r + 1.2, T, metal(0)), strip(0, bh / 2, 180, bh - 2 * r + 1.2, T, metal(180)));
+    /* power on the right; volume and the small one on the left */
+    const D = Math.round(T * .3), O = 2.5; [[1, .305, .135], [-1, .165, .038], [-1, .252, .077], [-1, .350, .077]].forEach(([side, y, len]) => {
+      const L = len * bh, x = side > 0 ? w + O : -O, face = z => { const n = node('sd'), s = n.style; s.width = O + 'px'; s.height = L + 'px'; s.background = '#a5a09a'; s.borderRadius = '1px'; s.transform = `translate3d(${side > 0 ? w : -O}px,${y * bh - L / 2}px,${-T / 2 + z}px)${z < 0 ? ' rotateY(180deg)' : ''}`; return n; };
+      l.push(strip(x, y * bh, side > 0 ? 0 : 180, L, D, 'linear-gradient(0deg,#d8d3cc,#8f8a85 22%,#85807b 78%,#cfcac3)'), face(D / 2), face(-D / 2));
+    });
+    /* the back, with the camera plate standing out of it */
+    const cam = (z, up) => { const n = node('cm' + (up ? ' up' : '')), s = n.style, x = .031 * w, y = .0105 * bh; s.inset = 'auto'; s.left = x + 'px'; s.top = y + 'px'; s.width = .520 * w + 'px'; s.height = .2535 * bh + 'px'; s.transform = `translateZ(${z}px)`; if (up) { s.backgroundSize = `${w}px ${bh}px`; s.backgroundPosition = `${-x}px ${-y}px`; } return n; };
+    const lift = T * .16, bk = node('bk', [node('face'), cam(lift * .3), cam(lift * .65), cam(lift, true), shadeB]); shadeB.style.transform = `translateZ(${lift + .4}px)`; bk.style.transform = `translateZ(${-T}px) rotateY(180deg)`;
+    parts.forEach(n => n.remove()); parts = [...l, bk]; phone.append(...parts); drawn = '';
   };
-  const size = () => { if (!gl) return; const d = Math.min(soft, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } };
+
+  /* ---------- the show ---------- */
+  const END = 3.1, TURN = -(Math.PI + .62), spin = HS.spin(0), hint = $('fmv'), shine = $('fgs'), shade = $('fdk'), shadeB = node('dk'), ease = v => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+  let t = -1, z = 0, pick = 0, drawn = '', dark = '', near = false, raf = 0, last = 0, clock = 0, on = 0, arena = null, gl = null, soft = 2, slow = 0, frames = 0;
+  /* the phone starts when a good part of it is on the screen, or when the page cannot go further down */
+  const due = () => { const r = wrap.getBoundingClientRect(), v = innerHeight; return r.bottom > 0 && (r.top + Math.min(h * .5, v * .36) < v * .84 || scrollY + v >= root.scrollHeight - 6); };
+  const pose = () => {
+    const done = t >= END, far = Math.min(.44, h * .64 / bh), u = clamp((t - 2.35) / .75), swell = .014 * Math.sin(Math.PI * u) ** 2; z = done ? 1 : ease((t - .45) / 2.1);
+    const yaw = (done ? 0 : TURN * (1 - ease((t - .2) / 2.5)) + (t < 0 ? .10 * Math.sin(clock * .8) : 0)) + spin.ang, tilt = (1 - z) * .13 - spin.tilt * .7, s = (far + (1 - far) * z + swell) * (1 - .15 * pick * z), y = (h * .47 - bh / 2) * (1 - z) + (h - bh) * .2 * pick * z;
+    const rest = done && !spin.busy() && pick < .004, now = rest ? 'none' : `translate3d(0,${y.toFixed(2)}px,0) scale3d(${s.toFixed(4)},${s.toFixed(4)},${s.toFixed(4)}) rotateX(${(tilt * 57.2958).toFixed(2)}deg) rotateY(${(yaw * 57.2958).toFixed(2)}deg)`;
+    if (now !== drawn) { drawn = phone.style.transform = now; shine.style.opacity = rest ? 0 : Math.min(1, Math.abs(Math.sin(yaw * 1.3)) * .9).toFixed(2); }
+    const d = (.56 * (1 - on / HS.RINGS)).toFixed(2); if (d !== dark) shade.style.opacity = shadeB.style.opacity = dark = d; wrap.classList.toggle('in', done);
+    return rest;
+  };
+  const size = () => { if (!gl) return; const d = Math.min(soft, devicePixelRatio || 1), a = Math.round(cv.clientWidth * d), b = Math.round(cv.clientHeight * d); if (a && b && (cv.width !== a || cv.height !== b)) { cv.width = a; cv.height = b; } };
   const wake = () => { if (near && !raf && !document.hidden && !HS.hold) { last = 0; raf = requestAnimationFrame(frame); } };
   function frame(ms) {
-    raf = 0; if (!near || document.hidden || HS.hold) return; const goal = Math.round(p * HS.RINGS), busy = Math.abs(goal - on) > .01; if (still && !busy && last) return;
-    raf = requestAnimationFrame(frame); const gap = last ? ms - last : 34; if (gap < (busy ? 14 : 32)) return; last = ms;
-    const dt = Math.min(.06, gap / 1000); clock += dt; on = on < goal ? Math.min(goal, on + dt * (6 + (goal - on) * 1.5)) : Math.max(goal, on - dt * 9); if (!arena) return;
-    if (busy && !window.HS_TEST) { slow += (gap - slow) * .06; if (++frames > 50 && slow > 30 && soft > 1) { frames = 0; soft -= .5; size(); } }
-    const W = cv.width, H = cv.height, asp = W / H, f = 1.55, cp = Math.cos(.05), sp = Math.sin(.05), look = .05 * Math.sin(clock * .3), low = -.22;
-    gl.viewport(0, 0, W, H); arena.draw({ C: [0, 1.9, 0], yw: [Math.cos(look), Math.sin(look)], pt: [cp, sp], off: [0, low], F: f, asp, dist: 5.6 }, { h: H, t: clock, lit: on, grow: busy ? 1 : 0, tap: -9, arc: asp > 1.5 ? 3.2 : asp > .9 ? 2.4 : 1.7, gain: 1.15, mid: [0, -.2], floor: low + (-1.9 * cp + 6 * sp) * f / (5.6 + 6 * cp + 1.9 * sp) });
+    raf = 0; if (!near || document.hidden || HS.hold) return; const goal = t > .15 ? HS.RINGS : 0, moving = (t >= 0 && t < END) || spin.busy() || pick > .004 || Math.abs(goal - on) > .01;
+    if (last && !moving && t >= END && (still || !arena)) return; /* nothing moves any more */
+    raf = requestAnimationFrame(frame); const gap = last ? ms - last : 34; if (gap < (moving ? 12 : 32)) return; last = ms;
+    const dt = Math.min(.05, gap / 1000); clock += dt; if (t >= 0) t = Math.min(END, t + dt); else if (due()) t = still ? END : 0;
+    spin.step(dt); const away = spin.held() || Math.abs(spin.ang) > .3 && spin.busy() || !spin.free(); pick += ((away ? 1 : 0) - pick) * (1 - Math.exp(-dt * (away ? 7 : 4)));
+    on = still ? goal : Math.min(goal, on + dt * 4.3); pose(); if (!arena) return;
+    if (moving && !window.HS_TEST) { slow += (gap - slow) * .06; if (++frames > 40 && slow > 24 && soft > 1) { frames = 0; soft -= .5; slow = 16; size(); } }
+    const W = cv.width, H = cv.height, asp = W / H, f = 1.55, cp = Math.cos(.05), sp = Math.sin(.05), look = .05 * Math.sin(clock * .3) + .09 * Math.sin(spin.ang) * pick, low = -.22, dist = 5.6 + 1.5 * (1 - z);
+    gl.viewport(0, 0, W, H); arena.draw({ C: [0, 1.9, 0], yw: [Math.cos(look), Math.sin(look)], pt: [cp, sp], off: [0, low], F: f, asp, dist }, { h: H, t: clock, lit: on, grow: on < goal ? 1 : 0, tap: -9, arc: asp > 1.5 ? 3.2 : asp > .9 ? 2.4 : 1.7, gain: 1.15, mid: [0, -.2], floor: low + (-1.9 * cp + 6 * sp) * f / (dist + 6 * cp + 1.9 * sp) });
     cv.classList.add('on');
   }
+  /* once it is out of sight everything goes back to the beginning, so it is shown again the next time */
+  const reset = () => { if (t < 0 && !pick) return; t = -1; on = pick = 0; spin.zero(); pose(); };
   const make = () => { if (gl || root.classList.contains('no')) return; gl = HS.context(cv, { alpha: false }); if (!gl) return; arena = HS.createArena(gl, HS.kit(gl)); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); arena = null; cv.classList.remove('on'); }); new ResizeObserver(() => { size(); wake(); }).observe(cv); size(); };
-  if ('IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window && 'ResizeObserver' in window) {
+    build(); pose(); new ResizeObserver(() => { build(); pose(); wake(); }).observe(phone);
     new IntersectionObserver((l, o) => { if (l.some(x => x.isIntersecting)) { o.disconnect(); make(); } }, { rootMargin: '400px' }).observe(cv);
-    new IntersectionObserver(l => { near = l[l.length - 1].isIntersecting; if (near) { place(); wake(); } }, { rootMargin: '60px' }).observe($('fin'));
-  }
-  addEventListener('scroll', () => { if (near) place(); }, { passive: true }); addEventListener('resize', () => { p = -1; place(); }); document.addEventListener('visibilitychange', wake);
-  const others = HS.wake; HS.wake = () => { others(); wake(); }; place();
+    new IntersectionObserver(l => { near = l[l.length - 1].isIntersecting; if (near) wake(); else reset(); }, { rootMargin: '40px' }).observe($('fin'));
+    document.addEventListener('visibilitychange', wake); const others = HS.wake; HS.wake = () => { others(); wake(); };
+
+    /* a sideways drag turns the phone, a tap still presses its buttons, and up or down scrolls the page as everywhere */
+    let from = null, dragged = false;
+    wrap.addEventListener('pointerdown', e => { if (!e.isPrimary || e.button) return; from = e; dragged = false; });
+    wrap.addEventListener('pointermove', e => {
+      if (!from || e.pointerId !== from.pointerId) return;
+      if (!spin.held()) { const dx = Math.abs(e.clientX - from.clientX), dy = Math.abs(e.clientY - from.clientY); if (e.pointerType === 'mouse' ? dx + dy < 6 : dx < 8 || dx < dy) return; dragged = true; spin.hold(e); try { wrap.setPointerCapture(e.pointerId); } catch { /* already gone */ } wrap.classList.add('grab'); wake(); return; }
+      spin.move(e, 300); if (Math.abs(spin.ang) > .35) hint.classList.add('done'); wake();
+    });
+    const drop = e => { if (e.type === 'lostpointercapture' && e.target !== wrap) return; /* a finger that began on a button is handed over from it */ from = null; if (!spin.held()) return; wrap.classList.remove('grab'); spin.drop(); wake(); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(k => wrap.addEventListener(k, drop));
+    wrap.addEventListener('click', e => { if (dragged) { dragged = false; e.preventDefault(); e.stopPropagation(); } }, true); wrap.addEventListener('dragstart', e => e.preventDefault());
+  } else wrap.classList.add('in');
 })();
