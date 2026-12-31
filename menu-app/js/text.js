@@ -54,5 +54,6 @@ function hoursText(open, close) {
   const a = clockText(open), b = clockText(close);
   return [`${a[0]} تا ${b[0]}`, `من ${a[1]} لـ ${b[1]}`, `${a[2]} to ${b[2]}`];
 }
+if (DATA.options?.film) TEXT.burger = three(DATA.options.film);      // ناونیشانی ئەو بەشەی بە سکرۆڵ دەجووڵێت
 Object.assign(TEXT, { slogan1: three(DATA.name), slogan2: three(DATA.slogan), address: withCity, street: three(place.street), hours: hoursText(place.open, place.close) });
 

@@ -84,6 +84,7 @@ function setLanguage(code) {
 /* کراوەیە یان داخراوە، بە کاتی هەولێر */
 const minutes = hm => hm.split(':').reduce((h, m) => h * 60 + +m, 0);
 function updateOpen() {
+  if (!$('#state')) return;
   const now = minutes(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Baghdad' }).format(new Date));
   const open = minutes(place.open), close = minutes(place.close), yes = open === close || (close > open ? now >= open && now < close : now >= open || now < close), e = $('#state');
   e.textContent = t(yes ? 'open' : 'closed'); e.classList.toggle('yes', yes);
@@ -99,6 +100,7 @@ if (place.tiktok) {
 if (/^https:\/\//.test(place.map)) $('#maplink').href = place.map; else $('#maplink').remove();
 if (!place.street[0] && !$('#maplink')) $('#place').remove();
 if (!place.phones.length) $('#tocontact').remove();
+if (place.anytime) $('#state').closest('li').remove();      // هێشتا کاتی کارکردن نەزانراوە
 if (!BURGER) $('#open').hidden = true;
 /* لۆگۆ و دوو خواردنی لێواری کۆتایی */
 document.querySelectorAll('img.logo,#home img').forEach(i => { const u = logoURL(DATA); if (i.getAttribute('src') !== u) i.src = u });

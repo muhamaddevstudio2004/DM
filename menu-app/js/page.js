@@ -42,7 +42,7 @@ document.write(`<div id="intro" role="dialog" aria-label="زمان، اللغة�
   /* وێنەی یەکەمی ئینترۆ دەستبەجێ دەردەکەوێت */
   var box = document.querySelector('#intro'), v = box.querySelector('video'), k = innerWidth / innerHeight >= 1 ? 'wide' : 'tall';
   if (LOOK.video) {
-    v.poster = ENGINE + 'video/intro-' + k + '.webp';      // ڤیدیۆکە خۆی دوای کۆدەکە دێت (intro.js)، بۆ ئەوەی لە هێڵی خاودا دوگمەکان و خواردنەکان دوا نەکەون
+    v.poster = (LOOK.media ? MEDIA : ENGINE + 'video/') + 'intro-' + k + '.webp';      // ڤیدیۆکە خۆی دوای کۆدەکە دێت (intro.js)، بۆ ئەوەی لە هێڵی خاودا دوگمەکان و خواردنەکان دوا نەکەون
   } else box.classList.add('plain');
   /* ئەگەر کەسێک پێش ئامادەبوونی مینۆکە زمانی هەڵبژارد، لەبیر دەکرێت */
   document.querySelector('#langs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || window.startMenu) return; EARLY = b.dataset.l; tapped(); document.querySelectorAll('#langs button').forEach(function (x) { x.classList.toggle('on', x === b) }) });

@@ -25,3 +25,7 @@
 ## Hearts and the plate
 
 A guest double-taps a dish on the first screen (or taps the heart on a card in the list) and a heart flies to the plate at the bottom. The plate shows the last five dishes and opens a large list to show the waiter: number of each, size, total. Nothing is sent anywhere: `js/picks.js` keeps it on that phone for the same working day only. `options.likes: false` in a menu turns it off (developer part of the panel).
+
+## A restaurant's own films and look
+
+`options.media: '<name>'` uses `media/<name>/`: `intro-tall`/`intro-wide` (mp4 + webp), `frames/00.webp…` (with `options.frames` = how many) for the part that moves while scrolling, and `look.css`, loaded after all other styles. `options.film` is that part's title in three languages. `contact.anytime` hides the hours until the owner sets them. Without `media` the shared burger films are used. Logo, icon and share picture can be `lib/<name>`: `img/brand/<name>.svg`, `.png`, `.jpg`.

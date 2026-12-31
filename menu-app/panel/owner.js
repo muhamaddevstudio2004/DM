@@ -230,7 +230,7 @@ function infoView() {
   const f = $('.info'); f.onsubmit = e => e.preventDefault();
   f.addEventListener('input', e => {
     queued = false; const t = e.target, p = t.dataset.path;
-    if (p) { const k = p.split('.'), last = k.pop(); let v = t.value; if (last === 'tiktok') v = v.trim().replace(/^.*@/, '').replace(/[/?].*$/, ''); if (last === 'map') v = (v.match(/https:\/\/\S+/) || [v.trim()])[0]; if ((last === 'open' || last === 'close') && !v) return; k.reduce((o, q) => o[q], M.d)[last] = v }
+    if (p) { const k = p.split('.'), last = k.pop(); let v = t.value; if (last === 'tiktok') v = v.trim().replace(/^.*@/, '').replace(/[/?].*$/, ''); if (last === 'map') v = (v.match(/https:\/\/\S+/) || [v.trim()])[0]; if (last === 'open' || last === 'close') { if (!v) return; delete M.d.contact.anytime } k.reduce((o, q) => o[q], M.d)[last] = v }
     if (t.dataset.phone) c.phones = [...f.querySelectorAll('[data-phone]')].map(i => digits(i.value).trim()).filter(Boolean);
     if (t.dataset.paint) { M.d.theme[t.dataset.paint] = t.value.toLowerCase(); useTheme(M.d.theme) }
     if (t.dataset.opt) M.d.options = { ...M.d.options, [t.dataset.opt]: t.checked };
