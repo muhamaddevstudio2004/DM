@@ -1,7 +1,7 @@
 /* دەرگا: چوونەژوورەوە، دانانی وشەی نهێنی بۆ یەکەم جار، و کۆدی دووەمی گەشەپێدەر */
 const look = SLUG && keep.get('menu-look:' + SLUG);
 const door = (title, inner) => { document.querySelectorAll('dialog').forEach(d => d.close()); app.innerHTML = `<main class="door"><div class="brand">${look?.logo ? `<img src="${esc(look.logo)}" alt="" width="120" height="120">` : ''}<h1>${esc(title)}</h1></div>${inner}</main>` };
-const secret = (name, word, auto) => `<label>${word}<span class="pw"><input type="password" name="${name}" autocomplete="${auto}" required maxlength="72"><button type="button" class="round" data-eye aria-label="پیشاندانی وشەکە">${icon('eye')}</button></span></label>`;
+const secret = (name, word, auto) => `<label>${word}<span class="pw"><input type="password" name="${name}" autocomplete="${auto}" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="72"><button type="button" class="round" data-eye aria-label="پیشاندانی وشەکە">${icon('eye')}</button></span></label>`;
 app.addEventListener('click', e => { const b = e.target.closest('[data-eye]'); if (b) { const i = $('input', b.parentNode); i.type = i.type === 'password' ? 'text' : 'password' } });
 
 async function start(message) {
@@ -29,9 +29,11 @@ function login(message) {
 /* لینکی یەکجارە: خاوەنکار یان گەشەپێدەر خۆی وشەی نهێنی دادەنێت */
 function setup() {
   const dev = hash.get('dev'), token = dev || hash.get('setup');
-  door(dev ? 'دروستکردنی هەژماری گەشەپێدەر' : look ? look.name[0] : 'بەخێربێیت', `<form><p class="say">وشەیەکی نهێنی هەڵبژێرە کە تەنها خۆت بیزانیت. لانیکەم 10 پیت، وەک سێ وشەی ڕەمەکی بە دوای یەکدا.</p>${dev ? '<label>ئیمەیڵ<input type="email" name="mail" dir="ltr" autocomplete="username" required></label>' : `<input type="text" name="mail" autocomplete="username" value="${esc(SLUG + MAIL)}" hidden>`}${secret('pass', 'وشەی نهێنی نوێ', 'new-password')}${secret('twice', 'دووبارە بینووسەرەوە', 'new-password')}<button class="big go">دانان و چوونەژوورەوە</button></form>`);
-  const f = $('form'); f.onsubmit = e => { e.preventDefault(); busy($('button.go', f), async () => {
-    const p = f.pass.value; if (!strong(p)) throw fail('weak_password'); if (p !== f.twice.value) return toast('هەردوو وشەکە وەک یەک نین');
+  door(dev ? 'دروستکردنی هەژماری گەشەپێدەر' : look ? look.name[0] : 'بەخێربێیت', `<form><p class="say">وشەیەکی نهێنی هەڵبژێرە کە تەنها خۆت بیزانیت. لانیکەم 10 پیت، وەک سێ وشەی ڕەمەکی بە دوای یەکدا.</p>${dev ? '<label>ئیمەیڵ<input type="email" name="mail" dir="ltr" autocomplete="username" required></label>' : `<input type="text" name="mail" autocomplete="username" value="${esc(SLUG + MAIL)}" hidden>`}${secret('pass', 'وشەی نهێنی نوێ', 'new-password')}<p class="tell" id="t1" aria-live="polite"></p>${secret('twice', 'دووبارە بینووسەرەوە', 'new-password')}<p class="tell" id="t2" aria-live="polite"></p><button class="big go">دانان و چوونەژوورەوە</button></form>`);
+  const f = $('form'), tell = (e, bad, good) => { e.textContent = bad || good; e.classList.toggle('ok', !bad) };
+  f.addEventListener('input', () => { const p = f.pass.value, q = f.twice.value; if (p) tell($('#t1'), weak(p), '✓ باشە'); else $('#t1').textContent = ''; if (q) tell($('#t2'), p === q ? '' : 'هێشتا وەک یەک نین', '✓ وەک یەکن'); else $('#t2').textContent = '' });
+  f.onsubmit = e => { e.preventDefault(); busy($('button.go', f), async () => {
+    const p = f.pass.value, bad = weak(p); if (bad) return toast(bad); if (p !== f.twice.value) return toast('هەردوو وشەکە وەک یەک نین');
     const r = await server('claim', { token, password: p, ...(dev ? { email: f.mail.value.trim() } : {}) }, true);
     hash.delete('dev'); hash.delete('setup'); history.replaceState(null, '', location.pathname + location.search); await signIn(r.email, p, !!dev); await enter();
   }) };

@@ -214,9 +214,17 @@ async function moreView() {
 }
 function passwordSheet() {
   const d = sheet('گۆڕینی وشەی نهێنی', `<form><input type="text" autocomplete="username" value="${esc(M.r.slug + MAIL)}" hidden><label>وشەی ئێستا<input type="password" name="a" autocomplete="current-password" required></label><label>وشەی نوێ، لانیکەم 10 پیت<input type="password" name="b" autocomplete="new-password" minlength="10" maxlength="72" required></label><button class="big go">گۆڕین</button></form>`, 'small'), f = $('form', d);
-  f.onsubmit = e => { e.preventDefault(); busy($('button.go', f), async () => { if (!strong(f.b.value)) throw fail('weak_password'); await signIn(M.r.slug + MAIL, f.a.value, false); await http('/auth/v1/user', { method: 'PUT', body: { password: f.b.value, current_password: f.a.value } }); http('/auth/v1/logout?scope=others', { method: 'POST' }).catch(() => {}); d.close(); toast('وشەی نهێنی گۆڕدرا') }) };
+  f.onsubmit = e => { e.preventDefault(); busy($('button.go', f), async () => { const bad = weak(f.b.value); if (bad) return toast(bad); await signIn(M.r.slug + MAIL, f.a.value, false); await http('/auth/v1/user', { method: 'PUT', body: { password: f.b.value, current_password: f.a.value } }); http('/auth/v1/logout?scope=others', { method: 'POST' }).catch(() => {}); d.close(); toast('وشەی نهێنی گۆڕدرا') }) };
 }
-const strong = p => { const low = p.toLowerCase(); return p.length >= 10 && new Set(low).size >= 5 && !'01234567890123456789'.includes(low) && !'abcdefghijklmnopqrstuvwxyz'.includes(low) && !low.includes('pizza') };
+/* بۆچی پاسۆردەکە قبوڵ نییە؟ بەتاڵ = باشە. ناوی خواردنگە یەکەم شتە کە کەسێک تاقی دەکاتەوە */
+function weak(p) {
+  const low = p.toLowerCase(), name = ['pizza', ...SLUG.split('-')].filter(w => w.length > 3).find(w => low.includes(w));
+  if (name) return `ناوی خواردنگەکە (${name}) مەخەرە ناوی، چونکە ئاسان دەزانرێت`;
+  if (p.length < 10) return `${10 - p.length} پیتی تر پێویستە`;
+  if (new Set(low).size < 5) return 'زۆر پیتی دووبارەی تێدایە';
+  if ('01234567890123456789'.includes(low) || 'abcdefghijklmnopqrstuvwxyz'.includes(low)) return 'ژمارە یان پیتی بە ڕیز مەنووسە';
+  return '';
+}
 
 /* ───── پیشاندان و بڵاوکردنەوە ───── */
 function clean(d) { d = copyOf(d); const t = a => a.map(s => s.trim()); d.name = t(d.name); d.slogan = t(d.slogan); d.contact.city = t(d.contact.city); d.contact.street = t(d.contact.street); d.cats.forEach(c => { c.name = t(c.name); c.items.forEach(m => { m.name = t(m.name); if (m.off && !soldOut(m)) delete m.off }) }); d.cats = d.cats.filter(c => c.items.length || c.name[0]); return d }
