@@ -24,16 +24,16 @@
 
   /* ---------- the price list: one row, one tap, one order ---------- */
   let tab = 'video';
-  const DOTS = 20, every = () => [...HS.video, ...HS.business];
-  /* the row of lights: the smallest price has only a few, every next one clearly more, the largest all of them */
-  const lights = d => { const l = [...new Set(every().map(x => x.hi))].sort((a, b) => a - b); return Math.max(2, Math.round(Math.pow((l.indexOf(d.hi) + 1) / l.length, 1.5) * DOTS)); };
+  const every = () => [...HS.video, ...HS.business];
+  /* how far a price reaches, next to the largest one */
+  const share = d => Math.round(d.hi / Math.max(...every().map(x => x.hi)) * 100);
   /* the still phone behind the 3D one, seen while that loads or where 3D is not possible */
   const poster = biz => { const p = HS.picture(tab), src = p.own ? p.src : `img/${biz ? 'biz-' + HS.lang : 'vid'}.webp?i=2`; $('pose').classList.toggle('flat', !!p.own); if ($('pose').getAttribute('src') !== src) $('pose').src = src; };
   const plain = () => { const p = HS.picture('hero'), on = p.own && root.classList.contains('no'); root.classList.toggle('pic', !!on); if (on && !$('flat')) { const g = put('img', 'flat'); g.id = 'flat'; g.alt = ''; g.crossOrigin = 'anonymous'; hero.prepend(g); } if (on && $('flat').src !== p.src) $('flat').src = p.src; };
   function rows() {
     const biz = tab === 'business', list = HS[tab], cheap = d => d.p / (d.lo + d.hi), best = list.length > 2 ? list.reduce((a, b) => cheap(b) < cheap(a) ? b : a) : null;
     $('rows').replaceChildren(...list.map(d => {
-      const a = put('a', 'rw' + (d === best ? ' best' : '')), m = put('i', 'mt'), cost = HS.t.cost(d.p), time = biz && d.d ? HS.lasts(d.d) : ''; m.style.setProperty('--n', lights(d)); m.setAttribute('aria-hidden', 'true');
+      const a = put('a', 'rw' + (d === best ? ' best' : '')), m = put('i', 'mt', '', [put('i', '')]), cost = HS.t.cost(d.p), time = biz && d.d ? HS.lasts(d.d) : ''; m.style.setProperty('--n', share(d) + '%'); m.setAttribute('aria-hidden', 'true');
       a.href = wa(biz ? HS.t.wantB(cost, views(d) + (time ? (HS.ltr ? ', ' : '، ') + time : '')) : HS.t.wantA(cost, views(d))); a.target = '_blank'; a.rel = 'noopener noreferrer';
       const what = put('span', 'wh', '', [put('span', 'li', '', [el('b', range(d)), ' ', put('small', '', HS.t.views)]), m]); if (time) what.append(put('em', '', HS.t.time(time)));
       const price = put('span', 'co', '', [el('b', HS.t.n(d.p)), el('small', HS.t.unit)]); if (d.old) price.prepend(el('s', HS.t.n(d.old)));
@@ -50,9 +50,9 @@
 
   HS.words(); contact(); rows();
 
-  /* ---------- the first screen in 3D: the stadium fills up once, then the picture rests ---------- */
+  /* ---------- the first screen in 3D: light falls into the room once, then the picture rests ---------- */
   const cv = $('gl'), front = $('fx'), scene = HS.createScene(cv, front), hero = $('hero');
-  const H = { dist: 5.6, pitch: .07, yaw: -.34, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 1, cy: 300, fh: 300 };
+  const H = { dist: 5.6, pitch: .07, yaw: -.34, zoom: 1, cy: 300, fh: 300 };
   let raf = 0, last = 0, drawn = 0, touched = 0, speed = 1, clock = 0, tapAt = -9, drag = 0, dv = 0, held = null, slow = 0, frames = 0, fill = still ? 1 : 0, tall = 1;
   const REST = 12000, away = () => scrollY > tall - 40;
   $('num').dataset.max = Math.round(HS.reach / 1e6) + 'M'; /* keeps the width of the final number from the start */
@@ -69,8 +69,8 @@
     speed = mix(speed, (idle > REST - 1500 && !filling) || still ? 0 : 1, .08); clock += dt * speed;
     if (filling) { fill = Math.min(1, fill + dt / 2.6); number(); }
     if (!held) { dv *= .93; drag = (drag + dv) * .985; }
-    const k = ease(fill), w = clock - tapAt, n = HS.maxViews * k;
-    scene.draw({ ...H, yaw: H.yaw - (1 - k) * .4, n, lo: n, v: HS.reach * k }, clock, ms, { drag, grow: filling ? .6 * (1 - k) : 0, tap: w < 2.4 ? w : -9, still });
+    const k = ease(fill), w = clock - tapAt;
+    scene.draw({ ...H, yaw: H.yaw - (1 - k) * .4, v: HS.reach * k }, clock, ms, { drag, open: .12 + .88 * k, tap: w < 2.4 ? w : -9, still });
     if (drawn < 2) { cv.classList.add('on'); drawn = 1; if (scene.seen()) { front.classList.add('on'); drawn = 2; } }
   }
   if (!scene) { root.classList.add('no'); fill = 1; plain(); } number(); HS.wake = () => { wake(); HS.turn.wake(); };

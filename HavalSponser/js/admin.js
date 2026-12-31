@@ -306,8 +306,8 @@
   async function moods(view) {
     let now = (await call('/rest/v1/settings?select=theme&id=eq.1'))[0].theme, busy = false; HS.useTheme(now);
     const draw1 = t => { /* a small picture of the website in that mood */
-      const s = shape('svg', { viewBox: '0 0 160 112', 'aria-hidden': 'true' }), c = t.css, dot = [c.a, c.bt, c.mute];
-      for (let i = 0; i < 84; i++) { const k = Math.floor(i / 21), x = (i % 21) * 8 + (k % 2) * 4, y = 16 + k * 9 + Math.pow((x - 80) / 80, 2) * -7; s.append(shape('circle', { cx: x, cy: y, r: 1.9, fill: dot[(i * 7 + k * 3) % 3], opacity: .45 + (i * 5 % 6) / 11 })); }
+      const s = shape('svg', { viewBox: '0 0 160 112', 'aria-hidden': 'true' }), c = t.css, rgb = v => `rgb(${v.map(x => Math.round(x * 255)).join(',')})`, sun = t.light ? t.sc.key : t.sc.key.map((v, i) => Math.min(1, v + t.sc.wall[i]));
+      s.append(shape('rect', { width: 160, height: 82, fill: rgb(t.sc.wall) })); ['34,0 76,0 42,82 0,82', '92,0 138,0 104,82 58,82'].forEach(p => s.append(shape('polygon', { points: p, fill: rgb(sun), opacity: .8 })));
       s.append(shape('rect', { x: 63, y: 14, width: 34, height: 66, rx: 8, fill: '#0b0b0e', stroke: '#8b8b93', 'stroke-width': 1.5 }), shape('rect', { x: 66, y: 17, width: 28, height: 60, rx: 5.5, fill: c.a, opacity: .85 }), shape('rect', { x: 12, y: 88, width: 42, height: 18, rx: 6, fill: c.p2 }), shape('rect', { x: 59, y: 88, width: 42, height: 18, rx: 6, fill: c.c2 }), shape('rect', { x: 106, y: 88, width: 42, height: 18, rx: 6, fill: c.a })); return s;
     };
     const grid = tag('div', 'moods'), show = () => grid.replaceChildren(...Object.entries(HS.THEMES).map(([id, t]) => {

@@ -22,7 +22,7 @@
       if (o.ends) { const t = tag('p', 'tm', left(new Date(o.ends) - Date.now())); price.append(t); running.push([t, new Date(o.ends)]); }
       c.append(go); return c;
     }));
-    $('of').classList.toggle('many', live.length > 1); $('offer').hidden = $('hot').hidden = !live.length; if (live.length) $('hotT').textContent = HS.said(live[0], 'title');
+    $('of').classList.toggle('many', live.length > 1); $('offer').hidden = !live.length;
     if (running.length) timer = setInterval(() => { if (running.some(r => r[1] <= Date.now())) return HS.refresh(() => offers(list)); running.forEach(r => r[0].textContent = left(r[1] - Date.now())); }, 3e4);
   }
 
