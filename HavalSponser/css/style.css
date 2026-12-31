@@ -21,14 +21,15 @@ header::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gr
 
 section{position:relative}html{touch-action:pan-y pinch-zoom}
 .pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:90px var(--g) calc(var(--b) + 68px);overflow:hidden}
-.pin::before{content:"";position:absolute;inset:auto 0 0;height:58%;background:linear-gradient(transparent,rgb(var(--i)/0.85) 34%,var(--ink) 72%);z-index:-1}
+/* one shade behind the words of every section. It stays where it is while the words scroll, so no edge ever crosses the screen */
+#shade{position:fixed;left:0;right:0;top:42vh;top:42svh;height:110vh;background:linear-gradient(transparent,rgb(var(--i)/0.85) 20vh,var(--ink) 42vh);background:linear-gradient(transparent,rgb(var(--i)/0.85) 20svh,var(--ink) 42svh);pointer-events:none;will-change:transform,opacity}
 .box{width:100%;max-width:680px;margin-inline:auto}
 .k{color:var(--mute)}
 #hero{height:235vh;height:235svh}
 .swap{display:grid}.swap>*{grid-area:1/1;align-self:end;transition:opacity .35s,transform .35s,visibility .35s}
 .swap>.off{opacity:0;transform:translateY(14px);visibility:hidden}
 .cnt{display:flex;align-items:baseline;gap:14px;margin:0 0 8px}#num{text-align:right;font-size:clamp(84px,25vw,190px);line-height:1.08;font-variant-numeric:tabular-nums;direction:ltr}#num::after{content:attr(data-max);display:block;height:0;overflow:hidden;visibility:hidden}#h1 .k:last-child{font-size:1.06em;max-width:32em;color:var(--soft)}
-#hero .pin{padding-bottom:178px}@media(orientation:portrait){#hero .pin::before{height:47%}#end .pin::before{display:none}#boxE{position:relative}#boxE::before{content:"";position:absolute;z-index:-1;inset:-86px calc(-1*var(--g) - 200px) -200px;background:linear-gradient(transparent,rgb(var(--i)/0.90) 84px,var(--ink) 130px)}}#h1{position:relative;top:88px}
+#hero .pin{padding-bottom:178px}@media(orientation:portrait){#boxE{position:relative}#boxE::before{content:"";position:absolute;z-index:-1;inset:-86px calc(-1*var(--g) - 200px) -200px;background:linear-gradient(transparent,rgb(var(--i)/0.90) 84px,var(--ink) 130px)}}#h1{position:relative;top:88px}
 /* پەڕەی خوارەوە و دوگمەی «دواتر» */
 .dn{flex:none;display:grid;place-items:center;border-radius:50%;background:var(--red);overflow:hidden}.dn svg{fill:none;stroke:var(--on);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:fall 1.1s ease-in-out infinite}
 @keyframes fall{0%,100%{transform:translateY(-14%)}50%{transform:translateY(14%)}}
@@ -62,7 +63,7 @@ section{position:relative}html{touch-action:pan-y pinch-zoom}
  .go{min-height:72px;font-size:23px;border-radius:24px}.ch{gap:12px;margin-bottom:16px}.ch button{min-height:104px;border-radius:24px}.ch b{font-size:40px}.ch b small{font-size:20px}.ch span{font-size:19px}
  #biz .ch button{min-height:150px}#biz .ch b{font-size:62px}#biz .ch b small{font-size:26px}#biz .ch span{font-size:19px}
 .ft{font-size:17px}}
-@media(min-width:640px) and (orientation:landscape){.pin{justify-content:center;padding-inline:max(5vw,44px)}.pin::before{inset:0 0 0 auto;height:auto;width:66%;background:linear-gradient(to left,var(--ink) 34%,rgb(var(--i)/0.72) 66%,transparent)}
+@media(min-width:640px) and (orientation:landscape){.pin{justify-content:center;padding-inline:max(5vw,44px)}#shade{inset:0 0 0 auto;height:auto;width:66%;background:linear-gradient(to left,var(--ink) 34%,rgb(var(--i)/0.72) 66%,transparent)}
  .box{width:43%;max-width:600px;margin:0}#hero .pin{padding-bottom:150px}#h1{top:0}.row,#peek{max-width:none}#sheet{height:176px}#num{font-size:clamp(96px,12vw,180px)}h1,h2{font-size:clamp(38px,4.3vw,62px)}.big b{font-size:clamp(38px,4.2vw,58px)}.ch button{min-height:92px}.go{min-height:66px}}
 /* مۆبایل بە لادا */
 @media(orientation:landscape) and (max-height:520px){:root{--b:max(12px,env(safe-area-inset-bottom));--g:max(22px,env(safe-area-inset-left),env(safe-area-inset-right))}body{font-size:14px}header{padding:calc(env(safe-area-inset-top) + 14px) var(--g) 4px}.logo{font-size:17px;gap:9px}.logo img{width:40px;height:40px;border-radius:12px}.logo small{font-size:12px}
@@ -72,7 +73,7 @@ section{position:relative}html{touch-action:pan-y pinch-zoom}
  #next{height:44px;font-size:15px;padding:4px;padding-inline-end:18px}#next .dn{width:34px;height:34px}#next .dn svg{width:19px}.ft{margin-top:4px}#end p{margin:2px 0 8px}#end .own{margin:0}}
 .no #gl,.no #fx{display:none}
 /* بێ 3D: وێنەیەکی ئامادە لە جێی دیمەنەکە */
-.no body::before{content:"";position:fixed;inset:0 0 38%;background:url(../img/still-dark.webp?v=29) center/contain no-repeat;-webkit-mask:radial-gradient(closest-side,#000 48%,transparent);mask:radial-gradient(closest-side,#000 48%,transparent)}
+.no body::before{content:"";position:fixed;inset:0 0 38%;background:url(../img/still-dark.webp?v=30) center/contain no-repeat;-webkit-mask:radial-gradient(closest-side,#000 48%,transparent);mask:radial-gradient(closest-side,#000 48%,transparent)}
 @media(min-width:640px) and (orientation:landscape){.no body::before{inset:12% 45% 22% 0}}
 /* ئۆفەر */
 [hidden]{display:none!important}
@@ -120,7 +121,7 @@ dialog{border:0;padding:0;color:#fff;max-width:none;max-height:none}
 /* ڕەنگە ڕووناکەکان */
 .lit{--sh:.28}.lit .loc,.lit #next{box-shadow:0 2px 14px #0000001a}.lit .ch button{box-shadow:0 2px 12px #0000000f}.lit .loc{background:var(--p1)}.lit.no body::before{opacity:.9}
 .lit .vi{box-shadow:0 0 0 1.5px #00000014,0 8px 16px #0000002e}
-[data-mood=light].no body::before{background-image:url(../img/still-light.webp?v=29)}[data-mood=royal].no body::before{background-image:url(../img/still-royal.webp?v=29)}[data-mood=gold].no body::before{background-image:url(../img/still-gold.webp?v=29)}[data-mood=emerald].no body::before{background-image:url(../img/still-emerald.webp?v=29)}[data-mood=pearl].no body::before{background-image:url(../img/still-pearl.webp?v=29)}
+[data-mood=light].no body::before{background-image:url(../img/still-light.webp?v=30)}[data-mood=royal].no body::before{background-image:url(../img/still-royal.webp?v=30)}[data-mood=gold].no body::before{background-image:url(../img/still-gold.webp?v=30)}[data-mood=emerald].no body::before{background-image:url(../img/still-emerald.webp?v=30)}[data-mood=pearl].no body::before{background-image:url(../img/still-pearl.webp?v=30)}
 .of.say .nt{font-size:clamp(19px,5.2vw,26px);opacity:1;margin:4px 0 14px}.of.say .pr{margin-bottom:16px}.of.say .pr:empty{display:none}.of.say .tm{margin:0}
 @media(orientation:landscape) and (max-height:520px){.of.say .nt{font-size:16px;margin:0 0 6px}.of.say .pr{margin-bottom:8px}}
 
@@ -149,5 +150,5 @@ dialog{border:0;padding:0;color:#fff;max-width:none;max-height:none}
 [dir=ltr] .ch span{direction:ltr}[lang=en] .ch b{font-size:21px;letter-spacing:-.01em;white-space:nowrap}[lang=en] .ch b small{font-size:12px}[lang=en] #biz .ch b{font-size:27px}[lang=en] #biz .ch b small{font-size:14px}[dir=ltr] .logo small{direction:ltr}
 @media(max-width:374px){[lang=en] .ch b{font-size:19px}}@media(min-width:700px){[lang=en] .ch b{font-size:32px}[lang=en] .ch b small{font-size:17px}}
 [dir=ltr] .vt>b,[dir=ltr] .nm b{text-align:left}
-@media(min-width:640px) and (orientation:landscape){[dir=ltr] .pin::before{inset:0 auto 0 0;background:linear-gradient(to right,var(--ink) 34%,rgb(var(--i)/0.72) 66%,transparent)}[dir=ltr].no body::before{inset:12% 0 22% 45%}}
+@media(min-width:640px) and (orientation:landscape){[dir=ltr] #shade{inset:0 auto 0 0;background:linear-gradient(to right,var(--ink) 34%,rgb(var(--i)/0.72) 66%,transparent)}[dir=ltr].no body::before{inset:12% 0 22% 45%}}
 [lang|=ar] .big b{font-size:clamp(29px,8.2vw,50px)}@media(min-width:640px) and (orientation:landscape){[lang|=ar] .big b,[lang=en] .big b{font-size:clamp(32px,3.5vw,48px)}}@media(orientation:landscape) and (max-height:520px){[lang|=ar] .big b,[lang=en] .big b{font-size:24px}}

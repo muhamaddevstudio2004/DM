@@ -46,15 +46,15 @@
   /* the smallest price lights only a few seats, every next one clearly more, the largest the whole stadium */
   const seats = (d, o) => { const l = [...new Set([...HS.video, ...HS.business].map(x => x.hi))].sort((a, b) => a - b); return Math.pow((l.indexOf(d.hi) + 1) / l.length, 2.6) * HS.maxViews * (o === 'lo' ? d.lo / d.hi : 1); };
   const all = () => HS.maxViews, VA = o => HS.video[pickA][o] * 1000, VB = o => HS.business[pickB][o] * 1000;
-  /* em: how visible the empty seats are */
+  /* em: how visible the empty seats are | sh, sy: strength of the shade behind the words, and how far it sits lower */
   const K = {
-    start: { n: () => 0, v: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 1 },
-    full: { n: all, v: () => HS.reach, dist: 7.4, pitch: .1, yaw: 0, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 1 },
-    offer: { n: all, v: () => HS.reach, dist: 6.4, pitch: .07, yaw: -.24, spin: 0, st: 0, zoom: 1, ph: 1, dim: .85, em: 1 },
-    video: { n: o => seats(HS.video[pickA], o), v: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 0.2 },
-    biz: { n: o => seats(HS.business[pickB], o), v: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, zoom: 1, ph: 1, dim: .62, em: 0.2 },
-    work: { n: all, v: VB, dist: 11, pitch: .16, yaw: -.3, spin: 1.5, st: 0, zoom: 1, ph: 0, dim: .85, em: 1 },
-    end: { n: all, v: () => HS.reach, dist: 2.6, pitch: .02, yaw: .1, spin: 2, st: 0, zoom: 1.85, ph: 1, dim: .9, em: 1 }
+    start: { n: () => 0, v: () => 0, dist: 4.7, pitch: .04, yaw: -.42, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 1, sh: 1, sy: 0.11 },
+    full: { n: all, v: () => HS.reach, dist: 7.4, pitch: .1, yaw: 0, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 1, sh: 1, sy: 0.11 },
+    offer: { n: all, v: () => HS.reach, dist: 6.4, pitch: .07, yaw: -.24, spin: 0, st: 0, zoom: 1, ph: 1, dim: .85, em: 1, sh: 1, sy: 0 },
+    video: { n: o => seats(HS.video[pickA], o), v: VA, dist: 7, pitch: .08, yaw: .2, spin: 0, st: 0, zoom: 1, ph: 1, dim: 1, em: 0.2, sh: 1, sy: 0 },
+    biz: { n: o => seats(HS.business[pickB], o), v: VB, dist: 5.4, pitch: .05, yaw: -.2, spin: 1, st: 1, zoom: 1, ph: 1, dim: .62, em: 0.2, sh: 1, sy: 0 },
+    work: { n: all, v: VB, dist: 11, pitch: .16, yaw: -.3, spin: 1.5, st: 0, zoom: 1, ph: 0, dim: .85, em: 1, sh: 0, sy: 0 },
+    end: { n: all, v: () => HS.reach, dist: 2.6, pitch: .02, yaw: .1, spin: 2, st: 0, zoom: 1.85, ph: 1, dim: .9, em: 1, sh: 0, sy: 0 }
   };
   /* sections in page order; empty ones stay hidden and are skipped */
   const SEC = [['hero'], ['offer'], ['vid'], ['biz'], ['work'], ['end']], on = i => !$(i).hidden;
@@ -64,17 +64,24 @@
     stops = [['hero', .06, 'start'], ['hero', 1.2, 'full'], ['offer', 0, 'offer'], ['offer', .3, 'offer'], ['vid', 0, 'video'], ['vid', .3, 'video'], ['biz', 0, 'biz'], ['biz', .3, 'biz'], ['work', 0, 'work'], ['work', .3, 'work'], ['end', .2, 'end']].filter(s => on(s[0]))
       .map(([i, o, k]) => ({ y: $(i).offsetTop + o * vh, k: K[k] }));
     /* free space above (or beside) the text: the phone is centred in it and never covers the words */
-    const wide = innerWidth >= 640 && innerWidth > innerHeight, near = wide ? .8 : 1; K.full.dist = 7.4 * near; K.offer.dist = 6.4 * near; K.video.dist = 7 * near; K.biz.dist = 5.4 * near;
+    const wide = innerWidth >= 640 && innerWidth > innerHeight, near = wide ? .8 : 1; K.full.dist = 7.4 * near; K.offer.dist = 6.4 * near; K.video.dist = 7 * near; K.biz.dist = 5.4 * near; K.end.sh = wide ? 1 : 0; K.start.sy = K.full.sy = wide ? 0 : .11;
     const top = document.querySelector('header').offsetHeight + 4;
     const room = (st, id) => { let y = vh * .55; if (id) { const e = $(id); y = e.getBoundingClientRect().top - e.closest('.pin').getBoundingClientRect().top; } st.cy = wide ? vh * .52 : (top + y) / 2 - 4; st.fh = Math.max(120, wide ? vh - Math.min(130, vh * .24) : y - top); };
     room(K.start, 'h0'); if (wide) { const free = vh - $('sheet').offsetHeight + 30; K.start.cy = (top + free) / 2 - 6; K.start.fh = free - top - 12; } room(K.full, 'h1'); if (on('offer')) room(K.offer, 'boxO'); room(K.video, 'boxA'); room(K.biz, 'boxB'); room(K.work); room(K.end, 'boxE'); K.end.zoom = wide ? 1.12 : 1.36; if (!wide) K.end.cy = top + 6 + .46 * K.end.fh * K.end.zoom; /* phone starts under the header and runs behind the words */
-    const now = SEC.filter(s => on(s[0])); if (now.length !== secs.length) part = -1; secs = now; parts = secs.map(s => $(s[0]).offsetTop).concat(root.scrollHeight);
+    const now = SEC.filter(s => on(s[0])); if (now.length !== secs.length) part = -1; secs = now; parts = secs.map(s => $(s[0]).offsetTop).concat(root.scrollHeight); words = secs.map(s => ({ e: $(s[0]).querySelector('.swap,.box,.in'), a: $(s[0]).offsetTop, b: $(s[0]).offsetTop + $(s[0]).offsetHeight - vh }));
   };
+  /* the words of a section fade out before they reach the phone, and the next ones fade in once the scene has turned to them */
+  let words = [], shade = '';
+  const fade = y => words.forEach((w, i) => {
+    const out = i === words.length - 1 ? 1 : 1 - ((y - w.b) / vh - .03) / .23, into = i ? 1 - ((w.a - y) / vh - .1) / .36 : 1, o = clamp(Math.min(out, into)).toFixed(2);
+    if (o !== w.o) { w.o = o; w.e.style.opacity = o === '1.00' ? '' : o; }
+  });
   let said = null;
   function target(y) {
     let i = 0; while (i < stops.length - 1 && y >= stops[i + 1].y) i++;
     const p = stops[i], q = stops[Math.min(i + 1, stops.length - 1)], k = p === q ? 1 : ease(clamp((y - p.y) / (q.y - p.y || 1))), kn = i ? k : Math.pow(k, 2.2), r = {};
     for (const f in p.k) if (f !== 'n' && f !== 'v') r[f] = mix(p.k[f], q.k[f], k);
+    const at = `${r.sh.toFixed(3)} ${(r.sy * vh).toFixed(1)}`; if (at !== shade) { shade = at; const q1 = $('shade').style, [a, b] = at.split(' '); q1.opacity = a; q1.transform = `translateY(${b}px)`; }
     r.n = mix(p.k.n('hi'), q.k.n('hi'), kn); r.lo = mix(p.k.n('lo'), q.k.n('lo'), kn); r.v = mix(p.k.v('hi'), q.k.v('hi'), kn);
     const open = y - p.y > 0 && (i || (y - p.y) / (q.y - p.y) > .13);
     if (open && !i) r.v = Math.max(r.v, 1e6); /* the big number is always in whole millions, so its shape never changes */
@@ -85,6 +92,7 @@
   /* ---------- way-finding: first-screen sheet and the "next" button ---------- */
   const fin = () => secs.length - 1;
   function guide(y) {
+    fade(y);
     let p = 0; while (p < fin() && y >= parts[p + 1] - vh * .45) p++;
     const first = y < vh * .05; if (deep !== p > 0) { deep = p > 0; document.querySelector('header').classList.toggle('deep', deep); }
     if (p !== part) { if (p === fin() && part >= 0) setTimeout(() => { if (part === fin()) { tapAt = clock; wake(); } }, 1100); part = p; if (p < fin()) $('nextT').textContent = HS.t.next[secs[p + 1][0]]; }
