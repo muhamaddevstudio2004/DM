@@ -154,9 +154,9 @@
   const forSale = () => (own('business') || {}).sale !== false;
   const trade = (x, card, sell = forSale()) => {
     HS.t[sell ? 'chat' : 'chat2'].forEach((m, i) => {
-      const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 398, y + 17, 70, 70, 22, '#1fae5b');
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
-      write(x, m, HS.ltr ? 52 : 380, y + 64, 36, { a: HS.ltr ? 'left' : 'right', d: HS.t.dir, c: '#101014' });
+      const y = 158 + i * 92; /* the three of them end above the face on the right */ x.shadowColor = '#0006'; x.shadowBlur = 12; plate(x, 26, y, 460, 80, 28, '#fffffff5'); x.shadowBlur = 0; plate(x, 416, y + 12, 56, 56, 18, '#1fae5b');
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(444, y + 32, 9, 0, 7); x.fill(); x.beginPath(); x.arc(444, y + 59, 16, Math.PI, 0); x.fill();
+      write(x, m, HS.ltr ? 50 : 398, y + 52, 34, { a: HS.ltr ? 'left' : 'right', d: HS.t.dir, c: '#101014' });
     });
     if (sell) plate(x, 24, 850, 142, 42, 12, '#ff2f55'), write(x, 'For Sale', 95, 881, 29, { a: 'center' });
     x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, HS.name, sell ? 180 : 28, 882, 32); x.shadowBlur = 0;

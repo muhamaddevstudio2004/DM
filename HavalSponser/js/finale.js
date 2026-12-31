@@ -47,7 +47,7 @@
 
   /* ---------- the show ---------- */
   const END = 3.1, TURN = -(Math.PI + .62), spin = HS.spin(0), hint = $('fmv'), shine = $('fgs'), shade = $('fdk'), shadeB = node('dk'), glow = node('gw'), ease = v => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
-  let t = -1, z = 0, pick = 0, drawn = '', dark = '', away = false, near = false, raf = 0, last = 0, clock = 0, on = 0, arena = null, gl = null, soft = 2, slow = 0, frames = 0;
+  let t = -1, z = 0, pick = 0, drawn = '', dark = '', away = false, near = false, raf = 0, last = 0, clock = 0, on = 0, calm = still ? 0 : 1, touched = 0, arena = null, gl = null, soft = 2, slow = 0, frames = 0;
   /* the phone starts when a good part of it is on the screen, or when the page cannot go further down */
   const due = () => { const r = wrap.getBoundingClientRect(), v = innerHeight; return r.bottom > 0 && (r.top + Math.min(h * .5, v * .36) < v * .84 || scrollY + v >= root.scrollHeight - 6); };
   const pose = () => {
@@ -61,17 +61,17 @@
     return rest;
   };
   const size = () => { if (!gl) return; const d = Math.min(soft, devicePixelRatio || 1), a = Math.round(cv.clientWidth * d), b = Math.round(cv.clientHeight * d); if (a && b && (cv.width !== a || cv.height !== b)) { cv.width = a; cv.height = b; } };
-  const wake = () => { if (near && !raf && !document.hidden && !HS.hold) { last = 0; raf = requestAnimationFrame(frame); } };
+  const REST = 12000, wake = () => { touched = performance.now(); if (near && !raf && !document.hidden && !HS.hold) { last = 0; raf = requestAnimationFrame(frame); } };
   function frame(ms) {
     raf = 0; if (!near || document.hidden || HS.hold) return; const goal = t > .15 ? HS.RINGS : 0, moving = (t >= 0 && t < END) || spin.busy() || pick > .004 || Math.abs(goal - on) > .01;
-    if (last && !moving && t >= END && (still || !arena)) return; /* nothing moves any more */
+    const idle = ms - touched; if (last && !moving && t >= END && (still || !arena || idle > REST)) return; /* nothing moves any more: the chip rests until the page is touched or scrolled */
     raf = requestAnimationFrame(frame); const gap = last ? ms - last : 34; if (gap < (moving ? 12 : 32)) return; last = ms;
-    const dt = Math.min(.05, gap / 1000); clock += dt; if (t >= 0) t = Math.min(END, t + dt); else if (due()) t = still ? END : 0;
+    const dt = Math.min(.05, gap / 1000); clock += dt * calm; if (!still) calm += ((idle > REST - 2000 && !moving ? 0 : 1) - calm) * .06; if (t >= 0) t = Math.min(END, t + dt); else if (due()) { t = still ? END : 0; touched = ms; }
     spin.step(dt); const away = spin.held() || Math.abs(spin.ang) > .3 && spin.busy() || !spin.free(); pick += ((away ? 1 : 0) - pick) * (1 - Math.exp(-dt * (away ? 7 : 4)));
     on = still ? goal : Math.min(goal, on + dt * 4.3); pose(); if (!arena) return;
     if (moving && !window.HS_TEST) { slow += (gap - slow) * .06; if (++frames > 40 && slow > 24 && soft > 1) { frames = 0; soft -= .5; slow = 16; size(); } }
     const W = cv.width, H = cv.height, asp = W / H, f = 1.55, cp = Math.cos(.05), sp = Math.sin(.05), look = .05 * Math.sin(clock * .3) + .09 * Math.sin(spin.ang) * pick, low = -.22, dist = 5.6 + 1.5 * (1 - z);
-    gl.viewport(0, 0, W, H); arena.draw({ C: [0, 1.9, 0], yw: [Math.cos(look), Math.sin(look)], pt: [cp, sp], off: [0, low], F: f, asp, dist }, { h: H, t: clock, lit: on, grow: on < goal ? 1 : 0, tap: -9, arc: asp > 1.5 ? 3.2 : asp > .9 ? 2.4 : 1.7, gain: 1.15, sway: still ? 0 : 1, mid: [0, -.2], floor: low + (-1.9 * cp + 6 * sp) * f / (dist + 6 * cp + 1.9 * sp) });
+    gl.viewport(0, 0, W, H); arena.draw({ C: [0, 1.9, 0], yw: [Math.cos(look), Math.sin(look)], pt: [cp, sp], off: [0, low], F: f, asp, dist }, { h: H, t: clock, lit: on, grow: on < goal ? 1 : 0, tap: -9, arc: asp > 1.5 ? 3.2 : asp > .9 ? 2.4 : 1.7, gain: 1.15, sway: 1, mid: [0, -.2], floor: low + (-1.9 * cp + 6 * sp) * f / (dist + 6 * cp + 1.9 * sp) });
     cv.classList.add('on');
   }
   /* once it is out of sight everything goes back to the beginning, so it is shown again the next time */
@@ -81,7 +81,7 @@
     build(); pose(); new ResizeObserver(() => { build(); pose(); wake(); }).observe(phone);
     new IntersectionObserver((l, o) => { if (l.some(x => x.isIntersecting)) { o.disconnect(); make(); } }, { rootMargin: '400px' }).observe(cv);
     new IntersectionObserver(l => { near = l[l.length - 1].isIntersecting; if (near) wake(); else reset(); }, { rootMargin: '40px' }).observe($('fin'));
-    document.addEventListener('visibilitychange', wake); const others = HS.wake; HS.wake = () => { others(); wake(); };
+    addEventListener('scroll', () => { if (near) wake(); }, { passive: true }); document.addEventListener('visibilitychange', wake); const others = HS.wake; HS.wake = () => { others(); wake(); };
 
     /* a sideways drag turns the phone, a tap still presses its buttons, and up or down scrolls the page as everywhere */
     let from = null, dragged = false;

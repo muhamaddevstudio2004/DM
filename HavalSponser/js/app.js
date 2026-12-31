@@ -28,7 +28,7 @@
   /* how far a price reaches, next to the largest one */
   const share = d => Math.round(d.hi / Math.max(...every().map(x => x.hi)) * 100);
   /* the still phone behind the 3D one, seen while that loads or where 3D is not possible */
-  const poster = biz => { const p = HS.picture(tab), src = p.own ? p.src : `img/${biz ? 'biz-' + HS.lang : 'vid'}.webp?i=3`; $('pose').classList.toggle('flat', !!p.own); if ($('pose').getAttribute('src') !== src) $('pose').src = src; };
+  const poster = biz => { const p = HS.picture(tab), src = p.own ? p.src : `img/${biz ? 'biz-' + HS.lang : 'vid'}.webp?i=4`; $('pose').classList.toggle('flat', !!p.own); if ($('pose').getAttribute('src') !== src) $('pose').src = src; };
   const plain = () => { const p = HS.picture('hero'), on = p.own && root.classList.contains('no'); root.classList.toggle('pic', !!on); if (on && !$('flat')) { const g = put('img', 'flat'); g.id = 'flat'; g.alt = ''; g.crossOrigin = 'anonymous'; hero.prepend(g); } if (on && $('flat').src !== p.src) $('flat').src = p.src; };
   /* a tap on a price only selects it: the stage above shows what it brings. Its button is what orders */
   function choose(d, quiet) {

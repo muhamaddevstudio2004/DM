@@ -70,9 +70,9 @@ void main(){
       if(g.x > 0. && g.x < 1. && r > -1. && r < 4. && g.y < 1.) A = texture2D(ta, vec2(g.x*.5, (160. + 88.*(r + g.y))/512.));
       l = l*(1. - A.a) + A.rgb;
       l = mix(l, vec3(1.), step(w.x, 512.*bar)*step(abs(w.y - 1026.), 1.6));
-      float i = floor((w.y - 150.)/122.), k = i < 0. || i > 2. ? 1. : i < .5 ? ms.x : i < 1.5 ? ms.y : ms.z;
+      float i = floor((w.y - 152.)/92.), k = i < 0. || i > 2. ? 1. : i < .5 ? ms.x : i < 1.5 ? ms.y : ms.z;
       B = texture2D(tb, vec2(v.x, 1. - v.y), -.8)*k*sb; l = l*(1. - B.a) + B.rgb;
-      if(lk > .5 && w.x > 380.) for(int i = 0; i < 3; i++){ /* small hearts drift up from the like button */
+      if(lk > .5 && w.x > 380. && w.y > 432.*sb) for(int i = 0; i < 3; i++){ /* small hearts drift up from the like button */
         float j = float(i), e = fract(t*.23 + j*.333), h = heart((vec2(458. + 20.*sin(e*7. + j*2.) , 556. - e*330.) - w)/vec2(-1., 1.)/(22. + 9.*e) ); l = mix(l, vec3(1., .3 + .1*j, .45), smoothstep(.06, -.06, h)*(1. - e)*smoothstep(0., .12, e)*.95); }
       if(pop > 0.){ float e = pop < .18 ? pop/.18 : 1., h = heart((q - vec2(0., .1 + pop*.3))/(.42*e*(1.2 - .2*min(1., pop*4.)))); l = mix(l, vec3(1., .18, .33), smoothstep(.03, -.03, h)*smoothstep(1., .65, pop)); }
       c = mix(c, l, smoothstep(.004, -.004, s));
