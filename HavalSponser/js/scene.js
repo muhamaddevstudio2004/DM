@@ -144,7 +144,7 @@ HS.createScene = (cvBack, cvFront) => {
       x.shadowBlur = 0;
     });
   };
-  let shot = null, card = null;
+  
   const fill = (put, img) => put((x, w, h) => x.drawImage(img, 0, 0, w, h));
   const paintPost = () => {
     ui(x => {
@@ -171,28 +171,7 @@ HS.createScene = (cvBack, cvFront) => {
       plate(x, 224, 1036, 64, 40, 13, '#fff'); x.strokeStyle = '#000'; x.lineWidth = 5; x.beginPath(); x.moveTo(246, 1056); x.lineTo(266, 1056); x.moveTo(256, 1046); x.lineTo(256, 1066); x.stroke(); plate(x, 176, 1088, 160, 5, 3, '#fff');
     });
   };
-  /* the picture of the button has Kurdish words on it; for the other languages they are painted over */
-  const button = img => {
-    const c = document.createElement('canvas'), x = c.getContext('2d'), t = HS.t; c.width = 800; c.height = 224; x.drawImage(img, 0, 0);
-    const wipe = (from, a, b, y, h) => x.drawImage(img, from, y, 2, h, a, y, b - a, h);
-    wipe(154, 156, 670, 12, 138); write(x, t.tap, 412, 102, 58, { a: 'center', d: t.dir, c: '#0a3d1c' });
-    if (HS.ltr) { wipe(692, 152, 692, 164, 46); write(x, `${t.by}: ${HS.name}`, 166, 197, 30); } else { wipe(692, 418, 692, 164, 46); write(x, ': ' + t.by, 684, 196, 26, { a: 'right', d: 'rtl' }); }
-    return c;
-  };
-  const paintSale = () => {
-    chat(x => {
-      units(x);
-      (HS.t.chat || HS.messages).forEach((m, i) => {
-        const y = 154 + i * 122; x.shadowColor = '#0006'; x.shadowBlur = 16; plate(x, 26, y, 460, 104, 34, '#fffffff5'); x.shadowBlur = 0; plate(x, 398, y + 17, 70, 70, 22, '#1fae5b');
-        x.fillStyle = '#fff'; x.beginPath(); x.arc(433, y + 42, 11, 0, 7); x.fill(); x.beginPath(); x.arc(433, y + 76, 20, Math.PI, 0); x.fill();
-        write(x, m, HS.ltr ? 52 : 380, y + 64, 36, { a: HS.ltr ? 'left' : 'right', d: HS.t.dir, c: '#101014' });
-      });
-      plate(x, 24, 850, 142, 42, 12, '#ff2f55'); write(x, 'For Sale', 95, 881, 29, { a: 'center' }); x.shadowColor = '#000c'; x.shadowBlur = 10; write(x, HS.name, 180, 882, 32); x.shadowBlur = 0;
-      if (card) x.drawImage(HS.t.tap ? button(card) : card, 18, 903, 402, 112);
-      else { plate(x, 20, 904, 398, 111, 44, '#fff'); write(x, 'کلیک بکە', 219, 982, 62, { a: 'center', d: 'rtl', c: '#0a0b12' }); }
-    });
-  };
-  /* load in order of need: the post first; the car and its button once the first screen is up */
+  /* load in order of need: the post first; the logo on the back after it */
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const type = document.fonts ? Promise.race([Promise.all(['700 40px NRT', '400 40px NRT'].map(f => document.fonts.load(f, 'سپ1a'))).catch(() => {}), wait(2500)]) : wait(0);
   const picture = url => new Promise((ok, no) => {
@@ -203,11 +182,9 @@ HS.createScene = (cvBack, cvFront) => {
   let seen = false, sharpIn = false; const show = () => { seen = true; nudge(); };
   picture(HS.first).then(i => { if (!sharpIn) fill(photo, i); }).catch(() => {}).then(show); wait(600).then(show);
   const first = Promise.allSettled([again('img/post.webp?i=13').then(i => { sharpIn = true; fill(photo, i); show(); }), type.then(() => { count(0, 0, true); paintPost(); nudge(); })]);
-  first.then(() => wait(250)).then(() => again('img/car.webp?i=13')).then(i => { fill(sale, i); nudge(); }).catch(() => {});
   first.then(() => again('img/back.webp')).then(i => { fill(logo, i); nudge(); }).catch(() => {});
-  first.then(() => wait(250)).then(() => again('img/card.webp?i=13')).then(i => { card = i; }).catch(() => {}).then(() => { paintSale(); nudge(); });
 
-  HS.repaint = () => type.then(() => { paintPost(); paintSale(); nudge(); });
+  HS.repaint = () => type.then(() => { paintPost(); nudge(); });
 
   let W, H, wide, soft = 1.35, sharp = 1, thin = 1, spots = [], box = [0, 0, 1, 1], bare = false;
   const F = () => wide ? 1.75 : 1.62, reach = s => Math.max(s.dist, 3.1 * F() * H / (1.84 * s.fh * s.zoom));

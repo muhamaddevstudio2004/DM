@@ -13,43 +13,37 @@
       html: 'ckb', dir: 'rtl', name: 'کوردی', short: 'کوردی', count: ku, and: ' و ', left: s => `${s} ماوە`,
       unit: 'هەزار', n: p => String(p), cost: p => `${p} هەزار`, to: 'تا', views: 'بینەر',
       title: (n, c) => `${n} | سپۆنسەری تیکتۆک${c ? ' لە ' + c : ''}`,
-      tag: 'سپۆنسەری تیکتۆک', h0k: 'سپۆنسەری تیکتۆک بۆ ڤیدیۆ و کارەکەت', h0: 'ئێستا چەند کەس ڤیدیۆکەت دەبینێت؟', h1k: 'بە سپۆنسەری ئێمە تاکو', h1p: 'تایبەتمەندە لە سپۆنسەری تیکتۆک. ڤیدیۆی خۆت بێت یان ڕیکلامی کارەکەت، دەیگەیەنینە خەڵکی زیاتر.',
-      offer: 'ئۆفەری تایبەت', vidk: 'بۆ ڕەسم یاخود ڤیدیۆی خۆت', bizh: 'تایبەت بە ئیش و کارەکەت', bizp: 'ژمارەی واتسئاپ یان هەرچیت بوێت بۆت دادەنێین، خەڵکیش ڕاستەوخۆ پەیوەندیت پێوە دەکات.',
-      workh: 'فیدباک و کارەکانمان', workp: 'ئەمە ئەو ڤیدیۆیانەن کە بۆ خەڵکی سپۆنسەرمان کردوون. دەستیان لێ بدە و سەیریان بکە.', endh: 'با ڤیدیۆکەت ببینرێت', endp: 'تەنها لە ڕێگەی واتسئاپەوە:', open: 'واتسئاپ بکەرەوە', office: 'ئۆفیسەکەمان', map: 'نەخشە',
-      f1: 'نرخەکان', f2: 'کارەکانمان', f3: 'گەڕانەوە بۆ سەرەوە', down: 'بڕۆ خوارەوە', downp: 'نرخەکان و داواکردن لە خوارەوەن',
-      next: { offer: 'ئۆفەری تایبەت', vid: 'نرخەکان ببینە', biz: 'بۆ ئیش و کارەکەت', work: 'فیدباک و کارەکانمان', end: 'پەیوەندی' },
+      tag: 'سپۆنسەری تیکتۆک', h0k: 'سپۆنسەری تیکتۆک بۆ ڤیدیۆ و کارەکەت', h0: 'ڤیدیۆکەت بگەیەنە بە هەزاران کەس', s1: 'زۆرترین بینەر', s2: 'کەمترین نرخ', see: 'نرخەکان ببینە', priceh: 'نرخەکان', pricep: 'چەند بینەرت دەوێت؟ هەڵیبژێرە و داوای بکە.', tabA: 'ڤیدیۆ یان ڕەسمی خۆم', tabB: 'ئیش و کارەکەم', order: 'داوا بکە', best: 'بەسوودترین',
+      offer: 'ئۆفەری تایبەت', bizp: 'ژمارەی واتسئاپ یان هەرچیت بوێت بۆت دادەنێین، خەڵکیش ڕاستەوخۆ پەیوەندیت پێوە دەکات.',
+      workh: 'فیدباک و کارەکانمان', workp: 'ئەم ڤیدیۆیانە ئێمە سپۆنسەرمان کردوون. دەستیان لێ بدە و سەیریان بکە.', endh: 'با ڤیدیۆکەت ببینرێت', endp: 'تەنها لە ڕێگەی واتسئاپەوە:', open: 'واتسئاپ بکەرەوە', office: 'ئۆفیسەکەمان', map: 'نەخشە',
+      f1: 'نرخەکان', f2: 'کارەکانمان', f3: 'گەڕانەوە بۆ سەرەوە',
       get: c => c ? `بە ${c} داوای بکە` : 'داوای ئەم ئۆفەرە بکە', time: d => 'ماوە: ' + d,
       hello: 'سڵاو، زانیاریم دەوێت دەربارەی سپۆنسەری تیکتۆک.', wantA: (c, v) => `سڵاو، سپۆنسەری ${c}م دەوێت (${v}) بۆ ڕەسم یاخود ڤیدیۆی خۆم.`, wantB: (c, v) => `سڵاو، سپۆنسەری ${c}م دەوێت (${v}) تایبەت بە ئیش و کارەکەم.`, wantO: (o, c) => `سڵاو، ئۆفەری «${o}»م دەوێت${c ? ' بە ' + c : ''}.`,
-      ask: { wa: 'واتسئاپ بکرێتەوە؟', map: 'نەخشە بکرێتەوە؟', tt: 'تیکتۆک بکرێتەوە؟', web: 'وێبسایت بکرێتەوە؟', yes: 'کردنەوە', no: 'پاشگەزبوونەوە' }, watch: 'لە تیکتۆک بیبینە', close: 'داخستن', langs: 'گۆڕینی زمان',
-      chat: null
+      ask: { wa: 'واتسئاپ بکرێتەوە؟', map: 'نەخشە بکرێتەوە؟', tt: 'تیکتۆک بکرێتەوە؟', web: 'وێبسایت بکرێتەوە؟', yes: 'کردنەوە', no: 'پاشگەزبوونەوە' }, watch: 'لە تیکتۆک بیبینە', close: 'داخستن', langs: 'گۆڕینی زمان'
     },
     ar: {
       html: 'ar-IQ', dir: 'rtl', name: 'عربي', short: 'عربي', count: ar, and: ' و', left: s => `باقي ${s}`,
       unit: 'ألف', n: p => String(p), cost: p => `${p} ألف`, to: 'إلى', views: 'مشاهدة',
       title: (n, c) => `${n} | سبونسر تيك توك${c ? ' في ' + c : ''}`,
-      tag: 'سبونسر تيك توك', h0k: 'سبونسر تيك توك لفيديوك وشغلك', h0: 'هسه چم واحد ديشوف فيديوك؟', h1k: 'ويانا فيديوك يوصل لحد', h1p: 'متخصص بسبونسر التيك توك. فيديو إلك لو إعلان لشغلك، نوصله لناس أكثر.',
-      offer: 'عرض خاص', vidk: 'لصورتك لو لفيديوك', bizh: 'خاص لشغلك', bizp: 'نحطلك رقم الواتساب لو أي شي تريده، والناس تتواصل وياك مباشرة.',
+      tag: 'سبونسر تيك توك', h0k: 'سبونسر تيك توك لفيديوك وشغلك', h0: 'وصل فيديوك لآلاف الناس', s1: 'أعلى مشاهدات', s2: 'أقل سعر', see: 'شوف الأسعار', priceh: 'الأسعار', pricep: 'شكد مشاهدة تريد؟ اختار واطلب.', tabA: 'فيديو لو صورة', tabB: 'لشغلي', order: 'اطلب', best: 'أوفر سعر',
+      offer: 'عرض خاص', bizp: 'نحطلك رقم الواتساب لو أي شي تريده، والناس تتواصل وياك مباشرة.',
       workh: 'شغلنا وتقييم الزباين', workp: 'هاي الفيديوهات اللي سوينالها سبونسر. دوس على أي فيديو وشوفه.', endh: 'خلي فيديوك ينشاف', endp: 'بس عن طريق الواتساب:', open: 'افتح الواتساب', office: 'مكتبنا', map: 'الخريطة',
-      f1: 'الأسعار', f2: 'شغلنا', f3: 'ارجع لفوق', down: 'انزل جوه', downp: 'الأسعار والطلب جوه',
-      next: { offer: 'العرض الخاص', vid: 'شوف الأسعار', biz: 'لشغلك', work: 'شغلنا وتقييم الزباين', end: 'تواصل ويانا' },
+      f1: 'الأسعار', f2: 'شغلنا', f3: 'ارجع لفوق',
       get: c => c ? `اطلبه بـ ${c}` : 'اطلب هذا العرض', time: d => 'المدة: ' + d,
       hello: 'هلو، أريد معلومات عن سبونسر التيك توك.', wantA: (c, v) => `هلو، أريد سبونسر بـ ${c} (${v}) لصورتي لو لفيديوي.`, wantB: (c, v) => `هلو، أريد سبونسر بـ ${c} (${v}) لشغلي.`, wantO: (o, c) => `هلو، أريد «${o}»${c ? ' بـ ' + c : ''}.`,
-      ask: { wa: 'نفتح الواتساب؟', map: 'نفتح الخريطة؟', tt: 'نفتح التيك توك؟', web: 'نفتح الموقع؟', yes: 'افتح', no: 'لا، ارجع' }, watch: 'شوفه بالتيك توك', close: 'سد', langs: 'غير اللغة',
-      chat: ['هلو، شكد السعر؟', 'بعدها للبيع؟', 'أگدر أجي أشوفها؟'], tap: 'دوس هنا وتواصل', by: 'سبونسر من'
+      ask: { wa: 'نفتح الواتساب؟', map: 'نفتح الخريطة؟', tt: 'نفتح التيك توك؟', web: 'نفتح الموقع؟', yes: 'افتح', no: 'لا، ارجع' }, watch: 'شوفه بالتيك توك', close: 'سد', langs: 'غير اللغة'
     },
     en: {
       html: 'en', dir: 'ltr', name: 'English', short: 'English', count: en, and: ' ', left: s => `${s} left`,
       unit: 'IQD', n: num, cost: p => `${num(p)} IQD`, to: 'to', views: 'views',
       title: (n, c) => `${n} | TikTok sponsor${c ? ' in ' + c : ''}`,
-      tag: 'TikTok sponsor', h0k: 'TikTok sponsor for your video and business', h0: 'How many people see your video now?', h1k: 'With us, your video can get up to', h1p: 'is a TikTok sponsor service. We show your video or your business ad to more people.',
-      offer: 'Special offer', vidk: 'For your photo or video', bizh: 'For your business', bizp: 'We add your WhatsApp number or anything you want. People can contact you directly.',
+      tag: 'TikTok sponsor', h0k: 'TikTok sponsor for your video and business', h0: 'Get your video seen by thousands', s1: 'Most views', s2: 'Lowest price', see: 'See prices', priceh: 'Prices', pricep: 'How many views do you want? Choose and order.', tabA: 'Video or photo', tabB: 'My business', order: 'Order', best: 'Best value',
+      offer: 'Special offer', bizp: 'We add your WhatsApp number or anything you want. People can contact you directly.',
       workh: 'Our work', workp: 'We sponsored these videos. Tap a video to watch it.', endh: 'Let people see your video', endp: 'Only on WhatsApp:', open: 'Open WhatsApp', office: 'Our office', map: 'Map',
-      f1: 'Prices', f2: 'Our work', f3: 'Back to top', down: 'Scroll down', downp: 'See prices and order below',
-      next: { offer: 'Special offer', vid: 'See prices', biz: 'For your business', work: 'Our work', end: 'Contact us' },
+      f1: 'Prices', f2: 'Our work', f3: 'Back to top',
       get: c => c ? `Order for ${c}` : 'Get this offer', time: d => 'Time: ' + d,
       hello: 'Hello, I want to know more about TikTok sponsor.', wantA: (c, v) => `Hello, I want the ${c} sponsor (${v}) for my photo or video.`, wantB: (c, v) => `Hello, I want the ${c} sponsor (${v}) for my business.`, wantO: (o, c) => `Hello, I want this offer: ${o}${c ? ', ' + c : ''}.`,
-      ask: { wa: 'Open WhatsApp?', map: 'Open the map?', tt: 'Open TikTok?', web: 'Open this website?', yes: 'Open', no: 'Cancel' }, watch: 'Watch on TikTok', close: 'Close', langs: 'Change language',
-      chat: ['Hi, how much is it?', 'Is it still for sale?', 'Can I come see it?'], tap: 'Tap to contact us', by: 'Sponsored by'
+      ask: { wa: 'Open WhatsApp?', map: 'Open the map?', tt: 'Open TikTok?', web: 'Open this website?', yes: 'Open', no: 'Cancel' }, watch: 'Watch on TikTok', close: 'Close', langs: 'Change language'
     }
   };
 

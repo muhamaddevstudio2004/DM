@@ -15,53 +15,36 @@
     clearInterval(timer); running = [];
     const live = list.filter(o => !o.ends || new Date(o.ends) > Date.now());
     $('of').replaceChildren(...live.map(o => {
-      const go = tag('a', 'go', HS.t.get(o.p && HS.t.cost(o.p))), price = tag('p', 'pr', '', o.p ? [el('b', HS.t.n(o.p)), el('span', HS.t.unit)] : []), title = HS.said(o, 'title'), note = HS.said(o, 'note'), c = tag('article', o.p ? 'of' : 'of say', '', [el('h2', title)]);
+      const go = tag('a', 'go', HS.t.get(o.p && HS.t.cost(o.p))), price = tag('p', 'pr', '', o.p ? [el('b', HS.t.n(o.p)), el('span', HS.t.unit)] : []), title = HS.said(o, 'title'), note = HS.said(o, 'note'), c = tag('article', o.p ? 'of' : 'of say', '', [el('h3', title)]);
       go.href = HS.wa(HS.t.wantO(title, o.p && HS.t.cost(o.p))); go.target = '_blank'; go.rel = 'noopener noreferrer';
       if (o.p && o.old) price.append(el('s', HS.t.cost(o.old)));
       if (note) c.append(tag('p', 'nt', note)); c.append(price);
       if (o.ends) { const t = tag('p', 'tm', left(new Date(o.ends) - Date.now())); price.append(t); running.push([t, new Date(o.ends)]); }
       c.append(go); return c;
     }));
-    $('of').classList.toggle('many', live.length > 1); $('offer').hidden = !live.length;
+    $('of').classList.toggle('many', live.length > 1); $('offer').hidden = $('hot').hidden = !live.length; if (live.length) $('hotT').textContent = HS.said(live[0], 'title');
     if (running.length) timer = setInterval(() => { if (running.some(r => r[1] <= Date.now())) return HS.refresh(() => offers(list)); running.forEach(r => r[0].textContent = left(r[1] - Date.now())); }, 3e4);
   }
 
-  /* ---------- finished videos: a ring of cards that turns as you swipe ---------- */
-  const flow = $('fl'); let cards = [], mid = [], raf = 0, near = 0;
+  /* ---------- finished videos: a plain row of posters, one tap plays ---------- */
+  const flow = $('fl');
   function works(list) {
-    cards = list.map((w, i) => {
-      const inner = tag('span', 'vi', ''), src = cover(w), b = tag('button', 'vc', '', [inner]); b.type = 'button';
-      if (src) { const g = new Image(); g.alt = ''; g.decoding = 'async'; g.loading = 'lazy'; g.draggable = false; g.onload = () => g.classList.add('ok'); g.src = src; inner.append(g); }
-      const info = tag('span', 'vt', '', [el('b', w.title || '@' + w.author)]);
-      if (w.views) info.append(tag('span', 'vn', '', [svg(PLAY), el('b', big(w.views)), el('span', ' ' + HS.t.views)]));
-      inner.append(tag('i', 'pl', '', [svg(PLAY)]), info);
+    flow.replaceChildren(...list.map(w => {
+      const src = cover(w), b = tag('button', 'vc', ''); b.type = 'button';
+      if (src) { const g = new Image(); g.alt = ''; g.decoding = 'async'; g.loading = 'lazy'; g.draggable = false; g.onload = () => g.classList.add('ok'); g.src = src; b.append(g); }
+      const info = tag('span', 'vt', ''); if (w.views) info.append(tag('span', 'vn', '', [el('b', big(w.views)), el('small', HS.t.views)])); info.append(tag('span', 'by', w.title || '@' + w.author));
+      b.append(tag('i', 'pl', '', [svg(PLAY)]), info);
       b.setAttribute('aria-label', `${w.title || w.author}${w.views ? `, ${big(w.views)} ${HS.t.views}` : ''}`);
-      b.addEventListener('click', () => { if (pulled) return; if (i !== near) centre(i); else play(w, src); });
+      b.addEventListener('click', () => { if (!pulled) play(w, src); });
       return b;
-    });
-    flow.replaceChildren(...cards); $('work').hidden = $('fw').hidden = !cards.length; size(); if (!cards.length) return;
-    const i = Math.min(innerWidth > 640 ? 2 : 1, (cards.length - 1) >> 1); flow.scrollLeft = mid[i] - flow.clientWidth / 2; turn(); /* start with cards on both sides */
+    }));
+    $('work').hidden = $('fw').hidden = !list.length;
   }
-  const size = () => { mid = cards.map(c => c.offsetLeft + c.offsetWidth / 2); turn(); };
-  const centre = i => flow.scrollTo({ left: mid[i] - flow.clientWidth / 2, behavior: 'smooth' });
-  function turn() {
-    raf = 0; if (!cards.length) return;
-    const x = flow.scrollLeft + flow.clientWidth / 2, w = cards[0].offsetWidth; let best = 1e9;
-    cards.forEach((c, i) => {
-      const d = (mid[i] - x) / w, a = Math.abs(d), k = Math.max(-1, Math.min(1, d)), s = c.firstChild.style; if (a < best) { best = a; near = i; }
-      if (a > 4) { c.style.visibility = 'hidden'; return; }
-      c.style.visibility = ''; c.style.zIndex = 50 - Math.round(a * 10);
-      s.transform = `perspective(1100px) translateX(${(-k * 14 - Math.sign(d) * Math.max(0, a - 1) * 30).toFixed(2)}%) translateZ(${(-Math.min(a, 3) * 130).toFixed(1)}px) rotateY(${(-k * 38).toFixed(2)}deg)`;
-      s.opacity = Math.max(0, 1.15 - a * .3).toFixed(3); c.classList.toggle('on', a < .5);
-    });
-  }
-  flow.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(turn); }, { passive: true });
-  new ResizeObserver(size).observe(flow);
-  /* a mouse can pull the ring too */
+  /* a mouse can pull the row too */
   let pull = null, pulled = false;
   flow.addEventListener('pointerdown', e => { pulled = false; if (e.pointerType === 'mouse' && !e.button) pull = { x: e.clientX, s: flow.scrollLeft }; });
   addEventListener('pointermove', e => { if (!pull) return; const d = e.clientX - pull.x; if (Math.abs(d) > 6) { pulled = true; flow.classList.add('drag'); } if (pulled) flow.scrollLeft = pull.s - d; });
-  addEventListener('pointerup', () => { if (pull && pulled) { flow.classList.remove('drag'); turn(); centre(near); } pull = null; });
+  addEventListener('pointerup', () => { if (pull) flow.classList.remove('drag'); pull = null; });
 
   /* ---------- player ---------- */
   let box = null;
