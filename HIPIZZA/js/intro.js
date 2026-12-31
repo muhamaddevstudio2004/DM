@@ -12,7 +12,7 @@ function pickVideo() {
 }
 function playIntro() {
   state.busy = true; leaving = false; intro.style.display = ''; document.body.classList.add('lock'); behind.forEach(e => e.inert = true);
-  themeColor.content = '#ffc21a'; jump(mod(Math.round(target), N)); enter = enterTo = calm ? 1 : 0; enterTime = 1.15; render();
+  themeColor.content = '#18b7b2'; jump(mod(Math.round(target), N)); enter = enterTo = calm ? 1 : 0; enterTime = 1.15; render();
   pickVideo();
 }
 async function leaveIntro() {
@@ -56,5 +56,6 @@ history.scrollRestoration = 'manual'; scrollTo(0, 0);
 setLanguage('ku'); layoutStageFirst(); playIntro();
 function layoutStageFirst() { S = 300; render(); fit() }
 document.fonts?.ready.then(() => { refreshStage(); fit() });
+document.fonts?.addEventListener?.('loadingdone', () => { refreshStage(); fit() });      // ئەگەر فۆنتەکە درەنگ هات، ناوەکان دووبارە دەپێورێنەوە
 addEventListener('resize', () => { fit(); if (state.busy && !leaving) pickVideo() });
 addEventListener('load', fit);
