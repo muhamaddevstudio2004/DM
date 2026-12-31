@@ -5,7 +5,6 @@ const TEXT = {
   all: ['هەموو مینۆ', 'شوف كل المنيو', 'See full menu'],
   burger: ['بەرگرەکەمان', 'برگرنا', 'Our burger'],
   menu: ['مینۆ', 'المنيو', 'Menu'],
-  lead: ['نرخەکان بە دیناری عێراقین', 'الأسعار بالدينار العراقي', 'Prices are in Iraqi dinar'],
   tiktok: ['لە تیکتۆک لەگەڵمان بن', 'تابعونا على التيك توك', 'Follow us on TikTok'],
   tiktokOpen: ['تیکتۆکەکەمان بکەرەوە', 'افتح التيك توك مالتنا', 'Open our TikTok'],
   slogan1: ['های پیتزا،', 'هاي بيتزا،', 'Hi Pizza,'],

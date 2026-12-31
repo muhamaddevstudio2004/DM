@@ -3,12 +3,15 @@ const intro = $('#intro'), video = intro.querySelector('video'), introLogo = int
 const behind = document.querySelectorAll('#stage,#open,#menu,#tiktok,#contact');
 let leaving = false;
 function fit() { layoutStage(); render(); measureBurger() }
-function playIntro() {
-  state.busy = true; leaving = false; intro.style.display = ''; document.body.classList.add('lock'); behind.forEach(e => e.inert = true);
-  themeColor.content = '#120a07'; enter = enterTo = calm ? 1 : 0; render();
+function pickVideo() {
   const k = innerWidth / innerHeight >= 1 ? 'wide' : 'tall';
   if (!video.src.includes(k)) { video.poster = `video/intro-${k}.webp`; video.src = `video/intro-${k}.mp4` }
   if (!calm) video.play().catch(() => {});
+}
+function playIntro() {
+  state.busy = true; leaving = false; intro.style.display = ''; document.body.classList.add('lock'); behind.forEach(e => e.inert = true);
+  themeColor.content = '#120a07'; enter = enterTo = calm ? 1 : 0; render();
+  pickVideo();
 }
 async function leaveIntro() {
   if (leaving) return; leaving = true; video.pause();
@@ -43,5 +46,5 @@ history.scrollRestoration = 'manual'; scrollTo(0, 0);
 setLanguage('ku'); layoutStageFirst(); playIntro();
 function layoutStageFirst() { S = 300; seatX = seatY = [0, 0, 0, 0, 0, 0, 0]; cx = cy = 0; render(); fit() }
 document.fonts?.ready.then(() => { refreshStage(); fit() });
-addEventListener('resize', fit);
+addEventListener('resize', () => { fit(); if (state.busy && !leaving) pickVideo() });
 addEventListener('load', fit);

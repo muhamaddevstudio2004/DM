@@ -61,7 +61,7 @@ function assign(s, j) {
   /* دوورەکان بچووکن: سەرەتا وێنە بچووکەکە، پاشان کە نزیک بوونەوە گەورەکە */
   s.low = !ready.has(m.img) && Math.abs(j - p) > 1.4; s.asked = false;
   const url = s.low ? thumb(m) : food(m); if (s.img.getAttribute('src') !== url) s.img.src = url;
-  if (m.kind === 'baked') s.sh.src = `img/food/shadow/${m.img}.webp`;
+  if (m.kind === 'baked') s.sh.src = `img/food/shadow/${file(m)}.webp`;
 }
 
 /* ناو و نرخ */
@@ -69,8 +69,8 @@ const panels = [0, 1].map(() => { const e = document.createElement('div'); e.cla
 let side = 0;
 const sizeIndex = m => Math.round(sizeR * (m.prices.length - 1));
 function fillPanel(e, m) {
-  e.innerHTML = `<h2 class="name">${m.name[state.lang]}</h2><div class="price">${m.prices.length > 1
-    ? m.prices.map((n, k) => `<button class="sz" data-k="${k}" aria-pressed="${k === sizeIndex(m)}"><span>${m.labels[k][state.lang]}</span><strong>${money(n)}</strong></button>`).join('')
+  e.innerHTML = `<h2 class="name">${esc(m.name[state.lang])}</h2><div class="price">${m.prices.length > 1
+    ? m.prices.map((n, k) => `<button class="sz" data-k="${k}" aria-pressed="${k === sizeIndex(m)}"><span>${esc(m.labels[k][state.lang])}</span><strong>${money(n)}</strong></button>`).join('')
     : `<p class="one">${money(m.prices[0])} <small>${t('currency')}</small></p>`}</div>`;
   const h = e.firstChild; h.style.fontSize = '';                      // ناوی درێژ خۆی بچووک دەبێتەوە
   if (h.scrollWidth > h.clientWidth) h.style.fontSize = Math.max(16, Math.floor(parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth)) + 'px';

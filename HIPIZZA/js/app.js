@@ -1,5 +1,6 @@
 /* بنەما هاوبەشەکان: زمان، ئامادەکردنی مینۆ، پەیوەندی و ڕەفتاری ئەپ */
 const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);   // هیچ ناوێک نابێت بە کۆد
 const money = n => n.toLocaleString('en-US');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const themeColor = $('meta[name=theme-color]');
@@ -23,9 +24,9 @@ const ITEMS = CATS.flatMap((c, cat) => c.items.map(m => {
 }));
 const FIRST = CATS.map((c, i) => ITEMS.findIndex(m => m.cat === i));
 const SHOW_TABS = CATS.length > 2;
-const food = m => `img/food/${m.img}.webp`, thumb = m => `img/food/thumb/${m.img}.webp`;
+const file = m => encodeURIComponent(m.img), food = m => `img/food/${file(m)}.webp`, thumb = m => `img/food/thumb/${file(m)}.webp`;
 
-const tabsHTML = active => CATS.map((c, i) => `<button data-cat="${i}" aria-current="${i === active}">${c.name[state.lang]}</button>`).join('');
+const tabsHTML = active => CATS.map((c, i) => `<button data-cat="${i}" aria-current="${i === active}">${esc(c.name[state.lang])}</button>`).join('');
 /* تابی چالاک دیاری دەکات و دەیهێنێتە ناوەڕاستی هێڵەکە */
 function markTab(bar, i) {
   if (bar.hidden) return;

@@ -71,6 +71,18 @@
 .tabs button{flex:none;height:40px;padding:0 16px;border-radius:99px;font-weight:600;font-size:14px;white-space:nowrap;transition:background .25s,color .25s}
 #tabs{margin:12px calc(var(--g)*-1) 0;padding:0 var(--g);pointer-events:auto}
 #tabs::before,#tabs::after{content:"";margin:auto}
-#tabs [aria-current=true]{background:color-mix(in srgb,var(--fg) 20%,transparent);font-weight:800}
+#tabs [aria-current=true]{box-shadow:inset 0 0 0 2px var(--fg);background:color-mix(in srgb,var(--fg) 14%,transparent);font-weight:800}
 @media (min-aspect-ratio:1/1){#tabs{margin-inline:0;padding-inline:0}#tabs::before{display:none}}
 @media (max-height:430px){#tabs{margin-top:4px}#tabs button{height:34px}}
+
+/* مۆبایلی کۆن کە svh ناناسێت (iOS پێش 15.4) */
+@supports not (height:1svh){
+ #stage,#pin{height:100vh}#open{height:240vh}#box{height:76vh}#intro .logo{width:min(46vw,34vh)}#intro .brand,#pin h2{top:5vh}
+}
+
+/* شاشەی زۆر گەورە */
+@media (min-width:1700px) and (min-aspect-ratio:1/1){
+ .sz{max-width:200px;padding-block:18px;border-radius:22px}.sz span{font-size:17px}.sz strong{font-size:32px}
+ #all{font-size:21px;padding:15px 38px}#nav .ar{width:62px;height:62px}#nav .ar svg{width:32px;height:32px}
+ #quick>*{height:58px;min-width:58px;font-size:18px}#quick .tt{padding:0 24px}#quick svg{width:28px;height:28px}
+}
