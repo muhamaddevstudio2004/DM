@@ -4,7 +4,7 @@ const stage = $('#stage'), rail = $('#rail'), info = $('#info'), txt = $('#txt')
 const sky = $('#sky');
 const scene = $('#scene'), pattern = $('#pattern');
 const PAD = 1.36;                                   // وێنەکە سێبەری تێدایە، بۆیە کەمێک لە خواردنەکە گەورەترە
-const N = ITEMS.length, POOL = 5, SIDE = .58, LIFT = .13, SPRING = 10.5, DAMP = 20;
+const N = ITEMS.length, POOL = 5, SIDE = .58, LIFT = .13, SPRING = 10.5, DAMP = 20, FAST = 4.3;      // FAST: خێراترین ڕۆیشتن (خواردن لە چرکەیەکدا)، بۆیە سوایپی خێرا و دوگمە هەمان جووڵەیان هەیە
 const mod = (n, m) => ((n % m) + m) % m;
 const itemAt = j => ITEMS[mod(j, N)];
 
@@ -33,7 +33,15 @@ function layoutStage() {
   dragStep = Math.max(150, Math.min(300, gap));
   for (const s of slots) if (s.j !== null) sizeSlot(s);
   skyKey = null;
-  pattern.style.setProperty('--x', cx + 'px'); pattern.style.setProperty('--y', cy + 'px'); pattern.style.setProperty('--r', S * .91 + 'px');
+  pattern.style.setProperty('--x', cx + 'px'); pattern.style.setProperty('--y', cy + 'px'); pattern.style.setProperty('--r', S * .91 + 'px'); drawRays();
+}
+/* تیشکی پشت ئۆفەر، بە نیو وردی: یەک وێنە، بێ ماسک */
+let rays = null;
+function drawRays() {
+  if (!DEALS.length) return; if (!rays) { rays = document.createElement('canvas'); rays.id = 'rays'; scene.before(rays) }
+  rays.width = W; rays.height = H; rays.style.width = W + 'px'; rays.style.height = H + 'px'; const x = rays.getContext('2d'), R = S * 1.14; x.fillStyle = 'rgba(255,255,255,.17)';
+  for (let i = 0; i < 20; i++) { const a = (4 + i * 18 - 90) * Math.PI / 180; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, R, a, a + Math.PI / 20); x.fill() }
+  const g = x.createRadialGradient(cx, cy, R * .45, cx, cy, R); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, W, H);
 }
 const sgn = () => state.rtl ? -1 : 1;
 const sizeOf = m => (m.tall ? Math.min(S * 1.3, room) : S) * m.scale;
@@ -73,7 +81,7 @@ function paint(s) {
   s.look = null; if (!running && s.on) sight(s);
 }
 /* تا خواردنەکە لە ناوەڕاست نزیکتر بێت ڕوونترە */
-function sight(s) { const q = s.has ? s.sight : 0; if (q === s.look) return; s.look = q; const c = s.clear.el.style; c.opacity = q; c.visibility = q ? '' : 'hidden'; s.tag.style.opacity = s.sight; s.tag.style.visibility = s.sight > .02 ? '' : 'hidden' }
+function sight(s) { const q = s.has ? s.sight : 0; if (q === s.look) return; s.look = q; const c = s.clear.el.style; c.opacity = q; c.visibility = q ? '' : 'hidden'; if (s.m.deal) { s.tag.style.opacity = s.sight; s.tag.style.visibility = s.sight > .02 ? '' : 'hidden' } }
 function assign(s, j) { s.m = itemAt(j); s.j = j; s.has = false; s.near = Math.abs(j - p) < bigFrom(); sizeSlot(s); setTag(s); paint(s) }
 
 const ease = m => { m = Math.max(0, Math.min(1, m)); return m * m * (3 - 2 * m) };
@@ -97,6 +105,8 @@ function fillPanel(e, m) {
   const f = { two, size: one < px ? Math.floor((two ? Math.min(px * .56, one * 1.75) : one) * 10) / 10 + 'px' : '' };
   set(f); fits.set(key, f);
 }
+/* پێوانی ناوەکان پێشتر، لە کاتی بێکاریدا: بۆ ئەوەی لە ناوەڕاستی سوایپدا هیچ پێوانێک نەکرێت */
+async function warmNames() { for (const m of ITEMS) { if (running || state.busy) await new Promise(r => setTimeout(r, 400)); if (!fits.has(m.name[state.lang] + W)) fillPanel(panels[side ^ 1], m); await idle() } }
 function show(j) {
   if (j === shown) return;
   const m = itemAt(j); shown = j;
@@ -112,13 +122,15 @@ function refreshStage() {
 }
 
 /* ڕەنگەکە هەمیشە لەو لایەوە بڵاو دەبێتەوە کە خواردنە نوێیەکەی لێوە دێت: ڕاست یان چەپ */
-const drop = document.createElement('div'); sky.append(drop); let skyKey = null;
+/* هەر ڕەنگێک بازنەیەکی ئامادەی هەیە. پێشتر توخمێکی CSS بوو کە سافاری لە هەر فرەیمێکدا دووبارە دەیکێشایەوە: هۆکاری خاوی و گەرمبوون */
+const drops = new Map(COLORS.map(c => { const e = document.createElement('canvas'); e.width = e.height = 720; const x = e.getContext('2d'); x.fillStyle = c; x.beginPath(); x.arc(360, 360, 357, 0, 7); x.fill(); sky.append(e); return [c, e] }));
+let drop = null, skyKey = null;
 function paintSky() {
   if (p - anchor >= .96) anchor = Math.floor(p + .04); else if (p - anchor <= -.96) anchor = Math.ceil(p - .04);
   const f = p - anchor, to = f < 0 ? -1 : 1, key = anchor + '/' + to + sgn(), x = cx + sgn() * to * gap, y = cy - LIFT * S;
-  if (key !== skyKey) { skyKey = key; sky.style.background = itemAt(anchor).bg; drop.style.background = itemAt(anchor + to).bg; drop.style.left = x - 120 + 'px'; drop.style.top = y - 120 + 'px' }
+  if (key !== skyKey) { skyKey = key; sky.style.background = itemAt(anchor).bg; const d = drops.get(itemAt(anchor + to).bg); if (drop && drop !== d) drop.style.visibility = ''; drop = d }
   const reach = (Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 24) / 120;
-  drop.style.transform = `scale(${(reach * ease((Math.abs(f) - .05) / .85)).toFixed(4)})`;
+  const k = reach * ease((Math.abs(f) - .05) / .85); drop.style.visibility = k > 0 ? 'visible' : ''; if (k > 0) drop.style.transform = `translate3d(${(x - 120).toFixed(1)}px,${(y - 120).toFixed(1)}px,0) scale(${k.toFixed(4)})`;
 }
 function render() {
   const c = Math.round(p), q = 1 - enter, E = 1 - q * q * q * q, dir = sgn();
@@ -145,14 +157,17 @@ function render() {
 function tick(now) {
   if (paced < 80 && now > last) { paced++; slowSum += now - last; if (paced === 80 && slowSum / 80 > 26) lite = true }     // مۆبایلی خاو خۆی دەناسرێتەوە
   const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now;
-  if (calm) { p = target; v = 0; scaleNow = scaleTo; enter = enterTo }
+  const goal = drag?.on ? drag.want : target;
+  if (calm) { p = goal; v = 0; scaleNow = scaleTo; enter = enterTo }
   else {
-    if (!drag?.on) for (let k = 0; k < 4; k++) { const h = dt / 4; v += (SPRING * SPRING * (target - p) - DAMP * v) * h; p += v * h }
+    /* لەگەڵ پەنجەدا توندتر بەدوایدا دەڕوات، بەڵام هەرگیز باز نادات: هەموو گۆڕینێک لانیکەم نزیکەی 0.3 چرکە دەبینرێت */
+    const w = drag?.on ? 24 : SPRING, z = drag?.on ? 46 : DAMP, top = FAST * Math.max(1, Math.abs(goal - p) * .85);
+    for (let k = 0; k < 4; k++) { const h = dt / 4; v += (w * w * (goal - p) - z * v) * h; v = Math.max(-top, Math.min(top, v)); p += v * h }
     scaleNow += (scaleTo - scaleNow) * (1 - Math.pow(.88, dt * 60));
     if (enter < enterTo) enter = Math.min(1, enter + dt / enterTime);
   }
-  const rest = !drag?.on && Math.abs(target - p) < .0006 && Math.abs(v) < .01 && Math.abs(scaleTo - scaleNow) < .001 && enter >= enterTo;
-  if (rest) { p = target = Math.round(target); v = 0; scaleNow = scaleTo }
+  const rest = Math.abs(goal - p) < .0006 && Math.abs(v) < .01 && Math.abs(scaleTo - scaleNow) < .001 && enter >= enterTo;
+  if (rest) { if (!drag?.on) p = target = Math.round(target); v = 0; scaleNow = scaleTo }
   render(); if (rest) running = false; else requestAnimationFrame(tick);
 }
 function wake() { if (!running) { running = true; last = performance.now() - 16; requestAnimationFrame(tick) } }
@@ -173,23 +188,29 @@ async function toStage(i) {
 
 /* پەنجە و ماوس: خواردنەکە ڕاستەوخۆ بەدوای پەنجەدا دەڕوات */
 const dir = () => state.rtl ? 1 : -1;
-rail.addEventListener('pointerdown', e => { if (e.button || drag) return; drag = { id: e.pointerId, x: e.clientX, p, from: Math.round(target), on: false, log: [[e.timeStamp, e.clientX]] } });
+/* سوایپی لار: ئەگەر پەنجەکە تەنانەت بە لاریش بەرەو لایەک بچێت (هەتا نزیکەی 60 پلە)، مەبەستی گۆڕینی خواردنە، نەک سکرۆڵ.
+   یەکەم جووڵە بڕیار دەدات، چونکە دوای ئەوە سافاری خۆی دەیبات */
+let axis = null, tx = 0, ty = 0;
+rail.addEventListener('touchstart', e => { axis = null; tx = e.touches[0].clientX; ty = e.touches[0].clientY }, { passive: true });
+rail.addEventListener('touchmove', e => {
+  if (e.touches.length > 1) return; const dx = Math.abs(e.touches[0].clientX - tx), dy = Math.abs(e.touches[0].clientY - ty);
+  if (!axis && dx + dy > 0) axis = dx > dy * .55 ? 'x' : 'y';
+  if (axis === 'x' && e.cancelable) e.preventDefault();
+}, { passive: false });
+rail.addEventListener('pointerdown', e => { if (e.button || drag) return; drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, from: Math.round(target), want: target, on: false, log: [[e.timeStamp, e.clientX]] } });
 addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
-  if (!drag.on) { if (Math.abs(e.clientX - drag.x) < 8) return; Object.assign(drag, { on: true, x: e.clientX, p, from: Math.round(p) }); rail.classList.add('drag'); try { rail.setPointerCapture(drag.id) } catch {} }
-  p = drag.p + (e.clientX - drag.x) / dragStep * dir(); v = 0;
-  drag.log.push([e.timeStamp, e.clientX]); while (drag.log.length > 2 && e.timeStamp - drag.log[0][0] > 90) drag.log.shift();
-  if (picked(m.id)) { picks.find(q => q.id === m.id).s = +b.dataset.k; syncPicks() }
-  wake();
+  const dx = e.clientX - drag.x0; drag.log.push([e.timeStamp, e.clientX]); while (drag.log.length > 2 && e.timeStamp - drag.log[0][0] > 90) drag.log.shift();
+  if (!drag.on) { if (Math.abs(dx) < 7) return; drag.on = true; rail.classList.add('drag'); try { rail.setPointerCapture(drag.id) } catch {} }
+  drag.want = drag.from + Math.max(-1.12, Math.min(1.12, (dx - Math.sign(dx) * 7) / dragStep * dir())); wake();
 });
 function release(e) {
   if (!drag || e.pointerId !== drag.id) return;
-  const d = drag; drag = null; rail.classList.remove('drag');
-  if (!d.on) { if (e.type === 'pointerup') tap(e); return }
-  const a = d.log[0], b = d.log[d.log.length - 1], ms = b[0] - a[0];
-  const speed = e.timeStamp - b[0] < 70 && ms > 8 ? (b[1] - a[1]) / ms * 1000 / dragStep * dir() : 0;
-  let to = Math.round(p + speed * .09); if (to === d.from && Math.abs(p - d.from) > .16) to = d.from + Math.sign(p - d.from);
-  v = Math.max(-5, Math.min(5, speed)); aim(Math.max(d.from - 1, Math.min(d.from + 1, to)));
+  const d = drag, dx = e.clientX - d.x0, quick = e.timeStamp - d.t0 < 220 && Math.hypot(dx, e.clientY - d.y0) < 12; drag = null; rail.classList.remove('drag');
+  if (!d.on || quick) { if (d.on) aim(d.from); if (e.type === 'pointerup') tap(e); return }
+  /* کەمێک جووڵە بەسە: 20px، یان لێدانێکی خێرای بچووک. ئەگەر پەنجەکە گەڕایەوە، خواردنەکەش دەگەڕێتەوە */
+  const a = d.log[0], b = d.log[d.log.length - 1], ms = b[0] - a[0], moved = (e.type === 'pointercancel' ? b[1] : e.clientX) - d.x0, speed = e.timeStamp - b[0] < 80 && ms > 6 ? (b[1] - a[1]) / ms : 0, mean = moved + speed * 110;
+  aim(d.from + (Math.abs(mean) > 20 ? Math.sign(mean) * dir() : 0));
 }
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
 function hitAt(e) {

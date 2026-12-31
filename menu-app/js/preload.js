@@ -17,7 +17,7 @@ const startVideo = () => { if (!waiting) return; waiting = false; if (state.busy
   rich = true; render(); offlineReady(); edgePictures(); startVideo();
   await loadAll([...FIRST, 1 % N, N - 1].map(i => food(ITEMS[i])), 2);
   if (slow) return;
-  await idle(); loadBurger(); await idle();
+  await idle(); await warmNames(); loadBurger(); await idle();
   if (N <= 40) await loadAll(ITEMS.map(food), 1);
 })();
 

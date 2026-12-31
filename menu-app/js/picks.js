@@ -68,7 +68,7 @@ function like(m, x, y, size = 1) {
 function unlike(id) { picks = picks.filter(p => p.id !== id); plate.classList.remove('says'); syncPicks() }
 
 /* ───── دوو جار لێدان لە شانۆ ─────
-   لە ساتی دەستلێدانی دووەمدا کار دەکات، نەک دوای هەڵگرتنی پەنجە. پەنجەی ڕاستەقینە کەمێک دەجووڵێت، بۆیە هەتا 16px هەر بە لێدان دادەنرێت.
+   لە ساتی دەستلێدانی دووەمدا کار دەکات، نەک دوای هەڵگرتنی پەنجە. پەنجەی ڕاستەقینە کەمێک دەجووڵێت، بۆیە هەتا 12px هەر بە لێدان دادەنرێت.
    لێدان لە خواردنی تەنیشت هەر دەیهێنێتە ناوەڕاست. لێدانی زیاتر لەسەر یەک: هەر جارێک دڵێک، وەک تیکتۆک */
 if (PICKS) {
   let one = null, run = 0;
@@ -78,7 +78,7 @@ if (PICKS) {
     if (one?.tap && e.timeStamp - one.up < 330 && near(e, one) < 60) { one = { x: e.clientX, y: e.clientY, down: e.timeStamp, used: true }; return like(itemAt(shown), e.clientX, e.clientY) }
     one = { x: e.clientX, y: e.clientY, down: e.timeStamp, aside: beside(e) };
   }, true);
-  addEventListener('pointerup', e => { if (!one || !e.isPrimary) return; if (!one.aside && e.timeStamp - one.down < 320 && near(e, one) < 16) Object.assign(one, { tap: true, up: e.timeStamp }); else one = null }, true);
+  addEventListener('pointerup', e => { if (!one || !e.isPrimary) return; if (!one.aside && e.timeStamp - one.down < 320 && near(e, one) < 12) Object.assign(one, { tap: true, up: e.timeStamp }); else one = null }, true);
   addEventListener('pointercancel', () => one = null, true);
 }
 /* بە کیبۆرد: Enter */
