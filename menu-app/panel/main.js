@@ -8,11 +8,14 @@ async function start(message) {
   if (look) useTheme(look.theme);
   if (hash.get('setup') || hash.get('dev')) return setup();
   if (!auth.load()) return login(message);
-  app.innerHTML = '<div class="center"><span class="spin"></span></div>';
-  try { await enter() } catch (e) { if (['signed_out', 'not_allowed'].includes(e.code)) { auth.forget(); return login(message || sayError(e)) } app.innerHTML = `<div class="center"><p>${esc(sayError(e))}</p><button class="big soft" id="again">دووبارە</button></div>`; $('#again').onclick = () => start() }
+  /* خاوەنکار: مینۆکە دەستبەجێ لە مۆبایلەکەوە دەکرێتەوە، پاشان لە پشتەوە نوێ دەبێتەوە */
+  const had = !auth.dev && keep.get('menu-cache:' + SLUG);
+  if (!had) app.innerHTML = '<div class="center"><span class="spin"></span></div>';
+  try { if (had) { await openMenu(had); await refresh().catch(e => { if (['signed_out', 'not_allowed'].includes(e.code)) throw e; toast(sayError(e)) }) } else await enter() } catch (e) { if (['signed_out', 'not_allowed'].includes(e.code)) { auth.forget(); keep.drop('menu-cache:' + SLUG); return login(message || sayError(e)) } app.innerHTML = `<div class="center"><p>${esc(sayError(e))}</p><button class="big soft" id="again">دووبارە</button></div>`; $('#again').onclick = () => start() }
 }
 async function enter() {
   $('#toast').classList.remove('on');
+  if (!auth.dev && SLUG) { const [r] = await rows(`${FIELDS}slug=eq.${SLUG}`); if (r) return openMenu(r) }
   const me = await rpc('me');
   if (me.dev) { auth.dev = true; keep.set('menu-staff', true); return devHome() }
   if (me.devAccount) return secondStep();
@@ -54,3 +57,5 @@ async function secondStep() {
   f.onsubmit = e => { e.preventDefault(); busy($('button.go', f), async () => { try { const c = await http(`/auth/v1/factors/${id}/challenge`, { method: 'POST', body: {} }); auth.dev = true; auth.save(await http(`/auth/v1/factors/${id}/verify`, { body: { challenge_id: c.id, code: digits(f.code.value) } })) } catch (x) { f.code.value = ''; throw x } await enter() }) };
 }
 start();
+/* وێنەکانی لیستەکە لەسەر مۆبایل دەمێننەوە */
+if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});

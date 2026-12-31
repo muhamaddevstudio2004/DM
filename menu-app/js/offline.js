@@ -1,7 +1,7 @@
 /* هەڵگرتنی فایلەکان لەسەر مۆبایل، بۆ کردنەوەی خێرا لە جاری دووەم.
    کۆد: هەمیشە نوێترین لە ئینتەرنێتەوە، تەنها ئەگەر هێڵ نەبوو یان خاو بوو ئەوەی هەڵگیراوە.
    وێنە و فۆنت: دەستبەجێ لە مۆبایلەکەوە. نرخ و ناوەکان لێرە هەڵناگیرێن (js/boot.js خۆی دەیکات). */
-const CACHE = 'menu-' + SLUG + '-1', DAY = 864e5, SCOPE = new URL('./', self.location).href, SHARED = new URL('../menu-app/', self.location).href;
+const CACHE = 'menu-' + SLUG + '-1', DAY = 864e5, SCOPE = new URL('./', self.location).href, SHARED = new URL('/menu-app/', self.location).href;
 const PHOTOS = 'https://ofhecgnugfphvripfapj.supabase.co/storage/v1/object/public/menu/';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('menu-' + SLUG + '-') && n !== CACHE || n.startsWith(SLUG + '-')).map(n => caches.delete(n)))).then(() => self.clients.claim())));

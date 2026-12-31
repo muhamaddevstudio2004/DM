@@ -180,7 +180,7 @@ create function app.me_read() returns jsonb language sql stable security definer
 $$;
 create function public.me() returns jsonb language sql stable set search_path = '' as $$ select app.me_read() $$;
 
-/* publish: checks who, checks nobody else published meanwhile, checks the menu, keeps the last 40 versions */
+/* publish: checks who, checks nobody else published meanwhile, checks the menu, keeps the last 120 versions */
 create function app.publish_write(r uuid, base int, d jsonb) returns int language plpgsql security definer set search_path = '' as $$
 declare old record; dev boolean := app.is_dev(); nr int;
 begin
@@ -192,7 +192,7 @@ begin
   nr := base + 1;
   update public.restaurants set data = d, rev = nr, name = d #>> '{name,0}', updated_at = now() where id = r;
   insert into public.versions (restaurant_id, rev, by_dev, data) values (r, nr, dev, d);
-  delete from public.versions v where v.restaurant_id = r and v.rev <= nr - 40;
+  delete from public.versions v where v.restaurant_id = r and v.rev <= nr - 120;
   return nr;
 end $$;
 create function public.publish(r uuid, base int, d jsonb) returns int language sql set search_path = '' as $$ select app.publish_write(r, base, d) $$;

@@ -38,7 +38,7 @@ const rpc = (f, a = {}) => http('/rest/v1/rpc/' + f, { body: a });
 const rows = q => http('/rest/v1/' + q);
 const server = (what, a = {}, open) => http('/functions/v1/menu-admin', { body: { do: what, ...a }, open });
 const signIn = async (email, password, dev) => { const j = await http('/auth/v1/token?grant_type=password', { body: { email, password }, open: true }); auth.dev = dev; auth.save(j); return j };
-async function signOut() { try { await http('/auth/v1/logout?scope=local', { method: 'POST' }) } catch {} auth.forget() }
+async function signOut() { try { await http('/auth/v1/logout?scope=local', { method: 'POST' }) } catch {} keep.drop('menu-cache:' + SLUG); auth.forget() }
 const upload = (path, blob) => http('/storage/v1/object/menu/' + path, { body: blob, headers: { 'cache-control': 'max-age=31536000' } });
 const erase = paths => http('/storage/v1/object/menu', { method: 'DELETE', body: { prefixes: paths } });
 /* وێنە لە کتێبخانەی هاوبەش (lib/) یان لە Supabase */
