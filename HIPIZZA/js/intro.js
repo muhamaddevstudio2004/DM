@@ -1,12 +1,14 @@
 /* ئینترۆ: دەمێنێتەوە تا زمانێک هەڵدەبژێردرێت، پاشان پەردەکە بەرز دەبێتەوە */
 const intro = $('#intro'), video = intro.querySelector('video'), introLogo = intro.querySelector('.logo'), headLogo = stage.querySelector('.logo');
 const behind = document.querySelectorAll('#stage,#open,#menu,#tiktok,#contact');
-let leaving = false;
-function fit() { layoutStage(); render(); measureBurger() }
+let leaving = false, rest;
+let tiktokTop = 1e9;
+function fit() { layoutStage(); render(); measureBurger(); tiktokTop = $('#tiktok').offsetTop }
 function pickVideo() {
   const k = innerWidth / innerHeight >= 1 ? 'wide' : 'tall';
   if (!video.src.includes(k)) { video.poster = `video/intro-${k}.webp`; video.src = `video/intro-${k}.mp4` }
   if (!calm) video.play().catch(() => {});
+  clearTimeout(rest); rest = setTimeout(() => { if (state.busy && !leaving) video.pause() }, 25000);      // ئەگەر کەس زمان هەڵنەبژێرێت، مۆبایل گەرم نابێت
 }
 function playIntro() {
   state.busy = true; leaving = false; intro.style.display = ''; document.body.classList.add('lock'); behind.forEach(e => e.inert = true);
@@ -16,14 +18,15 @@ function playIntro() {
 async function leaveIntro() {
   if (leaving) return; leaving = true; video.pause();
   const end = () => {
-    intro.style.display = 'none'; introLogo.style.visibility = headLogo.style.visibility = ''; document.body.classList.remove('lock');
+    intro.style.display = 'none'; video.removeAttribute('src'); video.load();      // ڤیدیۆکە لە بیرگە دەردەچێت
+    introLogo.style.visibility = headLogo.style.visibility = ''; document.body.classList.remove('lock');
     behind.forEach(e => e.inert = false); $('#langs .on')?.classList.remove('on'); state.busy = false; themeColor.content = itemAt(shown).bg;
   };
   if (calm) { enter = enterTo = 1; render(); return end() }
   let fly;
   try {
     const front = slots.find(s => s.j === shown);
-    await Promise.race([front.img.decode().catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+    await Promise.race([front.el.decode().catch(() => {}), new Promise(r => setTimeout(r, 400))]);
     const a = introLogo.getBoundingClientRect(), b = headLogo.getBoundingClientRect(), o = { duration: 900, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' };
     fly = introLogo.cloneNode(); fly.id = 'fly'; fly.className = ''; fly.style.cssText = `width:${a.width}px;height:${a.width}px;border-radius:50%`; document.body.append(fly);
     introLogo.style.visibility = headLogo.style.visibility = 'hidden';

@@ -12,7 +12,6 @@
      round  true بۆ خواردنی بازنەیی کە لە سەرەوە وێنە گیراوە، وەک پیتزا
      color  ڕەنگی باکگراوند (ئەگەر نەینووسیت، ڕەنگی بەشەکە بەکاردێت)
      scale  گەورەیی لەسەر شاشە، 1 ئاساییە
-     shadow true ئەگەر وێنەی سێبەری تایبەتی لە img/food/shadow هەبێت
 
    بەشێک کە هیچی تێدا نەبێت خۆی دیار نابێت.                                              */
 
@@ -28,12 +27,12 @@ const MENU = [
   {
     id: 'fastfood', name: ['فاست فوود', 'فاست فود', 'Fast food'], color: '#2f4a17',
     items: [
-      { img: 'burger', name: ['چیزبەرگر', 'چيز برگر', 'Cheeseburger'], price: 5000, color: '#f3a6b4', scale: .86, shadow: true },
-      { img: 'crispy', name: ['ساندویچی کریسپی', 'سندويچ كرسبي', 'Crispy sandwich'], price: 4500, scale: .98, shadow: true },
-      { img: 'shawarma', name: ['شاورمە', 'شاورما', 'Shawarma'], price: 4500, color: '#0e5361', scale: 1.04, shadow: true },
+      { img: 'burger', name: ['چیزبەرگر', 'چيز برگر', 'Cheeseburger'], price: 5000, color: '#f3a6b4', scale: .86 },
+      { img: 'crispy', name: ['ساندویچی کریسپی', 'سندويچ كرسبي', 'Crispy sandwich'], price: 4500, scale: .98 },
+      { img: 'shawarma', name: ['شاورمە', 'شاورما', 'Shawarma'], price: 4500, color: '#0e5361', scale: 1.04 },
       { img: 'strips', name: ['ستریپسی مریشک', 'ستربس دجاج', 'Chicken strips'], price: 6000, color: '#a9d6ee', scale: .96 },
       { img: 'bowl', name: ['باوڵی کریسپی', 'بول كرسبي', 'Crispy bowl'], price: 5000, color: '#1c3d8f', scale: .92 },
-      { img: 'fries', name: ['فینگەر', 'فنگر', 'French fries'], price: 2500, color: '#ffc21a', scale: .9, shadow: true }
+      { img: 'fries', name: ['فینگەر', 'فنگر', 'French fries'], price: 2500, color: '#ffc21a', scale: .9 }
     ]
   },
   {

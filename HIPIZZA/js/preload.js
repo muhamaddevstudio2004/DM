@@ -1,25 +1,30 @@
-/* ڕیزی بارکردن: سەرەتا ڤیدیۆی ئینترۆ، پاشان خواردنەکانی پێشەوە، پاشان هەموو وێنەکانی لیستەکە، لە کۆتاییدا بەرگرەکە.
-   هەموو ئەمانە لە کاتی ئینترۆدا ڕوودەدەن، بۆیە کە کڕیار دەگاتە لیستەکە وێنەکان ئامادەن. */
-function fetchImages(urls, lanes = 6) {
-  const list = [...new Set(urls)]; let i = 0;
-  const lane = async () => { while (i < list.length) { const m = new Image; m.src = list[i++]; held.push(m); await m.decode().catch(() => {}) } };
-  return Promise.all(Array.from({ length: lanes }, lane));
+/* ڕیزی بارکردن، بەپێی خێرایی هێڵی ئینتەرنێت:
+   1) ڤیدیۆی ئینترۆ  2) وێنەی بچووکی هەموو خواردنەکان  3) وێنەکانی لیست  4) وێنە گەورەکانی نزیک  5) بەرگرەکە  6) ئەوانی تر
+   لە هێڵی خاودا هەنگاوی 5 و 6 دەوەستن تا بەڕاستی پێویست دەبن. */
+async function loadAll(urls, lanes) {
+  const q = [...new Set(urls)]; await Promise.all(Array.from({ length: lanes }, async () => { while (q.length) await load(q.shift()) }));
 }
+const idle = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 200));
 const videoReady = new Promise(done => {
   if (calm || video.readyState >= 4) return done();
   for (const e of ['canplaythrough', 'error']) video.addEventListener(e, done, { once: true });
-  setTimeout(done, 1800);                            // ئینتەرنێتی خاو چاوەڕێی ڤیدیۆکە ناکات
+  setTimeout(done, 1500);                            // ئینتەرنێتی خاو چاوەڕێی ڤیدیۆکە ناکات
 });
-let preloading = false;
-async function preloadAll() {
-  if (preloading) return; preloading = true;
+videoReady.then(async () => {
   showFoodImages();
-  await fetchImages([...ITEMS.map(thumb), 'img/brand/tiktok.webp']);
-  slots.forEach(sharpen);
-  loadBurger();
-  if (ITEMS.length <= 40) fetchImages(ITEMS.map(food), 2);
-}
-videoReady.then(preloadAll);
+  const t0 = performance.now();
+  await loadAll(ITEMS.map(small), 5);
+  const slow = saver || performance.now() - t0 > 2500;
+  await loadAll([...ITEMS.map(thumb), 'img/brand/tiktok.webp'], 4);
+  await loadAll([...FIRST, 1, N - 1].map(i => food(ITEMS[i])), 2);
+  if (slow) return;
+  await idle(); loadBurger(); await idle();
+  if (N <= 40) await loadAll(ITEMS.map(food), 1);
+});
+
 /* هەندێک مۆبایل (Low Power Mode) ڤیدیۆ خۆکار لێنادەن: بە یەکەم دەستلێدان دەست پێدەکات */
 addEventListener('pointerdown', () => { if (state.busy && !leaving && video.paused && !calm) video.play().catch(() => {}) });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && state.busy && !leaving && !calm) video.play().catch(() => {}) });
+document.addEventListener('visibilitychange', () => { if (calm || !state.busy || leaving) return; if (document.hidden) video.pause(); else video.play().catch(() => {}) });
+
+/* جاری دووەم دەستبەجێ دەکرێتەوە، تەنانەت بە هێڵی زۆر خراپیش (sw.js) */
+addEventListener('load', () => { try { if ((location.protocol === 'https:' || location.hostname === 'localhost') && top === self) navigator.serviceWorker?.register('sw.js').catch(() => {}) } catch {} });
