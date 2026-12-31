@@ -46,7 +46,7 @@
     /* free space above (or beside) the text: the phone is centred in it and never covers the words */
     const wide = innerWidth >= 640 && innerWidth > innerHeight, top = document.querySelector('header').offsetHeight + 4;
     const room = (st, id) => { let y = vh * .55; if (id) { const e = $(id); y = e.getBoundingClientRect().top - e.closest('.pin').getBoundingClientRect().top; } st.cy = wide ? vh * .52 : (top + y) / 2 - 4; st.fh = Math.max(120, wide ? vh - Math.min(130, vh * .24) : y - top); };
-    room(K.start, 'h0'); if (wide) { const free = vh - $('sheet').offsetHeight; K.start.cy = (top + free) / 2 - 6; K.start.fh = free - top - 12; } room(K.full, 'h1'); room(K.video, 'boxA'); room(K.biz, 'boxB'); room(K.how); room(K.end, 'boxE');
+    room(K.start, 'h0'); if (wide) { const free = vh - $('sheet').offsetHeight + 30; K.start.cy = (top + free) / 2 - 6; K.start.fh = free - top - 12; } room(K.full, 'h1'); room(K.video, 'boxA'); room(K.biz, 'boxB'); room(K.how); room(K.end, 'boxE');
     parts = ['hero', 'vid', 'biz', 'how', 'end'].map(i => $(i).offsetTop).concat(root.scrollHeight);
   };
   let said = null;
