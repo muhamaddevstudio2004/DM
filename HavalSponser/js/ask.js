@@ -31,7 +31,7 @@
   HS.choose = () => {
     if (box) return; const first = HS.asks, born = performance.now(), h = tag('h2', '', first ? 'زمانەکەت هەڵبژێرە' : HS.t.langs); h.id = 'ask';
     const rows = Object.entries(HS.LANGS).map(([id, t]) => {
-      const b = tag('button', 'lg', '', [tag('b', '', t.name), tag('span', '', t.inl), shape('ok', 'M5 12.500l4.600 4.600L19 7.500')]); b.type = 'button'; b.lang = t.html;
+      const b = tag('button', 'lg', '', [tag('b', '', t.name), tag('span', '', t.inl), shape('tick', 'M5 12.500l4.600 4.600L19 7.500')]); b.type = 'button'; b.lang = t.html;
       if (!first && id === HS.lang) b.setAttribute('aria-current', 'true');
       b.onclick = () => { if (performance.now() - born < 250) return; rows.forEach(x => x.removeAttribute('aria-current')); b.setAttribute('aria-current', 'true'); setTimeout(() => { HS.useLang(id); shut(); }, 220); }; return b;
     });
