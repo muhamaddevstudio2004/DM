@@ -19,7 +19,7 @@ vec3 R(vec3 v){ v.yz = vec2(v.y*rot.z - v.z*rot.w, v.z*rot.z + v.y*rot.w); v.xz 
 vec3 K(vec3 v){ v.xz = vec2(v.x*yw.x + v.z*yw.y, v.z*yw.x - v.x*yw.y); v.yz = vec2(v.y*pt.x - v.z*pt.y, v.z*pt.x + v.y*pt.y); return v; }
 void main(){ vec3 p = R(a.xyz*sc) + mp; m = a.xyz; part = b.w; nn = K(R(b.xyz)); ev = K(p - C) - vec3(0., 0., dist); tx = K(R(vec3(1., 0., 0.))); ty = K(R(vec3(0., 1., 0.))); gl_Position = V(p); }`,
   phoneF: `precision highp float; varying vec3 nn, ev, tx, ty, m; varying float part;
-uniform float t, sb, bar, lk, pop, lean, day; uniform vec3 ms; uniform sampler2D ta, tb, tp, tu, ts, tl;
+uniform float t, sb, bar, lk, pop, lean; uniform vec3 ms; uniform sampler2D ta, tb, tp, tu, ts, tl;
 float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 float heart(vec2 p){ p.x = abs(p.x); p.y += .55; float a = length(p - vec2(.25, .75)) - .3536; vec2 q = p - vec2(0., 1.), e = p - .5*max(p.x + p.y, 0.);
   return p.y + p.x > 1. ? a : sqrt(min(dot(q, q), dot(e, e)))*sign(p.x - p.y); }
@@ -27,7 +27,7 @@ float band(float x, float a, float b, float s){ return smoothstep(a - s, a + s, 
 /* the studio the phone mirrors: a large soft light on the left, a narrow one on the right, one above and two behind. b: how rough the surface is */
 vec3 env(vec3 r, float b){
   float a = atan(r.x, r.z), e = asin(clamp(r.y, -1., 1.)), k = abs(a);
-  vec3 c = mix(vec3(.10, .10, .11), vec3(.34, .345, .36), smoothstep(-1.1, 1., e))*(.55 + .45*cos(a - .5)) + .06 + day*vec3(.40, .40, .42)*smoothstep(-1.9, .5, e);
+  vec3 c = mix(vec3(.10, .10, .11), vec3(.34, .345, .36), smoothstep(-1.1, 1., e))*(.55 + .45*cos(a - .5)) + .06;
   c += vec3(1.75, 1.7, 1.63)*band(a, -1.30, -.55, .05 + b)*band(e, -.60, .95, .07 + b);
   c += vec3(1.05, 1.1, 1.18)*band(a, .92, 1.25, .04 + b)*band(e, -1.05, 1.05, .1 + b);
   c += vec3(.95)*smoothstep(.95 - b, 1.25, e);
@@ -84,14 +84,14 @@ void main(){
   } else if(part < 2.5){ /* frosted back glass */
     vec2 h = vec2(-q.x, q.y); float e = smoothstep(-.045, .002, box(q, vec2(.718, 1.518), .208)); vec2 g = rim(q, vec2(.718, 1.518), .208); n = normalize(n + (tx*g.x + ty*g.y)*e*e*.9);
     nv = -dot(v, n); float lit = max(dot(n, normalize(vec3(-.55, .55, .63))), 0.);
-    c = vec3(.205, .201, .196)*(.42 + 1.05*lit*lit + .22*(q.y*.35 + .5) + .25*day) + env(reflect(v, n), .42)*(.065 + .55*fres(nv));
+    c = vec3(.205, .201, .196)*(.42 + 1.05*lit*lit + .22*(q.y*.35 + .5)) + env(reflect(v, n), .42)*(.065 + .55*fres(nv));
     c *= 1. - .55*smoothstep(.075, 0., box(h - CAM - vec2(.008, -.012), vec2(.388), .165)); /* the plate rests on it and throws a small shadow */
     /* polished logo: a sharper mirror than the frosted glass around it */
     vec2 o = (h + vec2(.27, .27))/.54; float L = o.x > 0. && o.x < 1. && o.y > 0. && o.y < 1. ? smoothstep(.35, .65, texture2D(tl, vec2(o.x, 1. - o.y)).r) : 0.;
     c = mix(c, min(vec3(.27, .268, .265) + env(reflect(v, normalize(n + vec3(0., (q.y - .02)*.35, 0.))), .22)*.36, vec3(.86)), L);
   } else if(part < 3.5){ /* camera plate: clear polished glass over the same colour */
     vec2 h = vec2(-q.x, q.y) - CAM; nv = -dot(v, n);
-    c = vec3(.190, .186, .181)*(.50 + .95*max(dot(n, normalize(vec3(-.55, .55, .63))), 0.) + .25*day);
+    c = vec3(.190, .186, .181)*(.50 + .95*max(dot(n, normalize(vec3(-.55, .55, .63))), 0.));
     for(int i = 0; i < 3; i++) c *= 1. - .6*smoothstep(.050, 0., length(h - lens(i) + CAM - vec2(.006, -.010)) - .150);
     float f = length(h - vec2(.176, .262)), l = length(h - vec2(.176, -.262)); /* flash, depth sensor, microphone */
     vec2 w = fract((h - vec2(.176, .262))*62.) - .5; c = mix(c, vec3(.62, .57, .44)*(.80 + .35*smoothstep(.5, 0., max(abs(w.x), abs(w.y)))) + vec3(.25, .22, .10)*smoothstep(.022, 0., f), smoothstep(.047, .043, f)); c = mix(c, vec3(.16), smoothstep(.004, 0., abs(f - .049)));
@@ -113,27 +113,40 @@ void main(){
   gl_FragColor = vec4(c, 1.);
 }`,
 
-  /* the room behind the phone: a plain studio wall, daylight falling across it through a tall window, and the shadow the phone leaves.
-     q is measured in half phone heights from the middle of the phone. The picture on the screen adds a little of its own colour. */
-  roomV: `attribute vec4 a; void main(){ gl_Position = vec4(a.xy*2., 0., 1.); }`,
-  roomF: `precision highp float; uniform vec2 res, mid; uniform float hh, t, open, lean, slim, day; uniform vec3 ink, wall, key; uniform sampler2D tx;
-float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
-float pane(float x, float w, float s){ return smoothstep(-w - s, -w + s, x)*smoothstep(w + s, w - s, x); }
+  /* the stands: one point is one light. a: angle, distance, height | b: three random numbers and its turn to light up */
+  standsV: `precision highp float; attribute vec4 a, b; ${VIEW}
+uniform float t, lit, tap, grow, arc, px, flip, gain; uniform vec3 c1, c2; varying vec3 c;
 void main(){
-  vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), q = (p - mid)/hh; q.y = -q.y;
-  /* slanted daylight, softer the further it has travelled */
-  float s = q.x - q.y*.42 + .10 - lean*.35 + .02*sin(t*.21), far = .035 + .05*max(0., 1.1 - q.y);
-  float l = pane(s + .56, .40*open, far) + pane(s - .42, .40*open, far);
-  l *= 1. - .92*pane(q.y + s*.10 - .18, .022, .018 + far*.25);
-  l *= smoothstep(-1.7, .5, q.y)*(1. - .3*smoothstep(.6, 2.2, q.y));
-  /* the phone stands in that light */
-  vec2 h = q - vec2(.20 + lean*.25, -.13); float sh = smoothstep(.20, -.12, box(h, vec2(slim, .98), min(.15, slim)));
-  vec3 c = mix(ink, wall, smoothstep(-1.5, 1.3, q.y - .25*abs(q.x)));
-  vec3 lamp = vec3(0.); for(int i = 0; i < 4; i++) for(int j = 0; j < 6; j++){ vec2 g = vec2((float(i) + .5)/4., (float(j) + .5)/6.), d = q - (g*2. - 1.)*vec2(.46, 1.); lamp += texture2D(tx, vec2(g.x, 1. - g.y)).rgb*.35/pow(.35 + dot(d, d), 1.5); }
-  lamp /= 24.;
-  if(day > .5){ c = mix(c, key, l*(1. - sh)*.95); c *= 1. - sh*.16; c *= mix(vec3(1.), .9 + .1*lamp/(max(lamp.r, max(lamp.g, lamp.b)) + .001), .5); }
-  else { c += key*l*(1. - sh*.88); c *= 1. - sh*.35; c += lamp*lamp*.10; }
-  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.2)))*43758.5) - .5)/170.; gl_FragColor = vec4(c, 1.);
+  float th = a.x*arc; vec3 p = vec3(sin(th)*a.y, a.z, -cos(th)*a.y); p.xy += vec2(sin(t*1.6 + b.x*50.), cos(t*1.2 + b.y*50.))*.035;
+  float on = smoothstep(b.w - 1., b.w + 1., lit), q = b.x*b.x, l = mix(.022 + .030*b.y, .34 + 2.6*q*q*q, on);
+  l *= .82 + .18*sin(t*(1. + b.y*2.5) + b.y*90.);
+  float pop = on*pow(max(0., sin(t*.8 + b.z*6283.)), 1400.); l += pop*3.; /* a camera flash now and then */
+  l += on*grow*1.5*smoothstep(lit*.75 - 300., lit, b.w); /* the ones that have just come on */
+  float w = abs(a.y - 5. - tap*17.); l += on*step(0., tap)*1.3*max(0., 1. - w/2.6);
+  /* wide washes of colour drift over warm and cool white */
+  float f = sin(a.x*7. + a.y*.17 - t*.22) + .35*sin(a.x*17. - a.y*.3 + t*.15); vec3 k = mix(vec3(1., .90, .76), vec3(.84, .92, 1.), smoothstep(.3, .8, b.y));
+  k = mix(k, c1, smoothstep(.1, 1.1, f)*(.25 + .55*b.z)); k = mix(k, c2, smoothstep(.1, 1.1, -f)*(.22 + .50*b.z));
+  l *= gain*mix(1.2, .55, smoothstep(6., 24., a.y)); p.y *= flip; if(flip < 0.) l *= .20*exp(-a.z*.55);
+  gl_Position = V(p); float z = gl_Position.w, sz = px*(.035 + .034*q*q)*(1. + .8*pop)*(flip < 0. ? 1.6 : 1.)/z, m = min(1., sz/1.25);
+  gl_PointSize = clamp(sz*3.6, 3., px*.06); c = k*l*m*m*smoothstep(1.5, 4., z);
+}`,
+  standsF: `precision mediump float; varying vec3 c;
+void main(){ vec2 d = gl_PointCoord*2. - 1.; float r = dot(d, d); if(r > 1.) discard; gl_FragColor = vec4(c*(1.25*exp(-r*13.) + .20*exp(-r*3.6))*(1. - r), 1.); }`,
+
+  /* the air in the arena: haze above the stands, light behind the phone, beams from the roof and a glossy floor */
+  airV: `attribute vec4 a; varying vec2 u; void main(){ u = a.xy*2.; gl_Position = vec4(u, 0., 1.); }`,
+  airF: `precision highp float; varying vec2 u; uniform float t, asp, hz, full; uniform vec2 mid; uniform vec3 ink, c1, c2;
+void main(){
+  vec2 s = vec2(asp, 1.), p = u*s; float d = u.y - hz, glow = .35 + .65*full; vec3 c = ink;
+  vec3 wash = mix(c2, c1, smoothstep(-.8, .8, u.x + .5*sin(t*.11)));
+  c += wash*.085*glow*exp(-pow((d - .42)/.50, 2.)); vec2 q = p - mid*s; c += mix(vec3(1.), wash, .6)*.10*glow*exp(-dot(q, q)*1.7);
+  for(int i = 0; i < 5; i++){
+    float k = float(i) - 2., an = k*.13 + .20*sin(t*.19 + k*1.9); vec2 o = vec2(k*.52*max(asp, .75), 1.22), dir = vec2(-sin(an), -cos(an)), v = p - o;
+    float al = dot(v, dir), pe = abs(v.x*dir.y - v.y*dir.x), w = .022 + al*.095;
+    c += mix(c1, c2, mod(float(i), 2.))*.17*glow*smoothstep(w, 0., pe)*exp(-al*1.05)*step(0., al)*smoothstep(-.35, .3, d);
+  }
+  float fl = smoothstep(.0, -.05, d); c = mix(c, ink*.7 + wash*.055*glow*exp(d*2.6), fl); c += wash*.10*glow*exp(-abs(d)*26.);
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.2)))*43758.5) - .5)/190.; gl_FragColor = vec4(c, 1.);
 }`
 };
 }

@@ -169,7 +169,7 @@
     if (!biz) { icon(x, ICON.play, 46, 847, 34); write(x, '250K', 70, 862, 46); } x.shadowBlur = 0; if (biz) trade(x, card, sell); plate(x, 190, 28, 132, 38, 19, '#000');
   };
 
-  HS.createPhone = (gl, B, { size = 1, shop = false, post = 'hero', nudge, paint }) => {
+  HS.createPhone = (gl, B, { size = 1, shop = false, post = 'hero', nudge }) => {
     const body = B.program(HS.shaders.phoneV, HS.shaders.phoneF), buffer = B.buffer(shape), corners = shape.length / 8;
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -205,11 +205,10 @@
        A picture the owner chose comes with a tiny copy of itself, so the screen is never empty and never shows an old one */
     let seen = false, now = '', nowB = '', sharp = false; const show = () => { seen = true; nudge(); }, paintPost = () => ui(x => { units(x); over(x); }), paintSale = () => chat(x => { units(x); trade(x, card); });
     paints.push(() => { paintPost(); if (card) paintSale(); nudge(); });
-    const put = i => { fill(photo, i); if (paint) paint(i); };
     const load = () => {
       const p = HS.picture(post), id = p.src; if (id === now) return Promise.resolve(); now = id; const mine = () => now === id;
-      if (!sharp && p.small) picture(p.small).then(i => { if (mine() && !sharp) put(i); }).catch(() => {}).then(show);
-      return again(id, mine).catch(e => p.own && mine() ? again(ORIGINAL[post], mine) : Promise.reject(e)).then(i => { if (!mine()) return; sharp = true; put(i); show(); });
+      if (!sharp && p.small) picture(p.small).then(i => { if (mine() && !sharp) fill(photo, i); }).catch(() => {}).then(show);
+      return again(id, mine).catch(e => p.own && mine() ? again(ORIGINAL[post], mine) : Promise.reject(e)).then(i => { if (!mine()) return; sharp = true; fill(photo, i); show(); });
     };
     const loadB = () => {
       const p = HS.picture('business'), id = p.src; if (id === nowB) return Promise.resolve(); nowB = id; const mine = () => nowB === id;
@@ -221,7 +220,7 @@
     if (shop) first.then(() => Promise.all([again(HS.CARD), loadB()])).then(([b]) => { card = b; paintSale(); nudge(); }).catch(() => {});
     swaps.push(() => { load().catch(() => {}); if (card) { loadB().catch(() => {}); paintSale(); } });
 
-    const draw = o => { B.bind(buffer, 32, true); body({ ta: 0, tb: 1, tp: 2, tu: 3, ts: 4, tl: 5, day: HS.light ? 1 : 0, ...o }); gl.drawArrays(gl.TRIANGLES, 0, corners); };
+    const draw = o => { B.bind(buffer, 32, true); body({ ta: 0, tb: 1, tp: 2, tu: 3, ts: 4, tl: 5, ...o }); gl.drawArrays(gl.TRIANGLES, 0, corners); };
     return { draw, count, seen: () => seen, shop: () => !!card };
   };
 })();

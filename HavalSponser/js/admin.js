@@ -306,8 +306,9 @@
   async function moods(view) {
     let now = (await call('/rest/v1/settings?select=theme&id=eq.1'))[0].theme, busy = false; HS.useTheme(now);
     const draw1 = t => { /* a small picture of the website in that mood */
-      const s = shape('svg', { viewBox: '0 0 160 112', 'aria-hidden': 'true' }), c = t.css, rgb = v => `rgb(${v.map(x => Math.round(x * 255)).join(',')})`, sun = t.light ? t.sc.key : t.sc.key.map((v, i) => Math.min(1, v + t.sc.wall[i]));
-      s.append(shape('rect', { width: 160, height: 82, fill: rgb(t.sc.wall) })); ['34,0 76,0 42,82 0,82', '92,0 138,0 104,82 58,82'].forEach(p => s.append(shape('polygon', { points: p, fill: rgb(sun), opacity: .8 })));
+      const s = shape('svg', { viewBox: '0 0 160 112', 'aria-hidden': 'true' }), c = t.css, rgb = v => `rgb(${v.map(x => Math.round(x * 255)).join(',')})`;
+      s.append(shape('rect', { width: 160, height: 82, fill: rgb(t.sc.night) })); /* the lights in the stands */
+      for (let i = 0; i < 230; i++) { const a = i * 61.8 % 160, k = i % 23, y = (k < 13 ? 46 + k * 2.1 : 14 + (k - 13) * 2) - Math.pow((a - 80) / 80, 2) * 5; s.append(shape('circle', { cx: a, cy: y, r: .45 + (i * 7 % 10) / 14, fill: i % 3 ? '#fff' : rgb(i % 2 ? t.sc.c1 : t.sc.c2), opacity: .35 + (i * 5 % 7) / 11 })); }
       s.append(shape('rect', { x: 63, y: 14, width: 34, height: 66, rx: 8, fill: '#0b0b0e', stroke: '#8b8b93', 'stroke-width': 1.5 }), shape('rect', { x: 66, y: 17, width: 28, height: 60, rx: 5.5, fill: c.a, opacity: .85 }), shape('rect', { x: 12, y: 88, width: 42, height: 18, rx: 6, fill: c.p2 }), shape('rect', { x: 59, y: 88, width: 42, height: 18, rx: 6, fill: c.c2 }), shape('rect', { x: 106, y: 88, width: 42, height: 18, rx: 6, fill: c.a })); return s;
     };
     const grid = tag('div', 'moods'), show = () => grid.replaceChildren(...Object.entries(HS.THEMES).map(([id, t]) => {

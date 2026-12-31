@@ -23,25 +23,31 @@
   };
 
   /* ---------- the price list: one row, one tap, one order ---------- */
-  let tab = 'video';
+  let tab = 'video', top1 = null; const chosen = {}; /* the price that is selected, in each of the two lists */
   const every = () => [...HS.video, ...HS.business];
   /* how far a price reaches, next to the largest one */
   const share = d => Math.round(d.hi / Math.max(...every().map(x => x.hi)) * 100);
   /* the still phone behind the 3D one, seen while that loads or where 3D is not possible */
   const poster = biz => { const p = HS.picture(tab), src = p.own ? p.src : `img/${biz ? 'biz-' + HS.lang : 'vid'}.webp?i=3`; $('pose').classList.toggle('flat', !!p.own); if ($('pose').getAttribute('src') !== src) $('pose').src = src; };
   const plain = () => { const p = HS.picture('hero'), on = p.own && root.classList.contains('no'); root.classList.toggle('pic', !!on); if (on && !$('flat')) { const g = put('img', 'flat'); g.id = 'flat'; g.alt = ''; g.crossOrigin = 'anonymous'; hero.prepend(g); } if (on && $('flat').src !== p.src) $('flat').src = p.src; };
+  /* a tap on a price only selects it: the stage above shows what it brings. Its button is what orders */
+  function choose(d, quiet) {
+    const list = HS[tab]; chosen[tab] = d; [...$('rows').children].forEach((r, i) => { const on = list[i] === d; r.classList.toggle('on', on); r.firstChild.setAttribute('aria-pressed', on); });
+    $('yours').textContent = d === top1 ? HS.t.best : HS.t.yours; $('costN').textContent = HS.t.n(d.p); $('costU').textContent = HS.t.unit; HS.turn.pick(d.hi * 1000, quiet);
+  }
   function rows() {
-    const biz = tab === 'business', list = HS[tab], cheap = d => d.p / (d.lo + d.hi), best = list.length > 2 ? list.reduce((a, b) => cheap(b) < cheap(a) ? b : a) : null;
+    const biz = tab === 'business', list = HS[tab], cheap = d => d.p / (d.lo + d.hi), best = list.length > 2 ? list.reduce((a, b) => cheap(b) < cheap(a) ? b : a) : null; top1 = best;
     $('rows').replaceChildren(...list.map(d => {
-      const a = put('a', 'rw' + (d === best ? ' best' : '')), m = put('i', 'mt', '', [put('i', '')]), cost = HS.t.cost(d.p), time = biz && d.d ? HS.lasts(d.d) : ''; m.style.setProperty('--n', share(d) + '%'); m.setAttribute('aria-hidden', 'true');
-      a.href = wa(biz ? HS.t.wantB(cost, views(d) + (time ? (HS.ltr ? ', ' : '، ') + time : '')) : HS.t.wantA(cost, views(d))); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      const r = put('div', 'rw' + (d === best ? ' best' : '')), sel = put('button', 'sel'), a = put('a', 'bt', HS.t.order), m = put('i', 'mt', '', [put('i', '')]), cost = HS.t.cost(d.p), time = biz && d.d ? HS.lasts(d.d) : ''; m.style.setProperty('--n', share(d) + '%'); m.setAttribute('aria-hidden', 'true');
+      a.href = wa(biz ? HS.t.wantB(cost, views(d) + (time ? (HS.ltr ? ', ' : '، ') + time : '')) : HS.t.wantA(cost, views(d))); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', `${HS.t.order}: ${views(d)}, ${cost}`);
       const what = put('span', 'wh', '', [put('span', 'li', '', [el('b', range(d)), ' ', put('small', '', HS.t.views)]), m]); if (time) what.append(put('em', '', HS.t.time(time)));
       const price = put('span', 'co', '', [el('b', HS.t.n(d.p)), el('small', HS.t.unit)]); if (d.old) price.prepend(el('s', HS.t.n(d.old)));
-      if (!biz) ['pointerenter', 'pointerdown'].forEach(k => a.addEventListener(k, () => HS.turn.views(d.hi * 1000)));
-      a.append(what, price, put('span', 'bt', HS.t.order)); if (d === best) a.prepend(put('span', 'tg', HS.t.best)); return a;
+      sel.type = 'button'; sel.append(what, price); sel.onclick = () => { choose(d); const at = r.getBoundingClientRect().top, stage = document.querySelector('.keep').getBoundingClientRect(); if (at < stage.bottom + 4 && stage.right > r.getBoundingClientRect().left + 40) scrollBy({ top: at - stage.bottom - 8, behavior: still ? 'instant' : 'smooth' }); }; a.addEventListener('click', () => { if (chosen[tab] !== d) choose(d); });
+      r.append(sel, a); if (d === best) r.append(put('span', 'tg', HS.t.best)); return r;
     }));
     [['tabA', !biz], ['tabB', biz]].forEach(([i, on]) => { $(i).setAttribute('aria-selected', on); $(i).tabIndex = on ? 0 : -1; }); $('list').setAttribute('aria-labelledby', biz ? 'tabB' : 'tabA');
-    $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; poster(biz); HS.turn.side(tab);
+    $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; $('each').textContent = HS.t.each(HS.t.num(HS.perLight(Math.max(...every().map(d => d.hi)) * 1000))); poster(biz); HS.turn.side(tab);
+    const was = chosen[tab]; choose((was && (list.find(d => d.hi === was.hi && d.p === was.p) || list.find(d => d.hi === was.hi))) || best || list[list.length - 1], true); /* the best one is selected to begin with */
     const low = Math.min(...every().map(d => d.p)); $('low').textContent = HS.t.n(low); $('lowU').textContent = HS.t.unit;
   }
   const pick = t => { if (t === tab) return; tab = t; rows(); if (!still && $('list').animate) $('rows').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); };
@@ -50,7 +56,7 @@
 
   HS.words(); contact(); rows();
 
-  /* ---------- the first screen in 3D: light falls into the room once, then the picture rests ---------- */
+  /* ---------- the first screen in 3D: the lights come on once, then the picture rests ---------- */
   const cv = $('gl'), front = $('fx'), scene = HS.createScene(cv, front), hero = $('hero');
   const H = { dist: 5.6, pitch: .07, yaw: -.34, zoom: 1, cy: 300, fh: 300 };
   let raf = 0, from = 0, last = 0, drawn = 0, touched = 0, speed = 1, clock = 0, tapAt = -9, slow = 0, frames = 0, fill = still ? 1 : 0, tall = 1;
@@ -70,18 +76,18 @@
     if (filling) { fill = Math.min(1, fill + dt / 2.6); number(); }
     spin.step(dt);
     const k = ease(fill), w = clock - tapAt, once = ease(clamp((fill - .3) / .7)); /* while the numbers climb the phone shows itself from every side, once */
-    scene.draw({ ...H, v: HS.reach * k }, clock, ms, { turn: spin.ang - Math.PI * 2 * (1 - once), tilt: spin.tilt, open: .12 + .88 * k, tap: w < 2.4 ? w : -9, still });
+    scene.draw({ ...H, v: HS.reach * k }, clock, ms, { turn: spin.ang - Math.PI * 2 * (1 - once), tilt: spin.tilt, lit: .10 + .90 * k, grow: filling ? 1 - k : 0, tap: w < 2.4 ? w : -9, still });
     if (drawn < 2) { cv.classList.add('on'); drawn = 1; if (scene.seen()) { front.classList.add('on'); drawn = 2; } }
   }
   if (!scene) { root.classList.add('no'); fill = 1; plain(); } number(); HS.wake = () => { wake(); HS.turn.wake(); };
 
   /* the phone is centred in the room above the words, or beside them on a wide screen */
   const measure = () => {
-    tall = hero.offsetHeight; const wide = innerWidth >= 640 && innerWidth > innerHeight, top = document.querySelector('header').offsetHeight + 2, y = $('ht').offsetTop;
+    tall = hero.offsetHeight; const wide = innerWidth >= 640 && innerWidth > innerHeight, top = document.querySelector('header').offsetHeight + 2, y = $('ht').offsetTop; hero.style.setProperty('--cut', wide ? '0px' : tall - y + 54 + 'px');
     if (wide) { H.cy = tall * .54; H.fh = tall - Math.min(150, tall * .26); H.dist = 4.6; } else { H.cy = (top + y) / 2; H.fh = Math.max(120, y - top - 6); H.dist = 5.6; }
     if (scene) { scene.room([H]); } wake();
   };
-  let deep = null; const bar = () => { const d = scrollY > 12; if (d !== deep) { deep = d; document.querySelector('header').classList.toggle('deep', d); } };
+  let deep = null; const bar = () => { const d = scrollY > 12; if (d !== deep) { deep = d; document.querySelector('header').classList.toggle('deep', d); HS.edge(!d); } };
   addEventListener('scroll', () => { bar(); wake(); }, { passive: true }); bar();
   document.addEventListener('visibilitychange', wake);
   const ro = new ResizeObserver(measure); ro.observe(hero); ro.observe($('ht'));
