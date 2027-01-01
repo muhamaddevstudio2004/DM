@@ -12,7 +12,7 @@ export function fill(t, r) {
   const d = r.data, url = SITE + r.folder + '/', en = d.name[2] || d.name[0];
   const pic = (ref, end, own) => /^lib\//.test(ref) ? `${SITE}menu-app/img/brand/${ref.slice(4)}.${end}` : ref ? PHOTOS + ref : own;      // only Hi Pizza has its own files in img/brand
   const v = {
-    slug: r.slug, name: d.name[0], slogan: d.slogan[0], theme: d.theme.join(','), video: d.options?.video === false ? '0' : '1', media: /^[a-z0-9-]{1,30}$/.test(d.options?.media ?? '') ? d.options.media : '',
+    slug: r.slug, name: d.name[0], slogan: d.slogan[0], theme: d.theme.join(','), video: d.options?.video === false ? '0' : '1', look: d.options?.look === 'grill' ? 'grill' : '', media: /^[a-z0-9-]{1,30}$/.test(d.options?.media ?? '') ? d.options.media : '', intro: /^[0-9a-f-]{36}\/[a-z0-9]{6,20}$/.test(d.options?.intro ?? '') ? d.options.intro : '',
     main: d.theme[1], dark: night(d.theme[2]), english: en, title: 'MENU ' + en.toUpperCase(), url,
     logo: pic(d.logo, 'svg', 'img/brand/logo.svg?v=2'), icon: pic(d.icon, 'png', 'img/brand/icon-512.png?v=2'), touch: pic(d.icon, 'png', 'img/brand/icon-180.png?v=2'),
     mask: pic(d.icon, 'png', 'img/brand/icon-maskable.png?v=2'), og: pic(d.og, 'jpg', url + 'img/brand/og.jpg?v=2')

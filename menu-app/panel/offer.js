@@ -136,12 +136,13 @@ async function useOwnFont(buf, name) { const has = lettersOf(buf); if (![...'ئ�
 const ownFontReady = async () => { const k = keep.get('own-font'); if (ownFace || !k) return; try { await useOwnFont(Uint8Array.from(atob(k.data), c => c.charCodeAt(0)).buffer, k.name) } catch { keep.set('own-font', null) } };
 
 const DRIP = 'M0 0H260V6C250 6 248 15 239 15S230 6 220 6 212 25 201 25 192 7 180 7 171 12 162 12 153 5 142 5 133 20 122 20 113 6 101 6 93 13 84 13 76 5 64 5 55 27 44 27 35 6 24 6 16 11 9 11 4 6 0 6Z';
+const TEETH = 'M0 0H260V4' + Array.from({ length: 10 }, (_, i) => `L${247 - i * 26} 20 ${234 - i * 26} 4`).join('') + 'Z';
 /* پۆستەر: سەرەوە ڕەنگ و خواردنەکە، خوارەوە سپی بۆ ناو و نرخ، وەک کارتەکانی مینۆکە.
    هەموو نووسینەکان لەسەر یەک لێواری ڕاستن (بۆ ئینگلیزی چەپ)، لۆگۆکەش هەر لەوێ */
 async function storyImage(r, d, folder, L, H) {
   const W = 1080, T = d.theme, pack = r.o.kind === 'pack', m = pack ? r.o : r.m, bg = T[m.color] || T[0], fg = onColor(bg, T), ink = inkOf(T), rtl = L < 2, tall = H > 1600, G = 72, side = rtl ? W - G : G, dir = rtl ? -1 : 1, start = rtl ? 'right' : 'left';
   await Promise.all([document.fonts.load("900 60px 'Noto Kufi Arabic'", 'ئۆفەر 0'), document.fonts.load('900 60px Archivo', 'Offer 0'), ownFontReady()]).catch(() => {});
-  const [pic, logo, pat] = await Promise.all([openImage(imageURL(m.img, 'l')), openImage(logoURL(d, folder)), openImage(ENGINE + `img/brand/pattern-${fg === '#ffffff' ? 'light' : 'dark'}.svg`).catch(() => null)]);
+  const [pic, logo, pat] = await Promise.all([openImage(imageURL(m.img, 'l')), openImage(logoURL(d, folder)), openImage(ENGINE + `img/brand/${lookOf(d.options) ? 'grill' : 'pattern'}-${fg === '#ffffff' ? 'light' : 'dark'}.svg`).catch(() => null)]);
   /* شوێنەکان: ستۆری سەرەوەی چۆڵ دەبێت، چونکە ئینستاگرام ناو و وێنەی خۆی لەوێ دادەنێت */
   const A = tall ? { logo: 156, top: 176, name: 46, sub: 29, S: 780, cy: 722, edge: 1062, drip: 2.1, tag: 232, title: 88, low: 48, price: 138, pill: 36, foot: 1640, qr: 184, f1: 42, f2: 30, f3: 34 } : { logo: 118, top: 44, name: 38, sub: 24, S: 560, cy: 436, edge: 690, drip: 1.6, tag: 178, title: 64, low: 38, price: 100, pill: 28, foot: 1140, qr: 146, f1: 34, f2: 25, f3: 28 };
   const c = canvasOf(W, H), x = pen(c); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
@@ -153,7 +154,7 @@ async function storyImage(r, d, folder, L, H) {
   const centred = (s, px, w, X, Y) => { const b = inkBox(s, px, w); x.textAlign = 'left'; const t = x.measureText(s); x.fillText(s, X - b.w / 2 + t.actualBoundingBoxLeft, Y + (b.up - b.down) / 2) };
 
   /* ڕەنگی سەرەوە، بە لێواری سۆسەکە */
-  const area = new Path2D; area.rect(0, 0, W, A.edge + 1); for (let X = -90; X < W; X += 260 * A.drip) area.addPath(new Path2D(DRIP), new DOMMatrix([A.drip, 0, 0, A.drip, X, A.edge]));
+  const grill = lookOf(d.options), edge = grill ? TEETH : DRIP, area = new Path2D; area.rect(0, 0, W, A.edge + 1); for (let X = -90; X < W; X += 260 * A.drip) area.addPath(new Path2D(edge), new DOMMatrix([A.drip, 0, 0, A.drip, X, A.edge]));
   x.save(); x.clip(area); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   if (pat) { x.globalAlpha = .6; for (let X = -80; X < W; X += 520) for (let Y = -60; Y < A.edge + 80; Y += 520) x.drawImage(pat, X, Y, 520, 520); x.globalAlpha = 1 }
   const q = canvasOf(W, H), y = pen(q); y.fillStyle = '#fff'; for (let a = 0; a < 20; a++) { const t = a * Math.PI / 10 + .07; y.beginPath(); y.moveTo(W / 2, A.cy); y.arc(W / 2, A.cy, H, t, t + Math.PI / 20); y.fill() }

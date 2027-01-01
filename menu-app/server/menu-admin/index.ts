@@ -28,10 +28,10 @@ const rpc = (f: string, args: unknown) => http(`/rest/v1/rpc/${f}`, { method: "P
 const row = async (id: string) => { const [r] = await http(`/rest/v1/restaurants?id=eq.${encodeURIComponent(id)}&select=id,slug,folder,data,name`); if (!r) throw new Refusal("not_found", 404); return r; };
 const uuid = (x: unknown) => { if (typeof x !== "string" || !/^[0-9a-f-]{36}$/.test(x)) throw new Refusal("bad_request"); return x; };
 
-async function images(prefix: string): Promise<string[]> {
+async function images(prefix: string, bucket = "menu"): Promise<string[]> {
   const out: string[] = [], look = async (p: string) => {
     for (let offset = 0; ; offset += 1000) {
-      const l = await http("/storage/v1/object/list/menu", { method: "POST", json: { prefix: p, limit: 1000, offset } });
+      const l = await http(`/storage/v1/object/list/${bucket}`, { method: "POST", json: { prefix: p, limit: 1000, offset } });
       for (const f of l) f.id ? out.push(p + "/" + f.name) : await look(p + "/" + f.name);
       if (l.length < 1000) return;
     }
@@ -58,6 +58,7 @@ const actions: Record<string, (b: any, who: { dev: boolean; restaurant: string |
       const from = await row(uuid(b.copy)), src = structuredClone(from.data);
       // a second branch starts as a full copy, with its own images, then lives its own life
       await inTurn(await images(from.id), 8, (p) => http("/storage/v1/object/copy", { method: "POST", json: { bucketId: "menu", sourceKey: p, destinationKey: id + p.slice(36) } }));
+      await inTurn(await images(from.id, "films"), 2, (p) => http("/storage/v1/object/copy", { method: "POST", json: { bucketId: "films", sourceKey: p, destinationKey: id + p.slice(36) } }));
       data = { ...JSON.parse(JSON.stringify(src).replaceAll(from.id + "/", id + "/")), name: b.data?.name ?? src.name };
       delete data.offers;      // offers belong to one place and one time
       if (!data.logo) data.logo = data.icon = data.og = "lib/hipizza";      // Hi Pizza keeps its own files in its folder
@@ -85,7 +86,9 @@ const actions: Record<string, (b: any, who: { dev: boolean; restaurant: string |
     return { ok: true };
   },
 };
-async function wipe(id: string) { const all = await images(id); for (let i = 0; i < all.length; i += 500) await http("/storage/v1/object/menu", { method: "DELETE", json: { prefixes: all.slice(i, i + 500) } }); }
+async function wipe(id: string) {
+  for (const bucket of ["menu", "films"]) { const all = await images(id, bucket); for (let i = 0; i < all.length; i += 500) await http(`/storage/v1/object/${bucket}`, { method: "DELETE", json: { prefixes: all.slice(i, i + 500) } }); }
+}
 
 async function claim(b: any) {
   const token = String(b.token ?? ""); if (!/^[0-9a-f]{48}$/.test(token)) throw new Refusal("bad_link");

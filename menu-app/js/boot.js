@@ -1,11 +1,11 @@
 /* یەکەم فایل، لە <head>: ڕەنگەکان، شێوازەکان و زانیاری مینۆکە ئامادە دەکات.
    هەموو خواردنگەکان هەمان ئەم کۆدە بەکاردەهێنن؛ هەر یەکەیان تەنها فۆڵدەرێکی بچووکی هەیە.
    V لە هەموو نوێکردنەوەیەکی کۆددا یەک زیاد بکە. */
-var V = 13, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
+var V = 14, SB = 'https://ofhecgnugfphvripfapj.supabase.co', KEY = 'sb_publishable_IqUQU18Em6HtuB7f8fpIDg_WHXxNzqt';
 var ENGINE = document.currentScript.src.replace(/js\/boot\.js.*$/, ''), HTML = document.documentElement;
 /* پیشاندانی پەنێل (panel/preview.html) هەمان کۆدە، بەڵام زانیاری بڵاونەکراوە لە مۆبایلی خاوەنکارەوە دەخوێنێتەوە */
 var OPEN = 'open' in HTML.dataset;      // menu-app/open: لینکی خواردنگەیەک کە فۆڵدەرەکەی هێشتا دروست نەبووە
-var PREVIEW = !HTML.dataset.slug && !OPEN, SLUG = HTML.dataset.slug || (/[?&]r=([a-z0-9-]+)/.exec(location.search) || [])[1], LOOK, DATA, MEDIA;
+var PREVIEW = !HTML.dataset.slug && !OPEN, SLUG = HTML.dataset.slug || (/[?&]r=([a-z0-9-]+)/.exec(location.search) || [])[1], LOOK, DATA;
 var store = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} }, drop: function (k) { try { localStorage.removeItem(k) } catch (e) {} } };
 
 /* ───── ڕەنگەکان: چوار ڕەنگی خواردنگەکە، ئەوانی تر لێیانەوە دروست دەبن ───── */
@@ -28,16 +28,22 @@ function imageURL(ref, size) {
 }
 var logoURL = function (d) { return /^lib\//.test(d.logo) ? ENGINE + 'img/brand/' + d.logo.slice(4) + '.svg' : d.logo ? imageURL(d.logo) : d._logo || HTML.dataset.logo };
 
-/* خواردنگەیەک کە ڤیدیۆ و نەخشی تایبەت بە خۆی هەیە: options.media ناوی فۆڵدەرێکە لە media/ */
-var mediaOf = function (d) { var m = d.options && d.options.media; return /^[a-z0-9-]{1,30}$/.test(m || '') ? m : '' };
+/* ستایل و ڤیدیۆی هەر خواردنگەیەک (options):
+   look: '' فاست فوود، 'grill' ڕێستۆرانت و کەبابخانە (css/grill.css)
+   intro: ڤیدیۆی سەرەتا کە گەشەپێدەر باری کردووە. ئەگەر نەبوو، media (فۆڵدەرێک لە media/) یان ڤیدیۆی ئامادەی ستایلەکە */
+var FILMS = { kebab: 28 };      // ئامادەکراوەکان، و ژمارەی وێنەکانی بەشی سکرۆڵ
+var lookOf = function (o) { o = o || {}; var g = o.look === 'grill' || !o.look && o.media === 'kebab', own = /^[0-9a-f-]{36}\/[a-z0-9]{6,20}$/;
+  return { look: g ? 'grill' : '', media: FILMS[o.media] ? o.media : g ? 'kebab' : '', intro: own.test(o.intro || '') ? o.intro : '', scroll: own.test(o.scroll || '') && o.frames >= 8 && o.frames <= 60 ? o.scroll : '' } };
+var PUBLIC = SB + '/storage/v1/object/public/';
+var introFile = function (k, poster) { return LOOK.intro ? PUBLIC + (poster ? 'menu/' + LOOK.intro + '/p.webp' : 'films/' + LOOK.intro + '.mp4') : ENGINE + (LOOK.media ? 'media/' + LOOK.media : 'video') + '/intro-' + k + (poster ? '.webp' : '.mp4') };
 /* ڕووی یەکەم: لە دوایین سەردانەوە، یان لەوەی لە فۆڵدەرەکەدا نووسراوە */
 (function () {
-  var D = HTML.dataset, draft = PREVIEW && store.get('menu-draft:' + SLUG); if (draft) { LOOK = { name: draft.name, slogan: draft.slogan, theme: draft.theme, video: false, media: mediaOf(draft), logo: logoURL(draft) } }
-  var own = { name: [D.name], slogan: [D.slogan], theme: D.theme.split(','), video: D.video !== '0', media: mediaOf({ options: { media: D.media } }), logo: D.logo };
+  var D = HTML.dataset, draft = PREVIEW && store.get('menu-draft:' + SLUG); if (draft) { LOOK = { name: draft.name, slogan: draft.slogan, theme: draft.theme, video: false, logo: logoURL(draft), films: lookOf(draft.options) } }
+  var own = { name: [D.name], slogan: [D.slogan], theme: D.theme.split(','), video: D.video !== '0', logo: D.logo, films: lookOf({ look: D.look, media: D.media, intro: D.intro }) };
   LOOK = LOOK || (!PREVIEW && store.get('menu-look:' + SLUG)) || own; useTheme(LOOK.theme);
   var css = ['base', 'intro', 'stage', 'info', 'burger', 'menu', 'contact', 'picks'].map(function (f) { return '<link rel="stylesheet" href="' + ENGINE + 'css/' + f + '.css?v=' + V + '">' }).join('');
-  MEDIA = LOOK.media ? ENGINE + 'media/' + LOOK.media + '/' : ENGINE;
-  if (LOOK.media) css += '<link rel="stylesheet" href="' + MEDIA + 'look.css?v=' + V + '">';
+  var f = LOOK.films || own.films; LOOK.look = f.look; LOOK.media = f.media; LOOK.intro = f.intro;
+  if (LOOK.look) css += '<link rel="stylesheet" href="' + ENGINE + 'css/' + LOOK.look + '.css?v=' + V + '">';
   var pre = SCRIPTS().concat(ENGINE + 'js/page.js?v=' + V).map(function (u) { return '<link rel="preload" as="script" href="' + u + '">' }).join('');
   document.write(css + pre);
 })();
@@ -78,7 +84,11 @@ menuReady.then(function (d) {
   if (!d) return;
   if (d.off) return closedPage(d);
   DATA = d; useTheme(d.theme);
-  if (!PREVIEW) store.set('menu-look:' + SLUG, { name: d.name, slogan: d.slogan, theme: d.theme, video: !d.options || d.options.video !== false, media: mediaOf(d), logo: new URL(logoURL(d), location.href).href });
+  /* ستایلەکە لە دوایین سەردانەوە گۆڕدراوە، یان ئەمە یەکەم سەردانە */
+  var f = lookOf(d.options), old = document.querySelector('link[href*="/css/grill.css"]');
+  if (f.look && !old) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ENGINE + 'css/' + f.look + '.css?v=' + V; document.head.append(l) } else if (!f.look && old) old.remove();
+  LOOK.look = f.look; LOOK.media = f.media; LOOK.intro = f.intro;
+  if (!PREVIEW) store.set('menu-look:' + SLUG, { name: d.name, slogan: d.slogan, theme: d.theme, video: !d.options || d.options.video !== false, films: lookOf(d.options), logo: new URL(logoURL(d), location.href).href });
   var go = async function () { for (var u of SCRIPTS()) await script(u) };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
 }, function () { var e = document.querySelector('#langs'); if (e) e.classList.add('offline') });

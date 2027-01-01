@@ -28,4 +28,8 @@ A guest double-taps a dish on the first screen (or taps the heart on a card in t
 
 ## A restaurant's own films and look
 
-`options.media: '<name>'` uses `media/<name>/`: `intro-tall`/`intro-wide` (mp4 + webp), `frames-<n>/00.webp…` (with `options.frames` = n; a new set needs a new n, phones keep the old files) for the part that moves while scrolling, and `look.css`, loaded after all other styles. `options.film` is that part's title in three languages. `contact.anytime` hides the hours until the owner sets them. Without `media` the shared burger films are used. Logo, icon and share picture can be `lib/<name>`: `img/brand/<name>.svg`, `.png`, `.jpg`.
+`options.look: 'grill'` gives the restaurant style (`css/grill.css`, its QR card and posters); without it the fast food style is used. The developer chooses it when creating a place and can change it later under «ستایل و ڤیدیۆ».
+
+Own films are uploaded in the panel (`panel/film.js`), which makes them small on the phone first: `options.intro: '<restaurant id>/<film id>'` is the first screen (`films` bucket `.mp4`, poster `p.webp` in the `menu` bucket), `options.scroll` with `options.frames` = n is the part that moves while scrolling (`00.webp…` in the `menu` bucket). Only the developer can add or remove them. `options.film` is that part's title in three languages.
+
+`options.media: '<name>'` uses films kept in this repo: `media/<name>/` with `intro-tall`/`intro-wide` (mp4 + webp) and `frames-<n>/00.webp…` (a new set needs a new n, phones keep the old files). Without any of these the shared films of the style are used. `contact.anytime` hides the hours until the owner sets them. Logo, icon and share picture can be `lib/<name>`: `img/brand/<name>.svg`, `.png`, `.jpg`.

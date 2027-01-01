@@ -11,7 +11,7 @@ function warmUp(d) { for (const m of [...items(d), ...(d.offers || []).filter(o 
 async function openMenu(id) {
   let r = id; if (typeof id === 'string') { app.innerHTML = '<div class="center"><span class="spin"></span></div>'; [r] = await rows(`${FIELDS}id=eq.${id}`) } if (!r) throw fail('not_allowed');
   if (!auth.dev) keep.set('menu-cache:' + r.slug, r); warmUp(r.data); if (!auth.dev) appIcon(r.data.icon && !r.data.icon.startsWith('lib/') ? imageURL(r.data.icon) : r.data.icon ? ENGINE + 'img/brand/hipizza.png' : `${SITE}${r.folder}/img/brand/icon-180.png?v=2`, r.data.name[2] || r.data.name[0]);
-  Object.assign(M, { r, rev: r.rev, base: r.data, d: copyOf(r.data), tab: 'food', find: '' }); useTheme(r.data.theme); keep.set('menu-staff', true);
+  Object.assign(M, { r, rev: r.rev, base: r.data, d: copyOf(r.data), tab: 'food', find: '' }); useTheme(r.data.theme); lookClass(lookOf(r.data.options)); keep.set('menu-staff', true);
   const old = keep.get('menu-edit:' + r.slug);
   if (old && !same(old.d, M.base)) { if (old.rev === r.rev) { M.d = old.d; queued = !!old.q; if (queued) flush(); else toast('گۆڕانکارییە بڵاونەکراوەکانت هێشتا لێرەن') } else { keep.drop('menu-edit:' + r.slug); toast('مینۆکە لە شوێنێکی تر نوێ کراوەتەوە') } }
   draw();
@@ -221,14 +221,14 @@ function infoView() {
   const part = (k, w, now, html) => `<details class="part" data-part="${k}"${M.open === k ? ' open' : ''}><summary><span><strong>${w}</strong><small>${esc(now) || 'هێشتا بەتاڵە'}</small></span></summary><div>${html}</div></details>`;
   $('#view').innerHTML = `<form class="info">
   ${part('phone', 'ژمارەی مۆبایل', c.phones.map(ltr).join('، '), [0, 1, 2, 3].map(i => i <= c.phones.length ? `<input data-phone="${i}" inputmode="tel" dir="ltr" value="${esc(c.phones[i] || '')}" placeholder="0750 000 0000" maxlength="20" aria-label="ژمارە ${i + 1}">` : '').join(''))}
-  ${part('hours', 'کاتی کارکردن', c.open === c.close ? '24 کاتژمێر' : `${c.open} تا ${c.close}`, `<div class="two"><label>کردنەوە<input type="time" data-path="contact.open" value="${c.open}" required></label><label>داخستن<input type="time" data-path="contact.close" value="${c.close}" required></label></div><p class="hint">ئەگەر 24 کاتژمێر کراوەیە، هەردووکیان وەک یەک بنووسە.</p>`)}
+  ${part('hours', 'کاتی کارکردن', c.anytime ? '' : c.open === c.close ? '24 کاتژمێر' : `${c.open} تا ${c.close}`, `<div class="two"><label>کردنەوە<input type="time" data-path="contact.open" value="${c.open}" required></label><label>داخستن<input type="time" data-path="contact.close" value="${c.close}" required></label></div><p class="hint">ئەگەر 24 کاتژمێر کراوەیە، هەردووکیان وەک یەک بنووسە.</p>`)}
   ${part('place', 'ناونیشان و نەخشە', [c.city[0], c.street[0]].filter(Boolean).join('، '), three('contact.city', 'شار') + three('contact.street', 'شەقام') + `<label>لینکی نەخشە<input data-path="contact.map" dir="ltr" inputmode="url" value="${esc(c.map)}" placeholder="https://maps.app.goo.gl/…"></label>`)}
   ${part('tiktok', 'تیکتۆک', c.tiktok ? ltr('@' + c.tiktok) : '', `<label>ناو یان لینکی تیکتۆک<input data-path="contact.tiktok" dir="ltr" value="${esc(c.tiktok)}" autocapitalize="none"></label>`)}
   ${part('facebook', 'فەیسبووک', c.facebook ? 'هەیە' : '', `<label>لینکی پەیجی فەیسبووک<input data-path="contact.facebook" dir="ltr" value="${esc(c.facebook || '')}" autocapitalize="none" placeholder="https://www.facebook.com/..."></label>`)}
   ${part('name', 'ناو و لۆگۆ', d.name[0], `<div class="logo"><img src="${esc(logoURL(d, M.r.folder))}" alt="" width="84" height="84"><label class="big soft file">${icon('camera')} <span>گۆڕینی لۆگۆ</span><input type="file" accept="image/*" id="logo"></label></div>` + three('name', 'ناوی خواردنگە') + three('slogan', 'دروشم'))}
-  ${auth.dev ? part('dev', 'تەنها گەشەپێدەر', 'ڕەنگ، ڤیدیۆ', `<fieldset class="paints"><legend>ڕەنگەکان: سەرەکی، دووەم، تاریک، چوارەم</legend>${d.theme.map((t, i) => `<input type="color" data-paint="${i}" value="${t}" aria-label="ڕەنگی ${i + 1}">`).join('')}</fieldset><label class="check"><input type="checkbox" data-opt="video"${d.options?.video === false ? '' : ' checked'}><span>ڤیدیۆی بەرگر لە سەرەتا</span></label><label class="check"><input type="checkbox" data-opt="burger"${d.options?.burger === false ? '' : ' checked'}><span>بەشی «بەرگرەکەمان»</span></label><label class="check"><input type="checkbox" data-opt="likes"${d.options?.likes === false ? '' : ' checked'}><span>دڵ و لیستەکە بۆ کاپتن</span></label>`) : ''}</form>`;
+  ${auth.dev ? part('dev', 'ستایل و ڤیدیۆ', LOOKS.find(l => l[0] === lookOf(d.options))[1], `${kindsHTML(lookOf(d.options))}<div class="filmbox"></div><label class="title"${d.options?.burger === false ? ' hidden' : ''}>نووسینی سەر ڤیدیۆی ناوەڕاست<input data-film0 maxlength="40" value="${esc(d.options?.film?.[0] || '')}" placeholder="${lookOf(d.options) ? 'لەسەر خەڵووز' : 'بەرگرەکەمان'}"></label><fieldset class="paints"><legend>ڕەنگەکان</legend>${d.theme.map((t, i) => `<input type="color" data-paint="${i}" value="${t}" aria-label="ڕەنگی ${i + 1}">`).join('')}</fieldset><label class="check"><input type="checkbox" data-opt="likes"${d.options?.likes === false ? '' : ' checked'}><span>دڵ و لیستی کاپتن</span></label>`) : ''}</form>`;
   document.querySelectorAll('.part').forEach(p => p.addEventListener('toggle', () => { if (p.open) { M.open = p.dataset.part; document.querySelectorAll('.part[open]').forEach(q => q !== p && (q.open = false)) } else if (M.open === p.dataset.part) M.open = null }));
-  const f = $('.info'); f.onsubmit = e => e.preventDefault();
+  const f = $('.info'); f.onsubmit = e => e.preventDefault(); if (auth.dev) stylePart(f);
   f.addEventListener('input', e => {
     queued = false; const t = e.target, p = t.dataset.path;
     if (p) { const k = p.split('.'), last = k.pop(); let v = t.value; if (last === 'tiktok') v = v.trim().replace(/^.*@/, '').replace(/[/?].*$/, ''); if (last === 'map' || last === 'facebook') v = (v.match(/https:\/\/\S+/) || [v.trim()])[0]; if (last === 'open' || last === 'close') { if (!v) return; delete M.d.contact.anytime } k.reduce((o, q) => o[q], M.d)[last] = v }
@@ -241,11 +241,22 @@ function infoView() {
   $('#logo').onchange = async e => {
     const file = e.target.files[0]; if (!file) return; const box = $('.logo'); box.classList.add('busy');
     try {
-      const s = await logoSet(file, M.d.theme), id = M.r.id, put = async (b, ext) => { const n = newId(12) + '.' + ext; await upload(`${id}/${n}`, b); return `${id}/${n}` };
+      const s = await logoSet(file, M.d.theme, lookOf(M.d.options)), id = M.r.id, put = async (b, ext) => { const n = newId(12) + '.' + ext; await upload(`${id}/${n}`, b); return `${id}/${n}` };
       [M.d.logo, M.d.icon, M.d.og] = await Promise.all([put(s.logo, 'webp'), put(s.icon, 'png'), put(s.og, 'jpg')]); touched(); draw();
       if (auth.dev) toast('ڕەنگەکانیش لە لۆگۆکەوە وەربگیرێن؟', 'بەڵێ', () => { M.d.theme = s.colors; useTheme(s.colors); touched(); draw() });
     } catch (x) { toast(sayError(x)) } finally { box.classList.remove('busy') }
   };
+}
+
+/* گەشەپێدەر: جۆر و دوو ڤیدیۆکە */
+function stylePart(f) {
+  const o = () => M.d.options || {}, rid = M.r.id, put = v => { const n = { ...o(), ...v }; for (const k in n) if (n[k] === undefined) delete n[k]; M.d.options = n; touched() };
+  const shot = (k, ref) => ref ? { mode: 'own', shot: `${SB}/storage/v1/object/public/menu/${ref}/${k === 'intro' ? 'p' : '08'}.webp`, pct: null } : { mode: 'ready', pct: null };
+  const S = { look: lookOf(o()), intro: o().video === false ? { mode: 'none', pct: null } : shot('intro', o().intro), scroll: o().burger === false ? { mode: 'none', pct: null } : shot('scroll', o().scroll) };
+  const redraw = filmBox($('.filmbox', f), S, async (k, made, tell) => { const ref = await sendFilm(rid, k, made, tell); if (M.r?.id !== rid) return; put(k === 'intro' ? { ...ref, video: true } : { ...ref, burger: true }); $('.title', f).hidden = o().burger === false; toast('ئامادەیە. بڵاوی بکەرەوە') },
+    (k, mode) => { put(k === 'intro' ? { intro: undefined, video: mode !== 'none' } : { scroll: undefined, frames: undefined, burger: mode !== 'none' }); $('.title', f).hidden = o().burger === false });
+  f.addEventListener('change', e => { if (e.target.name !== 'look') return; S.look = e.target.value; put({ look: S.look, media: undefined, ...(o().scroll ? {} : { frames: undefined }) }); lookClass(S.look); redraw(); $('[data-film0]', f).placeholder = S.look ? 'لەسەر خەڵووز' : 'بەرگرەکەمان' });
+  $('[data-film0]', f).oninput = e => { const v = e.target.value.trim(); put({ film: v ? [v, '', ''] : undefined }) };
 }
 
 /* ───── ئامار ───── */
@@ -306,7 +317,7 @@ function preview() {
 const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x;
 const alike = (a, b) => same(sorted(a), sorted(b));
 async function publish(quiet) {
-  const d = clean(M.d), bad = wrong(d); if (bad) { toast(bad); return false }
+  const d = clean(M.d), bad = wrong(d), was = M.base.options?.intro; if (bad) { toast(bad); return false }
   try { M.rev = await rpc('publish', { r: M.r.id, base: M.rev, d }) } catch (e) {
     if (e.code !== 'changed_elsewhere') throw e; const [now] = await rows(`restaurants?select=rev,data&id=eq.${M.r.id}`);
     if (alike(now.data, d)) M.rev = now.rev;      // پێشتر گەیشتبوو، تەنها وەڵامەکە لە هێڵی خاودا ون بوو
@@ -315,6 +326,7 @@ async function publish(quiet) {
   }
   M.base = copyOf(d); if (same(clean(M.d), d)) M.d = copyOf(d); if (!pending()) { queued = false; keep.drop('menu-edit:' + M.r.slug) } if (!auth.dev) keep.set('menu-cache:' + M.r.slug, { ...M.r, rev: M.rev, data: M.base });
   if (!quiet) draw(); if (!quiet) toast(M.r.status === 'paused' ? 'هەڵگیرا. مینۆکە هێشتا بۆ کڕیار داخراوە' : 'بڵاوکرایەوە. کڕیار ئێستا دەیبینێت');
+  if (auth.dev && was !== d.options?.intro) sweepFilms(M.r.id, d.options?.intro || '-').catch(() => {});
   rpc('unused', { r: M.r.id }).then(l => l.length && erase(l)).catch(() => {});
   return true;
 }

@@ -33,10 +33,14 @@ const inkOf = t => { let k = t[2]; for (let i = 0; i < 12 && light(k) > .045; i+
 const onColor = (h, t) => light(h) > .3 ? inkOf(t) : '#ffffff';
 function useTheme(t) { const s = document.documentElement.style, k = inkOf(t); for (const [n, v] of Object.entries({ hot: t[0], main: t[1], ink: k, night: mix(k, '#000000', .5), 'on-hot': onColor(t[0], t), 'on-main': onColor(t[1], t) })) s.setProperty('--' + n, v); t.forEach((c, i) => s.setProperty('--c' + i, c)); $('meta[name=theme-color]').content = mix(k, '#000000', .5) }
 
+/* ستایلی خواردنگە: '' فاست فوود، 'grill' ڕێستۆرانت */
+const lookOf = o => o?.look === 'grill' || !o?.look && o?.media === 'kebab' ? 'grill' : '';
+const lookClass = k => document.documentElement.classList.toggle('grill', k === 'grill');
+
 /* ───── ئایکۆن ───── */
 const ICON = {
   back: 'm9 5 7 7-7 7', plus: 'M12 5v14M5 12h14', close: 'M6 6l12 12M18 6 6 18', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6',
-  pen: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', food: 'M4 11a8 8 0 0 1 16 0zM3.5 14.5h17M5 18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2', info: 'M4 10.5 12 4l8 6.5V20h-5.5v-5h-5v5H4z', stats: 'M5 20v-7M12 20V5M19 20v-10', more: 'M12 7v5.3l3.4 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', link: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1-1', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2', camera: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 10.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6', undo: 'M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3', share: 'M12 15V4M8 7.5 12 3.5l4 4M7 11H5v9.5h14V11h-2', tag: 'M4 4h8l8.5 8.5-8 8L4 12zM8.2 8.2h.01', out: 'M14 4h5v16h-5M4 12h10M10 8l4 4-4 4'
+  pen: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', food: 'M4 11a8 8 0 0 1 16 0zM3.5 14.5h17M5 18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2', info: 'M4 10.5 12 4l8 6.5V20h-5.5v-5h-5v5H4z', stats: 'M5 20v-7M12 20V5M19 20v-10', more: 'M12 7v5.3l3.4 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', link: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1-1', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2', camera: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 10.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6', undo: 'M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3', share: 'M12 15V4M8 7.5 12 3.5l4 4M7 11H5v9.5h14V11h-2', tag: 'M4 4h8l8.5 8.5-8 8L4 12zM8.2 8.2h.01', out: 'M14 4h5v16h-5M4 12h10M10 8l4 4-4 4', key: 'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M11 12.2 20 4M16.5 7.2l3 3', film: 'M3.5 6h12v12h-12zM15.5 10.5l5-3v9l-5-3'
 };
 const icon = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 

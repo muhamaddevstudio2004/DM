@@ -149,6 +149,10 @@ begin
     end loop;
   end loop;
   if n not between 1 and 300 then raise exception 'no_items'; end if;
+  k := coalesce(d -> 'options', '{}');
+  if jsonb_typeof(k) <> 'object' or coalesce(k ->> 'look', '') not in ('', 'grill') or coalesce(k ->> 'media', '') !~ '^[a-z0-9-]{0,30}$'
+     or coalesce(k ->> 'intro', '') !~ ('^(' || rid::text || '/[a-z0-9]{6,20})?$') or coalesce(k ->> 'scroll', '') !~ ('^(' || rid::text || '/[a-z0-9]{6,20})?$')
+     or coalesce(k ->> 'frames', '28') !~ '^[0-9]{1,2}$' or (k ? 'film' and not app.three(k -> 'film', false, 40)) then raise exception 'bad_options'; end if;
   if d ? 'offers' then
     if jsonb_typeof(d -> 'offers') <> 'array' or jsonb_array_length(d -> 'offers') > 30 then raise exception 'bad_offer'; end if;
     for m in select * from jsonb_array_elements(d -> 'offers') loop
@@ -234,13 +238,13 @@ begin
   if not app.is_dev() then raise exception 'not_allowed' using errcode = '42501'; end if;
   return jsonb_build_object(
     'db', pg_catalog.pg_database_size(current_database()),
-    'files', (select coalesce(sum((o.metadata ->> 'size')::bigint), 0) from storage.objects o where o.bucket_id = 'menu'),
+    'files', (select coalesce(sum((o.metadata ->> 'size')::bigint), 0) from storage.objects o where o.bucket_id in ('menu', 'films')),
     'ping', (select h.at from app.heartbeat h),
     'list', (select coalesce(jsonb_agg(x order by x.created_at, x.slug), '[]') from (
       select r.id, r.slug, r.folder, r.name, r.status, r.paid_until, r.price, r.note, r.rev, r.updated_at, r.created_at,
         exists (select 1 from public.members m where m.restaurant_id = r.id) as owner,
-        r.data -> 'theme' as theme, r.data ->> 'logo' as logo,
-        (select coalesce(sum((o.metadata ->> 'size')::bigint), 0) from storage.objects o where o.bucket_id = 'menu' and o.name like r.id::text || '/%') as files,
+        r.data -> 'theme' as theme, r.data ->> 'logo' as logo, r.data -> 'options' as options,
+        (select coalesce(sum((o.metadata ->> 'size')::bigint), 0) from storage.objects o where o.bucket_id in ('menu', 'films') and o.name like r.id::text || '/%') as files,
         (select coalesce(sum(pg_catalog.pg_column_size(v.data)), 0) from public.versions v where v.restaurant_id = r.id) as db,
         (select coalesce(sum(s.opens), 0) from public.stats s where s.restaurant_id = r.id and s.day > current_date - 30) as opens
       from public.restaurants r) x));
@@ -318,11 +322,12 @@ grant execute on function app.check_menu(jsonb, uuid), app.cheaper(jsonb, jsonb)
 -- ───────────── images ─────────────
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
   values ('menu', 'menu', true, 716800, array['image/webp', 'image/png', 'image/jpeg']);
-/* path: <restaurant>/<image>/<l|s|b|t>.webp or <restaurant>/<file>; at most 80 MB each */
+/* path: <restaurant>/<image>/<l|s|b|t>.webp or <restaurant>/<file>; at most 80 MB each. p.webp and 00.webp…: pictures of the films, developer only */
 create function app.can_upload(path text) returns boolean language plpgsql stable security definer set search_path = '' as $$
 declare r uuid;
 begin
-  if path !~ '^[0-9a-f-]{36}/[a-z0-9]{6,20}(/[lsbt]\.webp|\.(webp|png|jpg))$' then return false; end if;
+  if path !~ '^[0-9a-f-]{36}/[a-z0-9]{6,20}(/([lsbtp]|[0-9]{2})\.webp|\.(webp|png|jpg))$' then return false; end if;
+  if path ~ '/(p|[0-9]{2})\.webp$' and not app.is_dev() then return false; end if;
   r := split_part(path, '/', 1)::uuid;
   return app.can_edit(r) and exists (select 1 from public.restaurants x where x.id = r)
     and (select coalesce(sum((o.metadata ->> 'size')::bigint), 0) from storage.objects o where o.bucket_id = 'menu' and o.name like r::text || '/%') < 80 * 1048576;
@@ -337,6 +342,19 @@ grant execute on function app.can_upload(text), app.can_touch(text) to authentic
 create policy "menu images: add to own restaurant" on storage.objects for insert to authenticated with check (bucket_id = 'menu' and app.can_upload(name));
 create policy "menu images: see own" on storage.objects for select to authenticated using (bucket_id = 'menu' and app.can_touch(name));
 create policy "menu images: delete own" on storage.objects for delete to authenticated using (bucket_id = 'menu' and app.can_touch(name));
+
+/* films of the first screen: <restaurant>/<id>.mp4, only the developer adds or removes them */
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('films', 'films', true, 6291456, array['video/mp4']);
+create function app.can_film(path text) returns boolean language plpgsql stable security definer set search_path = '' as $$
+begin
+  if path !~ '^[0-9a-f-]{36}/[a-z0-9]{6,20}\.mp4$' then return false; end if;
+  return app.is_dev() and exists (select 1 from public.restaurants x where x.id = split_part(path, '/', 1)::uuid);
+end $$;
+revoke execute on function app.can_film(text) from public, anon;
+grant execute on function app.can_film(text) to authenticated;
+create policy "films: developer adds" on storage.objects for insert to authenticated with check (bucket_id = 'films' and app.can_film(name));
+create policy "films: developer sees" on storage.objects for select to authenticated using (bucket_id = 'films' and app.can_film(name));
+create policy "films: developer deletes" on storage.objects for delete to authenticated using (bucket_id = 'films' and app.can_film(name));
 
 -- ───────────── folders in the repository: made by .github/workflows/menus.yml, which needs no key ─────────────
 create table app.gone (id uuid primary key, folder text not null, at timestamptz not null default now());

@@ -91,20 +91,26 @@ async function fourSizes(cut, shape) {
 
 /* ───── لۆگۆ ───── */
 /* لۆگۆ لەناو بازنەیەکدا، ئایکۆنی مۆبایل، و وێنەی واتساپ */
-async function logoSet(file, theme) {
+async function logoSet(file, theme, look) {
   const im = await openImage(file), k = Math.min(1, 1200 / Math.max(im.naturalWidth || 600, im.naturalHeight || 600)), c = resized(im, (im.naturalWidth || 600) * k, (im.naturalHeight || 600) * k), w = c.width, h = c.height, d = pen(c).getImageData(0, 0, w, h).data;
   /* ڕەنگی پشتەوە: ڕەنگی گۆشەکان ئەگەر یەکسان بوون، ئەگەرنا سپی */
   const spot = (x, y) => { const i = (y * w + x) * 4; return [...d.slice(i, i + 4)] }, corners = [spot(2, 2), spot(w - 3, 2), spot(2, h - 3), spot(w - 3, h - 3)], filled = corners.every(q => q[3] > 240 && q.slice(0, 3).every((v, j) => Math.abs(v - corners[0][j]) < 14));
-  const back = filled ? hex(corners[0].slice(0, 3)) : '#ffffff', round = !filled && spot(w >> 1, 3)[3] > 200 && Math.abs(w - h) < w * .06;      // خۆی بازنەیە
-  const bg = rgb(back); let l = w, r = 0, t = h, b = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 20 && (!filled || Math.max(Math.abs(d[i] - bg[0]), Math.abs(d[i + 1] - bg[1]), Math.abs(d[i + 2] - bg[2])) > 24)) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y } }
+  const back = filled ? hex(corners[0].slice(0, 3)) : '#ffffff';
+  const bg = rgb(back); const cols = new Uint16Array(w), lines = new Uint16Array(h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 20 && (!filled || Math.max(Math.abs(d[i] - bg[0]), Math.abs(d[i + 1] - bg[1]), Math.abs(d[i + 2] - bg[2])) > 40)) { cols[x]++; lines[y]++ } }
+  const first = (a, n) => a.findIndex(v => v > n), lastOf = (a, n) => a.length - 1 - [...a].reverse().findIndex(v => v > n); let l = first(cols, h * .006), r = lastOf(cols, h * .006), t = first(lines, w * .006), b = lastOf(lines, w * .006); if (l < 0 || t < 0) { l = t = 0; r = b = -1 }      // خاڵە بچووکەکانی JPEG ناژمێردرێن
   if (r <= l) { l = t = 0; r = w - 1; b = h - 1 }
-  const W = r - l + 1, H = b - t + 1, art = (n, share, plain) => { const o = canvasOf(n, n), x = pen(o); if (plain) { x.fillStyle = back; x.fillRect(0, 0, n, n) } else if (!round) { x.fillStyle = back; x.beginPath(); x.arc(n / 2, n / 2, n / 2, 0, 7); x.fill() } const z = round && !plain ? n / Math.max(W, H) : n * share / Math.hypot(W, H), m = resized(c, w * z, h * z); x.drawImage(m, n / 2 - (l + W / 2) * z, n / 2 - (t + H / 2) * z); return o };
+  /* لۆگۆکە خۆی بازنەیە؟ ناوەڕاستی هەر چوار لا پڕە و گۆشەکان چۆڵن. ئەوکات هەموو بازنەکە پڕ دەکاتەوە */
+  const W = r - l + 1, H = b - t + 1, full = (px, py) => { const q = spot(Math.round(l + (W - 1) * px), Math.round(t + (H - 1) * py)); return q[3] > 150 && (!filled || Math.max(...[0, 1, 2].map(j => Math.abs(q[j] - bg[j]))) > 24) }, tries = [.01, .02, .03];
+  const round = Math.abs(W - H) < W * .05 && [[.5, 0], [0, .5], [.5, 1], [1, .5]].every(([X, Y]) => tries.some(e => full(Math.abs(X - e), Math.abs(Y - e)) || full(X === .5 ? .5 : Math.abs(X - e), Y === .5 ? .5 : Math.abs(Y - e)))) && [[.06, .06], [.94, .06], [.06, .94], [.94, .94]].every(([X, Y]) => !full(X, Y));
+  const art = (n, share, plain) => { const o = canvasOf(n, n), x = pen(o); if (round && !plain) { x.beginPath(); x.arc(n / 2, n / 2, n / 2, 0, 7); x.clip() } if (plain) { x.fillStyle = back; x.fillRect(0, 0, n, n) } else if (!round) { x.fillStyle = back; x.beginPath(); x.arc(n / 2, n / 2, n / 2, 0, 7); x.fill() } const z = round ? n * (plain ? .94 : 1.015) / Math.max(W, H) : n * share / Math.hypot(W, H), m = resized(c, w * z, h * z); x.drawImage(m, n / 2 - (l + W / 2) * z, n / 2 - (t + H / 2) * z); return o };
   const logo = art(600, .9), icon = art(512, .78, true), og = canvasOf(1200, 630), x = pen(og); x.fillStyle = theme[1]; x.fillRect(0, 0, 1200, 630);
-  try { const p = await openImage(ENGINE + 'img/brand/pattern-light.svg'); for (let X = 0; X < 1200; X += 440) for (let Y = 0; Y < 630; Y += 440) x.drawImage(p, X, Y, 440, 440) } catch {}
+  try { const p = await openImage(ENGINE + `img/brand/${look ? 'grill' : 'pattern'}-light.svg`); for (let X = 0; X < 1200; X += 440) for (let Y = 0; Y < 630; Y += 440) x.drawImage(p, X, Y, 440, 440) } catch {}
   x.drawImage(logo, 370, 85, 460, 460);
   const blob = (q, type, z) => new Promise(ok => q.toBlob(ok, type, z));
-  return { logo: await webp(logo, 88), icon: await blob(icon, 'image/png'), og: await blob(og, 'image/jpeg', .86), preview: logo, colors: colorsOf(d) };
+  return { logo: await webp(logo, 88), icon: await blob(icon, 'image/png'), og: await blob(og, 'image/jpeg', .86), preview: logo, colors: look ? warmOrder(colorsOf(d)) : colorsOf(d) };
 }
+/* ڕێستۆرانت: تۆخەکە باکگراوندە، ڕوونەکە (زێڕین) بۆ سەردێڕ و هێڵ، و هەمان تۆخ کەمێک تاریکتر */
+const warmOrder = ([a, b, c]) => { let [deep, gold] = light(a) <= light(b) ? [a, b] : [b, a]; if (light(gold) < .22) gold = '#e6b35c'; if (light(deep) > .22) deep = mix(deep, '#000000', .45); return [deep, gold, c, mix(deep, c, .35)] };
 /* ڕەنگە سەرەکییەکانی لۆگۆکە */
 function colorsOf(d) {
   const bin = new Map; for (let i = 0; i < d.length; i += 16) { if (d[i + 3] < 200) continue; const c = [d[i], d[i + 1], d[i + 2]], hi = Math.max(...c), lo = Math.min(...c); if (hi - lo < 40 && hi > 60) continue; const k = c.map(v => v >> 5).join(); const b = bin.get(k) || [0, 0, 0, 0]; c.forEach((v, j) => b[j] += v); b[3]++; bin.set(k, b) }

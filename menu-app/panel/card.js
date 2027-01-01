@@ -25,7 +25,8 @@ function qrMatrix(text) {
 }
 
 const PHONE = 'M18.5 23.5h9v9h-9zM20.5 25.5v5h5v-5zM21.9 26.9h2.2v2.2h-2.2zM32.5 23.5h9v9h-9zM34.5 25.5v5h5v-5zM35.9 26.9h2.2v2.2h-2.2zM18.5 37.5h9v9h-9zM20.5 39.5v5h5v-5zM21.9 40.9h2.2v2.2h-2.2zM29 24h2v4h-2zM29 31h2v3h-2zM19 34h4v2h-4zM25 34h3v2h-3zM33 34h3v2h-3zM38 34h3v2h-3zM29 38h2v3h-2zM29 43h2v3h-2zM32.5 38h3v3h-3zM38 38h3v3h-3zM35.2 40.7h3v3h-3zM32.5 43.4h3v3h-3zM38 43.4h3v3h-3z';
-async function qrCard({ url, theme, logo, bleed = 3, dpi = 600 }) {
+async function qrCard(o) { return o.look === 'grill' ? grillCard(o) : fastCard(o) }
+async function fastCard({ url, theme, logo, bleed = 3, dpi = 600 }) {
   await Promise.all([document.fonts.load("800 60px 'Noto Kufi Arabic'", 'مینۆ'), document.fonts.load("600 30px 'Noto Kufi Arabic'", 'المنيو Menu')]).catch(() => {});
   const mm = dpi / 25.4, c = canvasOf((100 + 2 * bleed) * mm, (150 + 2 * bleed) * mm), x = pen(c), k = 100 * mm / 378, ink = inkOf(theme), off = bleed * mm;
   x.fillStyle = theme[0]; x.fillRect(0, 0, c.width, c.height);
@@ -42,6 +43,28 @@ async function qrCard({ url, theme, logo, bleed = 3, dpi = 600 }) {
   x.transform(58 / 60, 0, 0, 58 / 60, 160, 465); x.fillStyle = ink; x.beginPath(); x.roundRect(.25, .25, 59.5, 87.5, 13.25); x.fill(); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.lineWidth = 2.6; x.stroke(new Path2D('M25 10h10')); x.strokeStyle = theme[1]; x.lineWidth = 3.6; x.stroke(new Path2D('M12 27v-6a4 4 0 0 1 4-4h6M38 17h6a4 4 0 0 1 4 4v6M48 43v6a4 4 0 0 1-4 4h-6M22 53h-6a4 4 0 0 1-4-4v-6'));
   x.fillStyle = '#fff'; x.fill(new Path2D(PHONE), 'evenodd'); return c;
 }
+/* ستایلی ڕێستۆرانت و کەبابخانە: تاریک، چوارچێوەی زێڕین، نەخشی برژاو و شیشێک لە ناوەڕاست */
+async function grillCard({ url, theme, logo, bleed = 3, dpi = 600 }) {
+  await Promise.all([document.fonts.load("800 60px 'Noto Kufi Arabic'", 'مینۆ'), document.fonts.load("600 30px 'Noto Kufi Arabic'", 'المنيو Menu')]).catch(() => {});
+  const mm = dpi / 25.4, c = canvasOf((100 + 2 * bleed) * mm, (150 + 2 * bleed) * mm), x = pen(c), k = 100 * mm / 378, off = bleed * mm, dark = mix(inkOf(theme), '#000000', .35), gold = light(theme[1]) > .22 ? theme[1] : '#e6b35c', red = theme[0], H = 567;
+  x.fillStyle = dark; x.fillRect(0, 0, c.width, c.height);
+  const pat = await openImage(ENGINE + 'img/brand/grill-light.svg').catch(() => null); if (pat) { const q = 300 * k; for (let X = off + 39 * k - q; X < c.width; X += q) for (let Y = off + 10 * k - q; Y < c.height; Y += q) x.drawImage(pat, X, Y, q, q) }
+  x.setTransform(k, 0, 0, k, off, off);
+  const glow = x.createRadialGradient(189, 118, 20, 189, 118, 230); glow.addColorStop(0, red + 'd9'); glow.addColorStop(1, red + '00'); x.fillStyle = glow; x.fillRect(-20, -20, 418, 380);
+  /* لێواری ددانەیی، سەرەوە و خوارەوە */
+  const teeth = (y, dir, h, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(-20, y - dir * 40); for (let i = -1; i <= 19; i++) { x.lineTo(i * 21, y); x.lineTo(i * 21 + 10.5, y + dir * h) } x.lineTo(420, y); x.lineTo(420, y - dir * 40); x.fill() };
+  teeth(13, 1, 13, gold); teeth(8, 1, 13, red); teeth(H - 13, -1, 13, gold); teeth(H - 8, -1, 13, red);
+  const L = await openImage(logo), R = 76, ly = 120; x.fillStyle = gold; x.beginPath(); x.arc(189, ly, R + 4, 0, 7); x.fill(); x.save(); x.beginPath(); x.arc(189, ly, R, 0, 7); x.clip(); x.fillStyle = '#fff'; x.fillRect(189 - R, ly - R, 2 * R, 2 * R); x.drawImage(L, 189 - R, ly - R, 2 * R, 2 * R); x.restore();
+  x.fillStyle = gold; x.textAlign = 'center'; x.direction = 'rtl'; x.font = "800 33px 'Noto Kufi Arabic'"; x.fillText('مینۆکەمان ببینە', 189, 245);
+  x.fillStyle = '#fff'; x.font = "600 14.5px 'Noto Kufi Arabic'"; x.fillText('شوف المنيو', 247, 275); x.direction = 'ltr'; x.fillText('See our menu', 138, 275);
+  const q0 = 79, qy = 292, qs = 220; x.fillStyle = gold; x.beginPath(); x.roundRect(q0 - 4, qy - 4, qs + 8, qs + 8, 22); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(q0, qy, qs, qs, 18); x.fill();
+  const M = qrMatrix(url), n = M.length, size = 180, u = size / n, mid = n >> 1, r = Math.round(n * .1), px = q0 + (qs - size) / 2, py = qy + (qs - size) / 2; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = light(dark) < .12 ? dark : '#000';
+  const X = i => Math.round(off + (px + i * u) * k), Y = i => Math.round(off + (py + i * u) * k); for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (M[a][b] && !(Math.abs(a - mid) <= r && Math.abs(b - mid) <= r)) x.fillRect(X(b), Y(a), X(b + 1) - X(b), Y(a + 1) - Y(a));
+  x.setTransform(k, 0, 0, k, off, off); const s = (2 * r + 1 - .6) * u, my = py + size / 2; x.save(); x.beginPath(); x.arc(189, my, s / 2, 0, 7); x.clip(); x.drawImage(L, 189 - s / 2, my - s / 2, s, s); x.restore();
+  /* شیشی کەباب لە ژێر QR */
+  x.save(); x.translate(189, 532); x.strokeStyle = gold; x.fillStyle = gold; x.lineWidth = 1.6; x.lineCap = 'round'; x.beginPath(); x.moveTo(-104, 0); x.lineTo(92, 0); x.stroke(); x.beginPath(); x.moveTo(90, -3.4); x.lineTo(108, 0); x.lineTo(90, 3.4); x.fill(); x.beginPath(); x.arc(-108, 0, 4, 0, 7); x.stroke(); for (let i = -3; i < 4; i++) { x.beginPath(); x.roundRect(i * 17.5 - 7.75, -6.2, 15.5, 12.4, 6); x.fill() } x.restore();
+  return c;
+}
 /* PDF ـێکی یەک لاپەڕەیی بۆ چاپخانە، بە قەبارەی ڕاستەقینە و هێڵی بڕین */
 async function cardPDF(c, bleed = 3) {
   const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .95))).arrayBuffer()), pt = v => (v / 25.4 * 72).toFixed(3), W = pt(100 + 2 * bleed), H = pt(150 + 2 * bleed), draw = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
@@ -51,12 +74,12 @@ async function cardPDF(c, bleed = 3) {
   const x = len; add(`xref\n0 6\n0000000000 65535 f \n${[1, 2, 3, 4, 5].map(i => String(at[i]).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
   return new Blob(parts, { type: 'application/pdf' });
 }
-async function openCard(r, theme, logo) {
-  const url = SITE + r.folder + '/', d = sheet('کارتی QR بۆ سەر مێز', `<div class="cardview"><span class="spin"></span></div><p class="hint">10 × 15 سم. PDF ـەکە بۆ چاپخانەیە (3 ملم زیادەی بڕینی تێدایە). پێش چاپکردنی هەمووی، یەک دانە چاپ بکە و بە مۆبایل تاقی بکەرەوە.</p><div class="two"><button class="big go" data-pdf disabled>PDF بۆ چاپ</button><button class="big soft" data-png disabled>وێنە</button></div>`);
+async function openCard(r, theme, logo, look) {
+  const url = SITE + r.folder + '/', d = sheet('کارتی QR', `<div class="cardview"><span class="spin"></span></div><p class="hint">10 × 15 سم. سەرەتا یەک دانە چاپ بکە و بە مۆبایل تاقی بکەرەوە.</p><div class="two"><button class="big go" data-pdf disabled>PDF بۆ چاپ</button><button class="big soft" data-png disabled>وێنە</button></div>`);
   try {
-    const show = await qrCard({ url, theme, logo, bleed: 0, dpi: 190 }); show.className = 'card'; $('.cardview', d).replaceChildren(show);
+    const show = await qrCard({ url, theme, logo, look, bleed: 0, dpi: 190 }); show.className = 'card'; $('.cardview', d).replaceChildren(show);
     const bp = $('[data-pdf]', d), bi = $('[data-png]', d); bp.disabled = bi.disabled = false;
-    bp.onclick = () => busy(bp, async () => download(await cardPDF(await qrCard({ url, theme, logo })), `${r.folder} QR card.pdf`));
-    bi.onclick = () => busy(bi, async () => { const c = await qrCard({ url, theme, logo, bleed: 0, dpi: 400 }); download(await new Promise(k => c.toBlob(k, 'image/png')), `${r.folder} QR card.png`) });
+    bp.onclick = () => busy(bp, async () => download(await cardPDF(await qrCard({ url, theme, logo, look })), `${r.folder} QR card.pdf`));
+    bi.onclick = () => busy(bi, async () => { const c = await qrCard({ url, theme, logo, look, bleed: 0, dpi: 400 }); download(await new Promise(k => c.toBlob(k, 'image/png')), `${r.folder} QR card.png`) });
   } catch (e) { $('.cardview', d).textContent = sayError(e) }
 }
