@@ -1,10 +1,10 @@
 'use strict';
 // EDIT HERE. Each text is [Kurdish, English, Arabic].
 const branches=[
-  {city:['هەولێر','Erbil','أربيل'],tel:'07501616566',at:['قوشتەپە، تەنیشت بەنزینخانەی کەیوان','Qushtapa, next to Kaywan petrol station','قوشتبة، يم بنزينخانة كيوان']},
-  {city:['سلێمانی','Sulaymaniyah','السليمانية'],tel:'07503450705',at:['ژاڵەی سەروو، تەنیشت ژاڵە پلاستیک','Upper Zhala, next to Zhala Plastic','زالة العليا، يم زالة بلاستيك']},
-  {city:['ڕانیە','Ranya','رانية'],tel:'07511714154',at:['چوارقورنە، ناوچەی پیشەسازی','Chwarqurna, industrial area','جوارقورنة، المنطقة الصناعية']},
-  {city:['سۆران','Soran','سوران'],tel:'07517416280',at:['خوار پارکی گوڵان، تەنیشت مطعم روپەسند','Below Gulan Park, next to Rupasand restaurant','جوّه بارك كولان، يم مطعم روبسند']}
+  {id:'erbil',city:['هەولێر','Erbil','أربيل'],tel:'07501616566',at:['قوشتەپە، تەنیشت بەنزینخانەی کەیوان','Qushtapa, next to Kaywan petrol station','قوشتبة، يم بنزينخانة كيوان']},
+  {id:'sulaymaniyah',city:['سلێمانی','Sulaymaniyah','السليمانية'],tel:'07503450705',at:['ژاڵەی سەروو، تەنیشت ژاڵە پلاستیک','Upper Zhala, next to Zhala Plastic','زالة العليا، يم زالة بلاستيك']},
+  {id:'ranya',city:['ڕانیە','Ranya','رانية'],tel:'07511714154',at:['چوارقورنە، ناوچەی پیشەسازی','Chwarqurna, industrial area','جوارقورنة، المنطقة الصناعية']},
+  {id:'soran',city:['سۆران','Soran','سوران'],tel:'07517416280',at:['خوار پارکی گوڵان، تەنیشت مطعم روپەسند','Below Gulan Park, next to Rupasand restaurant','جوّه بارك كولان، يم مطعم روبسند']}
 ];
 const F=['فروتلاند','Fruitland','فروتلاند'],M=['مۆرنینگ','Morning','مورنينغ'],K=['میلکاش گۆڵد','Milkaş Gold','ميلكاش غولد'];
 // A product with img:'' shows the drawn cookies until you add a photo.
