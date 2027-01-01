@@ -1,10 +1,10 @@
-name: Haval Sponser content
+name: Sponsor websites
 
-# ڕۆژی چەند جارێک ناوەڕۆکی داتابەیسەکە دەهێنێت و لە HavalSponser/js/saved.js پاشەکەوتی دەکات.
-# بەمە داتابەیسەکە چالاک دەمێنێتەوە و وێبەکە هەرگیز بەتاڵ نابێت.
+# وێبەکانی سپۆنسەر (HavalSponser، HamaSponser...) لە داتابەیسەکەوە دەنووسێت: بوخچەی هەر وێبێک index.html و site.js و sitemap.xml ی هەیە.
+# وێبی نوێ لەم هەنگاوەدا بوخچەی خۆی بۆ دروست دەبێت. هەروەها داتابەیسەکە چالاک دەمێنێتەوە و وێبەکان هەرگیز بەتاڵ نابن.
 on:
   schedule:
-    - cron: "41 */4 * * *"
+    - cron: "7,27,47 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,19 +27,25 @@ jobs:
         run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/haval-sponser.yml/enable"
       - uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            .github
-            HavalSponser
-      - name: Read the database
-        run: python3 .github/scripts/haval_sponser_saved.py
+            /.github/
+            /sponser/
+            /*Sponser/
+            /*Sponsor/
+            /*sponser/
+            /*sponsor/
+      - name: Read the database and write the folders
+        run: python3 .github/scripts/sponser_sites.py
       - name: Save (only if something changed)
         id: save
         run: |
-          git add HavalSponser/js/saved.js HavalSponser/index.html HavalSponser/sitemap.xml
+          git add -A -- ':(glob)*[Ss]pons[eo]r/**'   # new, changed and removed folders, and nothing else
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git diff --cached --name-only
           git config user.name "haval-sponser-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Haval Sponser: latest content"
+          git commit -qm "Sponsor websites: latest content"
           for i in 1 2 3; do git pull --rebase -q && git push -q && echo "new=1" >> "$GITHUB_OUTPUT" && exit 0; sleep 5; done
           exit 1
       # Bing, Yandex و هی تر یەکسەر ئاگادار دەکاتەوە کە پەڕەکە گۆڕاوە (گووگڵ خۆی لە sitemap دەیبینێت)
@@ -48,6 +54,6 @@ jobs:
         continue-on-error: true
         run: |
           sleep 90
-          site=$(grep -oP "site: '\Khttps://[^']+" HavalSponser/js/config.js)
+          site=https://devmuhamad.com/HavalSponser/
           key=$(basename "$(ls HavalSponser/*.txt | head -1)" .txt)
           curl -sS -o /dev/null -w "IndexNow: HTTP %{http_code}\n" "https://api.indexnow.org/indexnow?url=${site}&key=${key}&keyLocation=${site}${key}.txt"
