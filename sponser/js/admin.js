@@ -171,7 +171,7 @@
   async function prices(view) {
     const all = await call('/rest/v1/prices' + AT + '&select=*&order=sort,id'), L = { video: all.filter(d => d.kind === 'video'), business: all.filter(d => d.kind === 'business') }, MAX = { video: 9, business: 4 };
     const store = async (k, list) => { /* always in order of price, so there is nothing to arrange by hand */
-      const r = list.slice().sort((a, b) => a.p - b.p || a.hi - b.hi).map(({ p, old, lo, hi, d }) => ({ p, old: old || null, lo, hi, d: d || '' })), was = L[k];
+      const r = list.slice().sort((a, b) => a.p - b.p || a.hi - b.hi).map(({ p, old, lo, hi, d, best }) => ({ p, old: old || null, lo, hi, d: d || '', best: !!best })), was = L[k];
       await call('/rest/v1/rpc/save_prices', { method: 'POST', json: { k, r, s: HS.slug } }); L[k] = r; show(); live(); return was;
     };
     function edit(d) {
@@ -181,11 +181,24 @@
       const lo = step('کەمترین بینەر', n.lo, { unit: 'K', by: BYK, whole: 1, on: (v, typing) => { on(); if (!typing && v > hi.get()) hi.set(v, true); } }), hi = step('زۆرترین بینەر', n.hi, { unit: 'K', by: BYK, whole: 1, on: (v, typing) => { on(); if (!typing && v < lo.get()) lo.set(v, true); } });
       const DAYS = ['یەک ڕۆژ', 'دوو ڕۆژ', 'سێ ڕۆژ', 'یەک هەفتە'], days = tag('div', 'a-num', '', [el('span', 'ماوە'), chips(() => [...new Set([...(time && !DAYS.includes(time) ? [time] : []), ...DAYS])].map(t => [t, t]), time, v => { time = v; on(); })]);
       const save = btn('main', isNew ? 'زیادکردن' : 'پاشەکەوت', () => work(save, async () => {
-        const a = Math.min(lo.get(), hi.get()), b = Math.max(lo.get(), hi.get()), x = { p: p.get(), old: off.get(), lo: a, hi: b, d: biz ? time : '' }; await store(k, isNew ? [...L[k], x] : L[k].map(q => q === d ? x : q)); shut(); say(isNew ? 'زیادکرا' : 'گۆڕدرا');
+        const a = Math.min(lo.get(), hi.get()), b = Math.max(lo.get(), hi.get()), x = { p: p.get(), old: off.get(), lo: a, hi: b, d: biz ? time : '', best: !!(d && d.best) }; await store(k, isNew ? [...L[k], x] : L[k].map(q => q === d ? x : q)); shut(); say(isNew ? 'زیادکرا' : 'گۆڕدرا');
       }));
       const foot = [save]; if (!isNew && L[k].length > 1) foot.push(gone(0, async () => { const was = await store(k, L[k].filter(x => x !== d)); shut(); say('نرخەکە سڕایەوە', false, () => store(k, was).then(() => say('گەڕایەوە')).catch(oops)); }));
       page(isNew ? 'نرخی نوێ' : 'گۆڕینی نرخ', [p, tag('div', 'a-pair', '', [lo, hi]), ...(biz ? [days] : []), tag('div', 'a-set', '', off.nodes)], { foot, save: () => save.click(), changed: () => touched && !isNew });
     }
+    /* which price is the best one: it gets the mark and is already selected when the website opens. Left to itself, the one with the most viewers for the money */
+    const top = () => { const l = L[kind], c = d => d.p / (d.lo + d.hi); return l.find(d => d.best) || (l.length > 2 ? l.reduce((a, b) => c(b) < c(a) ? b : a) : null); };
+    const bests = () => { const now = L[kind].findIndex(d => d.best); return tag('div', 'a-num', '', [el('span', 'کامەیان باشترین بێت؟'), chips(() => [['خۆکار', -1], ...L[kind].map((d, i) => [`${d.p} هەزار`, i])], now, i => { const k = kind; store(k, L[k].map((d, n) => ({ ...d, best: n === i }))).then(() => say(i < 0 ? 'سایتەکە خۆی هەڵیدەبژێرێت' : 'باشترین گۆڕدرا')).catch(e => { show(); oops(e); }); }), tag('small', 'a-sub', 'ئەمە نیشانەی «باشترین»ی لەسەرە و کاتی کردنەوەی سایتەکە خۆی هەڵبژێردراوە.')]); };
+    /* the words on the two buttons above the prices */
+    const wording = btn('a-line a-alone', '', () => {
+      const t = HS.tabs || {}, LA = [['ku', ''], ['ar', ' بە عەرەبی'], ['en', ' بە ئینگلیزی']], f = {}; let hot = false;
+      const a = btn(''), b = btn(''), seg = tag('div', 'seg', '', [a, b]), look = tag('div', 'tbl a-seen', '', [seg]); a.setAttribute('aria-selected', 'true'); [a, b].forEach(x => { x.tabIndex = -1; }); look.setAttribute('aria-hidden', 'true');
+      const paint = () => { a.textContent = f.ku.a.i.value.trim() || HS.LANGS.ku.tabA; b.textContent = f.ku.b.i.value.trim() || HS.LANGS.ku.tabB; HS.fitTabs(seg); };
+      for (const [l, s] of LA) { f[l] = {}; for (const [k, n] of [['a', 'دوگمەی یەکەم'], ['b', 'دوگمەی دووەم']]) { const count = tag('em', 'a-count'), x = field(n + s, (t[l] || {})[k], { max: HS.TAB, ltr: l === 'en', ph: HS.LANGS[l][k === 'a' ? 'tabA' : 'tabB'], on: () => { hot = true; tell(); if (l === 'ku') paint(); } }), tell = () => { const c = x.i.value.length; count.textContent = `\u2066${c} / ${HS.TAB}\u2069`; count.classList.toggle('full', c >= HS.TAB); }; x.firstChild.append(count); tell(); f[l][k] = x; } }
+      const tongue = tag('div', 'a-set', '', [f.ar.a, f.ar.b, f.en.a, f.en.b]), more = btn('a-more', 'عەرەبی و ئینگلیزی', () => { tongue.hidden = !tongue.hidden; }); tongue.hidden = true;
+      const save = btn('main', 'پاشەکەوت', () => work(save, async () => { const r = {}; for (const [l] of LA) for (const k of ['a', 'b']) { const v = f[l][k].i.value.trim().replace(/\s+/g, ' '); if (v) (r[l] = r[l] || {})[k] = v; } await call('/rest/v1/settings' + AT, { method: 'PATCH', json: { tabs: r } }); HS.tabs = r; shut(); show(); say('گۆڕدرا'); live(); }));
+      page('نووسینی دوگمەکان', [look, f.ku.a, f.ku.b, tag('p', 'hint', 'بەتاڵی بهێڵیتەوە، نووسینە ئاساییەکە دەگەڕێتەوە.'), more, tongue], { foot: [save], save: () => save.click(), changed: () => hot }); paint();
+    }); wording.append(tag('span', 'a-what', '', [el('b', 'نووسینی دوو دوگمەکە'), el('small', '')]), tag('i', 'a-go', 'گۆڕین'));
     /* the owner picks how the list is written on the website; each choice shows his own first price */
     let look = HS.look; const WAYS = [['table', 'خشتە'], ['text', 'نووسین']];
     const sample = (w, d) => w === 'text' ? HS.sentence(d, HS.LANGS.ku) : tag('span', 'a-mini', '', [tag('span', 'a-mini1', '', [el('b', HS.range(d, HS.LANGS.ku)), el('small', 'بینەر'), el('i')]), tag('span', 'a-mini2', '', [el('b', d.p), el('small', 'هەزار')])]);
@@ -194,12 +207,13 @@
       b.setAttribute('aria-pressed', w === look); b.append(sample(w, L[kind][0]), tag('span', 'a-way', t)); return b;
     }))]);
     function show() {
-      const seg = tag('div', 'a-seg'); [['video', 'ڕەسم و ڤیدیۆ'], ['business', 'ئیش و کار']].forEach(([k, t]) => { const b = btn('', t, () => { kind = k; show(); }); b.setAttribute('aria-pressed', k === kind); seg.append(b); });
+      const said = k => ((HS.tabs || {}).ku || {})[k]; wording.querySelector('small').textContent = `${said('a') || HS.LANGS.ku.tabA}، ${said('b') || HS.LANGS.ku.tabB}`;
+      const seg = tag('div', 'a-seg'); [['video', said('a') || 'ڕەسم و ڤیدیۆ'], ['business', said('b') || 'ئیش و کار']].forEach(([k, t]) => { const b = btn('', t, () => { kind = k; show(); }); b.setAttribute('aria-pressed', k === kind); seg.append(b); });
       const add = iconed('a-add', 'add', 'نرخی نوێ', () => edit()); add.hidden = L[kind].length >= MAX[kind];
       view.replaceChildren(seg, tag('div', 'a-list', '', L[kind].map(d => {
         const cost = tag('span', 'a-cost', '', [el('b', d.p), el('small', 'هەزار')]); if (d.old) cost.append(el('s', d.old));
-        return tag('div', '', '', [(() => { const b = btn('a-line', '', () => edit(d)); b.append(cost, tag('span', 'a-what', '', [el('b', HS.range(d, HS.LANGS.ku)), el('small', kind === 'business' && d.d ? d.d : 'بینەر')]), tag('i', 'a-go', 'گۆڕین')); return b; })()]);
-      })), add, ways());
+        return tag('div', '', '', [(() => { const b = btn('a-line', '', () => edit(d)); b.append(cost, tag('span', 'a-what', '', [el('b', HS.range(d, HS.LANGS.ku)), el('small', kind === 'business' && d.d ? d.d : 'بینەر'), ...(d === top() ? [tag('em', 'a-best', 'باشترین')] : [])]), tag('i', 'a-go', 'گۆڕین')); return b; })()]);
+      })), add, bests(), wording, ways());
     }
     show();
   }

@@ -12,7 +12,7 @@
   };
   HS.tiles = () => {
     const low = l => Math.min(...l.map(d => d.p)), t = HS.t, o = HS.now && HS.now.offer, top = HS.now && HS.now.peak, list = [tile('t1', t.f1, t.n(low(HS.video)), t.unit, '#vid')];
-    list.push(o ? tile('t2 say', t.offer, HS.said(o, 'title'), '', '#offer') : tile('t2', t.biz, t.n(low(HS.business)), t.unit, '#vid', () => $('tabB').click()));
+    list.push(o ? tile('t2 say', t.offer, HS.said(o, 'title'), '', '#offer') : tile('t2', HS.tabName('b') || t.biz, t.n(low(HS.business)), t.unit, '#vid', () => $('tabB').click()));
     if (top) list.push(tile('t3', t.f2, HS.big(top), t.views, '#work'));
     $('ftl').replaceChildren(...list); $('ftt').hidden = $('fat').hidden = !HS.tiktok; $('ftt').href = 'https://www.tiktok.com/@' + HS.tiktok; $('ftt').target = '_blank'; $('ftt').rel = 'noopener noreferrer'; $('fat').textContent = '@' + HS.tiktok; $('fad').hidden = !HS.place;
   };

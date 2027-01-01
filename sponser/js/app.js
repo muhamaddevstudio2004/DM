@@ -23,16 +23,18 @@
     if (!e) return put(letter()); if (had.includes(`/link-${e.slice(-17, -4)}.jpg`)) return; /* the page already came with a small copy of the same picture */
     f.onerror = () => { f.onerror = null; f.src = letter(); }; put(HS.file(e));
   };
+  const names = () => { $('tabA').textContent = HS.tabName('a') || HS.t.tabA; $('tabB').textContent = HS.tabName('b') || HS.t.tabB; HS.fitTabs($('tabA').parentNode); };
+  addEventListener('resize', () => HS.fitTabs($('tabA').parentNode)); if (document.fonts) document.fonts.ready.then(() => HS.fitTabs($('tabA').parentNode));
   const contact = () => {
     document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa(HS.t.hello); a.target = '_blank'; a.rel = 'noopener noreferrer'; });
     document.querySelectorAll('[data-name]').forEach(e => { e.textContent = HS.name; });
-    $('tel').textContent = HS.phone(HS.whatsapp); marks();
+    $('tel').textContent = HS.phone(HS.whatsapp); marks(); names();
     const to = !apple && HS.geo ? 'https://www.google.com/maps/search/?api=1&query=' + HS.geo : HS.map; /* Android opens Google Maps */
     $('loc').hidden = !(HS.address && to); if (to) $('loc').href = to; const at = (HS.tr && HS.tr[HS.lang]) || HS.address; $('adr').textContent = HS.place = at; document.title = HS.t.title(HS.name, at.split(/[،,]/)[0].trim());
   };
 
   /* ---------- the price list: one row, one tap, one order ---------- */
-  let tab = 'video', top1 = null; const chosen = {}; /* the price that is selected, in each of the two lists */
+  let tab = 'video', top1 = null; const chosen = {}, mine = {}; /* the price that is selected, in each of the two lists */
   const every = () => [...HS.video, ...HS.business];
   /* how far a price reaches, next to the largest one */
   const share = d => Math.round(d.hi / Math.max(...every().map(x => x.hi)) * 100);
@@ -47,18 +49,18 @@
   /* the other way to write a price, chosen by the owner: "15 هەزاری / 30K تاکو 50K بینەری دەبێت" */
   HS.sentence = (d, t = HS.t) => { const [a, b, to] = t.say, o = put('span', 'say'), one = put('span', 's1', '', [...(d.old ? [el('s', t.n(d.old)), ' '] : []), a[0], el('b', t.n(d.p)), a[1]]), two = put('span', 's2', '', [b[0], ...(d.lo === d.hi ? [] : [el('b', kilo(d.lo)), ` ${to} `]), el('b', kilo(d.hi)), b[1]]); o.append(one, two); return o; };
   function rows() {
-    const biz = tab === 'business', list = HS[tab], cheap = d => d.p / (d.lo + d.hi), best = list.length > 2 ? list.reduce((a, b) => cheap(b) < cheap(a) ? b : a) : null; top1 = best;
+    const biz = tab === 'business', list = HS[tab], cheap = d => d.p / (d.lo + d.hi), best = list.find(d => d.best) || (list.length > 2 ? list.reduce((a, b) => cheap(b) < cheap(a) ? b : a) : null); /* the one the owner marked; otherwise the most viewers for the money */ top1 = best;
     $('rows').replaceChildren(...list.map(d => {
       const r = put('div', 'rw' + (d === best ? ' best' : '')), sel = put('button', 'sel'), a = put('a', 'bt', HS.t.order), m = put('i', 'mt', '', [put('i', '')]), cost = HS.t.cost(d.p), time = biz && d.d ? HS.lasts(d.d) : ''; m.style.setProperty('--n', share(d) + '%'); m.setAttribute('aria-hidden', 'true');
       a.href = wa(biz ? HS.t.wantB(cost, views(d) + (time ? (HS.ltr ? ', ' : '، ') + time : '')) : HS.t.wantA(cost, views(d))); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', `${HS.t.order}: ${views(d)}, ${cost}`);
       const text = HS.look === 'text', what = put('span', 'wh', '', text ? [HS.sentence(d)] : [put('span', 'li', '', [el('b', range(d)), ' ', put('small', '', HS.t.views)]), m]); if (time) what.append(put('em', '', HS.t.time(time)));
       const price = put('span', 'co', '', [el('b', HS.t.n(d.p)), el('small', HS.t.unit)]); if (d.old) price.prepend(el('s', HS.t.n(d.old)));
-      sel.type = 'button'; sel.append(what); if (!text) sel.append(price); sel.onclick = () => { choose(d); const at = r.getBoundingClientRect(), stage = document.querySelector('.keep').getBoundingClientRect(); /* half hidden under the stage */ if (at.top < stage.bottom + 4 && stage.right > at.left + 40 && stage.left < at.right - 40) scrollBy({ top: at.top - stage.bottom - 8, behavior: still ? 'instant' : 'smooth' }); }; a.addEventListener('click', () => { if (chosen[tab] !== d) choose(d); });
+      sel.type = 'button'; sel.append(what); if (!text) sel.append(price); sel.onclick = () => { mine[tab] = true; choose(d); const at = r.getBoundingClientRect(), stage = document.querySelector('.keep').getBoundingClientRect(); /* half hidden under the stage */ if (at.top < stage.bottom + 4 && stage.right > at.left + 40 && stage.left < at.right - 40) scrollBy({ top: at.top - stage.bottom - 8, behavior: still ? 'instant' : 'smooth' }); }; a.addEventListener('click', () => { mine[tab] = true; if (chosen[tab] !== d) choose(d); });
       r.append(sel, a); if (d === best) r.append(put('span', 'tg', HS.t.best)); return r;
     }));
     [['tabA', !biz], ['tabB', biz]].forEach(([i, on]) => { $(i).setAttribute('aria-selected', on); $(i).tabIndex = on ? 0 : -1; }); $('list').setAttribute('aria-labelledby', biz ? 'tabB' : 'tabA');
     $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; poster(biz); HS.turn.side(tab);
-    const was = chosen[tab]; choose((was && (list.find(d => d.hi === was.hi && d.p === was.p) || list.find(d => d.hi === was.hi))) || best || list[list.length - 1], true); /* the best one is selected to begin with */
+    const was = mine[tab] && chosen[tab]; choose((was && (list.find(d => d.hi === was.hi && d.p === was.p) || list.find(d => d.hi === was.hi))) || best || list[list.length - 1], true); /* the best one is selected to begin with */
     const low = Math.min(...every().map(d => d.p)); $('low').textContent = HS.t.n(low); $('lowU').textContent = HS.t.unit;
   }
   const pick = t => { if (t === tab) return; tab = t; rows(); if (!still && $('list').animate) $('rows').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); };
