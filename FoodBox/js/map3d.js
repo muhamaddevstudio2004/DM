@@ -90,8 +90,8 @@ cv.addEventListener('pointercancel',()=>drag=false);
 const over=e=>{const b=e.target.closest?.('[data-b]');if(b&&b.dataset.b!==on)pick(b.dataset.b)};
 document.getElementById('branches').addEventListener('pointerover',e=>e.pointerType==='mouse'&&over(e));document.getElementById('branches').addEventListener('focusin',over);
 
-gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();box.classList.remove('ready')});
-gl.domElement.addEventListener('webglcontextrestored',()=>{box.classList.add('ready');ask()});
+gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();(box.classList.remove('ready'),chips.forEach(c=>c.style.transform=''))});
+gl.domElement.addEventListener('webglcontextrestored',()=>{(box.classList.add('ready'),ask())});
 
 // language: app.js calls this after it changes the words
 window.mapLang=async k=>{try{await document.fonts.load('700 27px "Noto Sans Arabic"','دهۆک')}catch{}land(k);chips=[...box.querySelectorAll('.chip')];chips.forEach(c=>c.classList.toggle('sel',c.dataset.b===on));ask()};

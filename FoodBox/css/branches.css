@@ -11,9 +11,14 @@
 #map.ready #still{opacity:0}
 .tie{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity .5s .3s}
 .tie line{stroke:#fff;stroke-width:1.6;opacity:.9}
-.chip{position:absolute;z-index:2;top:0;left:0;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:30px;background:#fff;color:var(--ink);box-shadow:0 8px 22px #2a03068c;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s .3s,box-shadow .2s}
-.ready .chip,.ready .tie{opacity:1}
-.ready .chip{pointer-events:auto}
+.chip{position:absolute;z-index:2;top:0;left:0;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:30px;background:#fff;color:var(--ink);box-shadow:0 8px 22px #2a03068c;white-space:nowrap;transition:box-shadow .2s}
+.ready .tie{opacity:1}
+/* until the 3D map starts, and on phones without 3D, the numbers sit on the picture */
+#map:not(.ready) .chip{transform:translate(-50%,-50%)}
+#map:not(.ready) .chip[data-b=erbil]{left:16%;top:83%}
+#map:not(.ready) .chip[data-b=sulaymaniyah]{left:85%;top:93%}
+#map:not(.ready) .chip[data-b=ranya]{left:84%;top:24%}
+#map:not(.ready) .chip[data-b=soran]{left:55%;top:7%}
 .chip>span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;flex:none}
 .chip b,.chip bdi{display:block;line-height:1.35}
 .chip b{font-size:15px}
@@ -36,3 +41,4 @@
 @media(max-width:900px){.mp{grid-template-columns:minmax(0,1fr);gap:22px}#br{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.cta{padding-block:44px 48px}.mp{margin-inline:-12px;margin-top:10px}#map{aspect-ratio:1/1.02}#br{grid-template-columns:minmax(0,1fr);gap:10px;margin-inline:12px}#br a{padding:9px 14px}#br h3{font-size:17px}#br a>span{width:44px;height:44px}.chip{gap:7px;padding:5px 11px 5px 5px}.chip>span{width:30px;height:30px}.chip b{font-size:13px}.chip bdi{font-size:13px}}
 @media(min-width:1440px){#br{gap:14px}}
+@media(max-width:620px){#map:not(.ready) .chip[data-b=erbil]{left:22%;top:85%}#map:not(.ready) .chip[data-b=sulaymaniyah]{left:78%;top:94%}#map:not(.ready) .chip[data-b=ranya]{left:79%;top:16%}#map:not(.ready) .chip[data-b=soran]{left:38%;top:5%}}
