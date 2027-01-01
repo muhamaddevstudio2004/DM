@@ -42,11 +42,20 @@ document.write(`<div id="intro" role="dialog" aria-label="زمان، اللغة�
   /* وێنەی یەکەمی ئینترۆ دەستبەجێ دەردەکەوێت */
   var box = document.querySelector('#intro'), v = box.querySelector('video'), k = innerWidth / innerHeight >= 1 ? 'wide' : 'tall';
   if (LOOK.video) {
-    v.poster = introFile(k, true); box.classList.toggle('own', !!LOOK.intro);      // ڤیدیۆکە خۆی دوای کۆدەکە دێت (intro.js)، بۆ ئەوەی لە هێڵی خاودا دوگمەکان و خواردنەکان دوا نەکەون
+    v.poster = introFile(k, true); box.classList.toggle('own', !!LOOK.intro);
+    /* ڤیدیۆکە دەستبەجێ دەست پێدەکات و چاوەڕێی نرخ و وێنەکان ناکات. تەنها لە هێڵی خاودا دوای خواردنەکان دێت (preload.js) */
+    var n = navigator.connection || {};
+    if (performance.now() < 2200 && !n.saveData && !/2g/.test(n.effectiveType || '') && !matchMedia('(prefers-reduced-motion:reduce)').matches) { v.src = introFile(k); var p = v.play(); if (p) p.catch(function () {}) }
   } else box.classList.add('plain');
   /* ئەگەر کەسێک پێش ئامادەبوونی مینۆکە زمانی هەڵبژارد، لەبیر دەکرێت */
   document.querySelector('#langs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || window.startMenu) return; EARLY = b.dataset.l; tapped(); document.querySelectorAll('#langs button').forEach(function (x) { x.classList.toggle('on', x === b) }) });
 })();
-/* فۆنتی ئینگلیزی لە هێڵی خاودا دوای خواردنەکان دێت */
-if (performance.now() < 1500) HTML.classList.add('has-en');
+/* ناو و سێ دوگمەکە تەنها بە فۆنتی خۆیان دەردەکەون، هەموویان پێکەوە: هیچ کات نووسینەکە لەبەرچاوی کڕیار ناگۆڕێت.
+   ئەگەر هێڵ زۆر خراپ بوو و فۆنتەکە نەگەیشت، فۆنتی مۆبایلەکە دەمێنێتەوە تا ئینترۆکە دادەخرێت */
+(function () {
+  var box = document.querySelector('#intro'), done = false, show = function (late) { if (done) return; done = true; if (late) box.classList.add('late'); box.classList.add('type') };
+  if (!document.fonts || !document.fonts.load) return show();
+  Promise.all([document.fonts.load('900 20px "Noto Kufi Arabic"', 'کوردی'), document.fonts.load('800 20px Archivo', 'English')]).then(function (f) { if (f[0].length && f[1].length) show() }, function () { show(true) });
+  setTimeout(show, 3000, true);
+})();
 window.SHELL = true;

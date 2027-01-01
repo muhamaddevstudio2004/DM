@@ -2,8 +2,8 @@
 const intro = $('#intro'), video = intro.querySelector('video'), introLogo = intro.querySelector('.logo'), headLogo = stage.querySelector('.logo');
 const behind = document.querySelectorAll('#stage,#open,#menu,#tiktok,#contact');
 let leaving = false, rest;
-/* ڤیدیۆکە دوای خواردنی یەکەم دێت (preload.js). تا ئەوکات وێنەکەی دیارە */
-let waiting = true;
+/* page.js دەستبەجێ ڤیدیۆکە دەست پێدەکات. ئەگەر هێڵ خاو بوو، دوای خواردنەکان دێت (preload.js) و تا ئەوکات وێنەکەی دیارە */
+let waiting = !video.getAttribute('src');
 let tiktokTop = 1e9;
 function fit() { layoutStage(); render(); measureBurger(); tiktokTop = $('#tiktok').offsetTop }
 function pickVideo() {
@@ -23,7 +23,7 @@ function playIntro() {
 async function leaveIntro() {
   if (leaving) return; leaving = true; video.pause();
   const end = () => {
-    intro.style.display = 'none'; video.removeAttribute('src'); video.load();      // ڤیدیۆکە لە بیرگە دەردەچێت
+    intro.style.display = 'none'; intro.classList.remove('late'); video.removeAttribute('src'); video.load();      // ڤیدیۆکە لە بیرگە دەردەچێت
     introLogo.style.visibility = headLogo.style.visibility = $('#langs').style.visibility = ''; document.body.classList.remove('lock');
     if (stage.clientWidth !== W) { fit(); refreshStage() }      // هێڵی سکرۆڵی کۆمپیوتەر شوێنی گرت: دووبارە بپێوە
     behind.forEach(e => e.inert = false); $('#langs .on')?.classList.remove('on'); state.busy = false; syncPicks(); heartHint(); tintTop(itemAt(shown).bg); countVisit(); looked(itemAt(shown));

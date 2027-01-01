@@ -1,5 +1,5 @@
 /* ڕیزی بارکردن، بەپێی خێرایی هێڵی ئینتەرنێت:
-   1) وێنەی لێڵی خواردنی یەکەم و دوو تەنیشتەکەی (بچووکترین فایلەکان)  2) ڤیدیۆی ئینترۆ  3) هەموو خواردنەکان، لە نزیکەوە بۆ دوور  4) وێنەکانی لیست  5) وێنە گەورەکانی نزیک  6) بەرگرەکە  7) ئەوانی تر
+   1) وێنەی لێڵی خواردنی یەکەم و دوو تەنیشتەکەی (بچووکترین فایلەکان)  2) ڤیدیۆی ئینترۆ، ئەگەر page.js هێشتا دەستی پێ نەکردبوو  3) هەموو خواردنەکان، لە نزیکەوە بۆ دوور  4) وێنەکانی لیست  5) وێنە گەورەکانی نزیک  6) بەرگرەکە  7) ئەوانی تر
    لە هێڵی خاودا ڤیدیۆکە دەچێتە دوای 4، و هەنگاوی 6 و 7 دەوەستن تا بەڕاستی پێویست دەبن. */
 async function loadAll(urls, lanes) {
   const q = [...new Set(urls)]; await Promise.all(Array.from({ length: lanes }, async () => { while (q.length) await load(q.shift()) }));
@@ -13,7 +13,7 @@ const startVideo = () => { if (!waiting) return; waiting = false; if (state.busy
   const slow = saver || t0 > 3000 || performance.now() - t0 > 900; const sharpen = () => { if (hold) { hold = false; slots.forEach(paint) } }; if (!slow) { startVideo(); sharpen() }
   await loadAll(NEAR.map(soft), 6);
   await loadAll(NEAR.map(small), 5); sharpen(); offlineReady();
-  await loadAll(NEAR.map(thumb), 4); HTML.classList.add('has-en');
+  await loadAll(NEAR.map(thumb), 4);
   rich = true; render(); offlineReady(); edgePictures(); startVideo();
   await loadAll([...FIRST, 1 % N, N - 1].map(i => food(ITEMS[i])), 2);
   if (slow) return;

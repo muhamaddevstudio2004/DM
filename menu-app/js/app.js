@@ -75,7 +75,7 @@ function markTab(bar, i) {
 
 function setLanguage(code) {
   state.lang = ['ku', 'ar', 'en'].indexOf(code); state.rtl = state.lang < 2;
-  const h = document.documentElement; if (code === 'en') h.classList.add('has-en'); h.lang = ['ckb', 'ar-IQ', 'en'][state.lang]; h.dir = state.rtl ? 'rtl' : 'ltr';
+  const h = document.documentElement; h.lang = ['ckb', 'ar-IQ', 'en'][state.lang]; h.dir = state.rtl ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.label)));
   updateOpen(); if (state.ready) buildList(); refreshStage();
