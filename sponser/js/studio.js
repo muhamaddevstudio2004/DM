@@ -16,7 +16,7 @@
     /* the name and logo beside a shared link are read from the website's own folder. It is asked for at once and is there about two minutes later */
     const publish = () => helper({ publish: true }).then(r => !!(r && r.started)).catch(() => false);
     const there = slug => fetch(`/${slug}/`, { method: 'HEAD', cache: 'no-store' }).then(r => r.ok).catch(() => false);
-    const load = async () => { list = await call('/rest/v1/rpc/studio', { method: 'POST', json: {} }); show(); };
+    const load = async () => { list = await call('/rest/v1/rpc/studio', { method: 'POST', json: {} }); show(); count().catch(() => {}); };
     const copy = async t => { try { await navigator.clipboard.writeText(t); say('کۆپی کرا'); } catch { say('کۆپی نەکرا، دەستی لێ ڕابگرە و هەڵیبژێرە', true); } };
 
     /* ---------- the pictures of a website, all made from one logo ---------- */
@@ -104,8 +104,29 @@
       page(w.name, [graph(w.days), tag('div', 'a-list', '', [panel, row('web', 'سایتەکە', iso('/' + w.slug), url, 'کردنەوە'), link]), word, ...((w.brand || {}).home ? [] : [pic]), sw, bin]);
     }
 
+    /* ---------- how full the database is, and who fills it ---------- */
+    const MB = 1048576, ROOM = { db: 500 * MB, files: 1024 * MB }; /* what the free plan of Supabase gives; change these two when the plan changes */
+    const size = b => iso(b >= 1024 * MB ? (b / MB / 1024).toFixed(1) + ' GB' : b >= 10 * MB ? Math.round(b / MB) + ' MB' : b >= .1 * MB ? (b / MB).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+    const pct = p => iso((p > 0 && p < .1 ? '<0.1' : p < 10 ? p.toFixed(1).replace('.0', '') : Math.round(p)) + '%'), level = p => p >= 90 ? 'bad' : p >= 70 ? 'warn' : '';
+    const fill = (p, c) => { const i = el('i'), b = tag('span', 'a-fill ' + c, '', [i]); i.style.width = Math.max(p > 0 ? 1.5 : 0, Math.min(100, p)) + '%'; b.setAttribute('aria-hidden', 'true'); return b; };
+    let used = null; const share = k2 => used[k2] / ROOM[k2] * 100, worst = () => Math.max(share('db'), share('files'));
+    const space = btn('a-line a-space', '', () => used ? details() : count().catch(k.oops));
+    const tellSpace = () => { const p = used ? worst() : 0, c = level(p); space.replaceChildren(tag('span', 'a-dot', '', [k.icon(k.ICONS.disk)]), tag('span', 'a-what', '', [el('b', 'شوێنی داتابەیس'), used ? fill(p, c) : el('small', '...')]), tag('span', 'a-today ' + c, '', [el('b', used ? pct(p) : ''), el('small', used ? 'بەکارهاتووە' : '')])); };
+    const count = async () => { used = await call('/rest/v1/rpc/usage', { method: 'POST', json: {} }); tellSpace(); };
+    function details() {
+      const p = worst(), c = level(p), meter = (t, k2) => { const q = share(k2); return tag('div', 'a-meter ' + level(q), '', [tag('div', 'a-mt', '', [el('b', t), el('b', pct(q))]), fill(q, level(q)), tag('div', 'a-mt', '', [el('small', `بەکارهاتوو ${size(used[k2])}`), el('small', `بەتاڵ ${size(Math.max(0, ROOM[k2] - used[k2]))}`)])]); };
+      const all = used.sites.map(x => ({ ...x, b: x.files + x.rows, w: list.find(w => w.slug === x.slug) })).filter(x => x.w), most = Math.max(1, ...all.map(x => x.b)), total = Math.max(1, sum(all.map(x => x.b)));
+      const mean = Math.max(MB, total / Math.max(1, all.length)), more = Math.floor((ROOM.files - used.files) / mean); /* at least one MB for each, so that the promise stays careful */
+      const state = tag('p', 'a-state ' + c, c === 'bad' ? 'نزیکە پڕ بێت، پلانەکە گەورە بکە' : c === 'warn' ? 'شوێن کەم دەبێتەوە' : 'شوێنی زۆر ماوە');
+      const usage = tag('a', 'a-line a-alone'); usage.href = 'https://supabase.com/dashboard/org/hlurecmzrhaftwuwgmmd/usage'; usage.target = '_blank'; usage.rel = 'noopener'; usage.append(tag('span', 'a-dot', '', [k.icon(k.ICONS.web)]), tag('span', 'a-what', '', [el('b', 'هاتووچۆی مانگ'), el('small', 'لە Supabase')]), tag('i', 'a-go', 'کردنەوە'));
+      page('شوێنی داتابەیس', [state, meter('زانیاری', 'db'), meter('وێنە', 'files'),
+        tag('div', 'a-num', '', [el('span', 'کام سایت زۆرترینی گرتووە؟'), tag('div', 'a-list a-sizes', '', all.map(x => { const b = btn('a-line a-site', '', () => { shut(); open(x.w); }); b.append(face(x.w, x.w.name, x.w.theme), tag('span', 'a-what', '', [el('b', x.w.name), fill(x.b / most * 100, '')]), tag('span', 'a-today', '', [el('b', size(x.b)), el('small', pct(x.b / total * 100))])); return b; }))]),
+        ...(used.left > 0 ? [tag('p', 'hint', `پاشماوەی سایتە سڕاوەکان: ${size(used.left)}`)] : []), ...(more > 0 ? [tag('p', 'hint', `جێی ${more > 500 ? 'زیاتر لە 500' : 'نزیکەی ' + more} سایتی تری تێدا دەبێتەوە.`)] : []), usage]);
+    }
+
     function show() {
-      view.replaceChildren(iconed('a-add', 'add', 'سایتی نوێ', create), tag('div', 'a-list', '', list.map(w => { const b = btn('a-line a-site' + (w.active ? '' : ' off'), '', () => open(w)); b.append(face(w, w.name, w.theme), tag('span', 'a-what', '', [el('b', w.name), el('small', w.active ? iso('/' + w.slug) : 'ڕاگیراوە')]), tag('span', 'a-today', '', [el('b', w.days[29].toLocaleString('en')), el('small', 'ئەمڕۆ')])); return b; })), iconed('a-out', 'out', 'چوونە دەرەوە', k.leave));
+      tellSpace();
+      view.replaceChildren(iconed('a-add', 'add', 'سایتی نوێ', create), tag('div', 'a-list', '', list.map(w => { const b = btn('a-line a-site' + (w.active ? '' : ' off'), '', () => open(w)); b.append(face(w, w.name, w.theme), tag('span', 'a-what', '', [el('b', w.name), el('small', w.active ? iso('/' + w.slug) : 'ڕاگیراوە')]), tag('span', 'a-today', '', [el('b', w.days[29].toLocaleString('en')), el('small', 'ئەمڕۆ')])); return b; })), tag('div', 'a-list', '', [space]), iconed('a-out', 'out', 'چوونە دەرەوە', k.leave));
     }
     load().catch(e => { if (e.c !== 'out') view.replaceChildren(tag('p', 'hint', e.message), btn('sec', 'دووبارە', () => load().catch(k.oops))); });
   };

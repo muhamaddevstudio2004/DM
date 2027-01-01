@@ -38,6 +38,7 @@
   const NS = 'http://www.w3.org/2000/svg', shape = (t, o) => { const e = document.createElementNS(NS, t); for (const k in o) e.setAttribute(k, o[k]); return e; };
   const icon = d => { const s = shape('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', class: 'a-i' }); s.append(shape('path', { d })); return s; };
   const ICONS = {
+    disk: 'M12 3.500c4.400 0 8 1.300 8 3s-3.600 3-8 3-8-1.300-8-3 3.600-3 8-3zM4 6.500v11c0 1.700 3.600 3 8 3s8-1.300 8-3v-11M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3',
     t: 'M5 7V4.500h14V7M12 4.500v15M9 19.500h6', list: 'M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01',
     p: 'M3.500 12.300V4.700a1.200 1.200 0 0 1 1.200-1.200h7.600l8.300 8.300-8.800 8.800zM8.100 8.100h.01', o: 'M4.500 11h15v9.500h-15zM3 7h18v4H3zM12 7v13.500M12 7C8.800 7 7.200 5.900 7.200 4.600S8.800 2.600 10 3.500 12 7 12 7s.8-2.600 2-3.500 2.800-.2 2.800 1.100S15.200 7 12 7z',
     v: 'M5 4.500h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM10 9l5 3-5 3z', m: 'M5 7h14M5 12h14M5 17h14',
