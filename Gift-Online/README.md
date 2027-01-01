@@ -1,8 +1,8 @@
-# FoodBox فرۆشگا
+# Gift Online (گیفت ئۆنلاین)
 
-کۆپییەکی جیایە لە `FoodBox`. گۆڕانکاری لێرە کار لە سایتی کۆمپانیا ناکات.
+لە کۆپییەکی `FoodBox` دروست کراوە، بەڵام جیایە. گۆڕانکاری لێرە کار لە سایتی کۆمپانیا ناکات.
 
-https://devmuhamad.com/FoodBox-Froshga/
+https://devmuhamad.com/Gift-Online/
 
 | فایل | بۆ چییە |
 |---|---|
