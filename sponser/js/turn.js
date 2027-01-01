@@ -73,6 +73,7 @@
   const make = () => {
     if (phone) return; gl = document.documentElement.classList.contains('no') ? null : HS.context(cv, { antialias: true, depth: true, alpha: false }); if (!gl) return flat(); const kit = HS.kit(gl); arena = HS.createArena(gl, kit);
     phone = HS.createPhone(gl, kit, { size: .5, post: 'video', shop: true, nudge: () => { if (next !== side && phone && phone.shop() && spin.free() && t >= END) flip(); wake(); } });
+    if (t < 0) v = on = 0; /* the stands are dark until the entrance begins: the lights come on once and never go out in between */
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); flat(); }); size();
   };
   const flip = () => { if (still) { side = next; chat = 9; } else spin.flip(HS.ltr ? -1 : 1); };
