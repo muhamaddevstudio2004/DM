@@ -1,40 +1,19 @@
 'use strict';
 // EDIT HERE. Each text is [Kurdish, English, Arabic].
-const branches=[
-  {id:'erbil',city:['هەولێر','Erbil','أربيل'],tel:'07501616566',at:['قوشتەپە، تەنیشت بەنزینخانەی کەیوان','Qushtapa, next to Kaywan petrol station','قوشتبة، يم بنزينخانة كيوان']},
-  {id:'sulaymaniyah',city:['سلێمانی','Sulaymaniyah','السليمانية'],tel:'07503450705',at:['ژاڵەی سەروو، تەنیشت ژاڵە پلاستیک','Upper Zhala, next to Zhala Plastic','زالة العليا، يم زالة بلاستيك']},
-  {id:'ranya',city:['ڕانیە','Ranya','رانية'],tel:'07511714154',at:['چوارقورنە، ناوچەی پیشەسازی','Chwarqurna, industrial area','جوارقورنة، المنطقة الصناعية']},
-  {id:'soran',city:['سۆران','Soran','سوران'],tel:'07517416280',at:['خوار پارکی گوڵان، تەنیشت مطعم روپەسند','Below Gulan Park, next to Rupasand restaurant','جوّه بارك كولان، يم مطعم روبسند']}
-];
+// The WhatsApp number that gets the orders, for example '07501234567'. While it is empty, WhatsApp asks the customer whom to send it to.
+const shop={whatsapp:''};
+// Places with a label on the map.
+const places=[{id:'erbil',city:['هەولێر','Erbil','أربيل']},{id:'sulaymaniyah',city:['سلێمانی','Sulaymaniyah','السليمانية']},{id:'ranya',city:['ڕانیە','Ranya','رانية']},{id:'soran',city:['سۆران','Soran','سوران']}];
 const F=['فروتلاند','Fruitland','فروتلاند'],M=['مۆرنینگ','Morning','مورنينغ'],K=['میلکاش گۆڵد','Milkaş Gold','ميلكاش غولد'];
-// A product with img:'' shows the drawn cookies until you add a photo.
+// A product: id is the name of its pictures in img/p, price is in dinars (0 shows "Ask for the price"), tint is the soft light behind it.
+// For a product with one photo of your own: put it in img/p/NAME.webp (square, see-through background) and write id:'NAME',own:1
+// More words about a product: about:['…','…','…']
 const types=[
-  {id:'cakes',pic:'s-morning',n:['کێک و کولیچە','Cakes and cookies','كيك وكليجة'],b:['مۆرنینگ و ئستەرەم','Morning and Estarem','مورنينغ وأسترم'],items:[
-    {img:'',n:['کولیچەی ئستەرەم','Estarem kulicha','كليجة أسترم'],b:['چەند تامێکی جیاواز','Several flavours','بنكهات مختلفة'],top:1},
-    {img:'coffee',n:['کێکی قاوە','Coffee cake','كيك قهوة'],b:M},{img:'raisin',n:['کێکی کشمیش','Raisin cake','كيك كشمش'],b:M},{img:'cocoa',n:['کێکی کاکاو','Cocoa cake','كيك كاكاو'],b:M},{img:'apple',n:['کێکی سێو و دارچین','Apple cinnamon cake','كيك تفاح ودارسين'],b:M},{img:'vanilla',n:['کێکی ڤانێلا و کاکاو','Vanilla cocoa cake','كيك فانيلا وكاكاو'],b:M}]},
-  {id:'drinks',pic:'s-lemon',n:['خواردنەوە','Drinks','مشروبات'],b:F,items:[
-    {img:'lemon',n:['لیمۆناد','Lemonade','ليمونادة'],b:F},{img:'orange',n:['نێکتاری پرتەقاڵ','Orange nectar','نكتار برتقال'],b:F},{img:'peach',n:['خواردنەوەی قۆخ','Peach drink','مشروب خوخ'],b:F},{img:'mango',n:['خواردنەوەی مانگۆ','Mango drink','مشروب مانگو'],b:F},{img:'syrup',n:['شەربەتی گێلاسی ترش','Sour cherry syrup','شربت كرز حامض'],b:F}]},
-  {id:'cheese',pic:'s-milkas',n:['پەنیر','Cheese','أجبان'],b:K,items:[
-    {img:'orgu',n:['پەنیری چنراو','Braided cheese','جبن ضفيرة'],b:K},{img:'cecil',n:['پەنیری ڕیشاڵی','String cheese','جبن خيوط'],b:K},{img:'kunefe',n:['پەنیری کونافە','Künefe cheese','جبن كنافة'],b:K},{img:'yoresel',n:['پەنیری تێکەڵ','Mixed cheese selection','تشكيلة أجبان'],b:K}]}
+  {id:'cakes',n:['کێک و کولیچە','Cakes and cookies','كيك وكليجة'],b:['مۆرنینگ و ئستەرەم','Morning and Estarem','مورنينغ وأسترم'],items:[
+    {id:'kulicha',price:0,tint:'#e0a050',n:['کولیچەی ئستەرەم','Estarem kulicha','كليجة أسترم'],b:['چەند تامێکی جیاواز','Several flavours','بنكهات مختلفة'],brand:['ئستەرەم','Estarem','أسترم'],top:1},
+    {id:'coffee',price:0,tint:'#d9924a',n:['کێکی قاوە','Coffee cake','كيك قهوة'],b:M},{id:'raisin',price:0,tint:'#8a4fb0',n:['کێکی کشمیش','Raisin cake','كيك كشمش'],b:M},{id:'cocoa',price:0,tint:'#3f5fd0',n:['کێکی کاکاو','Cocoa cake','كيك كاكاو'],b:M},{id:'apple',price:0,tint:'#6cc23c',n:['کێکی سێو و دارچین','Apple cinnamon cake','كيك تفاح ودارسين'],b:M},{id:'vanilla',price:0,tint:'#3f5fd0',n:['کێکی ڤانێلا و کاکاو','Vanilla cocoa cake','كيك فانيلا وكاكاو'],b:M}]},
+  {id:'drinks',n:['خواردنەوە','Drinks','مشروبات'],b:F,items:[
+    {id:'lemon',price:0,tint:'#7fbf3a',n:['لیمۆناد','Lemonade','ليمونادة'],b:F},{id:'orange',price:0,tint:'#f0a032',n:['نێکتاری پرتەقاڵ','Orange nectar','نكتار برتقال'],b:F},{id:'peach',price:0,tint:'#f7a040',n:['خواردنەوەی قۆخ','Peach drink','مشروب خوخ'],b:F},{id:'mango',price:0,tint:'#f0b040',n:['خواردنەوەی مانگۆ','Mango drink','مشروب مانگو'],b:F},{id:'syrup',price:0,tint:'#c8283c',n:['شەربەتی گێلاسی ترش','Sour cherry syrup','شربت كرز حامض'],b:F}]},
+  {id:'cheese',n:['پەنیر','Cheese','أجبان'],b:K,items:[
+    {id:'orgu',price:0,tint:'#8fc860',n:['پەنیری چنراو','Braided cheese','جبن ضفيرة'],b:K},{id:'cecil',price:0,tint:'#a8cc58',n:['پەنیری ڕیشاڵی','String cheese','جبن خيوط'],b:K},{id:'kunefe',price:0,tint:'#dd8a48',n:['پەنیری کونافە','Künefe cheese','جبن كنافة'],b:K},{id:'yoresel',price:0,tint:'#98c870',n:['پەنیری تێکەڵ','Mixed cheese selection','تشكيلة أجبان'],b:K}]}
 ];
-
-// Pictures in the img folder: name and size in pixels.
-const pics={
-  's-morning':[300,225],
-  's-lemon':[300,225],
-  's-milkas':[300,225],
-  'coffee':[440,184],
-  'raisin':[440,216],
-  'cocoa':[440,204],
-  'apple':[440,212],
-  'vanilla':[440,193],
-  'lemon':[210,413],
-  'orange':[161,480],
-  'peach':[157,480],
-  'mango':[196,480],
-  'syrup':[210,330],
-  'orgu':[210,355],
-  'cecil':[210,375],
-  'kunefe':[210,433],
-  'yoresel':[210,454]
-};
