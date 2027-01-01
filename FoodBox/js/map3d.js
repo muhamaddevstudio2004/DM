@@ -15,7 +15,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,1,60),world=new T.Gro
 
 // light from the upper left, soft fill from the sky
 scene.add(new T.HemisphereLight('#ffffff','#e0c4b4',1.25));
-const sun=new T.DirectionalLight('#fff3e2',2.15);sun.position.set(-6,11,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;
+const sun=new T.DirectionalLight('#fff3e2',2.15);sun.position.set(-6,11,3);sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth<700?1536:2048);sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;
 Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});scene.add(sun);
 
 // the printed top of the map
@@ -54,40 +54,69 @@ for(const id in MAP.areas){
   const body=new T.Mesh(new T.LatheGeometry(v,40),new T.MeshStandardMaterial({color:'#fff',roughness:.25}));body.castShadow=true;
   const eye=new T.Mesh(new T.SphereGeometry(.105,24,18),new T.MeshStandardMaterial({color:COLOR[id],roughness:.4}));eye.position.set(0,.58,.115);
   const ring=new T.Mesh(new T.RingGeometry(.1,.17,40),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.9}));ring.rotation.x=-Math.PI/2;ring.position.y=.045;
-  pin.add(body,eye,ring);pin.scale.setScalar(1.35);const [x,y]=MAP.pins[id];pin.position.set(x,0,-y);pin.userData.id=id;g.add(pin);
-  world.add(g);areas[id]={m,pin,y:FLAT,to:calm?LOW:FLAT};
+  const wave=new T.Mesh(ring.geometry,ring.material.clone());wave.rotation.x=-Math.PI/2;wave.position.y=.03;wave.visible=!calm;
+  pin.add(body,eye,ring,wave);pin.scale.setScalar(1.35);const [x,y]=MAP.pins[id];pin.position.set(x,0,-y);pin.userData.id=id;g.add(pin);
+  world.add(g);areas[id]={m,pin,wave,y:FLAT,to:calm?LOW:FLAT,hop:0,glow:0};for(const x of m.material)x.emissive.set(COLOR[id]),x.emissiveIntensity=0;
 }
 const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.ShadowMaterial({opacity:.38,color:'#1a0204'}));floor.rotation.x=-Math.PI/2;floor.position.y=-SLAB-.35;floor.receiveShadow=true;scene.add(floor);
 box.prepend(gl.domElement);
 
 // labels: a phone chip for each pin, tied to it with a line
 let chips=[];const lines=[...box.querySelectorAll('line')],v3=new T.Vector3();
-let bw=1,bh=1,yaw=0,yawTo=0,on='',raf=0,seen=false;
+let bw=1,bh=1,yaw=0,yawTo=0,tilt=0,tiltTo=0,on='',raf=0,seen=false,near=false,last=0,drawn=0,sway=0,rest=0,drag=null,spin=0;
 const NEAR={erbil:[.22,.85],sulaymaniyah:[.8,.94],ranya:[.84,.12],soran:[.4,.06]},FAR={erbil:[.15,.83],sulaymaniyah:[.86,.92],ranya:[.85,.24],soran:[.55,.07]};
 const place=()=>chips.forEach((c,i)=>{const id=c.dataset.b;const low=id==='erbil'||id==='sulaymaniyah';v3.set(0,low?.02:.56,0);areas[id].pin.localToWorld(v3);v3.project(cam);
   const x=(v3.x+1)/2*bw,y=(1-v3.y)/2*bh,[fx,fy]=(bw<560?NEAR:FAR)[id],w=c.offsetWidth,h=c.offsetHeight,cx=Math.min(Math.max(fx*bw,w/2+2),bw-w/2-2),cy=Math.min(Math.max((bw<345&&id==='ranya'?.2:fy)*bh,h/2),bh-h/2),d=Math.hypot(cx-x,cy-y)||1,gap=low?6:bw*.035;
   c.style.transform=`translate(${(cx-w/2).toFixed(1)}px,${(cy-h/2).toFixed(1)}px)`;
   const l=lines[i];l.setAttribute('x1',x+(cx-x)/d*gap);l.setAttribute('y1',y+(cy-y)/d*gap);l.setAttribute('x2',cx);l.setAttribute('y2',cy)});
-const draw=()=>{raf=0;let busy=false;yaw+=(yawTo-yaw)*.14;if(Math.abs(yawTo-yaw)>.0005)busy=true;else yaw=yawTo;world.rotation.y=yaw;aim();
-  for(const id in areas){const a=areas[id],d=a.to-a.y;if(Math.abs(d)>.002){a.y+=d*(calm?1:.11);busy=true}else a.y=a.to;a.m.scale.z=a.y;a.pin.position.y=a.y;a.pin.rotation.y=-yaw}
-  world.updateMatrixWorld(true);gl.render(scene,cam);place();if(busy)ask()};
+const TURN=.95,UP=.26,DOWN=-.24,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// The map sways by itself so people see that it moves. It stops at the first touch and starts again after a few quiet seconds.
+const touched=()=>{rest=performance.now()+6000;box.classList.add('used')};
+const draw=now=>{
+  raf=0;const dt=Math.min((now-last)/1000||.016,.1);last=now;
+  const idle=!calm&&seen&&!drag&&now>rest;
+  if(idle){sway+=dt;yawTo=.3*Math.sin(sway*.75);tiltTo=.05*Math.sin(sway*.5)}
+  else if(!drag&&Math.abs(spin)>.02){yawTo=clamp(yawTo+spin*dt,-TURN,TURN);spin*=Math.exp(-dt*3.5)}
+  const k=calm?1:1-Math.exp(-dt*(drag?16:idle?2.2:7)),q=calm?1:1-Math.exp(-dt*7);
+  yaw+=(yawTo-yaw)*k;tilt+=(tiltTo-tilt)*k;world.rotation.y=yaw;aim();
+  let busy=!!drag||Math.abs(spin)>.02||Math.abs(yawTo-yaw)>.0006||Math.abs(tiltTo-tilt)>.0006;
+  for(const id in areas){const a=areas[id],g=on===id?.22:0;
+    if(Math.abs(a.to-a.y)>.002||Math.abs(g-a.glow)>.004||a.hop>.004)busy=true;
+    a.y+=(a.to-a.y)*q;a.glow+=(g-a.glow)*q;a.hop*=Math.exp(-dt*3);
+    a.m.scale.z=a.y;for(const x of a.m.material)x.emissiveIntensity=a.glow;
+    a.pin.position.y=a.y+a.hop*Math.abs(Math.sin(now/130));a.pin.rotation.y=-yaw;
+    if(!calm){const t=(now/2400+MAP.pins[id][0]*.13+1)%1;a.wave.scale.setScalar(1+t*1.9);a.wave.material.opacity=.75*(1-t)}}
+  world.updateMatrixWorld(true);gl.render(scene,cam);place();
+  // full speed while something is being moved, half speed for the slow sway, nothing at all when out of sight
+  if(busy&&!idle)ask();else if(near&&!calm&&!document.hidden)setTimeout(ask,26)};
 const ask=()=>{raf||=requestAnimationFrame(draw)};
-// step back a little while the map is turned, so its ends stay in view
-const aim=()=>{const d=19.4/cam.aspect*(1+Math.abs(yaw)*.5);cam.position.set(.13,d*.78,d*.63);cam.lookAt(.13,-.2,.05);cam.updateMatrixWorld()};
+// The camera keeps the whole map in view, however it is turned.
+const coast=pts(MAP.base).filter((_,i)=>i%6===0),ELEV=.891,half=Math.tan(13*Math.PI/180);
+const need=(a,e)=>{let m=0;const c=Math.cos(a),n=Math.sin(a);for(const [x,y] of coast){const X=x*c-y*n-.13,Z=-y*c-x*n;m=Math.max(m,Math.abs(X)/(half*cam.aspect)+Z*Math.cos(e),Math.abs(Z)*Math.sin(e)/(half*.92)+Z*Math.cos(e))}return m};
+const aim=()=>{const e=ELEV+tilt,d=19.45/cam.aspect*Math.max(.96,need(yaw,e)/need(0,ELEV));cam.position.set(.13,d*Math.sin(e),d*Math.cos(e));cam.lookAt(.13,-.2,.05);cam.updateMatrixWorld()};
 const size=()=>{bw=box.clientWidth;bh=box.clientHeight;if(!bw)return;gl.setPixelRatio(Math.min(devicePixelRatio||1,2));gl.setSize(bw,bh,false);cam.aspect=bw/bh;cam.updateProjectionMatrix();ask()};
 new ResizeObserver(size).observe(box);
 
-const pick=id=>{on=id;for(const k in areas)areas[k].to=seen||calm?(k===id?HIGH:LOW):areas[k].to;document.querySelectorAll('[data-b]').forEach(e=>e.classList.toggle('sel',e.dataset.b===id));ask()};
+const pick=id=>{if(id&&id!==on&&!calm)areas[id].hop=.22;on=id;for(const k in areas)areas[k].to=seen||calm?(k===id?HIGH:LOW):areas[k].to;document.querySelectorAll('[data-b]').forEach(e=>e.classList.toggle('sel',e.dataset.b===id));ask()};
 const rise=()=>{if(seen)return;seen=true;Object.keys(areas).forEach((id,i)=>setTimeout(()=>{areas[id].to=on===id?HIGH:LOW;ask()},calm?0:i*170))};
 new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){rise();o.disconnect()}},{threshold:.35}).observe(box);
+new IntersectionObserver(e=>{near=e[e.length-1].isIntersecting;if(near){last=performance.now();ask()}},{rootMargin:'60px'}).observe(box);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();ask()}});
 
-// touch: a tap lifts a region, a sideways drag turns the map, and the page still scrolls up and down
+// touch: a tap lifts a region, a sideways drag turns it (and then up or down tilts it), and the page still scrolls
 const ray=new T.Raycaster(),p2=new T.Vector2(),hit=e=>{const r=box.getBoundingClientRect();p2.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(p2,cam);let o=ray.intersectObjects(world.children,true)[0]?.object;while(o&&!o.userData.id)o=o.parent;return o?.userData.id};
-let sx=0,sy0=0,drag=false;const cv=gl.domElement;
-cv.addEventListener('pointerdown',e=>{sx=e.clientX;sy0=yawTo;drag=true;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(drag&&Math.abs(e.clientX-sx)>5){yawTo=Math.max(-.32,Math.min(.32,sy0+(e.clientX-sx)/bw*1.1));ask()}else if(!drag&&e.pointerType==='mouse'){const id=hit(e);cv.style.cursor=id?'pointer':'grab'}});
-cv.addEventListener('pointerup',e=>{if(drag&&Math.abs(e.clientX-sx)<6){const id=hit(e);if(id)pick(id===on?'':id)}drag=false});
-cv.addEventListener('pointercancel',()=>drag=false);
+const cv=gl.domElement;
+cv.addEventListener('pointerdown',e=>{if(e.button)return;touched();spin=0;yawTo=yaw;tiltTo=tilt;drag={x:e.clientX,y:e.clientY,yaw,tilt,moved:false,px:e.clientX,pt:e.timeStamp,v:0};cv.setPointerCapture(e.pointerId);ask()});
+cv.addEventListener('pointermove',e=>{
+  if(!drag){if(e.pointerType==='mouse')cv.style.cursor=hit(e)?'pointer':'grab';return}
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return;
+  if(!drag.moved){drag.moved=true;drag.x=e.clientX;drag.y=e.clientY;cv.style.cursor='grabbing';return}
+  const t=e.timeStamp-drag.pt;if(t>0){drag.v=drag.v*.6+.4*(e.clientX-drag.px)/bw*2.6/(t/1000);drag.px=e.clientX;drag.pt=e.timeStamp}
+  yawTo=clamp(drag.yaw+dx/bw*2.6,-TURN,TURN);tiltTo=clamp(drag.tilt+dy/bh*1.1,DOWN,UP);ask()});
+const drop=e=>{if(!drag)return;const d=drag;drag=null;touched();cv.style.cursor='';if(d.moved)spin=e.timeStamp-d.pt<90?clamp(d.v*.55,-2.5,2.5):0;else if(e.type==='pointerup'){const id=hit(e);if(id)pick(id===on?'':id)}ask()};
+cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
+cv.tabIndex=0;cv.setAttribute('role','img');
+cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!d)return;e.preventDefault();touched();yawTo=clamp(yawTo+d[0],-TURN,TURN);tiltTo=clamp(tiltTo+d[1],DOWN,UP);ask()});
 const over=e=>{const b=e.target.closest?.('[data-b]');if(b&&b.dataset.b!==on)pick(b.dataset.b)};
 document.getElementById('branches').addEventListener('pointerover',e=>e.pointerType==='mouse'&&over(e));document.getElementById('branches').addEventListener('focusin',over);
 
@@ -95,6 +124,6 @@ gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();(box.cl
 gl.domElement.addEventListener('webglcontextrestored',()=>{(box.classList.add('ready'),ask())});
 
 // language: app.js calls this after it changes the words
-window.mapLang=async k=>{try{await document.fonts.load('700 27px "Noto Sans Arabic"','دهۆک')}catch{}land(k);chips=[...box.querySelectorAll('.chip')];chips.forEach(c=>c.classList.toggle('sel',c.dataset.b===on));ask()};
+window.mapLang=async k=>{try{await document.fonts.load('700 27px "Noto Sans Arabic"','دهۆک')}catch{}land(k);cv.setAttribute('aria-label',['نەخشەی لقەکان','Map of our branches','خريطة الفروع'][k]);chips=[...box.querySelectorAll('.chip')];chips.forEach(c=>c.classList.toggle('sel',c.dataset.b===on));ask()};
 mapLang(window.mapK||0).then(()=>{size();requestAnimationFrame(()=>box.classList.add('ready'))});
 }
