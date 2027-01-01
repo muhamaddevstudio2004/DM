@@ -5,7 +5,9 @@ name: Sponsor websites
 on:
   schedule:
     - cron: "7,27,47 * * * *"
-  workflow_dispatch:
+  push:
+    branches: [main]
+  workflow_dispatch:   # also started by the developer's room, through the Edge Function "studio"
 
 permissions:
   contents: write
@@ -36,7 +38,9 @@ jobs:
             /*sponser/
             /*sponsor/
       - name: Read the database and write the folders
-        run: python3 .github/scripts/sponser_sites.py
+        run: |
+          python3 -c 'import PIL' 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || true   # for the small picture beside a link
+          python3 .github/scripts/sponser_sites.py
       - name: Save (only if something changed)
         id: save
         run: |

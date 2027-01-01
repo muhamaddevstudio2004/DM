@@ -6,7 +6,7 @@ page stays complete even if the database does not answer) and index.html (what s
 A website that the developer made in his room gets its folder on the next run; a stopped one says so; a removed one goes.
 Only public data is read.
 """
-import datetime, html, json, re, shutil, sys, time, urllib.parse, urllib.request
+import datetime, html, io, json, re, shutil, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,6 +54,32 @@ span = lambda d: views(d["hi"]) if d["lo"] == d["hi"] else f"{views(d['lo'])} ت
 stored = lambda f: f"{api}/storage/v1/object/public/covers/{f}"
 
 
+def picture(slug, info):
+    """The small square picture beside a shared link, and the icon on a phone's home screen: the logo, or else the middle of
+    the picture on the first phone. Smaller than 300 pixels on purpose, because WhatsApp then shows it small, next to the title."""
+    brand, hero = info.get("brand") or {}, ((info.get("pics") or {}).get("hero") or {}).get("f")
+    source = brand.get("logo") or hero or brand.get("icon")
+    folder = ROOT / slug / "img"
+    if not source or not re.fullmatch(r"[A-Za-z0-9]{6,30}/[a-z-]+-\d{13}\.jpg", source):
+        return ""
+    name = f"link-{source[-17:-4]}.jpg"
+    if not (folder / name).exists():
+        try:
+            from PIL import Image, ImageOps
+            with urllib.request.urlopen(stored(source), timeout=30) as answer:
+                shot = Image.open(io.BytesIO(answer.read(8_000_000))).convert("RGB")
+            folder.mkdir(parents=True, exist_ok=True)
+            ImageOps.fit(shot, (296, 296), Image.LANCZOS).save(folder / name, quality=90)
+            changed.append(f"{slug}/img/{name}")
+        except Exception as error:  # noqa: BLE001 - the website is complete without it, and the next run tries again
+            print(f"{slug}: no link picture, {error}")
+            return stored(brand["icon"]) if brand.get("icon") else ""
+    for old in folder.glob("link-*.jpg"):
+        if old.name != name:
+            old.unlink()
+    return f"{HOST}{slug}/img/{name}"
+
+
 def page(**parts):
     out = PAGE
     for k, v in parts.items():
@@ -79,9 +105,9 @@ def site(slug, data):
     title = f"{name} | سپۆنسەری تیکتۆک" + (f" لە {city}" if city else "")
     about = (f"{name}: سپۆنسەری تیکتۆک بۆ ڤیدیۆ، ڕەسم و کارەکەت" + (f" لە {city}" if city else "")
              + f". نرخ لە {number(low)} هەزار دینارەوە، تاکو {views(most)} بینەر بۆ هەر سپۆنسەرێک. لە واتسئاپ داوای بکە.")
-    share = url + "img/share.jpg" if home else stored(brand["share"]) if brand.get("share") else ""
-    icon = url + "img/icon-180.png" if home else stored(brand["icon"]) if brand.get("icon") else ""
-    wide, tall = (800, 800) if home else (1200, 630)
+    share = url + "img/share.jpg" if home else picture(slug, info)
+    icon = url + "img/icon-180.png" if home else share
+    wide = 800 if home else 296
     other = ["HavalSponser", "Haval Sponsor", "هەڤاڵ سپۆنسەر"] if home else [slug]
 
     def offer(title_, price, text="", ends=None):
@@ -118,16 +144,16 @@ def site(slug, data):
         f"<title>{e(title)}</title>", f'<meta name="description" content="{e(about)}">',
         '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">', f'<link rel="canonical" href="{url}">',
         f'<meta property="og:site_name" content="{e(name)}"><meta property="og:type" content="website"><meta property="og:locale" content="ckb_IQ"><meta property="og:url" content="{url}">'
-        f'<meta property="og:title" content="{"HavalSponser.Com" if home else e(name)}"><meta property="og:description" content="{e(about)}">'
-        + (f'<meta property="og:image" content="{share}"><meta property="og:image:width" content="{wide}"><meta property="og:image:height" content="{tall}">' if share else "")
-        + f'<meta name="twitter:card" content="{"summary" if home or not share else "summary_large_image"}">',
+        f'<meta property="og:title" content="{slug}.Com"><meta property="og:description" content="{e(about)}">'
+        + (f'<meta property="og:image" content="{share}"><meta property="og:image:width" content="{wide}"><meta property="og:image:height" content="{wide}">' if share else "")
+        + f'<meta name="twitter:card" content="summary">',
         f'<script type="application/ld+json">{script(graph)}</script>'])
     # the first phone's picture is asked for early: the owner's own, if there is one
     hero = ((info.get("pics") or {}).get("hero") or {}).get("f") or (not home and brand.get("post")) or ""
     early = (f'<link rel="preload" href="{stored(hero)}" as="image" type="image/jpeg" crossorigin fetchpriority="high">' if re.fullmatch(r"([A-Za-z0-9]{6,30}/)?[a-z-]+-\d{13}\.jpg", hero)
              else f'<link rel="preload" href="{f"/{slug}/img/post.webp?i=13" if home else "/sponser/img/plain.webp?i=1"}" as="image" type="image/webp" fetchpriority="high">')
     face = f"/{slug}/img/face.webp" if home else stored(brand["logo"]) if brand.get("logo") else "data:,"
-    icons = "\n".join(([f'<link rel="icon" href="/{slug}/img/icon.svg" type="image/svg+xml">'] if home else [f'<link rel="icon" href="{icon}" type="image/jpeg">'] if icon else [])
+    icons = "\n".join(([f'<link rel="icon" href="/{slug}/img/icon.svg" type="image/svg+xml">'] if home else [f'<link rel="icon" href="{icon.replace(HOST, "/")}" type="image/jpeg">'] if icon else [])
                       + ([f'<link rel="apple-touch-icon" href="{icon.replace(HOST, "/")}">'] if icon else []) + [f'<meta name="apple-mobile-web-app-title" content="{e(name)}">'])
     top = info.get("reach") or most * 1000
     return page(search=search, icons=icons, preload=f'<link rel="preload" href="/{slug}/site.js?v={version}" as="script">\n{early}', scripts=f'<script src="/{slug}/site.js?v={version}"></script>\n',
@@ -170,10 +196,10 @@ for w in every:
     write(folder / "site.js", f"{MARK} Written by .github/workflows/haval-sponser.yml from the database. Do not edit by hand. */\nHS.slug = {script(slug)};\nHS.site = {script(HOST + slug + '/')};\nHS.saved = {script(data)};\n")
     write(folder / "index.html", site(slug, data))
     brand = data["info"].get("brand") or {}
-    picture = f"{HOST}{slug}/img/share.jpg" if slug == FIRST else stored(brand["share"]) if brand.get("share") else ""
+    shown = f"{HOST}{slug}/img/share.jpg" if slug == FIRST else stored(brand["share"]) if brand.get("share") else ""
     if len(changed) > before or not (folder / "sitemap.xml").exists():
-        write(folder / "sitemap.xml", sitemap([(f"{HOST}{slug}/", picture)]))
-    open_ones.append((f"{HOST}{slug}/", picture, slug))
+        write(folder / "sitemap.xml", sitemap([(f"{HOST}{slug}/", shown)]))
+    open_ones.append((f"{HOST}{slug}/", shown, slug))
     print(f"{slug}: {len(data['video'])} prices, {len(data['offers'])} offers, {len(data['works'])} videos, colour {data['info'].get('theme')}, changed: {len(changed) > before}")
 
 # a folder that this script made for a website that no longer exists
