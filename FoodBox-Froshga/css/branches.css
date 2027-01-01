@@ -1,0 +1,52 @@
+/* the 3D map and the four branches */
+.cta{position:relative;overflow:hidden;background:radial-gradient(70% 60% at 50% 38%,#a3212a 0,#7a1016 55%,#560a10 100%);color:#fff;padding-block:56px 64px}
+.cta h2{color:#fff}
+.cta .mid p{color:#fbe0dc}
+.mp{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:18px}
+#map{position:relative;aspect-ratio:1/.86;direction:ltr;user-select:none;-webkit-user-select:none}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .4s}
+#map canvas:active{cursor:grabbing}
+#still{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;pointer-events:none;transition:opacity .4s .15s}
+#map.ready canvas{opacity:1}
+#map.ready #still{opacity:0}
+.tie{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity .5s .3s}
+.tie line{stroke:#fff;stroke-width:1.6;opacity:.9}
+.chip{position:absolute;z-index:2;top:0;left:0;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:30px;background:#fff;color:var(--ink);box-shadow:0 8px 22px #2a03068c;white-space:nowrap;transition:box-shadow .2s}
+.ready .tie{opacity:1}
+/* a small note that the map can be turned; it leaves after the first touch */
+.hint{position:absolute;z-index:1;left:30%;bottom:2%;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:20px;background:#00000047;border:1px solid #ffffff40;color:#fff;font-size:14px;line-height:1.5;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s}
+.ready .hint{opacity:1}
+.ready.used .hint{opacity:0}
+.hint svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;animation:swipe 2.2s ease-in-out infinite}
+@keyframes swipe{0%,100%{transform:translateX(-3px) rotate(-7deg)}50%{transform:translateX(4px) rotate(7deg)}}
+#map canvas:focus-visible{outline:2px solid #ffffffb0;outline-offset:-2px;border-radius:16px}
+/* until the 3D map starts, and on phones without 3D, the numbers sit on the picture */
+#map:not(.ready) .chip{transform:translate(-50%,-50%)}
+#map:not(.ready) .chip[data-b=erbil]{left:16%;top:83%}
+#map:not(.ready) .chip[data-b=sulaymaniyah]{left:85%;top:93%}
+#map:not(.ready) .chip[data-b=ranya]{left:84%;top:24%}
+#map:not(.ready) .chip[data-b=soran]{left:55%;top:7%}
+.chip>span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;flex:none}
+.chip b,.chip bdi{display:block;line-height:1.35}
+.chip b{font-size:15px}
+.chip bdi{font-size:14px;font-weight:700;color:#5b4a4b}
+.chip.sel{box-shadow:0 0 0 3px var(--c),0 10px 26px #2a0306a6}
+[data-b=erbil]{--c:#c8261f}
+[data-b=sulaymaniyah]{--c:#d94a14}
+[data-b=ranya]{--c:#5b8a22}
+[data-b=soran]{--c:#c77f08}
+#br{display:grid;gap:12px}
+#br a{display:flex;align-items:center;gap:16px;background:#fff;color:var(--ink);border-radius:18px;padding:15px 18px;text-align:start;border:3px solid #fff;transition:border-color .2s,transform .2s}
+#br a>div{flex:1}
+#br h3{display:flex;align-items:center;gap:9px;font-size:18px;color:var(--ink)}
+#br h3::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+#br p{font-size:15px;line-height:1.55;margin:2px 0 4px}
+#br b{color:var(--leaf);font-size:17px}
+#br a>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--leaf);color:#fff;flex:none}
+#br a>span svg{width:20px;height:20px}
+#br a.sel{border-color:var(--c)}
+@media(max-width:900px){.mp{grid-template-columns:minmax(0,1fr);gap:22px}#br{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cta{padding-block:44px 48px}.mp{margin-inline:-12px;margin-top:10px}#map{aspect-ratio:1/1.02}#br{grid-template-columns:minmax(0,1fr);gap:10px;margin-inline:12px}#br a{padding:9px 14px}#br h3{font-size:17px}#br a>span{width:44px;height:44px}.chip{gap:7px;padding:5px 11px 5px 5px}.chip>span{width:30px;height:30px}.chip b{font-size:13px}.chip bdi{font-size:13px}}
+@media(min-width:1440px){#br{gap:14px}}
+@media(max-width:620px){#map:not(.ready) .chip[data-b=erbil]{left:22%;top:85%}#map:not(.ready) .chip[data-b=sulaymaniyah]{left:78%;top:94%}#map:not(.ready) .chip[data-b=ranya]{left:79%;top:16%}#map:not(.ready) .chip[data-b=soran]{left:38%;top:5%}}
+@media(max-width:620px){.hint{left:6%;bottom:0;font-size:13px;padding:3px 12px 3px 8px}.hint svg{width:19px;height:19px}}

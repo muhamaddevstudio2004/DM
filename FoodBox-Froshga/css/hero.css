@@ -1,0 +1,42 @@
+/* the first screen: words beside the moving 3D picture */
+.hero{--W:1210px;position:relative;overflow:hidden;overflow:clip;background:radial-gradient(60% 75% at 30% 45%,#fffdfa 0,#fff6ec 45%,#f6e5d6 100%);color:var(--ink)}
+:root[lang=en] .hero{background:radial-gradient(60% 75% at 70% 45%,#fffdfa 0,#fff6ec 45%,#f6e5d6 100%)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.72fr);gap:10px;align-items:center;max-width:var(--W);padding-block:44px 40px}
+.say{position:relative;z-index:1}
+/* the tag is a strip of printed packing tape, like the one on the cartons; on wide screens it comes in from the edge of the page */
+.say .k{position:relative;z-index:0;display:inline-block;padding:7px 20px 7px 0;color:#7a2a10;font:400 14px/1.5 var(--hf);letter-spacing:.05em;text-transform:uppercase;transform:rotate(-1.6deg);transform-origin:0 50%;filter:drop-shadow(0 3px 5px #5a2a1038)}
+.say .k::before{content:"";position:absolute;z-index:-1;inset:0 -4px 0 -100vw;background:linear-gradient(#fff0 0 12%,#ffffff6b 16% 24%,#fff0 30% 84%,#8a4a1a2e),repeating-linear-gradient(90deg,#ffffff14 0 2px,#0000 2px 7px),#e4b983;clip-path:polygon(0 0,calc(100% - 6px) 0%,100% 7%,calc(100% - 6px) 14%,100% 21%,calc(100% - 6px) 28%,100% 35%,calc(100% - 6px) 42%,100% 49%,calc(100% - 6px) 56%,100% 63%,calc(100% - 6px) 70%,100% 77%,calc(100% - 6px) 84%,100% 91%,calc(100% - 6px) 100%,0 100%)}
+.say .k::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;right:calc(100% + 14px);width:100vw;background:url(../img/tape.svg?v=10) right center/auto 100% repeat-x}
+[dir=rtl] .say .k{padding:5px 0 5px 20px;letter-spacing:0;font-weight:800;transform:rotate(1.6deg);transform-origin:100% 50%}
+[dir=rtl] .say .k::before{inset:0 -100vw 0 -4px;clip-path:polygon(100% 0,6px 0%,0 7%,6px 14%,0 21%,6px 28%,0 35%,6px 42%,0 49%,6px 56%,0 63%,6px 70%,0 77%,6px 84%,0 91%,6px 100%,100% 100%)}
+[dir=rtl] .say .k::after{right:auto;left:calc(100% + 14px);background-position:left center}
+h1{font-size:clamp(31px,3.700vw,52px);line-height:1.42;margin-top:16px;color:var(--wine)}
+:root[lang=en] h1{line-height:1.08;font-size:clamp(30px,3.700vw,48px);margin-top:20px}
+.hero p{max-width:440px;font-size:18px;color:#5d4a49}
+.hero .b{min-height:52px;font-size:16px}
+.b.gh{background:#fff;border-color:#7a101640;color:var(--wine)}
+.b.gh span:not(.x){background:var(--wine);color:#fff}
+.b.gh:hover{background:#fdeeea}
+/* The picture stands in until the 3D scene has started, and stays on devices without 3D.
+   .stage gives the size. #scene is as tall, but runs on to the edge of the screen, so the road is never cut off inside the page. */
+.stage{position:relative;aspect-ratio:1080/720;min-width:0;--run:calc(max(0px,(100vw - var(--W))/2) + 20px)}
+#scene{position:absolute;inset:0 auto 0 0;width:min(calc(100% + var(--run)),173%);direction:ltr;user-select:none;-webkit-user-select:none}
+[dir=rtl] #scene{inset:0 0 0 auto}
+#scene img,#scene canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 0}
+[dir=rtl] #scene img{object-position:100% 0}
+#scene{animation:arrive .9s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+#scene canvas{opacity:0;transition:opacity .45s;touch-action:pan-y;cursor:grab}
+#scene canvas:active{cursor:grabbing}
+#scene.ready canvas{opacity:1}
+#scene img{transition:opacity .3s .45s}
+#scene.ready img{opacity:0}
+[dir=rtl] .to-right,[dir=ltr] .to-left{display:none}
+@media(max-width:900px){.say .k,[dir=rtl] .say .k{padding-inline:22px;transform-origin:50% 50%}.say .k::before,[dir=rtl] .say .k::before{inset:0 -4px;clip-path:polygon(calc(100% - 6px) 0%,100% 7%,calc(100% - 6px) 14%,100% 21%,calc(100% - 6px) 28%,100% 35%,calc(100% - 6px) 42%,100% 49%,calc(100% - 6px) 56%,100% 63%,calc(100% - 6px) 70%,100% 77%,calc(100% - 6px) 84%,100% 91%,calc(100% - 6px) 100%,6px 98%,0 91%,6px 84%,0 77%,6px 70%,0 63%,6px 56%,0 49%,6px 42%,0 35%,6px 28%,0 21%,6px 14%,0 7%,6px 0)}.say .k::after{display:none}.hero .w{grid-template-columns:minmax(0,1fr);gap:0;padding-block:30px 12px}.say{text-align:center}.hero p{margin-inline:auto}.say .row{flex-direction:row;justify-content:center;margin-top:20px}.stage{width:100vw;margin-inline:calc(50% - 50vw);aspect-ratio:1250/720;--run:0px}}
+@media(max-width:600px){.hero .w{padding-block:22px 6px}h1{margin-top:12px}.say .row .b{flex:1;padding-inline:10px 14px}.stage{margin-top:10px}}
+@media(min-width:1440px){.hero{--W:1280px}}
+/* large computer screens: a bigger scene, but the whole first screen still fits the window */
+@media(min-width:1600px) and (min-height:860px){.hero{--W:min(1560px,calc((100vh - 190px)*2.05))}header .h{max-width:min(1560px,calc((100vh - 190px)*2.05))}.hero .w{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}h1,:root[lang=en] h1{font-size:clamp(50px,3.100vw,68px)}.hero p{font-size:21px;max-width:520px}.say .k,[dir=rtl] .say .k{font-size:17px}}
+/* on very wide screens the road ends softly */
+@media(min-width:2500px){#scene{-webkit-mask:linear-gradient(90deg,#000 88%,#0000);mask:linear-gradient(90deg,#000 88%,#0000)}[dir=rtl] #scene{-webkit-mask:linear-gradient(270deg,#000 88%,#0000);mask:linear-gradient(270deg,#000 88%,#0000)}}
+@media(min-width:2200px){.hero .w{padding-bottom:0}}
