@@ -9,6 +9,7 @@ const F=['فروتلاند','Fruitland','فروتلاند'],M=['مۆرنینگ',
 // A product: id is the name of its pictures in img/p, price is in dinars (0 shows "Ask for the price"), tint is the soft light behind it.
 // For a product with one photo of your own: put it in img/p/NAME.webp (square, see-through background) and write id:'NAME',own:1
 // More words about a product: about:['…','…','…']
+// The groups only keep this file tidy; customers see all products together.
 const types=[
   {id:'cakes',n:['کێک و کولیچە','Cakes and cookies','كيك وكليجة'],b:['مۆرنینگ و ئستەرەم','Morning and Estarem','مورنينغ وأسترم'],items:[
     {id:'kulicha',price:10000,tint:'#e0a050',n:['کولیچەی ئستەرەم','Estarem kulicha','كليجة أسترم'],b:['چەند تامێکی جیاواز','Several flavours','بنكهات مختلفة'],brand:['ئستەرەم','Estarem','أسترم'],top:1},

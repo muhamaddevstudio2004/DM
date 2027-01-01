@@ -4,11 +4,11 @@
 const $=i=>document.getElementById(i),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const W={
  more:['زیاتر ببینە','See more','شوف أكثر'],add:['زیادی بکە بۆ سەبەتە','Add to cart','ضيف للسلة'],ask:['نرخ بپرسە','Ask for the price','اسأل عن السعر'],cur:['د.ع','IQD','د.ع'],back:['گەڕانەوە','Back','رجوع'],next:['دواتر','Next','التالي'],prev:['پێشوو','Previous','السابق'],
- top:['پڕفرۆشترین','Best seller','الأكثر مبيعاً'],cart:['سەبەتە','Cart','السلة'],close:['داخستن','Close','إغلاق'],one:['یەک بە یەک','One by one','واحد واحد'],grid:['هەمووی پێکەوە','All together','الكل سوية'],views:['شێوازی بینین','How to view','طريقة العرض'],types:['جۆرەکان','Types','الأنواع'],
+ top:['پڕفرۆشترین','Best seller','الأكثر مبيعاً'],cart:['سەبەتە','Cart','السلة'],close:['داخستن','Close','إغلاق'],one:['یەک بە یەک','One by one','واحد واحد'],grid:['هەمووی پێکەوە','All together','الكل سوية'],views:['شێوازی بینین','How to view','طريقة العرض'],
  less:['کەمکردنەوە','One less','أقل'],plus:['زیادکردن','One more','أكثر'],added:['زیادکرا بۆ سەبەتە','Added to the cart','انضاف للسلة'],
  brand:['براند','Brand','الماركة'],ship:['گەیاندن','Delivery','التوصيل'],shipT:['دەیگەیەنینە هەموو کوردستان. شار و ناونیشانەکەت لەگەڵ داواکارییەکە بنووسە.','We deliver across Kurdistan. Write your city and address with the order.','نوصّل لكل كردستان. اكتب مدينتك وعنوانك ويا الطلب.'],
  how:['چۆن داوای بکەم؟','How do I order?','شلون أطلب؟'],howT:['زیادی بکە بۆ سەبەتە، ناو و ژمارەکەت بنووسە، پاشان داواکارییەکە بە واتساپ بنێرە.','Add it to the cart, write your name and phone, then send the order on WhatsApp.','ضيفه للسلة، اكتب اسمك ورقمك، وبعدين دز الطلب بالواتساب.'],
- choose:['جۆرێک هەڵبژێرە','Choose a type','اختار النوع'],oneS:['یەک یەک','One','واحد'],gridS:['هەموو','All','الكل'],items:['دانە','items','قطعة'],kinds:['بەرهەم','products','منتجات'],see:['داواکارییەکەت ببینە','See your order','شوف طلبك'],put:['زیادکردن','Add','ضيف'],
+ oneS:['یەک یەک','One','واحد'],gridS:['هەموو','All','الكل'],items:['دانە','items','قطعة'],see:['داواکارییەکەت ببینە','See your order','شوف طلبك'],put:['زیادکردن','Add','ضيف'],
  none:['سەبەتەکەت بەتاڵە.','Your cart is empty.','سلتك فارغة.'],look:['بەرهەمەکان ببینە','See the products','شوف المنتجات'],sum:['کۆی گشتی','Total','المجموع'],sumAsk:['نرخ و کۆی گشتیت لە واتساپ پێ دەڵێین.','We tell you the price and the total on WhatsApp.','السعر والمجموع نگولهم إلك بالواتساب.'],
  you:['زانیاری تۆ','Your details','معلوماتك'],name:['ناو','Name','الاسم'],phone:['ژمارەی مۆبایل','Phone number','رقم الموبايل'],where:['بۆ کوێی بهێنین؟','Where do we bring it?','وين نوصّله؟'],geo:['لۆکەیشنی خۆم بنێرە','Use my location','استخدم موقعي'],geoBusy:['لۆکەیشنەکەت دەدۆزینەوە…','Finding your location…','دنلگي موقعك…'],geoOk:['لۆکەیشنەکەت زیادکرا','Your location is added','انضاف موقعك'],geoSee:['لەسەر نەخشە ببینە','See it on the map','شوفه عالخريطة'],geoDel:['سڕینەوەی لۆکەیشن','Remove the location','حذف الموقع'],
  geoNo:['مۆبایلەکەت ڕێگەی بە لۆکەیشن نەدا. ناونیشانەکەت لە خوارەوە بنووسە.','Your phone did not allow the location. Write your address below.','موبايلك ما سمح بالموقع. اكتب عنوانك جوّه.'],geoBad:['لۆکەیشنەکە نەدۆزرایەوە. دووبارە هەوڵ بدەرەوە یان ناونیشانەکەت بنووسە.','We could not find the location. Try again or write your address.','ما لگينا الموقع. حاول مرة ثانية لو اكتب عنوانك.'],geoFar:['لۆکەیشنەکە زۆر ورد نییە. شوێنێکی نزیک لە خوارەوە بنووسە.','The location is not very exact. Write a nearby place below.','الموقع مو دقيق كلش. اكتب مكان قريب جوّه.'],
@@ -18,11 +18,13 @@ const W={
  rec:['وەسڵی داواکاری','Order receipt','وصل الطلب'],no:['ژمارەی وەسڵ','Receipt number','رقم الوصل'],date:['بەروار','Date','التاريخ'],del:['گەیاندن','Delivery','التوصيل'],sent:['وەسڵەکەت ئامادەیە. لە واتساپ تەنها دوگمەی ناردن دابگرە.','Your receipt is ready. In WhatsApp, just press send.','وصلك جاهز. بالواتساب بس دوس إرسال.'],again:['کردنەوەی واتساپ','Open WhatsApp again','افتح الواتساب'],clear:['داواکاری نوێ','New order','طلب جديد']};
 let k=1,view='show';try{if(localStorage.getItem('fbs-view')==='grid')view='grid'}catch{}
 const w=n=>W[n][k],icon=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#${n}"/></svg>`,esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const all=types.flatMap(t=>t.items.map(p=>Object.assign(p,{t}))),find=id=>all.find(p=>p.id===id);
+// one list of everything: the groups in data.js take turns, so different products stand beside each other
+const all=[];for(let i=0;types.some(t=>t.items[i]);i++)for(const t of types)if(t.items[i])all.push(t.items[i]);
+const find=id=>all.find(p=>p.id===id);
 // pictures of a product: big, small, soft, and two more for its own page. A product with own:1 has only NAME.webp
-const V='?v=12',src=(p,s='')=>`img/p/${p.id}${p.own?'':s}.webp${V}`;
+const V='?v=13',src=(p,s='')=>`img/p/${p.id}${p.own?'':s}.webp${V}`;
 const num=n=>n.toLocaleString('en-US'),price=p=>p.price?`<bdi>${num(p.price)} ${w('cur')}</bdi>`:w('ask');
-let type=types.find(t=>'#'+t.id===location.hash)||types[0];
+
 
 /* ---------- the row of floating products ---------- */
 const ring=(box,{change,open})=>{
@@ -92,31 +94,23 @@ const fly=(r,p)=>{const b=[...document.querySelectorAll('.bagb')].filter(x=>x.of
 const add=(p,q,r)=>{setQ(p.id,(cart[p.id]||0)+q);fly(r,p);$('live').textContent='';setTimeout(()=>$('live').textContent=p.n[k]+': '+w('added'),30)};
 
 /* ---------- both views ---------- */
-const sec=$('products'),grid=$('gd'),main=ring($('row'),{change(p,d,i){swap($('nm'),esc(p.n[k]),d);swap($('sb'),`${esc(p.b[k])}<i></i><b>${price(p)}</b>`,d);$('cnt').innerHTML=`<b>${i+1}</b> / ${type.items.length}`;$('bar').style.transform=`scaleX(${(i+1)/type.items.length})`;$('addb').dataset.add=p.id;$('addb').querySelector('em').textContent=cart[p.id]||''},open:(p,el)=>openP(p,el)});
-const tabs=()=>{$('tb').innerHTML=types.map(t=>`<button role="tab" id="${t.id}" aria-controls="panel" aria-selected="${t===type}" tabindex="${t===type?0:-1}"><img src="${src(t.items[0],'-s')}" width="88" height="88" alt="" draggable="false"><span><b>${t.n[k]}</b><small>${t.items.length} ${w('kinds')}</small></span></button>`).join('')};
+const sec=$('products'),grid=$('gd'),main=ring($('row'),{change(p,d,i){swap($('nm'),esc(p.n[k]),d);swap($('sb'),`${esc(p.b[k])}<i></i><b>${price(p)}</b>`,d);$('cnt').innerHTML=`<b>${i+1}</b> / ${all.length}`;$('bar').style.transform=`scaleX(${(i+1)/all.length})`;$('addb').dataset.add=p.id;$('addb').querySelector('em').textContent=cart[p.id]||''},open:(p,el)=>openP(p,el)});
 // plus and minus for one product. At zero it is only a plus
 const stepper=p=>`<div class="qs" data-q="${p.id}"><button type="button" data-d="-1" aria-label="${esc(w('less')+': '+p.n[k])}">${icon('minus')}</button><output></output><button type="button" data-d="1" aria-label="${esc(w('add')+': '+p.n[k])}">${icon('plus')}<span>${w('put')}</span></button></div>`;
-const quick=()=>{$('ql').innerHTML=types.map(t=>`<div class="qg"><h3>${t.n[k]}</h3>${t.items.map(p=>`<div class="qc" data-p="${p.id}"><button class="qi" type="button" data-c="${p.tint||'#e8c9a0'}" aria-label="${esc(w('more')+': '+p.n[k])}"><span class="im"><img src="${src(p,'-s')}" width="96" height="96" alt="" loading="lazy" decoding="async"></span></button><div><b>${p.n[k]}</b><small>${p.b[k]}</small><strong>${price(p)}</strong></div>${stepper(p)}</div>`).join('')}</div>`).join('');hue($('ql'));badges()};
-const cards=()=>{grid.innerHTML=type.items.map(p=>`<article data-p="${p.id}" data-c="${p.tint||'#e8c9a0'}"><div class="pc"><button class="op" aria-label="${esc(p.n[k])}"></button>${p.top?`<span class="t">${w('top')}</span>`:''}<div class="im"><img src="${src(p,'-s')}" srcset="${p.own?'':`${src(p,'-s')} 440w, ${src(p)} 880w`}" sizes="(max-width:600px) 46vw, 300px" width="440" height="440" alt="" draggable="false" decoding="async"></div>${stepper(p)}</div><div class="tx"><b>${p.n[k]}</b><span>${price(p)}</span><small>${p.b[k]}</small></div></article>`).join('');hue(grid);badges()};
+const quick=()=>{$('ql').innerHTML=all.map(p=>`<div class="qc" data-p="${p.id}"><button class="qi" type="button" data-c="${p.tint||'#e8c9a0'}" aria-label="${esc(w('more')+': '+p.n[k])}"><span class="im"><img src="${src(p,'-s')}" width="96" height="96" alt="" loading="lazy" decoding="async"></span></button><div><b>${p.n[k]}</b><small>${p.b[k]}</small><strong>${price(p)}</strong></div>${stepper(p)}</div>`).join('');hue($('ql'));badges()};
+const cards=()=>{grid.innerHTML=all.map(p=>`<article data-p="${p.id}" data-c="${p.tint||'#e8c9a0'}"><div class="pc"><button class="op" aria-label="${esc(p.n[k])}"></button>${p.top?`<span class="t">${w('top')}</span>`:''}<div class="im"><img src="${src(p,'-s')}" srcset="${p.own?'':`${src(p,'-s')} 440w, ${src(p)} 880w`}" sizes="(max-width:600px) 46vw, 300px" width="440" height="440" alt="" draggable="false" decoding="async"></div>${stepper(p)}</div><div class="tx"><b>${p.n[k]}</b><span>${price(p)}</span><small>${p.b[k]}</small></div></article>`).join('');hue(grid);badges()};
 const paint=()=>{sec.dataset.view=view;document.querySelectorAll('.vw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view))};
 // change the view: each picture moves from its old place to its new one
 const look=v=>{if(v===view)return;const old={},now=main.item,i=main.i;if(view==='show')main.seen().forEach(([id,e])=>old[id]=box(e));else grid.querySelectorAll('article').forEach(a=>{const r=box(a.querySelector('.im'));if(r.bottom>0&&r.top<innerHeight)old[a.dataset.p]=r});
   view=v;try{localStorage.setItem('fbs-view',v)}catch{}paint();const top=sec.getBoundingClientRect().top;if(top<0)scrollTo({top:scrollY+top-76,behavior:'instant'});
   if(v==='grid'){grid.querySelectorAll('article').forEach((a,j)=>{const r=old[a.dataset.p];if(r){from(a.querySelector('.im'),r,680);calm||[a.querySelector('.qs'),a.querySelector('.tx')].forEach(x=>x.animate([{opacity:0},{opacity:0},{opacity:1}],{duration:640}));a.style.zIndex=2;setTimeout(()=>a.style.zIndex='',700)}else rise(a,j)})}
   else{main.size();main.seen().forEach(([id,e])=>old[id]?from(e,old[id],680):calm||e.animate([{opacity:0},{opacity:1}],{duration:500}));rise($('info'),2)}};
-const pick=(t,i=0)=>{if(t===type)return;type=t;const fill=()=>{tabs();cards();main.set(t.items,i)};if(calm){fill();return}
-  const a=view==='show'?$('row'):grid;a.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:170,easing:'ease-in',fill:'forwards'}).onfinish=e=>{fill();e.target.cancel();if(view==='show')a.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:480,easing:EASE});else grid.querySelectorAll('article').forEach(rise)};
-  document.querySelectorAll('#tb button').forEach(b=>b.setAttribute('aria-selected',b.id===t.id))};
-$('tb').onclick=e=>{const b=e.target.closest('button');if(b)pick(types.find(t=>t.id===b.id))};
-$('tb').onkeydown=e=>{const d={ArrowDown:1,ArrowRight:root.dir==='rtl'?-1:1,ArrowUp:-1,ArrowLeft:root.dir==='rtl'?1:-1}[e.key];if(d){e.preventDefault();const t=types[(types.indexOf(type)+d+types.length)%types.length];pick(t);setTimeout(()=>$(t.id).focus(),calm?0:190)}};
 document.querySelectorAll('.vw button').forEach(b=>b.onclick=()=>look(b.dataset.v));
 $('go-p').onclick=()=>main.step(-1);$('go-n').onclick=()=>main.step(1);$('more').onclick=()=>openP(main.item,main.mid());$('addb').onclick=()=>add(main.item,1,box(main.mid()));
 grid.onclick=e=>{const a=e.target.closest('article');if(!a)return;const p=find(a.dataset.p),m=a.querySelector('.im');if(e.target.closest('.op'))openP(p,m)};
 document.addEventListener('click',e=>{const b=e.target.closest('.qs button');if(b){const q=b.parentNode,p=find(q.dataset.q);if(+b.dataset.d>0)add(p,1,box(q.closest('[data-p]').querySelector('.im')));else{setQ(p.id,(cart[p.id]||0)-1);if(!cart[p.id])q.children[2].focus({preventScroll:true})}}
   const o=e.target.closest('.qi');if(o)openP(find(o.parentNode.dataset.p),o.querySelector('.im'))});
 new IntersectionObserver(e=>$('obar').classList.toggle('here',e[e.length-1].isIntersecting),{rootMargin:'-35% 0px -20% 0px'}).observe($('quick'));
-// links in the menu that name a type
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t=a&&types.find(t=>'#'+t.id===a.getAttribute('href'));if(t){e.preventDefault();pick(t);sec.scrollIntoView()}});
 new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();main.wake()}},{rootMargin:'700px'}).observe(sec);
 
 /* ---------- windows over the page: one product, and the cart ---------- */
@@ -124,24 +118,24 @@ const under=()=>[...document.body.children].filter(e=>!['pd','bag','bsh','live']
 const hold=()=>{const a=$('pd').classList.contains('up'),b=$('bag').classList.contains('up'),on=a||b;if(on&&!document.body.classList.contains('lock')){const g=innerWidth-root.clientWidth;document.body.style.paddingRight=g?g+'px':''}if(!on)document.body.style.paddingRight='';document.body.classList.toggle('lock',on);under().forEach(e=>e.inert=on);$('pd').inert=b||!a;$('bag').inert=!b};
 const pd=$('pd');let home='',cur=null,qty=1,pushed=false,was=null;
 const second=ring($('row2'),{change(p,d){cur=p;qty=1;body(d);if(pd.classList.contains('up')&&d)history.replaceState(history.state,'','#p-'+p.id)},open(){pd.scrollTo({top:$('pi').offsetTop-90,behavior:calm?'auto':'smooth'})}});
-const body=d=>{const p=cur;swap($('pn'),`${esc(p.n[k])} <s>${p.t.n[k]}</s>`,d);swap($('pb'),esc(p.b[k]),d);swap($('pp'),price(p),d);$('pq').textContent=qty;$('padd').dataset.add=p.id;
+const body=d=>{const p=cur;swap($('pn'),esc(p.n[k]),d);swap($('pb'),esc(p.b[k]),d);swap($('pp'),price(p),d);$('pq').textContent=qty;$('padd').dataset.add=p.id;
   $('ph').innerHTML=(p.own?['']:['-2','-3']).map((s,i)=>`<figure class="f${i}" data-c="${p.tint||'#e8c9a0'}"><img src="${src(p,s)}" width="900" height="900" alt="" loading="lazy" decoding="async"></figure>`).join('');
   hue($('ph'));
   $('pa').innerHTML=(p.about?`<p>${p.about[k]}</p>`:'')+`<dl><dt>${w('brand')}</dt><dd>${p.brand?p.brand[k]:p.b[k]}</dd></dl>`+['ship','how'].map((n,i)=>`<details${i?'':' open'}><summary>${w(n)}${icon('plus')}</summary><p>${w(n+'T')}</p></details>`).join('');
   if(d&&!calm)$('ph').querySelectorAll('figure').forEach(rise)};
-const openP=(p,el,quiet)=>{const r=box(el);was=document.activeElement;home=el?.closest('#ql')?'list':'shop';if(pd.classList.contains('up')){second.to(second.item.t.items.indexOf(p));return}
-  pd.classList.add('up');pd.scrollTop=0;fade();second.wake();second.set(p.t.items,p.t.items.indexOf(p));hold();if(el)el.style.visibility='hidden';
+const openP=(p,el,quiet)=>{const r=box(el);was=document.activeElement;home=el?.closest('#ql')?'list':'shop';if(pd.classList.contains('up')){second.to(all.indexOf(p));return}
+  pd.classList.add('up');pd.scrollTop=0;fade();second.wake();second.set(all,all.indexOf(p));hold();if(el)el.style.visibility='hidden';
   if(!quiet){pushed=true;history.pushState({p:p.id},'','#p-'+p.id)}
   from(second.mid(),r,700);if(!calm){pd.animate([{backgroundColor:'#faf6f300'},{backgroundColor:'#faf6f3'}],{duration:380,easing:'ease-out'});[...$('row2').children].forEach((e,i)=>i===second.i||e.animate([{opacity:0},{opacity:0},{opacity:e.style.opacity}],{duration:900}));[$('ptop'),$('ptt'),$('buy'),$('pa'),$('ph')].forEach((e,i)=>rise(e,3+i))}
   setTimeout(()=>{if(el)el.style.visibility=''},calm?0:60);$('pback').focus({preventScroll:true})};
-const closeP=()=>{if(!pd.classList.contains('up'))return;const p=second.item,r=pd.scrollTop<innerHeight*.5?box(second.mid()):null;if(p.t!==type){type=p.t;tabs();cards();main.set(type.items,type.items.indexOf(p))}else main.jump(type.items.indexOf(p));
+const closeP=()=>{if(!pd.classList.contains('up'))return;const p=second.item,r=pd.scrollTop<innerHeight*.5?box(second.mid()):null;main.jump(all.indexOf(p));
   const end=()=>{pd.classList.remove('up','out');hold();was?.isConnected&&was.focus({preventScroll:true})};
   if(calm)return end();pd.classList.add('out');const to=home==='list'?$('ql').querySelector(`[data-p=${p.id}] .im`):view==='show'?main.mid():grid.querySelector(`[data-p=${p.id}] .im`),q=box(to);if(r&&q&&q.bottom>0&&q.top<innerHeight){const a=second.mid(),o=box(a);a.animate([{transformOrigin:'0 0',transform:'none'},{transformOrigin:'0 0',transform:`translate(${q.left-o.left}px,${q.top-o.top}px) scale(${q.width/o.width})`}],{duration:440,easing:'cubic-bezier(.4,.1,.2,1)',fill:'forwards'})}setTimeout(end,430)};
 const fade=()=>{const q=Math.min(1,pd.scrollTop/($('row2').offsetHeight*.75||1));$('row2').style.opacity=1-q*.82;$('row2').style.transform=`translate3d(0,${(pd.scrollTop*.45).toFixed(1)}px,0)`;pd.classList.toggle('dn',q>.5)};
 pd.addEventListener('scroll',fade,{passive:true});
 const leave=()=>{if(pushed)history.back();else{history.replaceState(null,'',location.pathname+location.search);closeP()}};
 $('pback').onclick=leave;$('plogo').onclick=e=>{e.preventDefault();leave()};
-addEventListener('popstate',()=>{const p=location.hash.startsWith('#p-')&&find(location.hash.slice(3));if(p)pd.classList.contains('up')?second.to(p.t.items.indexOf(p)):openP(p,null,true);else{pushed=false;closeP()}});
+addEventListener('popstate',()=>{const p=location.hash.startsWith('#p-')&&find(location.hash.slice(3));if(p)pd.classList.contains('up')?second.to(all.indexOf(p)):openP(p,null,true);else{pushed=false;closeP()}});
 $('pq-').onclick=()=>{qty=Math.max(1,qty-1);$('pq').textContent=qty};$('pq+').onclick=()=>{qty=Math.min(99,qty+1);$('pq').textContent=qty};$('padd').onclick=()=>{add(cur,qty,pd.scrollTop<innerHeight*.45?box(second.mid()):box($('padd')));qty=1;$('pq').textContent=1};
 
 let bagFrom=null,sent=null,geo=null;
@@ -194,7 +188,7 @@ $('order').addEventListener('input',e=>{const er=$('e-'+e.target.name);if(er&&er
 
 /* ---------- language ---------- */
 window.shopLang=n=>{k=n;document.querySelectorAll('[data-w]').forEach(e=>e.textContent=w(e.dataset.w));document.querySelectorAll('[data-wl]').forEach(e=>{e.setAttribute('aria-label',w(e.dataset.wl));if(e.closest('.vw'))e.title=w(e.dataset.wl)});
-  const i=Math.max(0,main.i);tabs();cards();quick();paint();main.set(type.items,i);if(pd.classList.contains('up'))second.set(cur.t.items,cur.t.items.indexOf(cur));if($('bag').classList.contains('up')){sent=null;list()}busy(false);tidy(true);place();badges();
+  const i=Math.max(0,main.i);cards();quick();paint();main.set(all,i);if(pd.classList.contains('up'))second.set(all,all.indexOf(cur));if($('bag').classList.contains('up')){sent=null;list()}busy(false);tidy(true);place();badges();
   if(!window.shopLang.done){window.shopLang.done=1;const p=location.hash.startsWith('#p-')&&find(location.hash.slice(3));if(p)openP(p,null,true)}};
 hold();
 }

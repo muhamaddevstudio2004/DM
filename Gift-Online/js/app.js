@@ -21,9 +21,9 @@ const menu=on=>{document.body.classList.toggle('open',on);$('mb').setAttribute('
 $('mb').onclick=()=>menu(!document.body.classList.contains('open'));
 $('sh').onclick=()=>menu(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open')){menu(false);$('mb').focus()}});
-$('dr').onclick=e=>{const t=e.target.closest('button[aria-controls]');if(t){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);$(t.getAttribute('aria-controls')).hidden=!o}else if(e.target.closest('a'))menu(false)};
+$('dr').onclick=e=>{if(e.target.closest('a'))menu(false)};
 // 3D parts are heavy, so the page is shown first and pictures stand in for them. Each file is fetched once.
-const got={},load=f=>got[f]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/${f}.js?v=12`;s.onload=ok;s.onerror=no;document.body.append(s)});
+const got={},load=f=>got[f]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/${f}.js?v=13`;s.onload=ok;s.onerror=no;document.body.append(s)});
 const in3d=(...files)=>files.reduce((p,f)=>p.then(()=>load(f)),load('three.min')).catch(()=>{});
 // The first screen starts as soon as the words are there. People who save data keep the still picture.
 if(!navigator.connection?.saveData)requestAnimationFrame(()=>setTimeout(()=>in3d('scene3d')));

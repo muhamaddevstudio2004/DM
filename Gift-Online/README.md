@@ -21,7 +21,7 @@ https://devmuhamad.com/Gift-Online/
 `{id:'watch',own:1,price:25000,tint:'#c9a24a',n:['کاتژمێر','Watch','ساعة'],b:['براند','Brand','ماركة']}`
 
 ## دوای هەر گۆڕانکارییەک
-ژمارەی `?v=12` لە `index.html` (و لە `js/app.js` بۆ وێنەکان) زیاد بکە، تا مۆبایلەکان وەشانی نوێ وەربگرن.
+ژمارەی `?v=13` لە `index.html` (و لە `js/app.js` بۆ وێنەکان) زیاد بکە، تا مۆبایلەکان وەشانی نوێ وەربگرن.
 
 ## سەرچاوەی نەخشەکە
 سنوورەکان: Who's On First / Mesoshapes (CC0). ڕێگاکان: Natural Earth (گشتی). کتێبخانە: three.js (MIT).
