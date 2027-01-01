@@ -11,7 +11,7 @@
   const T = HS.LANGS = {
     ku: {
       html: 'ckb', dir: 'rtl', name: 'کوردی', short: 'کوردی', count: ku, and: ' و ', left: s => `${s} ماوە`,
-      unit: 'هەزار', n: p => String(p), cost: p => `${p} هەزار`, to: 'تا', views: 'بینەر',
+      say: [['', ' هەزاری'], ['', ' بینەری دەبێت'], 'تاکو'], unit: 'هەزار', n: p => String(p), cost: p => `${p} هەزار`, to: 'تا', views: 'بینەر',
       by: 'سپۆنسەر کراوە لەلایەن', title: (n, c) => `${n} | سپۆنسەری تیکتۆک${c ? ' لە ' + c : ''}`,
       tag: 'سپۆنسەری تیکتۆک', h0k: 'سپۆنسەری تیکتۆک بۆ ڤیدیۆ و کارەکەت', h0: 'ڤیدیۆکەت بگەیەنە بە هەزاران کەس', s1: 'زۆرترین بینەر', s2: 'کەمترین نرخ', see: 'نرخەکان ببینە', priceh: 'نرخەکان', pricep: 'چەند بینەرت دەوێت؟ هەڵیبژێرە و داوای بکە.', tabA: 'ڤیدیۆ یان ڕەسمی خۆم', tabB: 'ئیش و کارەکەم', order: 'داوا بکە', best: 'باشترین',
       offer: 'ئۆفەری تایبەت', chat: ['سڵاو، نرخی چەندە؟', 'هێشتا بۆ فرۆشتنە؟', 'دەتوانم بێم بیبینم؟'], chat2: ['سڵاو، نرخی چەندە؟', 'شوێنەکەتان لە کوێیە؟', 'دەتوانم داوای بکەم؟'], move: 'بە پەنجە بیجووڵێنە', yours: 'هەڵبژاردنەکەت', upto: 'تا', vidp: 'ڤیدیۆ یان ڕەسمەکەت وەک سپۆنسەر لە تیکتۆک دەردەکەوێت و دەگاتە خەڵکی زیاتر.', bizp: 'ژمارەی واتسئاپ یان هەرچیت بوێت بۆت دادەنێین، خەڵکیش ڕاستەوخۆ پەیوەندیت پێوە دەکات.',
@@ -23,7 +23,7 @@
     },
     ar: {
       html: 'ar-IQ', dir: 'rtl', name: 'عربي', short: 'عربي', count: ar, and: ' و', left: s => `باقي ${s}`,
-      unit: 'ألف', n: p => String(p), cost: p => `${p} ألف`, to: 'إلى', views: 'مشاهدة',
+      say: [['بـ ', ' ألف'], ['توصل لـ ', ' مشاهدة'], 'إلى'], unit: 'ألف', n: p => String(p), cost: p => `${p} ألف`, to: 'إلى', views: 'مشاهدة',
       title: (n, c) => `${n} | سبونسر تيك توك${c ? ' في ' + c : ''}`,
       tag: 'سبونسر تيك توك', h0k: 'سبونسر تيك توك لفيديوك وشغلك', h0: 'وصل فيديوك لآلاف الناس', s1: 'أعلى مشاهدات', s2: 'أقل سعر', see: 'شوف الأسعار', priceh: 'الأسعار', pricep: 'شكد مشاهدة تريد؟ اختار واطلب.', tabA: 'فيديو لو صورة', tabB: 'لشغلي', order: 'اطلب', best: 'الأفضل',
       offer: 'عرض خاص', chat: ['هلو، شكد السعر؟', 'بعدها للبيع؟', 'أگدر أجي أشوفها؟'], chat2: ['هلو، شكد السعر؟', 'وين مكانكم؟', 'أگدر أطلب؟'], tap: 'دوس هنا وتواصل', by: 'سبونسر من', move: 'حركه بإصبعك', yours: 'اختيارك', upto: 'لحد', vidp: 'فيديوك لو صورتك تطلع سبونسر بالتيك توك وتوصل لناس أكثر.', bizp: 'نحطلك رقم الواتساب لو أي شي تريده، والناس تتواصل وياك مباشرة.',
@@ -35,7 +35,7 @@
     },
     en: {
       html: 'en', dir: 'ltr', name: 'English', short: 'English', count: en, and: ' ', left: s => `${s} left`,
-      unit: 'IQD', n: num, cost: p => `${num(p)} IQD`, to: 'to', views: 'views',
+      say: [['', ' IQD'], ['gets ', ' views'], 'to'], unit: 'IQD', n: num, cost: p => `${num(p)} IQD`, to: 'to', views: 'views',
       title: (n, c) => `${n} | TikTok sponsor${c ? ' in ' + c : ''}`,
       tag: 'TikTok sponsor', h0k: 'TikTok sponsor for your video and business', h0: 'Get your video seen by thousands', s1: 'Most views', s2: 'Lowest price', see: 'See prices', priceh: 'Prices', pricep: 'How many views do you want? Choose and order.', tabA: 'Video or photo', tabB: 'My business', order: 'Order', best: 'Best',
       offer: 'Special offer', chat: ['Hi, how much is it?', 'Is it still for sale?', 'Can I come see it?'], chat2: ['Hi, how much is it?', 'Where are you?', 'Can I order?'], tap: 'Tap to contact us', by: 'Sponsored by', move: 'Drag to turn', yours: 'Your choice', upto: 'up to', vidp: 'Your video or photo is shown as a sponsored post on TikTok, and more people see it.', bizp: 'We add your WhatsApp number or anything you want. People can contact you directly.',

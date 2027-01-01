@@ -3,7 +3,7 @@
   'use strict';
   const root = document.documentElement;
   HS.file = f => `${HS.api}/storage/v1/object/public/covers/${f}`;
-  HS.set = i => Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address || '', map: i.map, geo: i.geo, tr: i.tr, tiktok: i.tiktok || '', reach: i.reach || 0, brand: i.brand || {}, owner: i.login });
+  HS.set = i => Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address || '', map: i.map, geo: i.geo, tr: i.tr, tiktok: i.tiktok || '', reach: i.reach || 0, brand: i.brand || {}, look: i.look === 'text' ? 'text' : 'table', owner: i.login });
   /* the file of the website's round picture: its logo, or else the picture that the owner put on the first phone (its middle is shown) */
   HS.emblem = () => HS.brand.home ? '' : HS.brand.logo || ((HS.pics || {}).hero || {}).f || '';
   /* the largest number a visitor is shown: what the owner really reached, or what the strongest price brings */

@@ -186,13 +186,20 @@
       const foot = [save]; if (!isNew && L[k].length > 1) foot.push(gone(0, async () => { const was = await store(k, L[k].filter(x => x !== d)); shut(); say('نرخەکە سڕایەوە', false, () => store(k, was).then(() => say('گەڕایەوە')).catch(oops)); }));
       page(isNew ? 'نرخی نوێ' : 'گۆڕینی نرخ', [p, tag('div', 'a-pair', '', [lo, hi]), ...(biz ? [days] : []), tag('div', 'a-set', '', off.nodes)], { foot, save: () => save.click(), changed: () => touched && !isNew });
     }
+    /* the owner picks how the list is written on the website; each choice shows his own first price */
+    let look = HS.look; const WAYS = [['table', 'خشتە'], ['text', 'نووسین']];
+    const sample = (w, d) => w === 'text' ? HS.sentence(d, HS.LANGS.ku) : tag('span', 'a-mini', '', [tag('span', 'a-mini1', '', [el('b', HS.range(d, HS.LANGS.ku)), el('small', 'بینەر'), el('i')]), tag('span', 'a-mini2', '', [el('b', d.p), el('small', 'هەزار')])]);
+    const ways = () => tag('div', 'a-num', '', [el('span', 'نرخەکان چۆن بنووسرێن؟'), tag('div', 'a-ways', '', WAYS.map(([w, t]) => {
+      const b = btn('', '', async () => { if (w === look) return; const was = look; look = w; show(); try { await call('/rest/v1/settings' + AT, { method: 'PATCH', json: { look: w } }); HS.look = w; say('شێوازەکە گۆڕدرا'); live(); } catch (e) { look = was; show(); oops(e); } });
+      b.setAttribute('aria-pressed', w === look); b.append(sample(w, L[kind][0]), tag('span', 'a-way', t)); return b;
+    }))]);
     function show() {
       const seg = tag('div', 'a-seg'); [['video', 'ڕەسم و ڤیدیۆ'], ['business', 'ئیش و کار']].forEach(([k, t]) => { const b = btn('', t, () => { kind = k; show(); }); b.setAttribute('aria-pressed', k === kind); seg.append(b); });
       const add = iconed('a-add', 'add', 'نرخی نوێ', () => edit()); add.hidden = L[kind].length >= MAX[kind];
       view.replaceChildren(seg, tag('div', 'a-list', '', L[kind].map(d => {
         const cost = tag('span', 'a-cost', '', [el('b', d.p), el('small', 'هەزار')]); if (d.old) cost.append(el('s', d.old));
         return tag('div', '', '', [(() => { const b = btn('a-line', '', () => edit(d)); b.append(cost, tag('span', 'a-what', '', [el('b', HS.range(d, HS.LANGS.ku)), el('small', kind === 'business' && d.d ? d.d : 'بینەر')]), tag('i', 'a-go', 'گۆڕین')); return b; })()]);
-      })), add);
+      })), add, ways());
     }
     show();
   }

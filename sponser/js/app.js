@@ -44,14 +44,16 @@
     const list = HS[tab]; chosen[tab] = d; [...$('rows').children].forEach((r, i) => { const on = list[i] === d; r.classList.toggle('on', on); r.firstChild.setAttribute('aria-pressed', on); });
     $('yours').textContent = d === top1 ? HS.t.best : HS.t.yours; $('costN').textContent = HS.t.n(d.p); $('costU').textContent = HS.t.unit; HS.turn.pick(d.hi * 1000, HS.rings(d.hi, every().map(x => x.hi)), quiet);
   }
+  /* the other way to write a price, chosen by the owner: "15 هەزاری / 30K تاکو 50K بینەری دەبێت" */
+  HS.sentence = (d, t = HS.t) => { const [a, b, to] = t.say, o = put('span', 'say'), one = put('span', 's1', '', [...(d.old ? [el('s', t.n(d.old)), ' '] : []), a[0], el('b', t.n(d.p)), a[1]]), two = put('span', 's2', '', [b[0], ...(d.lo === d.hi ? [] : [el('b', kilo(d.lo)), ` ${to} `]), el('b', kilo(d.hi)), b[1]]); o.append(one, two); return o; };
   function rows() {
     const biz = tab === 'business', list = HS[tab], cheap = d => d.p / (d.lo + d.hi), best = list.length > 2 ? list.reduce((a, b) => cheap(b) < cheap(a) ? b : a) : null; top1 = best;
     $('rows').replaceChildren(...list.map(d => {
       const r = put('div', 'rw' + (d === best ? ' best' : '')), sel = put('button', 'sel'), a = put('a', 'bt', HS.t.order), m = put('i', 'mt', '', [put('i', '')]), cost = HS.t.cost(d.p), time = biz && d.d ? HS.lasts(d.d) : ''; m.style.setProperty('--n', share(d) + '%'); m.setAttribute('aria-hidden', 'true');
       a.href = wa(biz ? HS.t.wantB(cost, views(d) + (time ? (HS.ltr ? ', ' : '، ') + time : '')) : HS.t.wantA(cost, views(d))); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', `${HS.t.order}: ${views(d)}, ${cost}`);
-      const what = put('span', 'wh', '', [put('span', 'li', '', [el('b', range(d)), ' ', put('small', '', HS.t.views)]), m]); if (time) what.append(put('em', '', HS.t.time(time)));
+      const text = HS.look === 'text', what = put('span', 'wh', '', text ? [HS.sentence(d)] : [put('span', 'li', '', [el('b', range(d)), ' ', put('small', '', HS.t.views)]), m]); if (time) what.append(put('em', '', HS.t.time(time)));
       const price = put('span', 'co', '', [el('b', HS.t.n(d.p)), el('small', HS.t.unit)]); if (d.old) price.prepend(el('s', HS.t.n(d.old)));
-      sel.type = 'button'; sel.append(what, price); sel.onclick = () => { choose(d); const at = r.getBoundingClientRect(), stage = document.querySelector('.keep').getBoundingClientRect(); /* half hidden under the stage */ if (at.top < stage.bottom + 4 && stage.right > at.left + 40 && stage.left < at.right - 40) scrollBy({ top: at.top - stage.bottom - 8, behavior: still ? 'instant' : 'smooth' }); }; a.addEventListener('click', () => { if (chosen[tab] !== d) choose(d); });
+      sel.type = 'button'; sel.append(what); if (!text) sel.append(price); sel.onclick = () => { choose(d); const at = r.getBoundingClientRect(), stage = document.querySelector('.keep').getBoundingClientRect(); /* half hidden under the stage */ if (at.top < stage.bottom + 4 && stage.right > at.left + 40 && stage.left < at.right - 40) scrollBy({ top: at.top - stage.bottom - 8, behavior: still ? 'instant' : 'smooth' }); }; a.addEventListener('click', () => { if (chosen[tab] !== d) choose(d); });
       r.append(sel, a); if (d === best) r.append(put('span', 'tg', HS.t.best)); return r;
     }));
     [['tabA', !biz], ['tabB', biz]].forEach(([i, on]) => { $(i).setAttribute('aria-selected', on); $(i).tabIndex = on ? 0 : -1; }); $('list').setAttribute('aria-labelledby', biz ? 'tabB' : 'tabA');
