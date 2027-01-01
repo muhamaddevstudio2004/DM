@@ -124,7 +124,7 @@
   const look = p => JSON.stringify(p || {}) + (HS.brand.post || ''); let looked = look(HS.pics);
   HS.useScreens = p => { HS.pics = p || {}; if (look(p) === looked) return; looked = look(p); type.then(() => swaps.forEach(f => f())); };
   /* the small round picture that TikTok shows next to a post */
-  let logo1 = null, logoOf = ''; HS.brandmark = () => { const f = HS.brand.logo || ''; if (f === logoOf) return; logoOf = f; if (!f) { logo1 = null; return; } picture(HS.file(f)).then(i => { if (f === logoOf) { logo1 = i; HS.repaint(); } }).catch(() => {}); }; HS.brandmark();
+  let logo1 = null, turn = 0; HS.brandmark = () => { const n = ++turn; HS.emblem().then(c => { if (n !== turn || c === logo1) return; logo1 = c; if (HS.repaint) HS.repaint(); }); }; HS.brandmark();
 
   /* everything TikTok draws over a post, in a 512 x 1100 grid. For a business the caption gives way to the button */
   const over = (x, biz) => {

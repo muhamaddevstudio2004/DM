@@ -152,7 +152,7 @@ def site(slug, data):
     hero = ((info.get("pics") or {}).get("hero") or {}).get("f") or (not home and brand.get("post")) or ""
     early = (f'<link rel="preload" href="{stored(hero)}" as="image" type="image/jpeg" crossorigin fetchpriority="high">' if re.fullmatch(r"([A-Za-z0-9]{6,30}/)?[a-z-]+-\d{13}\.jpg", hero)
              else f'<link rel="preload" href="{f"/{slug}/img/post.webp?i=13" if home else "/sponser/img/plain.webp?i=1"}" as="image" type="image/webp" fetchpriority="high">')
-    face = f"/{slug}/img/face.webp" if home else stored(brand["logo"]) if brand.get("logo") else "data:,"
+    face = f"/{slug}/img/face.webp" if home else share.replace(HOST, "/") if share else "data:,"
     icons = "\n".join(([f'<link rel="icon" href="/{slug}/img/icon.svg" type="image/svg+xml">'] if home else [f'<link rel="icon" href="{icon.replace(HOST, "/")}" type="image/jpeg">'] if icon else [])
                       + ([f'<link rel="apple-touch-icon" href="{icon.replace(HOST, "/")}">'] if icon else []) + [f'<meta name="apple-mobile-web-app-title" content="{e(name)}">'])
     top = info.get("reach") or most * 1000

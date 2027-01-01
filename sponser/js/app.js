@@ -15,10 +15,10 @@
   HS.phone = p => '+' + p.replace(/^(964)(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3 $4');
   const apple = /iP(hone|ad|od)|Mac/.test(navigator.platform || navigator.userAgent);
   /* the logo: in the bar, on the last phone and, drawn, on the other two. Without one, the first letter */
-  let shownLogo; const marks = () => {
-    const b = HS.brand, src = b.home ? b.home + 'face.webp' : b.logo ? HS.file(b.logo) : ''; if (shownLogo === src + HS.name) return; shownLogo = src + HS.name; const f = $('face'), l = $('mark');
+  let turn = 0; const marks = () => {
+    const f = $('face'), l = $('mark'), b = HS.brand, put = (e, u) => { if (e.getAttribute('src') !== u) e.src = u; }; if (b.home) { put(f, b.home + 'face.webp'); put(l, HS.root + 'img/tiktok.webp'); return; }
     const letter = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 200; x.fillStyle = '#17171b'; x.fillRect(0, 0, 200, 200); x.fillStyle = '#fff'; x.font = '700 104px NRT,Tahoma,sans-serif'; x.textAlign = 'center'; x.fillText([...(HS.name || ' ')][0].toUpperCase(), 100, 138); return c.toDataURL(); };
-    const u = src || letter(); if (f.getAttribute('src') !== u) f.src = u; const h = b.home ? HS.root + 'img/tiktok.webp' : u; if (l.getAttribute('src') !== h) l.src = h;
+    if (f.getAttribute('src') === 'data:,') { put(f, letter()); put(l, letter()); } const n = ++turn; HS.emblem().then(c => { if (n !== turn) return; const u = c ? c.url = c.url || c.toDataURL('image/jpeg', .9) : letter(); put(f, u); put(l, u); });
   };
   const contact = () => {
     document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa(HS.t.hello); a.target = '_blank'; a.rel = 'noopener noreferrer'; });
