@@ -3,7 +3,7 @@
 {
 const box=document.getElementById('map'),T=THREE,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLOR={erbil:'#c8261f',sulaymaniyah:'#ee5a24',ranya:'#6fa32c',soran:'#f2a51f'};
-const LOW=.42,HIGH=.95,SLAB=.62;
+const FLAT=.015,LOW=.45,HIGH=.98,SLAB=.62;
 // town names: Kurdish, English, Arabic, then where the name sits beside its dot
 const towns={duhok:['دهۆک','Duhok','دهوك',.02,.25],zakho:['زاخۆ','Zakho','زاخو',.42,0],amedi:['ئامێدی','Amedi','العمادية',0,-.25],akre:['ئاکرێ','Akre','عقرة',0,.25],koya:['کۆیە','Koya','كويسنجق',0,-.25],halabja:['هەڵەبجە','Halabja','حلبجة',-.17,-.22],kalar:['کەلار','Kalar','كلار',-.02,.36]};
 const pts=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push([a[i],a[i+1]]);return r};
@@ -41,20 +41,21 @@ topG.globalAlpha=.55;roads(topG,'#fff','#fff');const topT=tex(topC);
 
 const solid=(a,depth,top,side,bevel)=>{const m=new T.Mesh(new T.ExtrudeGeometry(shape(a),{depth,curveSegments:1,bevelEnabled:!!bevel,bevelThickness:bevel,bevelSize:bevel*.6,bevelOffset:-bevel*.6,bevelSegments:2}),[top,side]);m.rotation.x=-Math.PI/2;m.castShadow=m.receiveShadow=true;return m};
 const mat=o=>new T.MeshStandardMaterial({roughness:.82,metalness:0,...o});
-const slab=solid(MAP.base,SLAB,mat({map:landT}),mat({color:'#e6dac6'}),.03);slab.position.y=-SLAB-.03;world.add(slab);
-// thin paper layers on the cut edge
-for(const [y,c] of [[-.2,'#cdbb9f'],[-.42,'#d9c9b0']]){const l=solid(MAP.base,.05,mat({color:c}),mat({color:c}),0);l.scale.set(1.0025,1.0025,1);l.position.y=y;l.castShadow=false;world.add(l)}
+// The land is a stack of separate plates, one on top of the other. None of them share a wall, so nothing flickers or mixes.
+{let y=0;for(const [h,c,a] of [[.18,'#e6dac6',MAP.base],[.045,'#c3ae8f',MAP.rim],[.17,'#e0d2bb',MAP.base],[.045,'#c3ae8f',MAP.rim],[.18,'#dccdb4',MAP.base]]){
+  const top=y===0,m=solid(a,h,top?mat({map:landT}):mat({color:c}),mat({color:c}),0);y-=h;m.position.y=y;world.add(m)}}
 
 const areas={};
 for(const id in MAP.areas){
-  const g=new T.Group(),m=solid(MAP.areas[id],1.2,mat({map:topT,roughness:.6}),mat({color:new T.Color(COLOR[id]).multiplyScalar(.72),roughness:.65}),.035);m.position.y=-1.2;m.userData.id=id;g.add(m);
+  // A raised area stands on the land: its foot is always at ground level and only its height changes.
+  const g=new T.Group(),b=.03,m=solid(MAP.areas[id],1-b*2,mat({map:topT,roughness:.6}),mat({color:new T.Color(COLOR[id]).multiplyScalar(.74),roughness:.65}),b);m.geometry.translate(0,0,b);m.userData.id=id;g.add(m);
   // location pin
   const pin=new T.Group(),v=[[0,0],[.03,.05],[.09,.22],[.165,.42]].map(p=>new T.Vector2(...p));for(let i=0;i<=14;i++){const a=-.25+i/14*(Math.PI/2+.25);v.push(new T.Vector2(Math.max(.2*Math.cos(a),0),.55+.2*Math.sin(a)))}
   const body=new T.Mesh(new T.LatheGeometry(v,40),new T.MeshStandardMaterial({color:'#fff',roughness:.25}));body.castShadow=true;
   const eye=new T.Mesh(new T.SphereGeometry(.105,24,18),new T.MeshStandardMaterial({color:COLOR[id],roughness:.4}));eye.position.set(0,.58,.115);
   const ring=new T.Mesh(new T.RingGeometry(.1,.17,40),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.9}));ring.rotation.x=-Math.PI/2;ring.position.y=.045;
-  pin.add(body,eye,ring);pin.scale.setScalar(1.35);const [x,y]=MAP.pins[id];pin.position.set(x,.035,-y);pin.userData.id=id;g.add(pin);
-  g.position.y=-.1;world.add(g);areas[id]={g,pin,eye,y:-.1,to:calm?LOW:-.1};
+  pin.add(body,eye,ring);pin.scale.setScalar(1.35);const [x,y]=MAP.pins[id];pin.position.set(x,0,-y);pin.userData.id=id;g.add(pin);
+  world.add(g);areas[id]={m,pin,y:FLAT,to:calm?LOW:FLAT};
 }
 const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.ShadowMaterial({opacity:.38,color:'#1a0204'}));floor.rotation.x=-Math.PI/2;floor.position.y=-SLAB-.35;floor.receiveShadow=true;scene.add(floor);
 box.prepend(gl.domElement);
@@ -68,7 +69,7 @@ const place=()=>chips.forEach((c,i)=>{const id=c.dataset.b;const low=id==='erbil
   c.style.transform=`translate(${(cx-w/2).toFixed(1)}px,${(cy-h/2).toFixed(1)}px)`;
   const l=lines[i];l.setAttribute('x1',x+(cx-x)/d*gap);l.setAttribute('y1',y+(cy-y)/d*gap);l.setAttribute('x2',cx);l.setAttribute('y2',cy)});
 const draw=()=>{raf=0;let busy=false;yaw+=(yawTo-yaw)*.14;if(Math.abs(yawTo-yaw)>.0005)busy=true;else yaw=yawTo;world.rotation.y=yaw;aim();
-  for(const id in areas){const a=areas[id],d=a.to-a.y;if(Math.abs(d)>.002){a.y+=d*(calm?1:.11);busy=true}else a.y=a.to;a.g.position.y=a.y;a.pin.rotation.y=-yaw}
+  for(const id in areas){const a=areas[id],d=a.to-a.y;if(Math.abs(d)>.002){a.y+=d*(calm?1:.11);busy=true}else a.y=a.to;a.m.scale.z=a.y;a.pin.position.y=a.y;a.pin.rotation.y=-yaw}
   world.updateMatrixWorld(true);gl.render(scene,cam);place();if(busy)ask()};
 const ask=()=>{raf||=requestAnimationFrame(draw)};
 // step back a little while the map is turned, so its ends stay in view
