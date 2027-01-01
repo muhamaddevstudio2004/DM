@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const { el, api, key } = HS, FIRST = 'HavalSponser', HOST = 'devmuhamad.com/', TABLE = '/rest/v1/settings?site=eq.';
-  const SAY = { taken: 'ئەم لینکە پێشتر بەکارهاتووە، ناوێکی تر هەڵبژێرە', slug: 'لینکەکە تەنها پیتی ئینگلیزی و ژمارە دەبێت', password: 'پاسۆردەکە ئاسانە، یەکێکی بەهێزتر دابنێ', account: 'هەژماری خاوەنەکە دروست نەکرا، دووبارە هەوڵ بدەوە', active: 'سەرەتا سایتەکە ڕابگرە', dev: 'ئەم هەژمارە ڕێگەپێدراو نییە' };
+  const SAY = { taken: 'ئەم لینکە پێشتر بەکارهاتووە، ناوێکی تر هەڵبژێرە', slug: 'لینکەکە تەنها پیتی ئینگلیزی و ژمارە دەبێت', password: 'پاسۆردەکە ئاسانە، یەکێکی بەهێزتر دابنێ', account: 'هەژماری خاوەنەکە دروست نەکرا، دووبارە هەوڵ بدەوە', active: 'سەرەتا سایتەکە ڕابگرە', same: 'ئەم پاسۆردە لە سایتێکی تر یان بۆ خۆت بەکارهاتووە، یەکێکی جیاواز دابنێ', dev: 'ئەم هەژمارە ڕێگەپێدراو نییە' };
   /* easy to read aloud: no letters that look like each other */
   const fresh = () => { const A = 'abcdefghjkmnpqrstuvwxyz', N = '23456789', r = crypto.getRandomValues(new Uint32Array(12)), t = [...r].map((v, n) => n > 3 && n < 8 ? N[v % N.length] : A[v % A.length]).join(''); return `${t.slice(0, 4)}-${t.slice(4, 8)}-${t.slice(8)}`; };
   const slugOf = n => { const t = n.normalize('NFKD').replace(/[^A-Za-z0-9 ]/g, '').trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(''); return !t ? '' : /spons[eo]r$/i.test(t) ? t : t + 'Sponser'; };
@@ -44,10 +44,10 @@
 
     /* ---------- what is sent to the owner ---------- */
     const handover = (slug, password) => `سایتەکەت ئامادەیە:\nhttps://${HOST}${slug}\n\nبۆ گۆڕینی نرخ و ئۆفەر و ڤیدیۆ:\nلە خوارەوەی سایتەکە 3 جار دەست لە «Developed by» بدە، پاشان ئەم پاسۆردە بنووسە:\n${password}`;
-    function ready(title, slug, password, started) {
+    function ready(title, slug, password, started, kept) {
       const t = handover(slug, password), b = tag('p', 'a-note', t); b.dir = 'rtl'; const share = btn('main', 'بنێرە بۆ خاوەنەکە', () => { navigator.share({ text: t }).catch(() => {}); });
       const wait = tag('p', 'a-wait', 'ناو و لۆگۆی سەر لینکەکە ئامادە دەکرێت، نزیکەی 2 خولەک چاوەڕێ بکە...'); wait.hidden = true;
-      const pg = page(title, [b, wait, tag('p', 'hint', 'پاسۆردەکە تەنها ئێستا دەبینیت. لەبیرت چوو، دەتوانیت یەکێکی نوێ دابنێیت.')], { foot: navigator.share ? [share, btn('sec', 'کۆپی', () => copy(t))] : [btn('main', 'کۆپی', () => copy(t))] });
+      const pg = page(title, [b, wait, tag('p', 'hint', kept ? 'هەر کاتێک بتەوێت، لە لاپەڕەی ئەم سایتەدا پاسۆردەکە دەبینیتەوە.' : 'پاسۆردەکە پاشەکەوت نەکرا. ئێستا کۆپی بکە، یان دواتر لە لاپەڕەی سایتەکەدا بینووسەوە.')], { foot: navigator.share ? [share, btn('sec', 'کۆپی', () => copy(t))] : [btn('main', 'کۆپی', () => copy(t))] });
       there(slug).then(async ok => {
         if (ok || !pg.isConnected) return; const foot = [...pg.querySelectorAll('.a-foot button')]; wait.hidden = false;
         if (!await started) { wait.textContent = 'لینکەکە کار دەکات، بەڵام ناو و لۆگۆی سەر لینکەکە دواتر دەردەکەون.'; return; }
@@ -55,7 +55,7 @@
         foot.forEach(x => { x.disabled = false; }); wait.classList.toggle('done', ok); wait.textContent = ok ? 'لینکەکە ئامادەیە، ئێستا بینێرە.' : 'لینکەکە کار دەکات، بەڵام ناو و لۆگۆکەی هێشتا دەرنەکەوتوون. کەمێکی تر بینێرە.';
       });
     }
-    const secret = () => { const f = field('پاسۆرد بۆ خاوەنەکە', fresh(), { ltr: 1, max: 72 }), b = btn('a-more', 'یەکێکی تر', () => { f.i.value = fresh(); }); f.i.autocapitalize = 'off'; f.i.spellcheck = false; f.ask = () => { const v = f.i.value.trim(); if (v.length < 8) fail(f, 'پاسۆردەکە با لە 8 پیت کەمتر نەبێت'); return v; }; f.all = tag('div', 'a-tie', '', [f, b]); return f; };
+    const secret = () => { const f = field('پاسۆرد بۆ خاوەنەکە', fresh(), { ltr: 1, max: 72 }), b = btn('a-more', 'پاسۆردێکی نوێم بۆ دروست بکە', () => { f.i.value = fresh(); }); f.i.autocapitalize = 'off'; f.i.spellcheck = false; f.ask = () => { const v = f.i.value.trim(); if (v.length < 8) fail(f, 'پاسۆردەکە با لە 8 پیت کەمتر نەبێت'); return v; }; f.all = tag('div', 'a-tie', '', [f, b]); return f; };
 
     /* ---------- a new website ---------- */
     function create() {
@@ -66,8 +66,8 @@
       const tt = field('تیکتۆک (ئەگەر هەیەتی)', '', { ltr: 1, max: 60, ph: '@name' }); tt.i.autocapitalize = 'off'; tt.i.spellcheck = false;
       const go = btn('main', 'دروستکردنی سایتەکە', () => work(go, async () => {
         const n = name.i.value.trim(), slug = link.i.value.trim(); if (n.length < 2) fail(name, 'ناوەکە بنووسە'); const p = k.waNumber(phone); if (!/^[A-Za-z0-9]{3,24}spons[eo]r$/i.test(slug)) fail(link, 'لینکەکە با بە Sponser تەواو بێت، بۆ نموونە HamaSponser'); if (list.some(w => w.slug.toLowerCase() === slug.toLowerCase())) fail(link, SAY.taken);
-        const handle = HS.handle(tt, fail), w = pass.ask(); const r = await helper({ make: { slug, name: n, phone: p, address: '', map: null, theme, tiktok: handle }, password: w }).catch(e => { if (e.c === 'taken' || e.c === 'slug') fail(link, e.message); throw e; });
-        let bare = false; await brand(r.slug, n, theme, logo).catch(() => { bare = true; }); shut(); ready('سایتەکە ئامادەیە', r.slug, w, publish()); if (bare) say('سایتەکە دروست بوو، بەڵام لۆگۆکە دانەنرا. لە لاپەڕەی سایتەکەوە دایبنێ', true); else say('سایتەکە دروست بوو'); load().catch(k.oops);
+        const handle = HS.handle(tt, fail), w = pass.ask(); const r = await helper({ make: { slug, name: n, phone: p, address: '', map: null, theme, tiktok: handle }, password: w }).catch(e => { if (e.c === 'taken' || e.c === 'slug') fail(link, e.message); if (e.c === 'same' || e.c === 'password') fail(pass, e.message); throw e; });
+        let bare = false; await brand(r.slug, n, theme, logo).catch(() => { bare = true; }); shut(); ready('سایتەکە ئامادەیە', r.slug, w, publish(), r.kept); if (bare) say('سایتەکە دروست بوو، بەڵام لۆگۆکە دانەنرا. لە لاپەڕەی سایتەکەوە دایبنێ', true); else say('سایتەکە دروست بوو'); load().catch(k.oops);
       }));
       page('سایتی نوێ', [pick, name, phone, tag('div', 'a-tie', '', [link, see]), tag('div', 'a-num', '', [el('span', 'ڕەنگ'), mood]), pass.all, tt], { foot: [go], save: () => go.click(), changed: () => false });
     }
@@ -78,7 +78,19 @@
     function open(w) {
       const url = `https://${HOST}${w.slug}/`, here = w.slug === HS.slug, first = w.slug === FIRST;
       const panel = row('name', 'پەنێڵی خاوەنکار', 'نرخ، ئۆفەر، ڤیدیۆ', () => { if (!w.active) return say('سەرەتا سایتەکە بکەرەوە', true); if (here) { shut(); k.panel(); } else { try { sessionStorage.setItem('hs-go', 1); } catch { /* private mode */ } location.href = `/${w.slug}/`; } }, 'بچۆ ژوورەوە');
-      const word = row('lock', 'پاسۆردی خاوەنەکە', w.ready ? '' : 'هەژماری نییە', () => { const f = secret(), b = btn('main', 'دانانی ئەم پاسۆردە', () => work(b, async () => { const v = f.ask(); await helper({ site: w.slug, password: v }); shut(); ready('پاسۆردی نوێ', w.slug, v); })); page('پاسۆردی نوێ', [tag('p', 'hint', `پاسۆردی کۆنی ${w.name} ئیتر کار ناکات.`), f.all], { foot: [b] }); }, 'گۆڕین');
+      /* the password that opens this panel now: hidden until asked for, because others may be looking */
+      const rpc = (f, json) => call('/rest/v1/rpc/' + f, { method: 'POST', json }), value = tag('p', 'a-secret', '...'), tell = el('small', ''), eye = btn('', 'پیشاندان', () => { seen = !seen; draw(); }), take = btn('', 'کۆپی', () => copy(now.p)), swap = btn('', 'گۆڕین', () => change()), word = tag('div', 'a-pass', '', [tag('div', 'a-what', '', [el('b', 'پاسۆردی پەنێڵەکەی'), tell]), value, tag('div', 'a-acts', '', [eye, take, swap])]);
+      let now = {}, seen = false; const draw = () => {
+        const ok = now.state === 'ok'; value.hidden = eye.hidden = take.hidden = !ok; value.textContent = seen ? now.p : '•'.repeat(10); value.classList.toggle('shut', !seen); eye.textContent = seen ? 'شاردنەوە' : 'پیشاندان'; swap.textContent = ok ? 'گۆڕین' : 'نووسینی پاسۆرد';
+        tell.textContent = ok ? '' : !w.ready ? 'هەژماری نییە' : now.state === 'old' ? 'لە شوێنێکی تر گۆڕدراوە، بۆیە لێرە نازانرێت' : now.state === 'none' ? 'هێشتا لێرە پاشەکەوت نەکراوە' : now.state === 'net' ? 'نەتوانرا بخوێنرێتەوە' : '...'; swap.hidden = !w.ready || !now.state;
+      }, read = () => rpc('site_pass', { s: w.slug }).catch(() => ({ state: 'net' })).then(r => { now = r || {}; draw(); }); draw(); if (w.ready) read();
+      const change = () => {
+        const known = now.state === 'ok', f = secret(), b = btn('main', 'پاشەکەوت', () => work(b, async () => {
+          const v = f.i.value.trim(); if (!v) fail(f, 'پاسۆردەکە بنووسە'); if (await rpc('site_keep', { s: w.slug, p: v })) { shut(); read(); return say(known ? 'هەمان پاسۆردە، هیچ نەگۆڕا' : 'پاسۆردەکە پاشەکەوت کرا'); }
+          f.ask(); const r = await helper({ site: w.slug, password: v }).catch(e => { if (e.c === 'same' || e.c === 'password') fail(f, e.message); throw e; }); seen = false; read(); shut(); ready('پاسۆردی نوێ', w.slug, v, null, r.kept); say('پاسۆردەکە گۆڕدرا');
+        })); if (!known) { f.i.value = ''; f.i.placeholder = 'پاسۆردەکە'; }
+        page(known ? 'گۆڕینی پاسۆرد' : 'پاسۆردی خاوەنەکە', [tag('p', 'hint', known ? `پاسۆردی کۆنی ${w.name} ئیتر کار ناکات، و مۆبایلەکەی دەبێت بە پاسۆردە نوێیەکە بچێتەوە ژوورەوە.` : 'ئەگەر پاسۆردەکەی ئێستای دەزانیت، هەمان بنووسە: هیچ لای خاوەنەکە ناگۆڕێت و لەمەودوا لێرە دەیبینیت. ئەگەر نایزانیت، یەکێکی نوێ دابنێ.'), f.all], { foot: [b], save: () => b.click() });
+      };
       const link = row('copy', 'لینکی سایتەکە', '', () => copy(url.slice(0, -1)), 'کۆپی'); if (w.active) there(w.slug).then(ok => { if (ok) return; link.querySelector('.a-what').append(el('small', 'ناو و لۆگۆکەی ئامادە دەکرێت')); publish(); });
       const pic = chooser(face(w, w.name, w.theme), async (g, l) => { l.classList.add('wait'); try { w.brand = await brand(w.slug, w.name, w.theme, g, w.brand); l.firstChild.replaceWith(face(w)); show(); say('لۆگۆکە دانرا'); publish(); } catch (e) { k.oops(e); } l.classList.remove('wait'); });
       const sw = k.toggle(w.active ? 'سایتەکە کراوەیە' : 'سایتەکە ڕاگیراوە', w.active, v => {
@@ -89,7 +101,7 @@
         const f = field(`بۆ دڵنیایی ${iso(w.slug)} بنووسە`, '', { ltr: 1, max: 30 }), b = btn('main', 'بۆ هەمیشە بیسڕەوە', () => work(b, async () => { if (f.i.value.trim().toLowerCase() !== w.slug.toLowerCase()) fail(f, 'ناوەکە وەک خۆی بنووسە'); await helper({ drop: w.slug }); publish(); list = list.filter(q => q !== w); show(); shut(); shut(); say('سایتەکە سڕایەوە'); })); f.i.autocapitalize = 'off'; f.i.spellcheck = false;
         page('سڕینەوەی سایتەکە', [tag('p', 'hint', 'نرخ و ئۆفەر و ڤیدیۆ و وێنەکانی هەمووی دەسڕێتەوە و ناگەڕێتەوە.'), f], { foot: [b] });
       }); bin.hidden = w.active || first;
-      page(w.name, [graph(w.days), tag('div', 'a-list', '', [panel, row('web', 'سایتەکە', iso('/' + w.slug), url, 'کردنەوە'), link, word]), ...((w.brand || {}).home ? [] : [pic]), sw, bin]);
+      page(w.name, [graph(w.days), tag('div', 'a-list', '', [panel, row('web', 'سایتەکە', iso('/' + w.slug), url, 'کردنەوە'), link]), word, ...((w.brand || {}).home ? [] : [pic]), sw, bin]);
     }
 
     function show() {
