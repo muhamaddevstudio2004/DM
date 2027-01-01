@@ -3,9 +3,13 @@
 :root[lang=en] .hero{background:radial-gradient(60% 75% at 70% 45%,#fffdfa 0,#fff6ec 45%,#f6e5d6 100%)}
 .hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;align-items:center;max-width:1210px;padding-block:26px 30px}
 .say{position:relative;z-index:1}
-.k{display:inline-flex;align-items:center;gap:9px;padding:5px 15px;border-radius:20px;background:#fff;box-shadow:0 2px 12px #7a10161a;font-size:14px;font-weight:700;color:var(--leaf)}
-.say .k::before{content:"";width:8px;height:8px;border-radius:50%;background:#7fb53a;box-shadow:0 0 0 4px #7fb53a33}
-.prod .k{display:block;padding:0;background:none;box-shadow:none}
+/* the tag is a strip of printed packing tape, like the one on the cartons; on wide screens it comes in from the edge of the page */
+.say .k{position:relative;z-index:0;display:inline-block;padding:7px 20px 7px 0;color:#7a2a10;font:400 14px/1.5 var(--hf);letter-spacing:.05em;text-transform:uppercase;transform:rotate(-1.6deg);transform-origin:0 50%;filter:drop-shadow(0 3px 5px #5a2a1038)}
+.say .k::before{content:"";position:absolute;z-index:-1;inset:0 -4px 0 -100vw;background:linear-gradient(#fff0 0 12%,#ffffff6b 16% 24%,#fff0 30% 84%,#8a4a1a2e),repeating-linear-gradient(90deg,#ffffff14 0 2px,#0000 2px 7px),#e4b983;clip-path:polygon(0 0,calc(100% - 6px) 0%,100% 7%,calc(100% - 6px) 14%,100% 21%,calc(100% - 6px) 28%,100% 35%,calc(100% - 6px) 42%,100% 49%,calc(100% - 6px) 56%,100% 63%,calc(100% - 6px) 70%,100% 77%,calc(100% - 6px) 84%,100% 91%,calc(100% - 6px) 100%,0 100%)}
+.say .k::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;right:calc(100% + 14px);width:100vw;background:url(../img/tape.svg?v=8) right center/auto 100% repeat-x}
+[dir=rtl] .say .k{padding:5px 0 5px 20px;letter-spacing:0;font-weight:800;transform:rotate(1.6deg);transform-origin:100% 50%}
+[dir=rtl] .say .k::before{inset:0 -100vw 0 -4px;clip-path:polygon(100% 0,6px 0%,0 7%,6px 14%,0 21%,6px 28%,0 35%,6px 42%,0 49%,6px 56%,0 63%,6px 70%,0 77%,6px 84%,0 91%,6px 100%,100% 100%)}
+[dir=rtl] .say .k::after{right:auto;left:calc(100% + 14px);background-position:left center}
 h1{font-size:clamp(31px,3.700vw,52px);line-height:1.42;margin-top:16px;color:var(--wine)}
 :root[lang=en] h1{line-height:1.08;font-size:clamp(30px,3.700vw,48px);margin-top:20px}
 .hero p{max-width:440px;font-size:18px;color:#5d4a49}
@@ -17,12 +21,16 @@ h1{font-size:clamp(31px,3.700vw,52px);line-height:1.42;margin-top:16px;color:var
 #scene{position:relative;aspect-ratio:1100/860;--out:clamp(-190px,calc((1210px - 100vw)/2 - 6px),-20px);margin-left:var(--out);direction:ltr;-webkit-mask:linear-gradient(90deg,#0000,#000 8%,#000 92%,#0000);mask:linear-gradient(90deg,#0000,#000 8%,#000 92%,#0000);user-select:none;-webkit-user-select:none}
 [dir=ltr] #scene{margin-left:0;margin-right:var(--out)}
 #scene img,#scene canvas{position:absolute;inset:0;width:100%;height:100%}
-#scene canvas{opacity:0;transition:opacity .5s;touch-action:pan-y;cursor:grab}
+#scene{animation:arrive .9s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+#scene canvas{opacity:0;transition:opacity .45s;touch-action:pan-y;cursor:grab}
 #scene canvas:active{cursor:grabbing}
 #scene.ready canvas{opacity:1}
-#scene img{transition:opacity .4s .3s}
+#scene img{transition:opacity .3s .45s}
 #scene.ready img{opacity:0}
 [dir=rtl] .to-right,[dir=ltr] .to-left{display:none}
-@media(max-width:900px){.hero .w{grid-template-columns:minmax(0,1fr);gap:0;padding-block:30px 12px}.say{text-align:center}.hero p{margin-inline:auto}.say .row{flex-direction:row;justify-content:center;margin-top:20px}#scene,[dir=ltr] #scene{width:min(112vw,860px);margin-inline:calc(50% - min(56vw,430px));margin-top:-6px}}
+@media(max-width:900px){.say .k,[dir=rtl] .say .k{padding-inline:22px;transform-origin:50% 50%}.say .k::before,[dir=rtl] .say .k::before{inset:0 -4px;clip-path:polygon(calc(100% - 6px) 0%,100% 7%,calc(100% - 6px) 14%,100% 21%,calc(100% - 6px) 28%,100% 35%,calc(100% - 6px) 42%,100% 49%,calc(100% - 6px) 56%,100% 63%,calc(100% - 6px) 70%,100% 77%,calc(100% - 6px) 84%,100% 91%,calc(100% - 6px) 100%,6px 98%,0 91%,6px 84%,0 77%,6px 70%,0 63%,6px 56%,0 49%,6px 42%,0 35%,6px 28%,0 21%,6px 14%,0 7%,6px 0)}.say .k::after{display:none}.hero .w{grid-template-columns:minmax(0,1fr);gap:0;padding-block:30px 12px}.say{text-align:center}.hero p{margin-inline:auto}.say .row{flex-direction:row;justify-content:center;margin-top:20px}#scene,[dir=ltr] #scene{width:min(112vw,860px);margin-inline:calc(50% - min(56vw,430px));margin-top:-6px}}
 @media(max-width:600px){.hero .w{padding-block:22px 6px}h1{margin-top:12px}.say .row .b{flex:1;padding-inline:10px 14px}#scene,[dir=ltr] #scene{width:105vw;margin-inline:calc(50% - 52.5vw);margin-top:2px}}
 @media(min-width:1440px){.hero .w{max-width:1280px}}
+/* large computer screens: a bigger scene, but the whole first screen still fits the window */
+@media(min-width:1600px) and (min-height:860px){header .h,.hero .w{max-width:min(1560px,calc((100vh - 190px)*2.05))}.hero .w{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}h1,:root[lang=en] h1{font-size:clamp(50px,3.100vw,68px)}.hero p{font-size:21px;max-width:520px}.say .k,[dir=rtl] .say .k{font-size:17px}}

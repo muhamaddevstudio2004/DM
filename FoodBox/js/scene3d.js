@@ -9,7 +9,7 @@ const C={wine:'#7a1016',red:'#b3201d',fire:'#e2571f',leaf:'#5f9a2c',lime:'#9cc63
 const PI=Math.PI;
 
 const gl=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:touch?'low-power':'high-performance'});
-gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=.92;
+gl.shadowMap.enabled=true;gl.shadowMap.autoUpdate=false;gl.shadowMap.type=T.PCFShadowMap;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=.92;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(21,1,10,80),world=new T.Group();scene.add(world);
 {const g=new T.PMREMGenerator(gl);scene.environment=g.fromScene(new T.RoomEnvironment(),.04).texture;scene.environmentIntensity=.42;g.dispose()}
 scene.add(new T.HemisphereLight('#f4f1ff','#e9b98e',.55));
@@ -219,9 +219,9 @@ const f=kit();for(const s of [-.2,.2])f.add(bx(1.05,.035,.1,.01),'grey',-1.12,.0
 decal(lift,canvas(256,90,(g)=>word(g,26,8,204,'#fff','#fff')),.5,.176,.05,.43,.353);lift.add(soft(2,1.4,0,0,.5))}
 const carry=cartons(5);
 
-/* ---------- the story, one round every 19 seconds ---------- */
-const ROUND=19,ease=t=>t<0?0:t>1?1:t*t*(3-2*t),out=t=>{t=Math.max(0,Math.min(1,t));return 1-(1-t)**3},inn=t=>{t=Math.max(0,Math.min(1,t));return t**2.4};
-const LOAD=9.4,GO=10.2,GONE=14,BACK=14.5,HERE=18.2,FAR=12.5,STEPS=6;
+/* ---------- the story, one round every 14 seconds ---------- */
+const ROUND=14.2,ease=t=>t<0?0:t>1?1:t*t*(3-2*t),out=t=>{t=Math.max(0,Math.min(1,t));return 1-(1-t)**3},inn=t=>{t=Math.max(0,Math.min(1,t));return t**2.4};
+const LOAD=7,GO=7.6,GONE=10.5,BACK=10.8,HERE=13.6,FAR=12.5,STEPS=6;
 let dir=1;
 const pose=t=>{
   const r=Math.floor(t/ROUND),u=t-r*ROUND;
@@ -238,28 +238,34 @@ const pose=t=>{
   body.position.y=(u<LOAD?.008*Math.max(0,Math.sin(s/GAP*2*PI)):0)+(u>LOAD&&u<HERE?.003*Math.sin(t*46):0);
   const on=ease((u-LOAD)/.6)*(1-ease((u-HERE)/.5));for(const l of truck.lamps)l.material.emissiveIntensity=.4+2.6*on;truck.glow.material.opacity=.5*on;
   // forklift goes to the shutter and back, and lifts its pallet on the way
-  const p=(t%15)/15,f=p<.12?0:p<.42?ease((p-.12)/.3):p<.6?1:p<.9?1-ease((p-.6)/.3):0,fx=-1.15-2.5*f,up=.34*ease((p-.02)/.1)*(1-ease((p-.9)/.08))+.36*ease((p-.42)/.08)*(1-ease((p-.52)/.08));
+  const p=(t%11)/11,f=p<.12?0:p<.42?ease((p-.12)/.3):p<.6?1:p<.9?1-ease((p-.6)/.3):0,fx=-1.15-2.5*f,up=.34*ease((p-.02)/.1)*(1-ease((p-.9)/.08))+.36*ease((p-.42)/.08)*(1-ease((p-.52)/.08));
   lift.position.set(fx,G,2.35);for(const w of spinL)w.rotation.z=-(fx)/.2;fork.position.y=up;
   let i=0;for(const [dx,dz] of [[-.25,-.22],[.25,-.22],[-.25,.22],[.25,.22]])seat(carry,i++,fx-1.2+dx,G+up+.225,2.35+dz,.48,.38,.42,0);seat(carry,i,fx-1.2,G+up+.605,2.35,.5,.34,.44,.12);carry.instanceMatrix.needsUpdate=true;
   // the cube rests, then makes half a turn
-  const c=t/7,h=Math.floor(c);cube.rotation.y=(dir<0?PI/2:0)+PI*(h%2+ease((c-h-.62)/.38));cube.position.y=4.29+.05*Math.sin(t*1.3);
+  const c=t/5.5,h=Math.floor(c);cube.rotation.y=(dir<0?PI/2:0)+PI*(h%2+ease((c-h-.62)/.38));cube.position.y=4.29+.05*Math.sin(t*1.3);
 };
 
 /* ---------- camera, touch, clock ---------- */
-let yaw=0,yawTo=0,drag=null,raf=0,near=true,last=-99,clock=3.2,quiet=0,bw=1,bh=1;
+let yaw=0,yawTo=0,drag=null,raf=0,near=true,last=-99,clock=3.2,pace=0,start=0,mx=0,my=0,px=0,py=0,level=0,seenF=0,sumF=0,odd=0,quiet=0,bw=1,bh=1;
 const AZ=.66,EL=.47,tgt=new T.Vector3(-.12,1.45,0);
-const aim=()=>{const a=(AZ+yaw)*dir,d=32.5*Math.max(1,1.28/cam.aspect);cam.position.set(tgt.x*dir+d*Math.sin(a)*Math.cos(EL),tgt.y+d*Math.sin(EL),tgt.z+d*Math.cos(a)*Math.cos(EL));cam.lookAt(tgt.x*dir,tgt.y,tgt.z)};
+const aim=()=>{const a=(AZ+yaw)*dir+px,el=EL+py,d=32.5*Math.max(1,1.28/cam.aspect);cam.position.set(tgt.x*dir+d*Math.sin(a)*Math.cos(el),tgt.y+d*Math.sin(el),tgt.z+d*Math.cos(a)*Math.cos(el));cam.lookAt(tgt.x*dir,tgt.y,tgt.z)};
 // For Kurdish and Arabic the scene is mirrored, so the truck drives the way the page is read. Words are turned back.
 const face=()=>{dir=document.documentElement.dir==='rtl'?-1:1;world.scale.x=dir;cube.scale.x=dir;for(const m of decals)m.scale.x=dir;cardMat.map=cardMaps[dir];sun.position.set(-10*dir,12.5,7.5);sun.target.position.set(.3*dir,0,0);ask()};
 const draw=now=>{raf=0;
   // phones draw about 30 pictures a second (60 while a finger turns the scene), also on 120 Hz screens, so they stay cool
   if(now-last<(touch&&!drag?29:13)){ask();return}
-  const dt=Math.min((now-last)/1000||.016,.1);last=now;if(!calm)clock+=dt;
-  if(!drag&&now>quiet&&!calm)yawTo=.05*Math.sin(clock*.35);
+  const gap=now-last,dt=Math.min(gap/1000||.016,.1);last=now;
+  // it starts from the same moment as the still picture and gathers speed softly, so nothing jumps
+  if(start&&!calm){pace=Math.min(1,Math.max(0,(now-start)/1500));pace=pace*pace*(3-2*pace);clock+=dt*pace}
+  if(!drag&&now>quiet&&!calm)yawTo=.07*Math.sin((clock-3.2)*.55);
+  const e=(1-Math.exp(-dt*4))*pace;px+=(mx*.13-px)*e;py+=(my*.05-py)*e;
+  // a slow computer gets fewer dots and calmer shadows instead of a stuttering scene
+  if(start&&now-start>900&&gap<1500){sumF+=gap;if(++seenF===45||sumF>2200){if(level<3&&sumF/seenF>(touch?46:25)){level++;fit()}seenF=sumF=0}}
+  gl.shadowMap.needsUpdate=(odd=(odd+1)%[1,1,2,3][level])===0||level<2;
   yaw+=(yawTo-yaw)*(1-Math.exp(-dt*(drag?14:3)));
   pose(clock);aim();gl.render(scene,cam);if(near&&!document.hidden&&(!calm||drag||Math.abs(yawTo-yaw)>.001))ask()};
 const ask=()=>{raf||=requestAnimationFrame(draw)};
-const fit=()=>{bw=box.clientWidth;bh=box.clientHeight;if(!bw)return;gl.setPixelRatio(Math.min(devicePixelRatio||1,2));gl.setSize(bw,bh,false);cam.aspect=bw/bh;cam.updateProjectionMatrix();ask()};
+const fit=()=>{bw=box.clientWidth;bh=box.clientHeight;if(!bw)return;gl.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.4,1,.75][level]));gl.setSize(bw,bh,false);cam.aspect=bw/bh;cam.updateProjectionMatrix();ask()};
 const cv=gl.domElement;cv.setAttribute('aria-hidden','true');box.append(cv);
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,yaw:yawTo};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag){yawTo=Math.max(-.42,Math.min(.42,drag.yaw-(e.clientX-drag.x)*dir/bw*1.3));ask()}});
@@ -268,6 +274,10 @@ new ResizeObserver(fit).observe(box);
 new IntersectionObserver(e=>{near=e[e.length-1].isIntersecting;if(near){last=performance.now();ask()}}).observe(box);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();ask()}});
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();box.classList.remove('ready')});cv.addEventListener('webglcontextrestored',()=>{box.classList.add('ready');ask()});
-window.sceneTurn=face;window.sceneInfo=()=>({...gl.info.render});window.sceneAt=t=>{clock=t;yaw=yawTo=0;pose(t);aim();gl.render(scene,cam)};
-face();fit();requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('ready')));
+window.sceneTurn=face;window.sceneInfo=()=>({...gl.info.render,clock,pace,level});window.sceneAt=t=>{clock=t;yaw=yawTo=0;gl.shadowMap.needsUpdate=true;pose(t);aim();gl.render(scene,cam)};
+// On a computer the scene also turns a little towards the mouse, anywhere on the first screen
+if(!touch&&!calm)document.getElementById('home').addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+// Everything is prepared out of sight first. Then the scene fades in, and only then it begins to move.
+face();fit();const begin=()=>{pose(clock);aim();gl.shadowMap.needsUpdate=true;gl.render(scene,cam);requestAnimationFrame(()=>requestAnimationFrame(()=>{box.classList.add('ready');setTimeout(()=>{start=last=performance.now();ask()},480)}))};
+gl.compileAsync(scene,cam).then(begin,begin);
 }
