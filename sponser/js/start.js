@@ -6,9 +6,15 @@
   HS.set = i => Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address || '', map: i.map, geo: i.geo, tr: i.tr, tiktok: i.tiktok || '', reach: i.reach || 0, brand: i.brand || {}, look: i.look === 'text' ? 'text' : 'table', tabs: i.tabs || {}, owner: i.login });
   /* the file of the website's round picture: its logo, or else the picture that the owner put on the first phone (its middle is shown) */
   HS.emblem = () => HS.brand.home ? '' : HS.brand.logo || ((HS.pics || {}).hero || {}).f || '';
-  /* the two buttons above the prices: the owner's own words where he wrote some. The letters become smaller until both fit, and only then take a second line */
-  HS.TAB = 20; HS.tabName = k => [...(((HS.tabs || {})[HS.lang] || {})[k] || '').trim()].slice(0, HS.TAB).join('');
-  HS.fitTabs = s => { s.classList.remove('two'); s.style.fontSize = ''; if (!s.clientWidth) return; const over = () => s.scrollWidth > s.clientWidth || [...s.children].some(b => b.scrollWidth > b.clientWidth); let n = parseFloat(getComputedStyle(s).fontSize); while (over() && n > 12.5) s.style.fontSize = (n -= .5) + 'px'; if (over()) { s.style.fontSize = '13px'; s.classList.add('two'); } };
+  /* the words an owner can write himself, and how long each may be. Empty: the usual words of lang.js. The database checks the same limits */
+  HS.WORDS = { k: ['h0k', 45], h: ['h0', 45], s: ['s1', 16], p: ['s2', 16], c: ['see', 16], w: ['f2', 16], a: ['tabA', 20], b: ['tabB', 20] };
+  HS.own = (k, l = HS.lang) => [...(((HS.tabs || {})[l] || {})[k] || '').trim()].slice(0, HS.WORDS[k][1]).join('');
+  /* whatever is written has to fit: the letters become smaller, down to a limit, and only then take a second line */
+  const shrink = (els, over, least) => { els.forEach(e => { e.style.fontSize = ''; }); let n = parseFloat(getComputedStyle(els[0]).fontSize); while (over() && n > least) { n -= .5; els.forEach(e => { e.style.fontSize = n + 'px'; }); } return over(); };
+  /* the letters themselves, measured against the room between the paddings */
+  const wide = b => { const r = document.createRange(), c = getComputedStyle(b); r.selectNodeContents(b); return r.getBoundingClientRect().width > b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1; };
+  HS.fitRow = (s, least = 12.5) => { s.classList.remove('two'); if (!s.clientWidth) return; const kids = [...s.children].filter(e => e.offsetWidth); if (kids.length && shrink(kids, () => s.scrollWidth > s.clientWidth || kids.some(wide), least)) s.classList.add('two'); };
+  HS.fitLines = (e, lines, least) => { if (e.clientWidth) shrink([e], () => e.offsetHeight > parseFloat(getComputedStyle(e).lineHeight) * (lines + .4), least); };
   /* the largest number a visitor is shown: what the owner really reached, or what the strongest price brings */
   HS.peak = () => HS.reach || Math.max(...HS.video.concat(HS.business).map(d => d.hi)) * 1000;
   if (!HS.slug) { const s = new URLSearchParams(location.search).get('s') || ''; HS.slug = /^[A-Za-z0-9]{6,30}$/.test(s) ? s : ''; HS.guest = true; root.classList.add('boot'); }

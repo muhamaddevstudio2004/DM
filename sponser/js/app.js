@@ -23,8 +23,9 @@
     if (!e) return put(letter()); if (had.includes(`/link-${e.slice(-17, -4)}.jpg`)) return; /* the page already came with a small copy of the same picture */
     f.onerror = () => { f.onerror = null; f.src = letter(); }; put(HS.file(e));
   };
-  const names = () => { $('tabA').textContent = HS.tabName('a') || HS.t.tabA; $('tabB').textContent = HS.tabName('b') || HS.t.tabB; HS.fitTabs($('tabA').parentNode); };
-  addEventListener('resize', () => HS.fitTabs($('tabA').parentNode)); if (document.fonts) document.fonts.ready.then(() => HS.fitTabs($('tabA').parentNode));
+  const at = t => document.querySelector(`[data-t="${t}"]`), fits = () => { HS.fitRow($('tabA').parentNode); HS.fitRow($('fw').parentNode, 14); HS.fitLines(at('h0k'), 1, 13.5); HS.fitLines(at('h0'), 2, 21); };
+  const names = () => { for (const k in HS.WORDS) { const t = HS.WORDS[k][0], e = at(t), v = HS.own(k) || HS.t[t]; if (e.textContent !== v) e.textContent = v; } fits(); };
+  addEventListener('resize', fits); if (document.fonts) document.fonts.ready.then(fits);
   const contact = () => {
     document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa(HS.t.hello); a.target = '_blank'; a.rel = 'noopener noreferrer'; });
     document.querySelectorAll('[data-name]').forEach(e => { e.textContent = HS.name; });

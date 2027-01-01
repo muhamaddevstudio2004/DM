@@ -156,9 +156,15 @@ def site(slug, data):
     icons = "\n".join(([f'<link rel="icon" href="/{slug}/img/icon.svg" type="image/svg+xml">'] if home else [f'<link rel="icon" href="{icon.replace(HOST, "/")}" type="image/jpeg">'] if icon else [])
                       + ([f'<link rel="apple-touch-icon" href="{icon.replace(HOST, "/")}">'] if icon else []) + [f'<meta name="apple-mobile-web-app-title" content="{e(name)}">'])
     top = info.get("reach") or most * 1000
-    return page(search=search, icons=icons, preload=f'<link rel="preload" href="/{slug}/site.js?v={version}" as="script">\n{early}', scripts=f'<script src="/{slug}/site.js?v={version}"></script>\n',
+    out = page(search=search, icons=icons, preload=f'<link rel="preload" href="/{slug}/site.js?v={version}" as="script">\n{early}', scripts=f'<script src="/{slug}/site.js?v={version}"></script>\n',
                 first=f'<script defer src="/{slug}/first.js?v={version}"></script>\n' if home else "", name=e(name), face=face, at=e("@" + info["tiktok"]) if info.get("tiktok") else "",
                 top=f"{top / 1e6:.3g}M" if top >= 1e6 else f"{round(top / 1000)}K")
+    # the owner's own words are there from the first moment, not only after the scripts have run
+    for k, t in {"k": "h0k", "h": "h0", "s": "s1", "p": "s2", "c": "see", "w": "f2", "a": "tabA", "b": "tabB"}.items():
+        mine = ((info.get("tabs") or {}).get("ku") or {}).get(k)
+        if mine:
+            out = re.sub(f'(data-t="{t}"[^>]*>)[^<]*', lambda m: m[1] + e(mine), out, count=1)
+    return out
 
 
 def sitemap(urls):
