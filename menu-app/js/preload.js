@@ -9,7 +9,8 @@ const NEAR = ITEMS.map((_, i) => ITEMS[mod(i % 2 ? (i + 1) / 2 : -i / 2, N)]);  
 const startVideo = () => { if (!waiting) return; waiting = false; if (state.busy && !leaving) pickVideo() };
 (async () => {
   showFoodImages();
-  const t0 = performance.now(); await loadAll(NEAR.slice(0, 3).map(soft), 3); await load(small(NEAR[0]));
+  const t0 = performance.now(); if (!saver && t0 < 3000) startVideo();      // ئەگەر page.js ڤیدیۆکەی نەدەزانی (لینکی زۆر نوێ)، لێرە دەست پێدەکات
+  await loadAll(NEAR.slice(0, 3).map(soft), 3); await load(small(NEAR[0]));
   const slow = saver || t0 > 3000 || performance.now() - t0 > 900; const sharpen = () => { if (hold) { hold = false; slots.forEach(paint) } }; if (!slow) { startVideo(); sharpen() }
   await loadAll(NEAR.map(soft), 6);
   await loadAll(NEAR.map(small), 5); sharpen(); startVideo(); offlineReady();

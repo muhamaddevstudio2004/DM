@@ -1,7 +1,7 @@
 /* دوو ڤیدیۆی هەر خواردنگەیەک. هەموو کارەکە لەسەر مۆبایلەکەی گەشەپێدەر دەکرێت:
-   intro: ڤیدیۆی سەرەتا، دەکرێتە mp4 ـێکی بچووکی بێ دەنگ (720 خاڵ)
+   intro: ڤیدیۆی سەرەتا، دەکرێتە mp4 ـێکی سووکی بێ دەنگ (540×960، نزیکەی 1MB). ئایفۆن ڤیدیۆی قورس دەست پێ ناکات تا بەشێکی زۆری نەگات، بۆیە هیچ ڤیدیۆیەک لەم سنوورە قورستر ناڕوات
    scroll: ئەوەی بە سکرۆڵ دەجووڵێت، دەکرێتە 24 تا 40 وێنە */
-const SECONDS = 20, FILM_MAX = 6 * 1048576, even = v => Math.round(v / 2) * 2;
+const SECONDS = 20, MB = 1048576, LIGHT = 1.3 * MB, FILM_MAX = 2.6 * MB, RATE = 850e3, even = v => Math.round(v / 2) * 2;
 Object.assign(ERRORS, { bad_film: 'ئەم ڤیدیۆیە ناکرێتەوە. یەکێکی تر هەڵبژێرە', big_film: 'ڤیدیۆکە زۆر گەورەیە. کورتتری بکەوە، یان لە مۆبایلەکەتەوە باری بکە' });
 const soon = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, 'late'))]);
 
@@ -28,33 +28,43 @@ async function scrollFilm(file, tell = () => {}) {
   } finally { v.done() }
 }
 
-/* ئەگەر فایلەکە خۆی بچووک و گونجاو بێت (H.264، mp4)، وەک خۆی دەمێنێتەوە: کوالیتی کەم نابێتەوە */
+/* زانیاری ڤیدیۆکە دەبێت لە پێشەوەی فایلەکە بێت، ئەگەرنا مۆبایل تا کۆتایی فایلەکە چاوەڕێ دەکات. ئەگەر نەکرا: null */
+function front(b) {
+  const D = new DataView(b.buffer, b.byteOffset, b.length), name = i => String.fromCharCode(...b.subarray(i + 4, i + 8)), list = (i, end) => { const o = []; while (i + 8 <= end) { const n = D.getUint32(i); if (n < 8 || i + n > end) return null; o.push({ t: name(i), i, n }); i += n } return o };
+  const top = list(0, b.length), moov = top?.find(x => x.t === 'moov'), data = top?.find(x => x.t === 'mdat'); if (!moov || !data || top[0].t !== 'ftyp' || top.some(x => x.t === 'moof')) return null;
+  if (moov.i < data.i) return b;
+  const m = b.slice(moov.i, moov.i + moov.n), M = new DataView(m.buffer), dig = (i, end) => { while (i + 8 <= end) { const n = M.getUint32(i), t = String.fromCharCode(...m.subarray(i + 4, i + 8)); if (n < 8) return false; if (['trak', 'mdia', 'minf', 'stbl'].includes(t)) { if (!dig(i + 8, i + n)) return false } else if (t === 'co64') return false; else if (t === 'stco') for (let k = 0, c = M.getUint32(i + 12); k < c; k++) { const p = i + 16 + k * 4; M.setUint32(p, M.getUint32(p) + moov.n) } i += n } return true };
+  if (!dig(8, m.length)) return null; const cut = top[0].n, out = new Uint8Array(b.length); out.set(b.subarray(0, cut)); out.set(m, cut); out.set(b.subarray(cut, moov.i), cut + m.length); out.set(b.subarray(moov.i + moov.n), moov.i + m.length); return out;
+}
+/* ئەگەر فایلەکە خۆی سووک و گونجاو بێت (H.264، mp4)، وەک خۆی دەمێنێتەوە: کوالیتی کەم نابێتەوە */
 async function fits(file, v) {
-  if (file.size > 3.6 * 1048576 || Math.max(v.videoWidth, v.videoHeight) > 1300 || v.duration > SECONDS + 1) return false;
+  if (file.size > LIGHT || file.size * 8 / v.duration > 1e6 || Math.max(v.videoWidth, v.videoHeight) > 1300 || v.duration > SECONDS + 1) return null;
   const b = new Uint8Array(await file.arrayBuffer()), has = s => { const q = [...s].map(c => c.charCodeAt(0)); for (let i = 0; i < b.length - 4; i++) if (b[i] === q[0] && b[i + 1] === q[1] && b[i + 2] === q[2] && b[i + 3] === q[3]) return true; return false };
-  return String.fromCharCode(...b.slice(4, 8)) === 'ftyp' && String.fromCharCode(...b.slice(8, 12)) !== 'qt  ' && has('avcC');
+  return String.fromCharCode(...b.slice(4, 8)) === 'ftyp' && String.fromCharCode(...b.slice(8, 12)) !== 'qt  ' && has('avcC') ? front(b) : null;
 }
 async function introFilm(file, tell = () => {}) {
   const v = await openFilm(file);
   try {
-    const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight), 720 / Math.min(v.videoWidth, v.videoHeight)), w = even(v.videoWidth * k), h = even(v.videoHeight * k);
+    const k = Math.min(1, 960 / Math.max(v.videoWidth, v.videoHeight), 540 / Math.min(v.videoWidth, v.videoHeight)), w = even(v.videoWidth * k), h = even(v.videoHeight * k);
     await seek(v, 0); const still = canvasOf(w, h); pen(still).drawImage(v, 0, 0, w, h); const poster = await webp(still, 72);
-    if (await fits(file, v)) { tell(1); return { film: new Blob([file], { type: 'video/mp4' }), poster } }
-    const film = await encoded(v, w, h, tell).catch(e => { if (e.code) throw e; return null });
+    const ready = await fits(file, v); if (ready) { tell(1); return { film: new Blob([ready], { type: 'video/mp4' }), poster } }
+    let rate = Math.round(Math.min(RATE, w * h * 1.65, LIGHT * 8 / Math.min(v.duration, SECONDS))), film = null;
+    for (let t = 0; t < 3; t++) { film = await encoded(v, w, h, rate, tell).catch(() => null); if (!film || film.size < LIGHT * 1.25) break; rate = Math.round(rate * .9 * LIGHT / film.size) }      // هەندێک مۆبایل لە داواکراو گەورەتری دروست دەکات: دووبارە، سووکتر
+    if (film && film.size > FILM_MAX) throw fail('big_film');
     if (film) return { film, poster };
-    if (file.size < FILM_MAX && /mp4/.test(file.type) && !/hvc1|hev1/.test(await file.slice(0, 2e5).text() + await file.slice(-2e5).text())) { tell(1); return { film: new Blob([file], { type: 'video/mp4' }), poster } }
+    if (file.size < FILM_MAX && /mp4/.test(file.type) && !/hvc1|hev1/.test(await file.slice(0, 2e5).text() + await file.slice(-2e5).text())) { const b = front(new Uint8Array(await file.arrayBuffer())); if (b) { tell(1); return { film: new Blob([b], { type: 'video/mp4' }), poster } } }
     throw fail('big_film');
   } finally { v.done() }
 }
 /* دووبارە تۆمارکردن بە WebCodecs: ئایفۆن 16.4 و سەرووتر، و هەموو کرۆمێک */
-async function encoded(v, w, h, tell) {
+async function encoded(v, w, h, rate, tell) {
   if (!self.VideoEncoder || !self.VideoFrame) return null; let set = null;
-  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) { const c = { codec, width: w, height: h, bitrate: Math.round(w * h * 2.35), framerate: 30, latencyMode: 'quality', avc: { format: 'avc' } }; if ((await VideoEncoder.isConfigSupported(c).catch(() => ({}))).supported) { set = c; break } }
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) { const c = { codec, width: w, height: h, bitrate: rate, framerate: 30, latencyMode: 'quality', avc: { format: 'avc' } }; if ((await VideoEncoder.isConfigSupported(c).catch(() => ({}))).supported) { set = c; break } }
   if (!set) return null;
   const parts = [], end = Math.min(v.duration, SECONDS); let head = null, bad = null, count = 0, last = -1;
   const E = new VideoEncoder({ output: (c, m) => { if (m?.decoderConfig?.description) { const d = m.decoderConfig.description; head = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0)) } const b = new Uint8Array(c.byteLength); c.copyTo(b); parts.push({ b, t: c.timestamp, key: c.type === 'key' }) }, error: e => bad = e }); E.configure(set);
   const c = canvasOf(w, h), x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-  const add = t => { t = Math.round(t * 1e6); if (t <= last + 9000) return; x.drawImage(v, 0, 0, w, h); const f = new VideoFrame(c, { timestamp: t }); E.encode(f, { keyFrame: count++ % 60 === 0 }); f.close(); last = t; tell(Math.min(.98, t / 1e6 / end)) };
+  const add = t => { t = Math.round(t * 1e6); if (last >= 0 && t < last + 25000) return; x.drawImage(v, 0, 0, w, h); const f = new VideoFrame(c, { timestamp: t }); E.encode(f, { keyFrame: count++ % 60 === 0 }); f.close(); last = t; tell(Math.min(.98, t / 1e6 / end)) };
   await seek(v, 0); add(0);
   const live = () => new Promise(ok => {      // لە کاتی لێدانیدا دەیگرێت؛ ئەگەر وەستا، هەنگاو بە هەنگاو
     if (!v.requestVideoFrameCallback) return ok(false); let beat = Date.now(), over = false; const stop = r => { if (over) return; over = true; clearInterval(w8); v.pause(); ok(r) };
@@ -63,7 +73,7 @@ async function encoded(v, w, h, tell) {
     v.requestVideoFrameCallback(tick); v.onended = () => stop(true); v.play().catch(() => stop(false));
   });
   if (!await live() || last / 1e6 < end * .8) for (let t = Math.max(0, last / 1e6 + 1 / 25); t < end - .03 && !bad; t += 1 / 25) { await seek(v, t); add(t) }
-  if (bad) throw bad; await E.flush(); E.close(); if (!head || !parts.length) return null; const film = mp4(parts, head, w, h, Math.round(end * 1e6)); if (film.size > FILM_MAX) throw fail('big_film'); tell(1); return film;
+  if (bad) throw bad; await E.flush(); E.close(); if (!head || !parts.length) return null; const film = mp4(parts, head, w, h, Math.round(end * 1e6)); tell(1); return film;
 }
 /* کەمترین mp4: یەک ڕێڕەوی وێنە، زانیارییەکە لە پێشەوە بۆ ئەوەی دەستبەجێ دەست پێ بکات */
 function mp4(parts, avcC, w, h, end) {

@@ -54,6 +54,9 @@ document.write(`<div id="intro" role="dialog" aria-label="زمان، اللغة�
    ئەگەر هێڵ زۆر خراپ بوو و فۆنتەکە نەگەیشت، فۆنتی مۆبایلەکە دەمێنێتەوە تا ئینترۆکە دادەخرێت */
 (function () {
   var box = document.querySelector('#intro'), done = false, show = function (late) { if (done) return; done = true; if (late) box.classList.add('late'); box.classList.add('type') };
+  /* لۆگۆکە تەنها کاتێک دەردەکەوێت کە بە تەواوی گەیشتووە */
+  var logo = box.querySelector('.logo'), mark = function () { box.classList.add('mark') }, full = function () { if (!logo.naturalWidth) return; logo.decode ? logo.decode().then(mark, mark) : mark() };
+  logo.addEventListener('load', full); full(); setTimeout(mark, 5000);
   if (!document.fonts || !document.fonts.load) return show();
   Promise.all([document.fonts.load('900 20px "Noto Kufi Arabic"', 'کوردی'), document.fonts.load('800 20px Archivo', 'English')]).then(function (f) { if (f[0].length && f[1].length) show() }, function () { show(true) });
   setTimeout(show, 3000, true);

@@ -107,7 +107,7 @@ async function logoSet(file, theme, look) {
   try { const p = await openImage(ENGINE + `img/brand/${look ? 'grill' : 'pattern'}-light.svg`); for (let X = 0; X < 1200; X += 440) for (let Y = 0; Y < 630; Y += 440) x.drawImage(p, X, Y, 440, 440) } catch {}
   x.drawImage(logo, 370, 85, 460, 460);
   const blob = (q, type, z) => new Promise(ok => q.toBlob(ok, type, z));
-  return { logo: await webp(logo, 88), icon: await blob(icon, 'image/png'), og: await blob(og, 'image/jpeg', .86), preview: logo, colors: look ? warmOrder(colorsOf(d)) : colorsOf(d) };
+  return { logo: await webp(logo, 80), icon: await blob(icon, 'image/png'), og: await blob(og, 'image/jpeg', .86), preview: logo, colors: look ? warmOrder(colorsOf(d)) : colorsOf(d) };
 }
 /* ڕێستۆرانت: تۆخەکە باکگراوندە، ڕوونەکە (زێڕین) بۆ سەردێڕ و هێڵ، و هەمان تۆخ کەمێک تاریکتر */
 const warmOrder = ([a, b, c]) => { let [deep, gold] = light(a) <= light(b) ? [a, b] : [b, a]; if (light(gold) < .22) gold = '#e6b35c'; if (light(deep) > .22) deep = mix(deep, '#000000', .45); return [deep, gold, c, mix(deep, c, .35)] };
