@@ -10,7 +10,7 @@ const pts=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push([a[i],a[i+1]]);retur
 const shape=a=>{const s=new T.Shape();pts(a).forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));return s};
 
 const gl=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
-gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.toneMapping=T.NoToneMapping;
+gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap;gl.toneMapping=T.NoToneMapping;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,1,60),world=new T.Group();scene.add(world);
 
 // light from the upper left, soft fill from the sky

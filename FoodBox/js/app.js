@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),root=document.documentElement,tr=[...docum
 tr.forEach(e=>e.ku=e.innerHTML);
 const nice=t=>t.slice(0,4)+' '+t.slice(4,7)+' '+t.slice(7),tel=t=>'tel:+964'+t.slice(1);
 const cookies='<svg class="ck" viewBox="0 0 210 150" role="img" aria-label="Kulicha"><use href="#ck" x="8" y="48" width="92" height="92"/><use href="#ck" x="110" y="50" width="92" height="92"/><use href="#ck" x="58" y="4" width="94" height="94"/></svg>';
-const pic=n=>`<img decoding="sync" src="img/${n}.webp?v=6" width="${pics[n][0]}" height="${pics[n][1]}" alt="">`;
+const pic=n=>`<img decoding="sync" src="img/${n}.webp?v=7" width="${pics[n][0]}" height="${pics[n][1]}" alt="">`;
 let k=0,cur=types.some(t=>'#'+t.id===location.hash)?location.hash.slice(1):'cakes';
 const pick=id=>{
   cur=id;
@@ -21,7 +21,7 @@ const show=l=>{
   $('ps').querySelectorAll('img').forEach(i=>i.decode&&i.decode().catch(()=>{}));
   $('br').innerHTML=branches.map(b=>`<a href="${tel(b.tel)}" data-b="${b.id}"><div><h3>${b.city[k]}</h3><p>${b.at[k]}</p><b><bdi dir="ltr">${nice(b.tel)}</bdi></b></div><span><svg class="i"><use href="#call"/></svg></span></a>`).join('');
   $('chips').innerHTML=branches.map(b=>`<a class="chip" href="${tel(b.tel)}" data-b="${b.id}" tabindex="-1" aria-hidden="true"><span><svg class="i"><use href="#call"/></svg></span><div><b>${b.city[k]}</b><bdi dir="ltr">${nice(b.tel)}</bdi></div></a>`).join('');
-  window.mapK=k;if(window.mapLang)mapLang(k);
+  window.mapK=k;if(window.mapLang)mapLang(k);if(window.sceneTurn)sceneTurn();
   $('db').innerHTML=branches.map(b=>`<a class="c" href="${tel(b.tel)}"><span><svg class="i"><use href="#call"/></svg></span><div><small>${b.city[k]}</small><b><bdi dir="ltr">${nice(b.tel)}</bdi></b></div></a>`).join('');
 };
 // The English text font is fetched only when English is chosen.
@@ -40,8 +40,10 @@ $('mb').onclick=()=>menu(!document.body.classList.contains('open'));
 $('sh').onclick=()=>menu(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open')){menu(false);$('mb').focus()}});
 $('dr').onclick=e=>{const t=e.target.closest('button[aria-controls]');if(t){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);$(t.getAttribute('aria-controls')).hidden=!o}else if(e.target.closest('a'))menu(false)};
-// The 3D map is heavy, so it is fetched only when the visitor comes near it. Until then, and on old phones, a picture stands in.
-new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();
-  for(const f of ['map-data','three.min','map3d']){const s=document.createElement('script');s.src=`js/${f}.js?v=6`;s.async=false;document.body.append(s)}
-},{rootMargin:'900px'}).observe($('branches'));
+// 3D parts are heavy, so the page is shown first and pictures stand in for them. Each file is fetched once.
+const got={},load=f=>got[f]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/${f}.js?v=7`;s.onload=ok;s.onerror=no;document.body.append(s)});
+const in3d=(...files)=>files.reduce((p,f)=>p.then(()=>load(f)),load('three.min')).catch(()=>{});
+const scene=()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>in3d('scene3d'),{timeout:1500}),250);
+if(!navigator.connection?.saveData)document.readyState==='complete'?scene():addEventListener('load',scene,{once:true});
+new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();in3d('map-data','map3d')}},{rootMargin:'900px'}).observe($('branches'));
 }
