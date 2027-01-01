@@ -124,7 +124,7 @@
   const look = p => JSON.stringify(p || {}) + (HS.brand.post || ''); let looked = look(HS.pics);
   HS.useScreens = p => { HS.pics = p || {}; if (look(p) === looked) return; looked = look(p); type.then(() => swaps.forEach(f => f())); };
   /* the small round picture that TikTok shows next to a post */
-  let logo1 = null, turn = 0; HS.brandmark = () => { const n = ++turn; HS.emblem().then(c => { if (n !== turn || c === logo1) return; logo1 = c; if (HS.repaint) HS.repaint(); }); }; HS.brandmark();
+  let logo1 = null, logoOf = ''; HS.brandmark = () => { const f = HS.emblem(); if (f === logoOf) return; logoOf = f; (f ? picture(HS.file(f)) : Promise.resolve(null)).then(i => { if (f === logoOf) { logo1 = i; HS.repaint(); } }, () => { if (f === logoOf) logoOf = ''; }); }; HS.brandmark();
 
   /* everything TikTok draws over a post, in a 512 x 1100 grid. For a business the caption gives way to the button */
   const over = (x, biz) => {
@@ -136,7 +136,7 @@
     /* right rail */
     icon(x, ICON.heart, 458, 560, 58); icon(x, ICON.talk, 458, 655, 56); icon(x, ICON.save, 458, 750, 51); icon(x, ICON.send, 458, 845, 56);
     x.shadowBlur = 0;
-    const face = (cx, cy, r) => { x.save(); if (logo1) { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); x.drawImage(logo1, cx - r, cy - r, r * 2, r * 2); x.restore(); return; } x.beginPath(); x.arc(cx, cy, r, 0, 7); const first = !!HS.brand.home; x.fillStyle = first ? '#ff2f55' : '#17171b'; x.fill(); x.translate(cx, cy); x.scale(r / 62, r / 62); if (first) x.transform(1, 0, -.21, 1, 0, 0); x.fillStyle = '#fff'; const one = [...HS.name][0].toUpperCase(); if (first) x.fill(new Path2D('M-34-38h22v27h24v-27h22v76h-22v-30h-24v30h-22z')); else write(x, one, 0, 32, 90, { a: 'center' }); x.restore(); };
+    const face = (cx, cy, r) => { x.save(); if (logo1) { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const w = logo1.naturalWidth, h = logo1.naturalHeight, q = Math.min(w, h); x.drawImage(logo1, (w - q) / 2, (h - q) / 2, q, q, cx - r, cy - r, r * 2, r * 2); x.restore(); return; } x.beginPath(); x.arc(cx, cy, r, 0, 7); const first = !!HS.brand.home; x.fillStyle = first ? '#ff2f55' : '#17171b'; x.fill(); x.translate(cx, cy); x.scale(r / 62, r / 62); if (first) x.transform(1, 0, -.21, 1, 0, 0); x.fillStyle = '#fff'; const one = [...HS.name][0].toUpperCase(); if (first) x.fill(new Path2D('M-34-38h22v27h24v-27h22v76h-22v-30h-24v30h-22z')); else write(x, one, 0, 32, 90, { a: 'center' }); x.restore(); };
     face(458, 466, 34); x.lineWidth = 4; x.beginPath(); x.arc(458, 466, 35, 0, 7); x.stroke();
     plate(x, 444, 488, 28, 28, 14, '#ff2f55'); x.lineWidth = 4; x.beginPath(); x.moveTo(451, 502); x.lineTo(465, 502); x.moveTo(458, 495); x.lineTo(458, 509); x.stroke();
     x.beginPath(); x.arc(458, 966, 32, 0, 7); x.fillStyle = '#17171b'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff3'; [26, 21].forEach(r => { x.beginPath(); x.arc(458, 966, r, 0, 7); x.stroke(); }); face(458, 966, 15);

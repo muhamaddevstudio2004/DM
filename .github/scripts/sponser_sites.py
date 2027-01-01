@@ -91,7 +91,7 @@ def page(**parts):
 
 
 def quiet(title, scripts):  # not for search engines: a stopped website, or the door for one that has no folder yet
-    return page(search=f'<title>{e(title)}</title>\n<meta name="robots" content="noindex">', icons="", preload="", scripts=scripts, first="", mark="/sponser/img/tiktok.webp", name="", top="", at="", face="/sponser/img/tiktok.webp")
+    return page(search=f'<title>{e(title)}</title>\n<meta name="robots" content="noindex">', icons="", preload="", scripts=scripts, first="", name="", top="", at="", face="/sponser/img/tiktok.webp")
 
 
 def site(slug, data):
@@ -157,7 +157,7 @@ def site(slug, data):
                       + ([f'<link rel="apple-touch-icon" href="{icon.replace(HOST, "/")}">'] if icon else []) + [f'<meta name="apple-mobile-web-app-title" content="{e(name)}">'])
     top = info.get("reach") or most * 1000
     return page(search=search, icons=icons, preload=f'<link rel="preload" href="/{slug}/site.js?v={version}" as="script">\n{early}', scripts=f'<script src="/{slug}/site.js?v={version}"></script>\n',
-                first=f'<script defer src="/{slug}/first.js?v={version}"></script>\n' if home else "", mark="/sponser/img/tiktok.webp" if home else face, name=e(name), face=face, at=e("@" + info["tiktok"]) if info.get("tiktok") else "",
+                first=f'<script defer src="/{slug}/first.js?v={version}"></script>\n' if home else "", name=e(name), face=face, at=e("@" + info["tiktok"]) if info.get("tiktok") else "",
                 top=f"{top / 1e6:.3g}M" if top >= 1e6 else f"{round(top / 1000)}K")
 
 

@@ -238,7 +238,7 @@
   }
 
   /* ---------- videos: a wall of pictures. One button takes the link that was copied in TikTok ---------- */
-  const picture = src => new Promise((ok, no) => { const g = new Image(); g.onload = () => ok(g); g.onerror = () => no(Err('ئەم وێنەیە ناکرێتەوە، وێنەیەکی تر هەڵبژێرە')); if (/^http/.test(src)) g.crossOrigin = 'anonymous'; g.src = src; });
+  const picture = src => new Promise((ok, no) => { const g = new Image(); g.onload = () => (g.decode ? g.decode() : Promise.resolve()).then(() => ok(g), () => ok(g)); g.onerror = () => no(Err('ئەم وێنەیە ناکرێتەوە، وێنەیەکی تر هەڵبژێرە')); if (/^http/.test(src)) g.crossOrigin = 'anonymous'; g.src = src; });
   /* every cover becomes one small 9:16 picture, so the page stays fast */
   async function cover(id, src) {
     const g = await picture(src), W = 540, H = 960, c = el('canvas'), k = Math.max(W / g.naturalWidth, H / g.naturalHeight); c.width = W; c.height = H;
