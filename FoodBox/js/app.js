@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),root=document.documentElement,tr=[...docum
 tr.forEach(e=>e.en=e.innerHTML);
 const nice=t=>t.slice(0,4)+' '+t.slice(4,7)+' '+t.slice(7),tel=t=>'tel:+964'+t.slice(1);
 const cookies='<svg class="ck" viewBox="0 0 210 150" role="img" aria-label="Kulicha"><use href="#ck" x="8" y="48" width="92" height="92"/><use href="#ck" x="110" y="50" width="92" height="92"/><use href="#ck" x="58" y="4" width="94" height="94"/></svg>';
-const pic=n=>`<img decoding="sync" src="img/${n}.webp?v=8" width="${pics[n][0]}" height="${pics[n][1]}" alt="">`;
+const pic=n=>`<img decoding="sync" src="img/${n}.webp?v=9" width="${pics[n][0]}" height="${pics[n][1]}" alt="">`;
 let k=0,cur=types.some(t=>'#'+t.id===location.hash)?location.hash.slice(1):'cakes';
 const pick=id=>{
   cur=id;
@@ -39,7 +39,7 @@ $('sh').onclick=()=>menu(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open')){menu(false);$('mb').focus()}});
 $('dr').onclick=e=>{const t=e.target.closest('button[aria-controls]');if(t){const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);$(t.getAttribute('aria-controls')).hidden=!o}else if(e.target.closest('a'))menu(false)};
 // 3D parts are heavy, so the page is shown first and pictures stand in for them. Each file is fetched once.
-const got={},load=f=>got[f]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/${f}.js?v=8`;s.onload=ok;s.onerror=no;document.body.append(s)});
+const got={},load=f=>got[f]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=`js/${f}.js?v=9`;s.onload=ok;s.onerror=no;document.body.append(s)});
 const in3d=(...files)=>files.reduce((p,f)=>p.then(()=>load(f)),load('three.min')).catch(()=>{});
 // The first screen starts as soon as the words are there. People who save data keep the still picture.
 if(!navigator.connection?.saveData)requestAnimationFrame(()=>setTimeout(()=>in3d('scene3d')));
