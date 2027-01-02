@@ -468,7 +468,7 @@
     const texts = () => {
       const ku = HS.LANGS.ku, usual = (k, l) => HS.LANGS[l][HS.WORDS[k][0]], now = (k, l) => ((d.tabs || {})[l] || {})[k] || usual(k, l);
       const bits = [], bit = (k, c = '') => { const b = btn('a-bit ' + c, '', () => word(k)); b.k = k; bits.push(b); return b; }, two = (...n) => tag('div', 'a-two', '', n), num = (v, k) => tag('div', '', '', [tag('b', '', v), bit(k)]);
-      const first = tag('div', 'a-open', '', [bit('k'), bit('h', 'a-huge'), two(num(HS.big(HS.peak()), 's'), num(`${Math.min(...HS.video.concat(HS.business).map(x => x.p))} هەزار`, 'p')), two(bit('c', 'a-pri'), bit('w', 'a-sec'))]), second = tag('div', 'a-open', '', [two(bit('a', 'a-on'), bit('b', 'a-sec'))]);
+      const first = tag('div', 'a-open', '', [bit('k'), bit('h', 'a-huge'), two(num(HS.big(HS.peak()), 's'), num(`${Math.min(...HS.video.concat(HS.business).map(x => x.p))} هەزار`, 'p')), tag('div', 'a-col', '', [bit('c', 'a-pri'), bit('w', 'a-sec')])]), second = tag('div', 'a-open', '', [two(bit('a', 'a-on'), bit('b', 'a-sec'))]);
       const paint = () => bits.forEach(b => { b.textContent = now(b.k, 'ku'); });
       const TITLE = { k: 'دێڕی بچووک', h: 'دێڕی گەورە', s: 'ژێر ژمارەکە', p: 'ژێر نرخەکە', c: 'دوگمەی یەکەم', w: 'دوگمەی دووەم', a: 'بەشی یەکەم', b: 'بەشی دووەم' };
       const word = k => {

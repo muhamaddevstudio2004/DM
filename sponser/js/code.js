@@ -15,7 +15,7 @@
   const STEPS = [0, 4.98, 9.7, 12.58, 17.22, 21, 29.23, 32.65];
   /* the film is fetched quietly while the prices are being read, so it starts at once when somebody orders */
   const src = () => `${HS.root}how/code-${HS.lang}`, warm = {}; let pull = null;
-  const fetchFilm = () => { const s = src(), c = navigator.connection; if (warm[s] || pull || (c && c.saveData)) return; new Image().src = s + '.jpg?v=70'; pull = new AbortController(); fetch(s + '.mp4?v=70', { signal: pull.signal, priority: 'low' }).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { warm[s] = URL.createObjectURL(b); }).catch(() => { /* then it is simply streamed */ }).finally(() => { pull = null; }); };
+  const fetchFilm = () => { const s = src(), c = navigator.connection; if (warm[s] || pull || (c && c.saveData)) return; new Image().src = s + '.jpg?v=71'; pull = new AbortController(); fetch(s + '.mp4?v=71', { signal: pull.signal, priority: 'low' }).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { warm[s] = URL.createObjectURL(b); }).catch(() => { /* then it is simply streamed */ }).finally(() => { pull = null; }); };
   if ('IntersectionObserver' in window) new IntersectionObserver((l, o) => { if (l.some(x => x.isIntersecting)) { o.disconnect(); setTimeout(fetchFilm, 600); } }).observe(document.getElementById('rows'));
   /* what is pasted can carry spaces, line ends and marks that cannot be seen */
   const clean = s => s.replace(/[\s\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, 600);
@@ -28,7 +28,7 @@
     const h = tag('h2', '', t.h), x = tag('button', 'lx', '', [icon('', ICON.x)]); h.id = 'ask'; x.type = 'button'; x.setAttribute('aria-label', HS.t.close);
     /* the film: silent until the customer asks for its voice */
     const v = tag('video', ''), bar = tag('i', 'pb'), play = tag('button', 'py', '', [icon('', ICON.play)]), ear = tag('button', 'ea'), one = tag('button', 'sk'), two = tag('button', 'sk'), film = tag('div', 'vd', '', [v, tag('div', 'ct', '', [one, play, two]), tag('i', 'wt'), bar]), file = src();
-    v.muted = v.defaultMuted = true;  v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.poster = file + '.jpg?v=70'; if (pull) pull.abort(); v.src = warm[file] || file + '.mp4?v=70'; film.classList.add('wait'); v.setAttribute('aria-label', t.film); v.disableRemotePlayback = true;
+    v.muted = v.defaultMuted = true;  v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.poster = file + '.jpg?v=71'; if (pull) pull.abort(); v.src = warm[file] || file + '.mp4?v=71'; film.classList.add('wait'); v.setAttribute('aria-label', t.film); v.disableRemotePlayback = true;
     play.type = ear.type = 'button'; play.setAttribute('aria-label', t.film);
     const sound = () => { ear.setAttribute('aria-pressed', !v.muted); ear.replaceChildren(icon('', v.muted ? ICON.off : ICON.on), el('span', t.hear)); v.loop = v.muted; /* with the voice on it is played once */ }, go = () => { const p = v.play(); if (p) p.catch(() => film.classList.add('stop')); }; sound();
     v.onplay = () => film.classList.remove('stop'); v.onpause = () => { film.classList.add('stop'); film.classList.remove('wait'); }; v.onplaying = v.oncanplay = () => film.classList.remove('wait'); v.onwaiting = () => film.classList.add('wait'); v.ontimeupdate = () => { if (v.duration) bar.style.transform = `scaleX(${v.currentTime / v.duration})`; };
