@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ENGINE = ROOT / "sponser"
 PAGE = (Path(__file__).resolve().parent / "sponser" / "page.html").read_text(encoding="utf-8")
 HOST, FIRST, MARK = "https://devmuhamad.com/", "HavalSponser", "/* sponser website."
-SLUG = re.compile(r"(?i)[a-z0-9]{3,27}spons[eo]r")
+# a name and the word, however its owner writes it: Sponser, Sponsor, Sponsar...
+SLUG = re.compile(r"(?i)(?=.{6,30}$)(?:[a-z0-9]{2,}spon[sc][aeiou]{0,2}r[a-z0-9]*|[a-z0-9]spon[sc][aeiou]{0,2}r[a-z0-9]+|spon[sc][aeiou]{0,2}r[a-z0-9]{2,})")
 config = (ENGINE / "js" / "config.js").read_text(encoding="utf-8")
 api = re.search(r"api: '(https://[a-z0-9]+\.supabase\.co)'", config)[1]
 key = re.search(r"key: '(sb_publishable_[\w-]+)'", config)[1]

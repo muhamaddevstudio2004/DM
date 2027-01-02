@@ -33,10 +33,7 @@ jobs:
           sparse-checkout: |
             /.github/
             /sponser/
-            /*Sponser/
-            /*Sponsor/
-            /*sponser/
-            /*sponsor/
+            /*[Ss][Pp][Oo][Nn][SsCc]*/
       - name: Read the database and write the folders
         run: |
           python3 -c 'import PIL' 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || true   # for the small picture beside a link
@@ -44,7 +41,7 @@ jobs:
       - name: Save (only if something changed)
         id: save
         run: |
-          git add -A -- ':(glob)*[Ss]pons[eo]r/**'   # new, changed and removed folders, and nothing else
+          git add -A -- ':(glob)*[Ss][Pp][Oo][Nn][SsCc]*/**'   # new, changed and removed folders, and nothing else
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git diff --cached --name-only
           git config user.name "haval-sponser-bot"

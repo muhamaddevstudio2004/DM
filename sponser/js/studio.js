@@ -4,7 +4,9 @@
   'use strict';
   const { el, api, key } = HS, FIRST = 'HavalSponser', HOST = 'devmuhamad.com/', TABLE = '/rest/v1/settings?site=eq.';
   const SAY = { taken: 'ئەم لینکە پێشتر بەکارهاتووە، ناوێکی تر هەڵبژێرە', slug: 'لینکەکە تەنها پیتی ئینگلیزی و ژمارە دەبێت', password: 'پاسۆردەکە ئاسانە، یەکێکی بەهێزتر دابنێ', account: 'هەژماری خاوەنەکە دروست نەکرا، دووبارە هەوڵ بدەوە', active: 'سەرەتا سایتەکە ڕابگرە', same: 'ئەم پاسۆردە لە سایتێکی تر یان بۆ خۆت بەکارهاتووە، یەکێکی جیاواز دابنێ', dev: 'ئەم هەژمارە ڕێگەپێدراو نییە' };
-  const slugOf = n => { const t = n.normalize('NFKD').replace(/[^A-Za-z0-9 ]/g, '').trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(''); return !t ? '' : /spons[eo]r$/i.test(t) ? t : t + 'Sponser'; };
+  /* every way the word is written: Sponser, Sponsor, Sponsar, Sponsur, Sponcer... It keeps these folders apart from everything else in the repository. The database and the script that writes the folders have the same rule */
+  const WORD = /spon[sc][aeiou]{0,2}r/i, slugOk = s => /^[A-Za-z0-9]{6,30}$/.test(s) && WORD.test(s) && s.replace(WORD, '').length > 1;
+  const slugOf = n => { const t = n.normalize('NFKD').replace(/[^A-Za-z0-9 ]/g, '').trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(''); return !t ? '' : WORD.test(t) ? t : t + 'Sponser'; };
   const sum = a => a.reduce((x, y) => x + y, 0), iso = t => `\u2066${t}\u2069`;
 
   HS.studio = (view, k) => {
@@ -63,7 +65,7 @@
       const mood = tag('div', 'a-hues', '', Object.entries(HS.THEMES).map(([id, t]) => { const b = btn('', '', () => { theme = id; [...mood.children].forEach(c => c.setAttribute('aria-pressed', c === b)); if (!logo) paint(); }); b.append(el('i'), el('span', t.n)); b.firstChild.style.background = `linear-gradient(135deg, ${t.css.a} 50%, rgb(${t.css.i.replace(/ /g, ',')}) 50%)`; b.setAttribute('aria-pressed', id === theme); return b; }));
       const tt = field('تیکتۆک (ئەگەر هەیەتی)', '', { ltr: 1, max: 60, ph: '@name' }); tt.i.autocapitalize = 'off'; tt.i.spellcheck = false;
       const go = btn('main', 'دروستکردنی سایتەکە', () => work(go, async () => {
-        const n = name.i.value.trim(), slug = link.i.value.trim(); if (n.length < 2) fail(name, 'ناوەکە بنووسە'); const p = k.waNumber(phone); if (!/^[A-Za-z0-9]{3,24}spons[eo]r$/i.test(slug)) fail(link, 'لینکەکە با بە Sponser تەواو بێت، بۆ نموونە HamaSponser'); if (list.some(w => w.slug.toLowerCase() === slug.toLowerCase())) fail(link, SAY.taken);
+        const n = name.i.value.trim(), slug = link.i.value.trim(); if (n.length < 2) fail(name, 'ناوەکە بنووسە'); const p = k.waNumber(phone); if (!slugOk(slug)) fail(link, /^[A-Za-z0-9]*$/.test(slug) ? 'با ناو و وشەی Sponser یان Sponsor یان Sponsar ی تێدا بێت' : SAY.slug); if (list.some(w => w.slug.toLowerCase() === slug.toLowerCase())) fail(link, SAY.taken);
         const handle = HS.handle(tt, fail), w = pass.ask(); const r = await helper({ make: { slug, name: n, phone: p, address: '', map: null, theme, tiktok: handle }, password: w }).catch(e => { if (e.c === 'taken' || e.c === 'slug') fail(link, e.message); if (e.c === 'same' || e.c === 'password') fail(pass, e.message); throw e; });
         let bare = false; await brand(r.slug, n, theme, logo).catch(() => { bare = true; }); shut(); ready('سایتەکە ئامادەیە', r.slug, w, publish(), r.kept); if (bare) say('سایتەکە دروست بوو، بەڵام لۆگۆکە دانەنرا. لە لاپەڕەی سایتەکەوە دایبنێ', true); else say('سایتەکە دروست بوو'); load().catch(k.oops);
       }));
