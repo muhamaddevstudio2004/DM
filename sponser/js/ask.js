@@ -44,8 +44,13 @@
   const top = document.getElementById('lang'); top.setAttribute('aria-label', HS.t.langs); top.onclick = HS.choose;
   if (HS.asks) HS.choose();
 
+  /* some owners need the video's code with every order: code.js asks for it */
+  const open = b => { box = b; show(); };
+  HS.order = (href, what) => { if (!box) HS.askCode(href, what, open, shut); };
+  if (HS.code) { const s = document.createElement('script'); s.src = document.currentScript.src.replace('ask.js', 'code.js'); document.head.append(s); }
+
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.origin === location.origin || a.closest('.ask,.adm') || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault(); if (!box) ask(a);
+    e.preventDefault(); if (box) return; if (HS.code && HS.askCode && 'order' in a.dataset) HS.order(a.href, a.dataset.order); else ask(a);
   });
 })();

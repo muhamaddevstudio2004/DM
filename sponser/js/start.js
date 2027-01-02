@@ -18,6 +18,7 @@
   /* the largest number a visitor is shown: what the owner really reached, or what the strongest price brings */
   HS.peak = () => HS.reach || Math.max(...HS.video.concat(HS.business).map(d => d.hi)) * 1000;
   if (!HS.slug) { const s = new URLSearchParams(location.search).get('s') || ''; HS.slug = /^[A-Za-z0-9]{6,30}$/.test(s) ? s : ''; HS.guest = true; root.classList.add('boot'); }
+  HS.code = HS.codes.some(s => s.toLowerCase() === HS.slug.toLowerCase());
   HS.KEEP = 'hs-site-' + HS.slug.toLowerCase();
   let d = null; try { d = JSON.parse(localStorage.getItem(HS.KEEP)); } catch { /* first visit */ }
   HS.kept = d && d.info && d.info.name ? d : HS.saved && HS.saved.info ? HS.saved : null; if (HS.kept) { HS.set(HS.kept.info); root.classList.remove('boot'); }

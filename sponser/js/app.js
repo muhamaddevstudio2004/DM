@@ -53,7 +53,7 @@
     const biz = tab === 'business', list = HS[tab], cheap = d => d.p / (d.lo + d.hi), best = list.find(d => d.best) || (list.length > 2 ? list.reduce((a, b) => cheap(b) < cheap(a) ? b : a) : null); /* the one the owner marked; otherwise the most viewers for the money */ top1 = best;
     $('rows').replaceChildren(...list.map(d => {
       const r = put('div', 'rw' + (d === best ? ' best' : '')), sel = put('button', 'sel'), a = put('a', 'bt', HS.t.order), m = put('i', 'mt', '', [put('i', '')]), cost = HS.t.cost(d.p), time = biz && d.d ? HS.lasts(d.d) : ''; m.style.setProperty('--n', share(d) + '%'); m.setAttribute('aria-hidden', 'true');
-      a.href = wa(biz ? HS.t.wantB(cost, views(d) + (time ? (HS.ltr ? ', ' : '، ') + time : '')) : HS.t.wantA(cost, views(d))); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', `${HS.t.order}: ${views(d)}, ${cost}`);
+      a.href = wa(biz ? HS.t.wantB(cost, views(d) + (time ? (HS.ltr ? ', ' : '، ') + time : '')) : HS.t.wantA(cost, views(d))); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', `${HS.t.order}: ${views(d)}, ${cost}`); a.dataset.order = `${views(d)}${HS.ltr ? ', ' : '، '}${cost}`;
       const text = HS.look === 'text', what = put('span', 'wh', '', text ? [HS.sentence(d)] : [put('span', 'li', '', [el('b', range(d)), ' ', put('small', '', HS.t.views)]), m]); if (time) what.append(put('em', '', HS.t.time(time)));
       const price = put('span', 'co', '', [el('b', HS.t.n(d.p)), el('small', HS.t.unit)]); if (d.old) price.prepend(el('s', HS.t.n(d.old)));
       sel.type = 'button'; sel.append(what); if (!text) sel.append(price); sel.onclick = () => { mine[tab] = true; choose(d); const at = r.getBoundingClientRect(), stage = document.querySelector('.keep').getBoundingClientRect(); /* half hidden under the stage */ if (at.top < stage.bottom + 4 && stage.right > at.left + 40 && stage.left < at.right - 40) scrollBy({ top: at.top - stage.bottom - 8, behavior: still ? 'instant' : 'smooth' }); }; a.addEventListener('click', () => { mine[tab] = true; if (chosen[tab] !== d) choose(d); });
@@ -126,12 +126,12 @@
   let tap = { t: 0, x: 0, y: 0 };
   document.addEventListener('touchend', e => {
     const p = e.changedTouches[0], n = { t: e.timeStamp, x: p.clientX, y: p.clientY };
-    if (e.target.closest('.adm')) return;
+    if (e.target.closest('.adm,.ask input')) return;
     if (!e.touches.length && n.t - tap.t < 360 && Math.hypot(n.x - tap.x, n.y - tap.y) < 60 && e.cancelable) { e.preventDefault(); const b = e.target.closest('a,button'); if (b) b.click(); }
     tap = n;
   }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault());
-  ['selectstart', 'dragstart', 'contextmenu'].forEach(k => addEventListener(k, e => { if (!e.target.closest || !e.target.closest('.adm input,.adm textarea')) e.preventDefault(); }));
+  ['selectstart', 'dragstart', 'contextmenu'].forEach(k => addEventListener(k, e => { if (!e.target.closest || !e.target.closest('.adm input,.adm textarea,.ask input')) e.preventDefault(); }));
 
   /* ---------- new content from the owner's panel, or another language ---------- */
   HS.wa = wa; HS.el = el;

@@ -16,7 +16,7 @@
     const live = list.filter(o => !o.ends || new Date(o.ends) > Date.now());
     $('of').replaceChildren(...live.map(o => {
       const go = tag('a', 'go', HS.t.get(o.p && HS.t.cost(o.p))), price = tag('p', 'pr', '', o.p ? [el('b', HS.t.n(o.p)), el('span', HS.t.unit)] : []), title = HS.said(o, 'title'), note = HS.said(o, 'note'), c = tag('article', o.p ? 'of' : 'of say', '', [el('h3', title)]);
-      go.href = HS.wa(HS.t.wantO(title, o.p && HS.t.cost(o.p))); go.target = '_blank'; go.rel = 'noopener noreferrer';
+      go.href = HS.wa(HS.t.wantO(title, o.p && HS.t.cost(o.p))); go.dataset.order = title; go.target = '_blank'; go.rel = 'noopener noreferrer';
       if (o.p && o.old) price.append(el('s', HS.t.cost(o.old)));
       if (note) c.append(tag('p', 'nt', note)); c.append(price);
       if (o.ends) { const t = tag('p', 'tm', left(new Date(o.ends) - Date.now())); price.append(t); running.push([t, new Date(o.ends)]); }

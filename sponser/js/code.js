@@ -1,0 +1,56 @@
+/* Only on the websites named in HS.codes (config.js). Their owners sponsor a video with its TikTok "video code", not with its link.
+   So an order opens this sheet first: a short film shows where the code is, the customer pastes it, and it goes to WhatsApp together with the order. */
+(() => {
+  'use strict';
+  const { el } = HS, KEEP = 'hs-code-' + HS.slug.toLowerCase(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const tag = (t, c, txt, kids) => { const e = el(t, txt, kids || []); e.className = c; return e; };
+  const icon = (c, d) => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); n.setAttribute('viewBox', '0 0 24 24'); n.setAttribute('aria-hidden', 'true'); n.setAttribute('class', c); p.setAttribute('d', d); n.append(p); return n; };
+  const ICON = { x: 'M6 6l12 12M18 6L6 18', play: 'M8 5.500v13l11-6.500z', on: 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11', off: 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5', ok: 'M5 12.500l4.600 4.600L19 7.500', wa: 'M12 3a9 9 0 0 0-7.700 13.600L3 21l4.600-1.200A9 9 0 1 0 12 3z' };
+  const T = {
+    ku: { h: 'کۆدی ڤیدیۆکەت دابنێ', film: 'ڤیدیۆی چۆنیەتی وەرگرتنی کۆد', hint: 'کۆدەکە لێرە دابنێ', put: 'دانان', send: 'ناردن بۆ واتسئاپ', none: 'کۆدم بۆ نەهات، یارمەتیم بدە', hear: 'دەنگ', mute: 'بێدەنگ', msg: 'کۆدی ڤیدیۆکەم:', help: 'هێشتا کۆدی ڤیدیۆکەم نییە، یارمەتیم بدە.', empty: 'سەرەتا کۆدەکە لە تیکتۆک کۆپی بکە و لێرە دایبنێ', link: 'ئەمە لینکە. کۆدەکە پێویستە، وەک لە ڤیدیۆکەدایە', bad: 'ئەمە کۆدەکە نییە. \u2068Copy\u00a0code\u2069 دابگرە و دووبارە دایبنێ', hand: 'پەنجەت لەسەر خانەکە ڕابگرە و Paste هەڵبژێرە' },
+    ar: { h: 'حط كود فيديوك', film: 'فيديو يشرح شلون تجيب الكود', hint: 'حط الكود هنا', put: 'لصق', send: 'دزه بالواتساب', none: 'ما طلع وياي الكود، ساعدوني', hear: 'الصوت', mute: 'كتم', msg: 'كود الفيديو:', help: 'بعد ما عندي كود الفيديو، ساعدوني.', empty: 'أول شي انسخ الكود من التيك توك وحطه هنا', link: 'هذا رابط. نحتاج الكود، مثل ما بالفيديو', bad: 'هذا مو الكود. دوس \u2068Copy\u00a0code\u2069 وحطه مرة ثانية', hand: 'دوس مطول على الخانة واختار Paste' },
+    en: { h: 'Your video code', film: 'Video: how to get the code', hint: 'Paste the code here', put: 'Paste', send: 'Send on WhatsApp', none: 'I could not get the code, help me', hear: 'Sound', mute: 'Mute', msg: 'My video code:', help: 'I do not have the video code yet, please help me.', empty: 'First copy the code in TikTok, then paste it here', link: 'This is a link. We need the code, as shown in the video', bad: 'This is not the code. Tap Copy code and paste it again', hand: 'Press and hold the box, then choose Paste' }
+  };
+  /* what is pasted can carry spaces, line ends and marks that cannot be seen */
+  const clean = s => s.replace(/[\s\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, 600);
+  const wrong = (c, t) => !c ? t.empty : /tiktok\.com|^https?:/i.test(c) ? t.link : c.length < 12 || !/^[\x21-\x7e]+$/.test(c) ? t.bad : '';
+  const store = v => { try { if (v) localStorage.setItem(KEEP, JSON.stringify(v)); else localStorage.removeItem(KEEP); } catch { /* private mode */ } };
+
+  HS.askCode = (href, what, open, shut) => {
+    const t = T[HS.lang], u = new URL(href), born = performance.now(), say = m => `https://wa.me${u.pathname}?text=${encodeURIComponent((u.searchParams.get('text') || '') + '\n\n' + m)}`;
+    const early = e => { if (performance.now() - born < 350) { e.preventDefault(); return true; } };
+    const h = tag('h2', '', t.h), x = tag('button', 'lx', '', [icon('', ICON.x)]); h.id = 'ask'; x.type = 'button'; x.setAttribute('aria-label', HS.t.close);
+    /* the film: silent until the customer asks for its voice */
+    const v = tag('video', ''), bar = tag('i', 'pb'), play = tag('button', 'py', '', [icon('', ICON.play)]), ear = tag('button', 'ea'), film = tag('div', 'vd', '', [v, play, bar]), src = `${HS.root}how/code-${HS.lang}`;
+    v.muted = v.defaultMuted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.poster = src + '.jpg?v=67'; v.src = src + '.mp4?v=67'; v.setAttribute('aria-label', t.film); v.disableRemotePlayback = true;
+    play.type = ear.type = 'button'; play.setAttribute('aria-label', t.film);
+    const sound = () => { ear.setAttribute('aria-label', v.muted ? t.hear : t.mute); ear.replaceChildren(icon('', v.muted ? ICON.off : ICON.on), el('span', v.muted ? t.hear : t.mute)); }, go = () => { const p = v.play(); if (p) p.catch(() => film.classList.add('stop')); }; sound();
+    v.onplay = () => film.classList.remove('stop'); v.onpause = () => film.classList.add('stop'); v.ontimeupdate = () => { if (v.duration) bar.style.transform = `scaleX(${v.currentTime / v.duration})`; };
+    film.onclick = e => { if (early(e)) return; if (v.paused) go(); else v.pause(); };
+    ear.onclick = () => { v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; go(); } sound(); };
+    /* the code */
+    const i = tag('input', ''), put = tag('button', 'pt', t.put), ok = icon('ok', ICON.ok), line = tag('div', 'ln', '', [i, ok, put]), no = tag('p', 'er'), yes = tag('a', 'yes', '', [icon('', ICON.wa), el('span', t.send)]), help = tag('a', 'hp', t.none);
+    i.type = 'text'; i.name = 'video-code'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'off'); i.setAttribute('autocorrect', 'off'); i.enterKeyHint = 'send'; i.placeholder = t.hint; i.setAttribute('aria-label', t.h); i.dir = 'ltr'; put.type = 'button'; no.setAttribute('role', 'alert');
+    const card = tag('div', 'card cd', '', [tag('div', 'lh', '', [tag('div', '', '', [h, ...(what ? [tag('p', '', what)] : [])]), ear, x]), film, tag('div', 'fm', '', [line, no, yes, help])]), box = tag('dialog', 'ask', '', [card]); box.dir = HS.t.dir; box.setAttribute('aria-labelledby', 'ask');
+    const tell = m => { no.textContent = m; line.classList.toggle('bad', !!m); if (m) { line.classList.remove('sh'); void line.offsetWidth; line.classList.add('sh'); } };
+    const look = loud => { const c = clean(i.value), w = wrong(c, t); line.classList.toggle('good', !w); card.classList.toggle('done', !w); yes.href = say(w ? t.help : t.msg + '\n' + c); if (!w) tell(''); else if (loud) tell(w); return w; };
+    for (const a of [yes, help]) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } help.href = say(t.help);
+    /* while typing, the film steps aside and the box moves to the top, so the keyboard never covers it */
+    let back = 0; const typing = on => { clearTimeout(back); if (on) { box.classList.add('ty'); v.pause(); } else back = setTimeout(() => { box.classList.remove('ty'); if (!calm) go(); }, 260); };
+    i.onfocus = () => typing(true); i.onblur = () => typing(false); i.oninput = () => { tell(''); look(); };
+    i.addEventListener('paste', () => setTimeout(() => { i.value = clean(i.value); if (!look(true)) i.blur(); }, 0));
+    i.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (!look(true)) { i.blur(); yes.click(); } };
+    put.onclick = async () => { try { i.value = clean(await navigator.clipboard.readText()); look(true); } catch { i.focus({ preventScroll: true }); if (!i.value) no.textContent = t.hand; } };
+    yes.onclick = e => { if (early(e)) return; if (look(true)) return e.preventDefault(); end(); }; help.onclick = e => { if (!early(e)) end(); };
+    /* getting the code means leaving for TikTok. If the phone closes this page meanwhile, the sheet is there again on return */
+    const gone = () => { if (document.visibilityState === 'hidden') { v.pause(); store({ h: href, w: what, t: Date.now() }); } else if (!calm && !box.classList.contains('ty')) go(); };
+    document.addEventListener('visibilitychange', gone);
+    const close = () => { clearTimeout(back); document.removeEventListener('visibilitychange', gone); store(null); v.pause(); HS.hold = false; shut(); }, end = () => setTimeout(close, 60);
+    x.onclick = e => { if (!early(e)) close(); }; box.onclick = e => { if (e.target === box && !early(e) && !i.value && document.activeElement !== i) close(); }; box.oncancel = e => { e.preventDefault(); close(); };
+    box.addEventListener('touchmove', e => { if (e.target !== i && card.scrollHeight <= card.clientHeight + 1) e.preventDefault(); }, { passive: false });
+    HS.hold = true; look(); open(box); if (calm) film.classList.add('stop'); else go();
+  };
+
+  let k = null; try { k = JSON.parse(localStorage.getItem(KEEP)); } catch { /* nothing kept */ }
+  if (k) { store(null); if (Date.now() - k.t < 45 * 6e4 && typeof k.h === 'string' && k.h.startsWith('https://wa.me/' + HS.whatsapp + '?') && HS.order) HS.order(k.h, String(k.w || '').slice(0, 90)); }
+})();
