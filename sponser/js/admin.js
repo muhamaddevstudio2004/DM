@@ -10,13 +10,15 @@
   const west = s => String(s).replace(/[٠-٩۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩'.includes(d) ? '٠١٢٣٤٥٦٧٨٩'.indexOf(d) : '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace('٫', '.');
   const num = s => { const t = west(s).trim(); return /^\d+(\.\d+)?$/.test(t) ? +t : NaN; };
 
-  /* ---------- session: kept for this tab only ---------- */
-  let ses = null; try { ses = JSON.parse(sessionStorage.getItem(KEEP)); } catch { /* none */ }
-  const OLD = 5 * 36e5, stale = () => ses && !(Date.now() - ses.e < OLD); /* unused for about six hours: the password is asked again */
-  const keep = s => { ses = s; try { s ? sessionStorage.setItem(KEEP, JSON.stringify(s)) : sessionStorage.removeItem(KEEP); } catch { /* private mode */ } };
+  /* ---------- session: in a browser it is kept for this tab only. Opened from the home screen it stays, so the password is asked only the first time ---------- */
+  const place = HS.alone ? localStorage : sessionStorage, MINE = HS.alone ? KEEP + '-' + HS.slug : KEEP, DEV = HS.alone ? KEEP + '-dev' : KEEP; /* an owner's and the developer's icons do not know about each other */
+  const read = k => { try { return JSON.parse(place.getItem(k)); } catch { return null; } };
+  let ses = (HS.app === 'room' ? null : read(MINE)) || read(DEV);
+  const OLD = 5 * 36e5, stale = () => ses && !HS.alone && !(Date.now() - ses.e < OLD); /* in a browser, unused for about six hours: the password is asked again */
+  const keep = s => { const k = (s || ses || {}).dev ? DEV : MINE; ses = s; if (s && !s.s) return; /* still being checked */ try { s ? place.setItem(k, JSON.stringify(s)) : place.removeItem(k); } catch { /* private mode */ } };
   const take = j => keep({ ...ses, a: j.access_token, r: j.refresh_token, e: Date.now() + j.expires_in * 1000 });
   if (stale() || (ses && !ses.dev && ses.s !== HS.slug)) keep(null);
-  let room = false; /* the developer's own room, where websites are made. An owner never gets this far */
+  let room = HS.app === 'room' && !!ses && !!ses.dev; /* the developer's own room, where websites are made. An owner never gets this far */
   const Err = (m, c) => Object.assign(new Error(m), { c });
   const send = async (path, o = {}) => {
     let r; try { r = await fetch(api + path, { cache: 'no-store', ...o, headers: { apikey: key, ...(o.json ? { 'content-type': 'application/json' } : {}), ...o.headers }, body: o.json ? JSON.stringify(o.json) : o.body }); } catch { throw Err('ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەوە', 'net'); }
@@ -27,7 +29,7 @@
   const token = async () => {
     if (!ses || stale()) throw Err('', 'out'); if (ses.e - Date.now() > 6e4) return ses.a;
     renew = renew || send('/auth/v1/token?grant_type=refresh_token', { method: 'POST', json: { refresh_token: ses.r } }).then(take).finally(() => renew = null);
-    try { await renew; } catch (e) { if (e.c === 'net') throw e; throw Err('', 'out'); } return ses.a;
+    try { await renew; } catch (e) { if (e.c === 'net' || e.status === 429 || e.status >= 500) throw e; throw Err('', 'out'); } return ses.a; /* a server that is busy for a moment does not end the session */
   };
   const call = async (path, o = {}) => {
     try { return await send(path, { ...o, headers: { ...o.headers, authorization: 'Bearer ' + await token() } }); }
@@ -59,14 +61,15 @@
   const live = () => HS.load().catch(() => {});
   const later = new Set(); /* deletions that can still be taken back; closing the panel finishes them */
 
+  let back = null; /* on the panel's own page: the way back from the website */
   HS.panel = () => {
-    if (box) return; HS.hold = true;
+    if (box) return; HS.hold = true; if (back) { back.remove(); back = null; }
     box = tag('dialog', 'adm'); box.dir = 'rtl'; box.lang = 'ckb'; /* the panel is always in Kurdish */ note = tag('div', 'note'); note.setAttribute('role', 'status'); body = tag('div', 'body');
     title = el('b'); home = iconed('a-home', 'back', 'ژوورەکەم', () => { room = true; draw(); }); nav = tag('nav', 'nav'); main = tag('div', 'scroll', '', [body]);
-    box.append(tag('div', 'bar', '', [title, home, btn('a-end', 'داخستن', () => box.close())]), main, nav, note); document.body.append(box); freeze(true); steady(box);
+    box.append(tag('div', 'bar', '', [title, home, btn('a-end', HS.app ? 'سایتەکە' : 'داخستن', () => box.close())]), main, nav, note); document.body.append(box); freeze(true); steady(box);
     box.oncancel = e => { e.preventDefault(); if (subs.length) subs[subs.length - 1].leave(); else box.close(); };
-    box.onclose = () => { [...later].forEach(f => f()); box.remove(); box = null; subs = []; fit.off(); freeze(false); HS.hold = false; HS.wake(); };
-    box.showModal(); if (document.activeElement) document.activeElement.blur(); fit.on(); draw();
+    box.onclose = () => { [...later].forEach(f => f()); box.remove(); box = null; subs = []; fit.off(); freeze(false); HS.hold = false; if (HS.app) { document.documentElement.classList.add('seen'); back = iconed('a-back', 'back', 'پەنێڵ', HS.panel); back.dir = 'rtl'; document.body.append(back); } HS.wake(); };
+    box.showModal(); if (document.activeElement) document.activeElement.blur(); fit.on(); draw(); if (ses && !HS.alone && new URLSearchParams(location.search).has('add')) { try { history.replaceState(null, '', location.pathname); } catch { /* not allowed */ } guide(); }
   };
   /* like an app: a list stops at its first and last line, and nothing moves when everything already fits */
   function steady(root) {
@@ -122,17 +125,17 @@
     title.textContent = 'سایتەکان'; const v = tag('div', 'view', '', bones(3)); body.append(v); main.scrollTop = 0;
     if (!HS.studio) { const s = document.createElement('script'); s.src = HS.root + 'js/studio.js?' + HS.version; await new Promise((ok, no) => { s.onload = ok; s.onerror = no; document.head.append(s); }).catch(() => { s.remove(); }); }
     if (!v.isConnected) return; if (!HS.studio) return v.replaceChildren(tag('p', 'hint', 'ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەوە'), btn('sec', 'دووبارە', draw));
-    HS.studio(v, { tag, btn, iconed, icon, ICONS, step, field, fail, toggle, page, shut, say, oops, work, call, sheet, toJpeg, picture, west, plain, Err, waNumber, leave, box: () => box, top: () => { main.scrollTop = 0; }, panel: () => { room = false; draw(); } });
+    HS.studio(v, { tag, btn, iconed, icon, ICONS, step, field, fail, toggle, page, shut, say, oops, work, call, sheet, toJpeg, picture, west, plain, Err, waNumber, leave, fresh, newPass, home: toHome, box: () => box, top: () => { main.scrollTop = 0; }, panel: () => { room = false; draw(); } });
   }
 
   function login() {
     const f = el('form'), u = el('input'), i = el('input'), go = tag('button', 'main', 'چوونە ژوورەوە'), eye = btn('eye', 'پیشاندان', () => { const s = i.type === 'password'; i.type = s ? 'text' : 'password'; eye.textContent = s ? 'شاردنەوە' : 'پیشاندان'; });
-    f.className = 'login'; u.type = 'text'; u.value = HS.owner || ''; u.autocomplete = 'username'; u.hidden = true; u.readOnly = true; i.type = 'password'; i.autocomplete = 'current-password'; i.required = true; i.dir = 'ltr'; i.setAttribute('aria-label', 'پاسۆرد'); i.autocapitalize = 'off'; i.setAttribute('autocorrect', 'off'); i.spellcheck = false;
-    f.append(el('h2', 'پاسۆردەکەت بنووسە'), u, tag('div', 'pw', '', [i, eye]), go);
+    f.className = 'login'; u.type = 'text'; u.value = (HS.app === 'room' ? HS.dev : HS.owner) || ''; u.autocomplete = 'username'; u.hidden = true; u.readOnly = true; i.type = 'password'; i.autocomplete = 'current-password'; i.required = true; i.dir = 'ltr'; i.setAttribute('aria-label', 'پاسۆرد'); i.autocapitalize = 'off'; i.setAttribute('autocorrect', 'off'); i.spellcheck = false;
+    f.append(el('h2', 'پاسۆردەکەت بنووسە'), u, tag('div', 'pw', '', [i, eye]), go, ...(HS.alone ? [tag('p', 'hint', 'تەنها ئەم جارە. لەمەودوا ڕاستەوخۆ دەکرێتەوە.')] : []));
     f.onsubmit = e => { e.preventDefault(); work(go, async () => {
       const enter = (email, password) => send('/auth/v1/token?grant_type=password', { method: 'POST', json: { email, password } }), no = e => { if (e.status !== 400) throw e; return null; }; ses = null;
       /* as it was written first, then without what the keyboard may have changed */
-      const open = async () => { let last = null; for (const p of new Set([i.value, plain(i.value)])) for (const who of [HS.owner, HS.dev]) { const r = await enter(who, p).catch(e => { last = e; return no(e); }); if (r) { u.value = who; return r; } } throw last; };
+      const open = async () => { let last = null; for (const p of new Set([i.value, plain(i.value)])) for (const who of HS.app === 'room' ? [HS.dev] : [HS.owner, HS.dev]) { const r = await enter(who, p).catch(e => { last = e; return no(e); }); if (r) { u.value = who; return r; } } throw last; };
       try { take(await open()); }
       catch (e) { if (e.c === 'net') throw e; throw Err(e.status === 429 ? 'زۆر هەوڵت دا. کەمێکی تر دووبارە هەوڵ بدەوە' : e.status === 400 ? i.type === 'password' ? 'پاسۆردەکە هەڵەیە. «پیشاندان» دابگرە و سەیری بکە' : 'پاسۆردەکە هەڵەیە' : 'نەکرا، دووبارە هەوڵ بدەوە'); }
       let w = null; try { w = await call('/rest/v1/rpc/who', { method: 'POST', json: { s: HS.slug } }); } catch (e) { keep(null); throw e; } if (w !== 'dev' && w !== 'owner') { keep(null); throw Err(w === 'off' ? 'سایتەکە ئێستا ڕاگیراوە' : 'ئەم هەژمارە ڕێگەپێدراو نییە'); }
@@ -404,6 +407,41 @@
   const waNumber = f => { let n = west(f.i.value).replace(/[^\d]/g, '').replace(/^00/, ''); if (/^0?7\d{9}$/.test(n)) n = '964' + n.replace(/^0/, ''); if (!(/^964/.test(n) ? /^9647\d{9}$/ : /^[1-9]\d{9,14}$/).test(n)) fail(f, 'ژمارەکە تەواو نییە'); return n; };
   const leave = () => { [...later].forEach(f => f()); const t = ses && ses.a; keep(null); draw(); if (t) send('/auth/v1/logout?scope=local', { method: 'POST', headers: { authorization: 'Bearer ' + t } }).catch(() => {}); };
 
+  /* ---------- an icon on the phone that opens the panel ---------- */
+  const toHome = async () => { const r = HS.app ? '' : ses.dev && room ? '/sponser/room/' : `/${HS.slug}/panel/`; if (!r) return guide(); const ok = await fetch(r, { method: 'HEAD', cache: 'no-store' }).then(x => x.ok).catch(() => false); if (ok) location.href = r + '?add'; else say('هێشتا ئامادە نییە، چەند خولەکێکی تر هەوڵ بدەوە', true); };
+  function guide() {
+    const bit = (...d) => { const s = icon(d[0]); d.slice(1).forEach(x => s.append(shape('path', { d: x }))); return s; }, line = (n, t, k) => tag('li', '', '', [tag('b', '', n), tag('span', '', t), k]), lat = t => tag('bdi', 'a-tap', t);
+    const SHARE = ['M12 15V3.500M8 7l4-4 4 4', 'M8 10.500H5.500v10h13v-10H16'], PLUS = ['M4 4h16v16H4z', 'M12 8.500v7M8.500 12h7'], and = /Android/.test(navigator.userAgent), put = btn('main', 'دایبنێ', async () => { const e = HS.install; HS.install = null; put.hidden = true; if (e) { e.prompt(); const c = await e.userChoice.catch(() => ({})); if (c.outcome === 'accepted') { shut(); say('لەسەر شاشەکەتە'); } else put.hidden = !HS.install; } });
+    put.hidden = !HS.install; HS.onInstall = () => { put.hidden = false; };
+    const steps = tag('ol', 'a-how', '', and ? [line('1', 'لە سەرەوە ⋮ دابگرە', lat('⋮')), line('2', 'ئەمە هەڵبژێرە', lat('Add to Home screen')), line('3', 'پاشان', lat('Install'))] : [line('1', 'لە خوارەوەی سەفاری ••• دابگرە، پاشان', tag('bdi', 'a-tap', '', [bit(...SHARE), el('span', 'Share')])), line('2', 'ئەمە هەڵبژێرە', tag('bdi', 'a-tap', '', [bit(...PLUS), el('span', 'Add to Home Screen')])), line('3', 'لە سەرەوە', lat('Add'))]);
+    page('پەنێڵ لەسەر شاشەکەت', [tag('p', 'hint', 'ئایکۆنێک لەسەر مۆبایلەکەت دادەنرێت کە ڕاستەوخۆ پەنێڵەکە دەکاتەوە.'), steps, tag('p', 'hint', 'یەکەم جار کە لە ئایکۆنەکەوە دەیکەیتەوە، پاسۆردەکەت داوا دەکات. لەوەودوا ئیتر نا.')], { foot: [put] });
+  }
+
+  /* ---------- passwords ---------- */
+  /* easy to read aloud: no letters that look like each other */
+  const fresh = () => { const A = 'abcdefghjkmnpqrstuvwxyz', N = '23456789', r = crypto.getRandomValues(new Uint32Array(12)), t = [...r].map((v, n) => n > 3 && n < 8 ? N[v % N.length] : A[v % A.length]).join(''); return `${t.slice(0, 4)}-${t.slice(4, 8)}-${t.slice(8)}`; };
+  /* a new password for whoever is signed in. now: the one that is known, or null and then it is asked for.
+     He is first signed in again with the present one, because only a recent sign-in may change it; every other device has to use the new one afterwards */
+  const newPass = (now, done) => {
+    const was = field('پاسۆردی ئێستا', '', { ltr: 1, max: 72 }), f = field('پاسۆردی نوێ', '', { ltr: 1, max: 72, ph: 'لانی کەم 8 پیت' }), make1 = btn('a-more', 'یەکێکی بەهێزم بۆ دروست بکە', () => { f.i.value = fresh(); f.i.dispatchEvent(new Event('input', { bubbles: true })); }); [was, f].forEach(x => { x.i.autocapitalize = 'off'; x.i.spellcheck = false; x.i.setAttribute('autocorrect', 'off'); });
+    const bare = (HS.slug.replace(/spons[eo]r$/i, '') || HS.slug).toLowerCase(), b = btn('main', 'پاشەکەوت', () => work(b, async () => {
+      const p = plain(f.i.value); if (p.length < 8) fail(f, 'با لە 8 پیت کەمتر نەبێت'); if (!/[a-z]/i.test(p) || !/\d/.test(p)) fail(f, 'با پیتی ئینگلیزی و ژمارەی تێدا بێت'); if (!/^[\x21-\x7e]+$/.test(p)) fail(f, 'تەنها پیتی ئینگلیزی و ژمارە، بەبێ بۆشایی'); if (p.toLowerCase().includes(bare) || (HS.whatsapp && p.includes(HS.whatsapp.slice(-7)))) fail(f, 'ناو یان ژمارەی خۆتی تێدا نەبێت، ئاسان دەدۆزرێتەوە');
+      const email = ses.dev ? HS.dev : HS.owner, tries = now ? [now] : [...new Set([was.i.value, plain(was.i.value)])].filter(Boolean); if (!tries.length) fail(was, 'پاسۆردی ئێستات بنووسە'); let r = null, old = '';
+      for (const t of tries) { r = await send('/auth/v1/token?grant_type=password', { method: 'POST', json: { email, password: t } }).catch(e => { if (e.status !== 400) throw e; return null; }); if (r) { old = t; break; } } if (!r) { if (now) throw Err('نەکرا، دووبارە هەوڵ بدەوە'); fail(was, 'پاسۆردی ئێستات هەڵەیە'); }
+      if (old === p) fail(f, 'ئەمە هەمان پاسۆردی ئێستایە'); take(r);
+      try { await send('/auth/v1/user', { method: 'PUT', json: { password: p, current_password: old }, headers: { authorization: 'Bearer ' + ses.a } }); } catch (e) { if (e.c === 'weak_password' || e.status === 422) fail(f, 'ئەمە ئاسانە، یەکێکی بەهێزتر دابنێ'); throw e; }
+      await done(p); }));
+    page('گۆڕینی پاسۆرد', [...(now ? [] : [was]), tag('div', 'a-tie', '', [f, make1]), tag('p', 'hint', 'لە مۆبایلەکانی تر دەبێت بە پاسۆردە نوێیەکە بچیتەوە ژوورەوە.')], { foot: [b], save: () => b.click(), changed: () => !!f.i.value });
+  };
+  /* the owner's own: hidden until he asks for it, because others may be looking */
+  const mine = () => {
+    const rpc = (f, json) => call('/rest/v1/rpc/' + f, { method: 'POST', json: { s: HS.slug, ...json } }), value = tag('p', 'a-secret', '...'), tell = el('small', ''), eye = btn('', 'پیشاندان', () => { seen = !seen; paint(); }), copy = btn('', 'کۆپی', () => navigator.clipboard.writeText(now.p).then(() => say('کۆپی کرا')).catch(() => say('کۆپی نەکرا', true))), swap = btn('', 'گۆڕین', () => newPass(now.state === 'ok' ? now.p : null, async p => { const kept = await rpc('site_keep', { p }).catch(() => false); now = kept ? { state: 'ok', p } : { state: 'none' }; seen = true; paint(); shut(); say('پاسۆردەکەت گۆڕدرا'); }));
+    let now = {}, seen = false; const paint = () => { const ok = now.state === 'ok'; value.hidden = eye.hidden = copy.hidden = !ok; swap.hidden = !now.state || now.state === 'net'; value.textContent = seen ? now.p : '•'.repeat(10); value.classList.toggle('shut', !seen); eye.textContent = seen ? 'شاردنەوە' : 'پیشاندان'; tell.textContent = ok ? '' : now.state === 'net' ? 'نەتوانرا بخوێنرێتەوە، دووبارە هەوڵ بدەوە' : now.state ? 'هێشتا لێرە پاشەکەوت نەکراوە' : '...'; know.hidden = ok || !now.state || now.state === 'net'; };
+    const f = field('پاسۆردی ئێستات بنووسە، تا لێرە بیبینیت', '', { ltr: 1, max: 72 }), save = btn('sec', 'پاشەکەوت', () => work(save, async () => { let ok = ''; for (const p of new Set([f.i.value, plain(f.i.value)])) if (!ok && p && await rpc('site_keep', { p })) ok = p; if (!ok) fail(f, 'ئەمە پاسۆردی ئێستات نییە'); now = { state: 'ok', p: ok }; seen = true; paint(); say('پاشەکەوت کرا'); })), know = tag('div', 'a-tie', '', [f, save]); f.i.autocapitalize = 'off'; f.i.spellcheck = false;
+    page('پاسۆردەکەم', [tag('div', 'a-pass', '', [tag('div', 'a-what', '', [el('b', 'پاسۆردی پەنێڵ'), tell]), value, tag('div', 'a-acts', '', [eye, copy, swap])]), know]); paint();
+    rpc('site_pass').catch(() => ({ state: 'net' })).then(r => { now = r || { state: 'net' }; paint(); });
+  };
+
   /* ---------- the rest: each line shows what it is now, and opens a page with that one thing ---------- */
   async function more(view) {
     const S = '/rest/v1/settings' + AT, d = (await call(S + '&select=*'))[0], put = async n => { await call(S, { method: 'PATCH', json: n }); Object.assign(d, n); show(); live(); shut(); say('گۆڕدرا'); };
@@ -449,8 +487,9 @@
     };
     function show() {
       const T = HS.THEMES[d.theme] || HS.THEMES.dark, dots = tag('span', 'a-ink'); [T.css.a, `rgb(${T.css.i.replace(/ /g, ',')})`].forEach(c => { const i = el('i'); i.style.background = c; dots.append(i); });
-      view.replaceChildren(tag('div', 'a-list', '', [row('call', 'ژمارەی واتسئاپ', '\u2066' + HS.phone(d.phone) + '\u2069', phone), row('pin', 'ئۆفیس و لۆکەیشن', d.address, address), row('name', 'ناوی بازرگانی', d.name, name), ...(HS.brand.home ? [] : [row('v', 'تیکتۆک', d.tiktok ? '\u2066@' + d.tiktok + '\u2069' : 'دانەنراوە', tiktok)])]),
-        tag('div', 'a-list', '', [row('t', 'نووسینەکان', '', texts), row('s', 'وێنەی مۆبایلەکان', '', () => load('وێنەی مۆبایلەکان', screens)), row('c', 'ڕەنگی سایت', T.n, () => load('ڕەنگی سایت', moods), dots), row('list', 'شێوازی نرخەکان', d.look === 'text' ? 'ڕستە' : 'خشتە', looks)]), iconed('a-out', 'out', 'چوونە دەرەوە', leave));
+      view.replaceChildren(...(ses.dev || HS.alone ? [] : [tag('div', 'a-list', '', [row('s', 'پەنێڵ لەسەر شاشەکەم', 'بەبێ پاسۆرد دەکرێتەوە', toHome, tag('i', 'a-go', 'دانان'))])]), tag('div', 'a-list', '', [row('call', 'ژمارەی واتسئاپ', '\u2066' + HS.phone(d.phone) + '\u2069', phone), row('pin', 'ئۆفیس و لۆکەیشن', d.address, address), row('name', 'ناوی بازرگانی', d.name, name), ...(HS.brand.home ? [] : [row('v', 'تیکتۆک', d.tiktok ? '\u2066@' + d.tiktok + '\u2069' : 'دانەنراوە', tiktok)])]),
+        tag('div', 'a-list', '', [row('t', 'نووسینەکان', '', texts), row('s', 'وێنەی مۆبایلەکان', '', () => load('وێنەی مۆبایلەکان', screens)), row('c', 'ڕەنگی سایت', T.n, () => load('ڕەنگی سایت', moods), dots), row('list', 'شێوازی نرخەکان', d.look === 'text' ? 'ڕستە' : 'خشتە', looks)]),
+        ...(ses.dev ? [] : [tag('div', 'a-list', '', [row('lock', 'پاسۆردەکەم', '', mine, tag('i', 'a-go', 'بینین و گۆڕین'))])]), iconed('a-out', 'out', 'چوونە دەرەوە', leave));
     }
     show();
   }

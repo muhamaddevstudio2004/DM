@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const root = document.documentElement;
+  /* the panel's own page (/Name/panel/) and the developer's (/sponser/room/): made to be put on the home screen. The website stays hidden behind the panel until it is asked for */
+  HS.app = root.dataset.app || ''; HS.alone = navigator.standalone === true || matchMedia('(display-mode:standalone)').matches; if (HS.app) HS.hold = true;
+  addEventListener('beforeinstallprompt', e => { if (!HS.app) return; e.preventDefault(); HS.install = e; if (HS.onInstall) HS.onInstall(); });
   HS.file = f => `${HS.api}/storage/v1/object/public/covers/${f}`;
   HS.set = i => Object.assign(HS, { name: i.name, whatsapp: i.phone, address: i.address || '', map: i.map, geo: i.geo, tr: i.tr, tiktok: i.tiktok || '', reach: i.reach || 0, brand: i.brand || {}, look: i.look === 'text' ? 'text' : 'table', tabs: i.tabs || {}, owner: i.login });
   /* the file of the website's round picture: its logo, or else the picture that the owner put on the first phone (its middle is shown) */

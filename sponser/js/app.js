@@ -151,8 +151,8 @@
   function panel() {
     if (HS.panel) return HS.panel(); if (HS.asked) return; HS.asked = true;
     const v = HS.version = document.querySelector('script[src*="app.js"]').src.split('?')[1] || '', c = document.createElement('link'), s = document.createElement('script');
-    c.rel = 'stylesheet'; c.href = HS.root + 'css/admin.css?' + v; s.src = HS.root + 'js/admin.js?' + v; c.onload = () => document.body.append(s); c.onerror = s.onerror = () => { HS.asked = false; }; document.head.append(c);
+    c.rel = 'stylesheet'; c.href = HS.root + 'css/admin.css?' + v; s.src = HS.root + 'js/admin.js?' + v; c.onload = () => document.body.append(s); c.onerror = s.onerror = () => { HS.asked = false; if (HS.app && !HS.panel) setTimeout(panel, 2000); }; document.head.append(c);
   }
   /* the developer comes here from his own room, already signed in, to help an owner */
-  try { if (sessionStorage.getItem('hs-go')) { sessionStorage.removeItem('hs-go'); const t0 = Date.now(), go = () => { if (HS.owner) panel(); else if (Date.now() - t0 < 15000) setTimeout(go, 150); }; go(); } } catch { /* private mode */ }
+  try { if (HS.app || sessionStorage.getItem('hs-go')) { sessionStorage.removeItem('hs-go'); const t0 = Date.now(), go = () => { if (HS.owner) panel(); else if (Date.now() - t0 < 15000) setTimeout(go, 150); }; go(); } } catch { /* private mode */ }
 })();

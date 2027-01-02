@@ -62,7 +62,7 @@
   HS.useLang = l => { try { localStorage.setItem(KEEP, l); } catch { /* private mode */ } HS.asks = false; if (l === HS.lang) return; HS.refresh(() => { set(l); words(); HS.redo(); }); HS.repaint && HS.repaint(); };
 
   let l = new URLSearchParams(location.search).get('lang'), kept = null; try { kept = localStorage.getItem(KEEP); if (T[l]) localStorage.setItem(KEEP, l); } catch { /* private mode */ }
-  l = T[l] ? l : T[kept] ? kept : null; HS.asks = !l; set(l || 'ku');
+  l = T[l] ? l : T[kept] ? kept : null; if (HS.app) l = 'ku'; HS.asks = !l; set(l || 'ku');
   if (HS.lang !== 'ku') { root.classList.add('hush'); document.addEventListener('DOMContentLoaded', () => root.classList.remove('hush')); }
   HS.words = words;
 

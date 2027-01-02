@@ -38,7 +38,7 @@ def ask(name, **values):
 
 def write(path, text):
     if not path.exists() or path.read_text(encoding="utf-8") != text:
-        path.parent.mkdir(exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         changed.append(str(path.relative_to(ROOT)))
 
@@ -94,7 +94,48 @@ def quiet(title, scripts):  # not for search engines: a stopped website, or the 
     return page(search=f'<title>{e(title)}</title>\n<meta name="robots" content="noindex">', icons="", preload="", scripts=scripts, first="", name="", top="", at="", low="", unit="", fw=" hidden", face="/sponser/img/tiktok.webp")
 
 
-def site(slug, data):
+def icons_of(folder, source):
+    """Two square PNG pictures for the home screen, from the picture beside the link. Without one: the general icon."""
+    if source and source.exists():
+        try:
+            from PIL import Image
+            shot = Image.open(source).convert("RGB")
+            made = []
+            for size in (192, 512):
+                name = f"icon-{size}-{re.sub(r'[^0-9]', '', source.stem) or 1}.png"
+                if not (folder / name).exists():
+                    folder.mkdir(exist_ok=True)
+                    shot.resize((size, size), Image.LANCZOS).save(folder / name, optimize=True)
+                    changed.append(str((folder / name).relative_to(ROOT)))
+                made.append(name)
+            for old in folder.glob("icon-*.png"):
+                if old.name not in made:
+                    old.unlink()
+            return [f"/{folder.relative_to(ROOT).as_posix()}/{name}" for name in made]
+        except Exception as error:  # noqa: BLE001 - the panel works without them
+            print(f"{folder}: no icons, {error}")
+    return ["/icon-192.png", "/icon-512.png"]
+
+
+def app(slug, data, room=False):
+    """The panel's own page, /Name/panel/, and the developer's, /sponser/room/. It is made to be put on the home screen of a phone,
+    where it opens straight in the panel. Search engines are told to leave it, and the password is still asked by the database."""
+    folder, info = (ENGINE / "room") if room else (ROOT / slug / "panel"), data["info"]
+    path = "/" + folder.relative_to(ROOT).as_posix() + "/"
+    name = "ژووری گەشەپێدەر" if room else f"پەنێڵی {info['name']}"
+    light = info.get("theme") in ("light", "emerald", "pearl") and not room
+    small, large = ["/icon-192.png", "/icon-512.png"] if room else icons_of(folder, ROOT / slug / "img" / "icon-180.png" if slug == FIRST else next(iter(sorted((ROOT / slug / "img").glob("link-*.jpg"), reverse=True)), None))
+    ground = "#f4f5f9" if light else "#0a0b12"
+    write(folder / "app.webmanifest", json.dumps({
+        "id": path, "name": name, "short_name": "ژوورەکەم" if room else "پەنێڵ", "start_url": path, "scope": "/" if room else f"/{slug}/", "display": "standalone", "lang": "ckb", "dir": "rtl",
+        "background_color": ground, "theme_color": ground, "icons": [{"src": small, "sizes": "192x192", "type": "image/png"}, {"src": large, "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=1) + "\n")
+    head = (f'<title>{e(name)}</title>\n<meta name="robots" content="noindex">\n<link rel="manifest" href="{path}app.webmanifest">\n'
+            f'<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="{"default" if light else "black-translucent"}">')
+    icons = f'<link rel="icon" href="{small}" type="image/png">\n<link rel="apple-touch-icon" href="{small}">\n<meta name="apple-mobile-web-app-title" content="{"ژوورەکەم" if room else "پەنێڵ"}">'
+    write(folder / "index.html", site(slug, data, head, icons).replace('<html lang="ckb" dir="rtl">', f'<html lang="ckb" dir="rtl" data-app="{"room" if room else "panel"}">'))
+
+
+def site(slug, data, head="", marks=""):
     """index.html of one website"""
     url, info, brand = HOST + slug + "/", data["info"], data["info"].get("brand") or {}
     home, name = slug == FIRST, info["name"]
@@ -156,7 +197,7 @@ def site(slug, data):
     icons = "\n".join(([f'<link rel="icon" href="/{slug}/img/icon.svg" type="image/svg+xml">'] if home else [f'<link rel="icon" href="{icon.replace(HOST, "/")}" type="image/jpeg">'] if icon else [])
                       + ([f'<link rel="apple-touch-icon" href="{icon.replace(HOST, "/")}">'] if icon else []) + [f'<meta name="apple-mobile-web-app-title" content="{e(name)}">'])
     top = info.get("reach") or most * 1000
-    out = page(search=search, icons=icons, preload=f'<link rel="preload" href="/{slug}/site.js?v={version}" as="script">\n{early}', scripts=f'<script src="/{slug}/site.js?v={version}"></script>\n',
+    out = page(search=head or search, icons=marks or icons, preload=f'<link rel="preload" href="/{slug}/site.js?v={version}" as="script">\n{early}', scripts=f'<script src="/{slug}/site.js?v={version}"></script>\n',
                 first=f'<script defer src="/{slug}/first.js?v={version}"></script>\n' if home else "", name=e(name), face=face, at=e("@" + info["tiktok"]) if info.get("tiktok") else "",
                 low=number(low), unit="هەزار", fw="" if data["works"] else " hidden",
                 top=f"{top / 1e6:.3g}M" if top >= 1e6 else f"{round(top / 1000)}K")
@@ -202,6 +243,9 @@ for w in every:
         continue
     write(folder / "site.js", f"{MARK} Written by .github/workflows/haval-sponser.yml from the database. Do not edit by hand. */\nHS.slug = {script(slug)};\nHS.site = {script(HOST + slug + '/')};\nHS.saved = {script(data)};\n")
     write(folder / "index.html", site(slug, data))
+    app(slug, data)
+    if slug == FIRST:
+        app(slug, data, room=True)
     brand = data["info"].get("brand") or {}
     shown = f"{HOST}{slug}/img/share.jpg" if slug == FIRST else stored(brand["share"]) if brand.get("share") else ""
     if len(changed) > before or not (folder / "sitemap.xml").exists():

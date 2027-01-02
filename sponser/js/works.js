@@ -83,5 +83,5 @@
   if (HS.slug) tryLoad(); else HS.sign('ئەم سایتە نەدۆزرایەوە');
 
   /* one visit a day from one phone is counted; nothing about the visitor is kept. The owner's own visits are left out */
-  setTimeout(() => { try { const k = 'hs-day-' + HS.slug, t = new Date().toDateString(); if (navigator.webdriver || sessionStorage.getItem('hs-owner') || localStorage.getItem(k) === t) return; localStorage.setItem(k, t); fetch(`${HS.api}/rest/v1/rpc/hit`, { method: 'POST', keepalive: true, headers: { apikey: HS.key, 'content-type': 'application/json' }, body: JSON.stringify({ s: HS.slug }) }).catch(() => {}); } catch { /* private mode */ } }, 4000);
+  setTimeout(() => { try { const k = 'hs-day-' + HS.slug, t = new Date().toDateString(); if (navigator.webdriver || HS.app || HS.alone || sessionStorage.getItem('hs-owner') || localStorage.getItem(k) === t) return; localStorage.setItem(k, t); fetch(`${HS.api}/rest/v1/rpc/hit`, { method: 'POST', keepalive: true, headers: { apikey: HS.key, 'content-type': 'application/json' }, body: JSON.stringify({ s: HS.slug }) }).catch(() => {}); } catch { /* private mode */ } }, 4000);
 })();

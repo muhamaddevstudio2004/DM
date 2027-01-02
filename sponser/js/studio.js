@@ -4,13 +4,11 @@
   'use strict';
   const { el, api, key } = HS, FIRST = 'HavalSponser', HOST = 'devmuhamad.com/', TABLE = '/rest/v1/settings?site=eq.';
   const SAY = { taken: 'ئەم لینکە پێشتر بەکارهاتووە، ناوێکی تر هەڵبژێرە', slug: 'لینکەکە تەنها پیتی ئینگلیزی و ژمارە دەبێت', password: 'پاسۆردەکە ئاسانە، یەکێکی بەهێزتر دابنێ', account: 'هەژماری خاوەنەکە دروست نەکرا، دووبارە هەوڵ بدەوە', active: 'سەرەتا سایتەکە ڕابگرە', same: 'ئەم پاسۆردە لە سایتێکی تر یان بۆ خۆت بەکارهاتووە، یەکێکی جیاواز دابنێ', dev: 'ئەم هەژمارە ڕێگەپێدراو نییە' };
-  /* easy to read aloud: no letters that look like each other */
-  const fresh = () => { const A = 'abcdefghjkmnpqrstuvwxyz', N = '23456789', r = crypto.getRandomValues(new Uint32Array(12)), t = [...r].map((v, n) => n > 3 && n < 8 ? N[v % N.length] : A[v % A.length]).join(''); return `${t.slice(0, 4)}-${t.slice(4, 8)}-${t.slice(8)}`; };
   const slugOf = n => { const t = n.normalize('NFKD').replace(/[^A-Za-z0-9 ]/g, '').trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(''); return !t ? '' : /spons[eo]r$/i.test(t) ? t : t + 'Sponser'; };
   const sum = a => a.reduce((x, y) => x + y, 0), iso = t => `\u2066${t}\u2069`;
 
   HS.studio = (view, k) => {
-    const { tag, btn, iconed, field, fail, page, shut, say, work, call, sheet } = k;
+    const { tag, btn, iconed, field, fail, page, shut, say, work, call, sheet, fresh } = k;
     const helper = json => call('/functions/v1/studio', { method: 'POST', json }).catch(e => { if (e.c === 'net' || e.c === 'out') throw e; throw k.Err(SAY[e.c] || 'نەکرا، دووبارە هەوڵ بدەوە', e.c); });
     let list = [];
     /* the name and logo beside a shared link are read from the website's own folder. It is asked for at once and is there about two minutes later */
@@ -43,7 +41,7 @@
     const chooser = (now, put) => { const f = el('input'), l = tag('label', 'a-pick', '', [now, el('span', 'لۆگۆ هەڵبژێرە'), f]); f.type = 'file'; f.accept = 'image/*'; f.className = 'file'; f.onchange = async () => { const a = f.files[0]; f.value = ''; if (!a) return; const u = URL.createObjectURL(a); try { const g = await k.picture(u); put(g, l); } catch (e) { k.oops(e); } finally { URL.revokeObjectURL(u); } }; return l; };
 
     /* ---------- what is sent to the owner ---------- */
-    const handover = (slug, password) => `سایتەکەت ئامادەیە:\nhttps://${HOST}${slug}\n\nبۆ گۆڕینی نرخ و ئۆفەر و ڤیدیۆ:\nلە خوارەوەی سایتەکە 3 جار دەست لە «Developed by» بدە، پاشان ئەم پاسۆردە بنووسە:\n${password}`;
+    const handover = (slug, password) => `سایتەکەت ئامادەیە:\nhttps://${HOST}${slug}\n\nبۆ گۆڕینی نرخ و ئۆفەر و ڤیدیۆ، ئەمە پەنێڵەکەتە:\nhttps://${HOST}${slug}/panel\n\nپاسۆردەکەت:\n${password}`;
     function ready(title, slug, password, started, kept) {
       const t = handover(slug, password), b = tag('p', 'a-note', t); b.dir = 'rtl'; const share = btn('main', 'بنێرە بۆ خاوەنەکە', () => { navigator.share({ text: t }).catch(() => {}); });
       const wait = tag('p', 'a-wait', 'ناو و لۆگۆی سەر لینکەکە ئامادە دەکرێت، نزیکەی 2 خولەک چاوەڕێ بکە...'); wait.hidden = true;
@@ -126,7 +124,7 @@
 
     function show() {
       tellSpace();
-      view.replaceChildren(iconed('a-add', 'add', 'سایتی نوێ', create), tag('div', 'a-list', '', list.map(w => { const b = btn('a-line a-site' + (w.active ? '' : ' off'), '', () => open(w)); b.append(face(w, w.name, w.theme), tag('span', 'a-what', '', [el('b', w.name), el('small', w.active ? iso('/' + w.slug) : 'ڕاگیراوە')]), tag('span', 'a-today', '', [el('b', w.days[29].toLocaleString('en')), el('small', 'ئەمڕۆ')])); return b; })), tag('div', 'a-list', '', [space]), iconed('a-out', 'out', 'چوونە دەرەوە', k.leave));
+      view.replaceChildren(iconed('a-add', 'add', 'سایتی نوێ', create), tag('div', 'a-list', '', list.map(w => { const b = btn('a-line a-site' + (w.active ? '' : ' off'), '', () => open(w)); b.append(face(w, w.name, w.theme), tag('span', 'a-what', '', [el('b', w.name), el('small', w.active ? iso('/' + w.slug) : 'ڕاگیراوە')]), tag('span', 'a-today', '', [el('b', w.days[29].toLocaleString('en')), el('small', 'ئەمڕۆ')])); return b; })), tag('div', 'a-list', '', [space, ...(HS.alone ? [] : [row('top', 'ژوورەکەم لەسەر شاشەکەم', 'بەبێ پاسۆرد دەکرێتەوە', k.home, 'دانان')]), row('lock', 'پاسۆردی خۆم', '', () => k.newPass(null, async () => { shut(); say('پاسۆردەکەت گۆڕدرا'); }), 'گۆڕین')]), iconed('a-out', 'out', 'چوونە دەرەوە', k.leave));
     }
     load().catch(e => { if (e.c !== 'out') view.replaceChildren(tag('p', 'hint', e.message), btn('sec', 'دووبارە', () => load().catch(k.oops))); });
   };
