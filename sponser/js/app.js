@@ -24,7 +24,7 @@
     f.onerror = () => { f.onerror = null; f.src = letter(); }; put(HS.file(e));
   };
   const at = t => document.querySelector(`[data-t="${t}"]`), fits = () => { HS.fitRow($('tabA').parentNode); HS.fitRow($('fw').parentNode, 14); HS.fitLines(at('h0k'), 1, 13.5); HS.fitLines(at('h0'), 2, 21); };
-  const names = () => { for (const k in HS.WORDS) { const t = HS.WORDS[k][0], e = at(t), v = HS.own(k) || HS.t[t]; if (e.textContent !== v) e.textContent = v; } fits(); };
+  const names = () => { for (const k in HS.WORDS) { const t = HS.WORDS[k][0], e = at(t); if (!e) continue; /* the text under the tabs is written with the prices */ const v = HS.own(k) || HS.t[t]; if (e.textContent !== v) e.textContent = v; } fits(); };
   addEventListener('resize', fits); if (document.fonts) document.fonts.ready.then(fits);
   const contact = () => {
     document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa(HS.t.hello); a.target = '_blank'; a.rel = 'noopener noreferrer'; });
@@ -60,7 +60,7 @@
       r.append(sel, a); if (d === best) r.append(put('span', 'tg', HS.t.best)); return r;
     }));
     [['tabA', !biz], ['tabB', biz]].forEach(([i, on]) => { $(i).setAttribute('aria-selected', on); $(i).tabIndex = on ? 0 : -1; }); $('list').setAttribute('aria-labelledby', biz ? 'tabB' : 'tabA');
-    $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; poster(biz); HS.turn.side(tab);
+    $('what').textContent = biz ? HS.own('g') || HS.t.bizp : HS.own('v') || HS.t.vidp; poster(biz); HS.turn.side(tab);
     const was = mine[tab] && chosen[tab]; choose((was && (list.find(d => d.hi === was.hi && d.p === was.p) || list.find(d => d.hi === was.hi))) || best || list[list.length - 1], true); /* the best one is selected to begin with */
     $('low').textContent = HS.t.n(HS.cheap()); $('lowU').textContent = HS.t.unit;
   }

@@ -10,7 +10,7 @@
   /* the file of the website's round picture: its logo, or else the picture that the owner put on the first phone (its middle is shown) */
   HS.emblem = () => HS.brand.home ? '' : HS.brand.logo || ((HS.pics || {}).hero || {}).f || '';
   /* the words an owner can write himself, and how long each may be. Empty: the usual words of lang.js. The database checks the same limits */
-  HS.WORDS = { k: ['h0k', 45], h: ['h0', 45], s: ['s1', 22], p: ['s2', 22], c: ['see', 36], w: ['f2', 36], a: ['tabA', 20], b: ['tabB', 20] };
+  HS.WORDS = { k: ['h0k', 45], h: ['h0', 45], s: ['s1', 22], p: ['s2', 22], c: ['see', 36], w: ['f2', 36], a: ['tabA', 20], b: ['tabB', 20], v: ['vidp', 140], g: ['bizp', 140] };
   HS.own = (k, l = HS.lang) => [...(((HS.tabs || {})[l] || {})[k] || '').trim()].slice(0, HS.WORDS[k][1]).join('');
   /* whatever is written has to fit: the letters become smaller, down to a limit, and only then take a second line */
   const shrink = (els, over, least) => { els.forEach(e => { e.style.fontSize = ''; }); let n = parseFloat(getComputedStyle(els[0]).fontSize); while (over() && n > least) { n -= .5; els.forEach(e => { e.style.fontSize = n + 'px'; }); } return over(); };

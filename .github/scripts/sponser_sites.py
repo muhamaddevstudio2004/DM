@@ -206,6 +206,9 @@ def site(slug, data, head="", marks=""):
         mine = ((info.get("tabs") or {}).get("ku") or {}).get(k)
         if mine:
             out = re.sub(f'(data-t="{t}"[^>]*>)[^<]*', lambda m: m[1] + e(mine), out, count=1)
+    what = ((info.get("tabs") or {}).get("ku") or {}).get("v")
+    if what:
+        out = re.sub(r'(id="what">)[^<]*', lambda m: m[1] + e(what), out, count=1)
     return out
 
 
