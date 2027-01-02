@@ -42,7 +42,7 @@
     raf = requestAnimationFrame(frame); const gap = last ? ms - last : 34; if (gap < (moving || idle < 160 ? 12 : 30)) return;
     const dt = Math.min(.05, gap / 1000); last = ms; clock += dt; const tired = idle > REST - 1800 && t >= END || still;
     sway += ((tired ? 0 : 1) - sway) * .06; calm += ((tired || spin.held() ? 0 : 1) - calm) * .06;
-    if (t < 0) { if (phone.seen() && due()) begin(); } else if (coming) t = Math.min(END, t + dt);
+    if (t < 0) { if (phone.seen() && due()) begin(); } else if (coming) t = Math.min(END, t + dt * 1.25);
     spin.step(dt); chat += dt;
     if (next !== side && phone.shop() && Math.cos(spin.ang) < -.1) { side = next; chat = -.45; }
     if (coming) { const k = ease((t - .55) / 1.9); v = goal * k; on = Math.min(rings, on + dt * Math.max(2.2, rings / 1.5)); if (t === END) { v = goal; touched = ms; } }
@@ -80,7 +80,7 @@
   if ('IntersectionObserver' in window) {
     new ResizeObserver(size).observe(box); new ResizeObserver(size).observe(bar);
     new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); make(); } }, { rootMargin: '500px' }).observe(box);
-    new IntersectionObserver(l => { near = l[l.length - 1].isIntersecting; if (near) { fit(); wake(); } }).observe(box);
+    new IntersectionObserver(l => { near = l[l.length - 1].isIntersecting; if (near) { fit(); wake(); } else if (t >= END && !spin.held()) spin.zero(); /* next time it faces the visitor again */ }).observe(box);
     addEventListener('scroll', () => { if (near && (fit() || t < 0)) wake(); }, { passive: true });
   } else flat();
   document.addEventListener('visibilitychange', wake); room();

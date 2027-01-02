@@ -38,7 +38,7 @@
       b.addEventListener('click', () => { if (!pulled) play(w, src); });
       return b;
     }));
-    $('work').hidden = $('fw').hidden = !list.length; HS.now = { ...HS.now, peak: Math.max(0, ...list.map(w => w.views || 0)) };
+    $('work').hidden = $('fw').hidden = !list.length; HS.now = { ...HS.now, peak: Math.max(0, ...list.map(w => w.views || 0)), cover: list.length ? cover(list.reduce((a, b) => (b.views || 0) > (a.views || 0) ? b : a)) : '' };
   }
   /* a mouse can pull the row too */
   let pull = null, pulled = false;

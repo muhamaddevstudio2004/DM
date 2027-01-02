@@ -13,14 +13,14 @@
   HS.tiles = () => {
     const low = l => Math.min(...l.map(d => d.p)), t = HS.t, o = HS.now && HS.now.offer, top = HS.now && HS.now.peak, list = [tile('t1', t.f1, t.n(low(HS.video)), t.unit, '#vid')];
     list.push(o ? tile('t2 say', t.offer, HS.said(o, 'title'), '', '#offer') : tile('t2', HS.own('b') || t.biz, t.n(low(HS.business)), t.unit, '#vid', () => $('tabB').click()));
-    if (top) list.push(tile('t3', HS.own('w') || t.f2, HS.big(top), t.views, '#work'));
+    if (top) list.push(tile('t3', HS.own('w') || t.f2, HS.big(top), t.views, '#work')); const face = top && HS.now.cover; if (face) { const s = list[list.length - 1].style; s.backgroundImage = `linear-gradient(#070a14b0,#070a1466 45%,#070a14d9),url(${face})`; s.backgroundPosition = 'center'; s.backgroundSize = 'cover'; }
     $('ftl').replaceChildren(...list); $('ftt').hidden = $('fat').hidden = !HS.tiktok; $('ftt').href = 'https://www.tiktok.com/@' + HS.tiktok; $('ftt').target = '_blank'; $('ftt').rel = 'noopener noreferrer'; $('fat').textContent = '@' + HS.tiktok; $('fad').hidden = !HS.place;
   };
   HS.tiles();
 
   /* ---------- the box: 24 narrow strips for the round corners, four long sides, the buttons and the back ---------- */
   const node = (cls, kids = []) => { const n = document.createElement(cls === 'bk' ? 'div' : 'i'); n.className = cls; n.setAttribute('aria-hidden', 'true'); n.append(...kids); return n; };
-  let w = 0, h = 0, bh = 0, parts = [];
+  let w = 0, h = 0, bh = 0, parts = [], small = 1;
   const build = () => {
     const W = phone.offsetWidth, H = phone.offsetHeight; if (!W || (W === w && H === h)) return; w = W; h = H; bh = Math.max(Math.round(w * 2.0667), h + 96);
     const r = w * .16, T = Math.round(w * .1), st = phone.style; st.setProperty('--w', w + 'px'); st.setProperty('--bh', bh + 'px'); st.setProperty('--r', r + 'px'); st.setProperty('--t', T + 'px'); st.transformOrigin = `50% ${bh / 2}px ${-T / 2}px`;
@@ -45,6 +45,15 @@
     parts.forEach(n => n.remove()); parts = [...l, bk]; phone.append(...parts); drawn = '';
   };
 
+  /* The whole ending has to be seen at once: its title under the bar at the top, the phone, and the last links. The phone becomes smaller until it fits.
+     Measured against the tallest window, because the browser's own bar is folded away down here */
+  const room = () => {
+    if (!h) return; const p = document.createElement('i'); p.style.cssText = 'position:absolute;visibility:hidden;height:100vh;height:100lvh'; document.body.append(p); const tall = Math.max(innerHeight, p.offsetHeight); p.remove();
+    const end = $('end'), fin = $('fin'), above = wrap.offsetTop, below = end.offsetHeight - parseFloat(getComputedStyle(end).paddingTop) - fin.offsetHeight, rest = tall - document.querySelector('header').offsetHeight - below, all = (rest - above) / h;
+    const k = Math.min(1, all > .66 ? all : Math.max(.6, (rest - 14) / h)); /* on a low screen only the phone, without its title, instead of a title cut in half */
+    if (Math.abs(k - small) < .004) return; small = k; wrap.style.transform = k < 1 ? `scale(${k.toFixed(4)})` : ''; wrap.style.marginBottom = k < 1 ? `${Math.round(h * (k - 1))}px` : '';
+  };
+
   /* ---------- the show ---------- */
   const END = 3.1, TURN = -(Math.PI + .62), spin = HS.spin(0), hint = $('fmv'), shine = $('fgs'), shade = $('fdk'), shadeB = node('dk'), glow = node('gw'), ease = v => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
   let t = -1, z = 0, pick = 0, drawn = '', dark = '', away = false, near = false, raf = 0, last = 0, clock = 0, on = 0, calm = still ? 0 : 1, touched = 0, arena = null, gl = null, soft = 2, slow = 0, frames = 0;
@@ -57,7 +66,7 @@
     if (now !== drawn) { drawn = phone.style.transform = now; glow.style.opacity = Math.min(1, .25 + Math.abs(Math.sin(yaw)) * 1.5).toFixed(2); shine.style.opacity = rest ? 0 : Math.min(1, Math.abs(Math.sin(yaw * 1.3)) * .9).toFixed(2); }
     /* Safari draws a pressed button of the screen through the back, mirrored: while the back is seen the whole front is gone and cannot be touched */
     const hid = !rest && Math.cos(yaw) * Math.cos(tilt) < -.01; if (hid !== away) phone.classList.toggle('away', away = hid);
-    const d = (.56 * (1 - on / HS.RINGS)).toFixed(2); if (d !== dark) { shade.style.opacity = dark = d; shadeB.style.opacity = (d * .8).toFixed(2); } wrap.classList.toggle('in', done);
+    const d = (.56 * (1 - on / HS.RINGS) * (1 - clamp((t - .5) / .8))).toFixed(2); /* gone before the phone is seen from the side, where this layer would show its edge */ if (d !== dark) { shade.style.opacity = dark = d; shadeB.style.opacity = (d * .8).toFixed(2); } wrap.classList.toggle('in', done);
     return rest;
   };
   const size = () => { if (!gl) return; const d = Math.min(soft, devicePixelRatio || 1), a = Math.round(cv.clientWidth * d), b = Math.round(cv.clientHeight * d); if (a && b && (cv.width !== a || cv.height !== b)) { cv.width = a; cv.height = b; } };
@@ -66,19 +75,19 @@
     raf = 0; if (!near || document.hidden || HS.hold) return; const goal = t > .15 ? HS.RINGS : 0, moving = (t >= 0 && t < END) || spin.busy() || pick > .004 || Math.abs(goal - on) > .01;
     const idle = ms - touched; if (last && !moving && t >= END && (still || !arena || idle > REST)) return; /* nothing moves any more: the chip rests until the page is touched or scrolled */
     raf = requestAnimationFrame(frame); const gap = last ? ms - last : 34; if (gap < (moving ? 12 : 32)) return; last = ms;
-    const dt = Math.min(.05, gap / 1000); clock += dt * calm; if (!still) calm += ((idle > REST - 2000 && !moving ? 0 : 1) - calm) * .06; if (t >= 0) t = Math.min(END, t + dt); else if (due()) { t = still ? END : 0; touched = ms; }
+    const dt = Math.min(.05, gap / 1000); clock += dt * calm; if (!still) calm += ((idle > REST - 2000 && !moving ? 0 : 1) - calm) * .06; if (t >= 0) t = Math.min(END, t + dt * 1.25); else if (due()) { t = still ? END : 0; touched = ms; }
     spin.step(dt); const away = spin.held() || Math.abs(spin.ang) > .3 && spin.busy() || !spin.free(); pick += ((away ? 1 : 0) - pick) * (1 - Math.exp(-dt * (away ? 7 : 4)));
     on = still ? goal : Math.min(goal, on + dt * 4.3); pose(); if (!arena) return;
     if (moving && !window.HS_TEST) { slow += (gap - slow) * .06; if (++frames > 40 && slow > 24 && soft > 1) { frames = 0; soft -= .5; slow = 16; size(); } }
     const W = cv.width, H = cv.height, asp = W / H, f = 1.55, cp = Math.cos(.05), sp = Math.sin(.05), look = .05 * Math.sin(clock * .3) + .09 * Math.sin(spin.ang) * pick, low = -.22, dist = 5.6 + 1.5 * (1 - z);
     gl.viewport(0, 0, W, H); arena.draw({ C: [0, 1.9, 0], yw: [Math.cos(look), Math.sin(look)], pt: [cp, sp], off: [0, low], F: f, asp, dist }, { h: H, t: clock, lit: on, grow: on < goal ? 1 : 0, tap: -9, arc: asp > 1.5 ? 3.2 : asp > .9 ? 2.4 : 1.7, gain: 1.15, sway: 1, mid: [0, -.2], floor: low + (-1.9 * cp + 6 * sp) * f / (dist + 6 * cp + 1.9 * sp) });
-    cv.classList.add('on');
+    if (on > .6) cv.classList.add('on'); /* without lights the empty stands are only a hard line across the dark */
   }
   /* once it is out of sight everything goes back to the beginning, so it is shown again the next time */
-  const reset = () => { if (t < 0 && !pick) return; t = -1; on = pick = 0; spin.zero(); pose(); };
+  const reset = () => { if (t < 0 && !pick) return; t = -1; on = pick = 0; cv.classList.remove('on'); spin.zero(); pose(); };
   const make = () => { if (gl || root.classList.contains('no')) return; gl = HS.context(cv, { alpha: false }); if (!gl) return; arena = HS.createArena(gl, HS.kit(gl)); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); arena = null; cv.classList.remove('on'); }); new ResizeObserver(() => { size(); wake(); }).observe(cv); size(); };
   if ('IntersectionObserver' in window && 'ResizeObserver' in window) {
-    build(); pose(); new ResizeObserver(() => { build(); pose(); wake(); }).observe(phone);
+    build(); room(); pose(); new ResizeObserver(() => { build(); room(); pose(); wake(); }).observe(phone); addEventListener('resize', room); if (document.fonts) document.fonts.ready.then(room);
     new IntersectionObserver((l, o) => { if (l.some(x => x.isIntersecting)) { o.disconnect(); make(); } }, { rootMargin: '400px' }).observe(cv);
     new IntersectionObserver(l => { near = l[l.length - 1].isIntersecting; if (near) wake(); else reset(); }, { rootMargin: '40px' }).observe($('fin'));
     addEventListener('scroll', () => { if (near) wake(); }, { passive: true }); document.addEventListener('visibilitychange', wake); const others = HS.wake; HS.wake = () => { others(); wake(); };

@@ -79,7 +79,7 @@
         const d = (e.clientX - held.x) * Math.PI / wide, dt = Math.max(.008, (e.timeStamp - held.t) / 1000); me.tilt = lim(me.tilt + (e.clientY - held.y) * 2 / wide, -.6, .6); held.far = Math.max(held.far, Math.hypot(e.clientX - held.x0, e.clientY - held.y0));
         held.x = e.clientX; held.y = e.clientY; held.t = e.timeStamp; me.ang += d; vel = vel * .6 + lim(d / dt, -16, 16) * .4; slow = 0;
       },
-      drop: () => { if (!held) return; const moved = held.far > 6; held = null; if (slow > .09 || !moved) vel = 0; if (moved) rest = 2.4; },
+      drop: () => { if (!held) return; const moved = held.far > 6; held = null; if (slow > .09 || !moved) vel = 0; if (moved) rest = 1.3; },
       zero: () => { held = null; vel = rest = 0; home = me.ang = front; me.tilt = 0; },
       flip: way => { home += TAU * way; vel += way * 3; rest = 0; },
       step: dt => {
