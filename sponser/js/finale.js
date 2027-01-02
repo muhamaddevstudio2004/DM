@@ -11,7 +11,7 @@
     const a = el('a', '', [el('small', label), el('b', big), ...(unit ? [el('span', unit)] : [])]); a.className = 'tl ' + cls; a.href = href; if (act) a.addEventListener('click', act); return a;
   };
   HS.tiles = () => {
-    const low = l => Math.min(...l.map(d => d.p)), t = HS.t, o = HS.now && HS.now.offer, top = HS.now && HS.now.peak, list = [tile('t1', t.f1, t.n(low(HS.video)), t.unit, '#vid')];
+    const low = l => Math.min(...l.map(d => d.p)), t = HS.t, o = HS.now && HS.now.offer, top = HS.now && HS.now.peak, list = [tile('t1', t.f1, t.n(HS.low || low(HS.video)), t.unit, '#vid')];
     list.push(o ? tile('t2 say', t.offer, HS.said(o, 'title'), '', '#offer') : tile('t2', HS.own('b') || t.biz, t.n(low(HS.business)), t.unit, '#vid', () => $('tabB').click()));
     if (top) list.push(tile('t3', HS.own('w') || t.f2, HS.big(top), t.views, '#work')); const face = top && HS.now.cover; if (face) { const s = list[list.length - 1].style; s.backgroundImage = `linear-gradient(#070a14b0,#070a1466 45%,#070a14d9),url(${face})`; s.backgroundPosition = 'center'; s.backgroundSize = 'cover'; }
     $('ftl').replaceChildren(...list); $('ftt').hidden = $('fat').hidden = !HS.tiktok; $('ftt').href = 'https://www.tiktok.com/@' + HS.tiktok; $('ftt').target = '_blank'; $('ftt').rel = 'noopener noreferrer'; $('fat').textContent = '@' + HS.tiktok; $('fad').hidden = !HS.place;

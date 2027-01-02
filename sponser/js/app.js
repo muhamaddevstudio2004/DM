@@ -62,7 +62,7 @@
     [['tabA', !biz], ['tabB', biz]].forEach(([i, on]) => { $(i).setAttribute('aria-selected', on); $(i).tabIndex = on ? 0 : -1; }); $('list').setAttribute('aria-labelledby', biz ? 'tabB' : 'tabA');
     $('what').textContent = biz ? HS.t.bizp : HS.t.vidp; poster(biz); HS.turn.side(tab);
     const was = mine[tab] && chosen[tab]; choose((was && (list.find(d => d.hi === was.hi && d.p === was.p) || list.find(d => d.hi === was.hi))) || best || list[list.length - 1], true); /* the best one is selected to begin with */
-    const low = Math.min(...every().map(d => d.p)); $('low').textContent = HS.t.n(low); $('lowU').textContent = HS.t.unit;
+    $('low').textContent = HS.t.n(HS.cheap()); $('lowU').textContent = HS.t.unit;
   }
   const pick = t => { if (t === tab) return; tab = t; rows(); if (!still && $('list').animate) $('rows').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); };
   $('tabA').onclick = () => pick('video'); $('tabB').onclick = () => pick('business');

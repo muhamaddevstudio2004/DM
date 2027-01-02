@@ -199,7 +199,7 @@ def site(slug, data, head="", marks=""):
     top = info.get("reach") or most * 1000
     out = page(search=head or search, icons=marks or icons, preload=f'<link rel="preload" href="/{slug}/site.js?v={version}" as="script">\n{early}', scripts=f'<script src="/{slug}/site.js?v={version}"></script>\n',
                 first=f'<script defer src="/{slug}/first.js?v={version}"></script>\n' if home else "", name=e(name), face=face, at=e("@" + info["tiktok"]) if info.get("tiktok") else "",
-                low=number(low), unit="هەزار", fw="" if data["works"] else " hidden",
+                low=number(info.get("low") or low), unit="هەزار", fw="" if data["works"] else " hidden",
                 top=f"{top / 1e6:.3g}M" if top >= 1e6 else f"{round(top / 1000)}K")
     # the owner's own words are there from the first moment, not only after the scripts have run
     for k, t in {"k": "h0k", "h": "h0", "s": "s1", "p": "s2", "c": "see", "w": "f2", "a": "tabA", "b": "tabB"}.items():
