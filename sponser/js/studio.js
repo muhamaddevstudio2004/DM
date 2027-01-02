@@ -55,7 +55,7 @@
         foot.forEach(x => { x.disabled = false; }); wait.classList.toggle('done', ok); wait.textContent = ok ? 'لینکەکە ئامادەیە، ئێستا بینێرە.' : 'لینکەکە کار دەکات، بەڵام ناو و لۆگۆکەی هێشتا دەرنەکەوتوون. کەمێکی تر بینێرە.';
       });
     }
-    const secret = () => { const f = field('پاسۆرد بۆ خاوەنەکە', fresh(), { ltr: 1, max: 72 }), b = btn('a-more', 'پاسۆردێکی نوێم بۆ دروست بکە', () => { f.i.value = fresh(); }); f.i.autocapitalize = 'off'; f.i.spellcheck = false; f.ask = () => { const v = f.i.value.trim(); if (v.length < 8) fail(f, 'پاسۆردەکە با لە 8 پیت کەمتر نەبێت'); return v; }; f.all = tag('div', 'a-tie', '', [f, b]); return f; };
+    const secret = () => { const f = field('پاسۆرد بۆ خاوەنەکە', fresh(), { ltr: 1, max: 72 }), b = btn('a-more', 'پاسۆردێکی نوێم بۆ دروست بکە', () => { f.i.value = fresh(); }); f.i.autocapitalize = 'off'; f.i.spellcheck = false; f.ask = () => { const v = k.plain(f.i.value); if (v.length < 8) fail(f, 'پاسۆردەکە با لە 8 پیت کەمتر نەبێت'); return v; }; f.all = tag('div', 'a-tie', '', [f, b]); return f; };
 
     /* ---------- a new website ---------- */
     function create() {
@@ -86,8 +86,8 @@
       }, read = () => rpc('site_pass', { s: w.slug }).catch(() => ({ state: 'net' })).then(r => { now = r || {}; draw(); }); draw(); if (w.ready) read();
       const change = () => {
         const known = now.state === 'ok', f = secret(), b = btn('main', 'پاشەکەوت', () => work(b, async () => {
-          const v = f.i.value.trim(); if (!v) fail(f, 'پاسۆردەکە بنووسە'); if (await rpc('site_keep', { s: w.slug, p: v })) { shut(); read(); return say(known ? 'هەمان پاسۆردە، هیچ نەگۆڕا' : 'پاسۆردەکە پاشەکەوت کرا'); }
-          f.ask(); const r = await helper({ site: w.slug, password: v }).catch(e => { if (e.c === 'same' || e.c === 'password') fail(f, e.message); throw e; }); seen = false; read(); shut(); ready('پاسۆردی نوێ', w.slug, v, null, r.kept); say('پاسۆردەکە گۆڕدرا');
+          if (!f.i.value.trim()) fail(f, 'پاسۆردەکە بنووسە'); let kept = false; for (const p of new Set([f.i.value, f.i.value.trim(), k.plain(f.i.value)])) kept = kept || await rpc('site_keep', { s: w.slug, p }); if (kept) { shut(); read(); return say(known ? 'هەمان پاسۆردە، هیچ نەگۆڕا' : 'پاسۆردەکە پاشەکەوت کرا'); }
+          const v = f.ask(), r = await helper({ site: w.slug, password: v }).catch(e => { if (e.c === 'same' || e.c === 'password') fail(f, e.message); throw e; }); seen = false; read(); shut(); ready('پاسۆردی نوێ', w.slug, v, null, r.kept); say('پاسۆردەکە گۆڕدرا');
         })); if (!known) { f.i.value = ''; f.i.placeholder = 'پاسۆردەکە'; }
         page(known ? 'گۆڕینی پاسۆرد' : 'پاسۆردی خاوەنەکە', [tag('p', 'hint', known ? `پاسۆردی کۆنی ${w.name} ئیتر کار ناکات، و مۆبایلەکەی دەبێت بە پاسۆردە نوێیەکە بچێتەوە ژوورەوە.` : 'ئەگەر پاسۆردەکەی ئێستای دەزانیت، هەمان بنووسە: هیچ لای خاوەنەکە ناگۆڕێت و لەمەودوا لێرە دەیبینیت. ئەگەر نایزانیت، یەکێکی نوێ دابنێ.'), f.all], { foot: [b], save: () => b.click() });
       };

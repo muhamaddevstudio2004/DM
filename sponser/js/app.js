@@ -101,7 +101,7 @@
     if (wide) { H.cy = tall * .54; H.fh = tall - Math.min(150, tall * .26); H.dist = 4.6; } else { H.cy = (top + y) / 2; H.fh = Math.max(120, y - top - 6); H.dist = 5.6; }
     if (scene) { scene.room([H]); } wake();
   };
-  let deep = null; const bar = () => { const d = scrollY > 12; if (d !== deep) { deep = d; document.querySelector('header').classList.toggle('deep', d); HS.edge(!d); } };
+  let deep = null; const bar = () => { if (HS.hold) return; const d = scrollY > 12; if (d !== deep) { deep = d; document.querySelector('header').classList.toggle('deep', d); HS.edge(!d); } };
   addEventListener('scroll', () => { bar(); wake(); }, { passive: true }); bar();
   document.addEventListener('visibilitychange', wake);
   const ro = new ResizeObserver(measure); ro.observe(hero); ro.observe($('ht'));

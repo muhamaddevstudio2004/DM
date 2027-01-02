@@ -63,9 +63,9 @@
     if (box) return; HS.hold = true;
     box = tag('dialog', 'adm'); box.dir = 'rtl'; box.lang = 'ckb'; /* the panel is always in Kurdish */ note = tag('div', 'note'); note.setAttribute('role', 'status'); body = tag('div', 'body');
     title = el('b'); home = iconed('a-home', 'back', 'ژوورەکەم', () => { room = true; draw(); }); nav = tag('nav', 'nav'); main = tag('div', 'scroll', '', [body]);
-    box.append(tag('div', 'bar', '', [title, home, btn('a-end', 'داخستن', () => box.close())]), main, nav, note); document.body.append(box); document.documentElement.classList.add('app'); steady(box);
+    box.append(tag('div', 'bar', '', [title, home, btn('a-end', 'داخستن', () => box.close())]), main, nav, note); document.body.append(box); freeze(true); steady(box);
     box.oncancel = e => { e.preventDefault(); if (subs.length) subs[subs.length - 1].leave(); else box.close(); };
-    box.onclose = () => { [...later].forEach(f => f()); box.remove(); box = null; subs = []; fit.off(); document.documentElement.classList.remove('app'); HS.hold = false; HS.wake(); };
+    box.onclose = () => { [...later].forEach(f => f()); box.remove(); box = null; subs = []; fit.off(); freeze(false); HS.hold = false; HS.wake(); };
     box.showModal(); if (document.activeElement) document.activeElement.blur(); fit.on(); draw();
   };
   /* like an app: a list stops at its first and last line, and nothing moves when everything already fits */
@@ -76,12 +76,27 @@
       if (e.cancelable && (e.touches.length > 1 || !s || s.scrollHeight <= s.clientHeight + 1 || (d > 0 && s.scrollTop <= 0) || (d < 0 && s.scrollTop + s.clientHeight >= s.scrollHeight - 1))) e.preventDefault();
     }, { passive: false });
   }
+  /* The page under the panel is held at its own place and cannot scroll. Otherwise Safari moves the whole window to reach a field, and then
+     draws the marks around selected letters, and the cursor, beside the letters instead of on them. */
+  let at = 0; const freeze = on => { const r = document.documentElement, b = document.body; if (on) { at = scrollY; b.style.top = -at + 'px'; r.classList.add('app'); } else { r.classList.remove('app'); b.style.top = ''; scrollTo({ top: at, behavior: 'instant' }); } };
   /* while the keyboard is open the panel takes only the room above it, and the field being typed in stays in sight */
   const fit = (() => {
-    const v = window.visualViewport; let up = false;
-    const set = () => { if (!box) return; const k = innerHeight - v.height > 130 && v.scale < 1.05; box.classList.toggle('kb', k); box.style.height = k ? v.height + 'px' : ''; box.style.top = k ? v.offsetTop + 'px' : ''; if (k && !up) { const i = document.activeElement; if (i && box.contains(i)) i.scrollIntoView({ block: 'center' }); } up = k; };
-    return { on: () => { if (v) { v.addEventListener('resize', set); v.addEventListener('scroll', set); } }, off: () => { up = false; if (v) { v.removeEventListener('resize', set); v.removeEventListener('scroll', set); } } };
+    const v = window.visualViewport; let wait = 0, tries = 0;
+    const field = () => { const i = document.activeElement; return i && box && box.contains(i) && /^(INPUT|TEXTAREA)$/.test(i.tagName) ? i : null; };
+    const set = () => { if (!box) return; const k = innerHeight - v.height > 130 && v.scale < 1.05; box.classList.toggle('kb', k); box.style.height = k ? v.height + 'px' : ''; box.style.top = k ? v.offsetTop + 'px' : ''; if (!k) tries = 0; clearTimeout(wait); wait = setTimeout(rest, 140); };
+    /* when the keyboard has stopped moving: the window back in place, the field in sight, and the cursor drawn anew where the letters are */
+    const rest = () => {
+      if (!box || !box.classList.contains('kb')) return; if (v.offsetTop > 1 && tries++ < 3) { scrollTo(0, 0); return void (wait = setTimeout(set, 60)); } box.style.top = v.offsetTop + 'px';
+      const i = field(); if (!i) return; const s = i.closest('.scroll'), a = i.getBoundingClientRect(); if (s) { const b = s.getBoundingClientRect(); if (a.top < b.top + 10 || a.bottom > b.bottom - 10) s.scrollTop += (a.top + a.bottom - b.top - b.bottom) / 2; }
+      try { const x = i.selectionStart, y = i.selectionEnd; if (x !== null) { i.setSelectionRange(y, y); i.setSelectionRange(x, y); } } catch { /* a field without letters, like the slider */ }
+    };
+    const focus = e => { if (e.target.closest('input,textarea')) { tries = 0; clearTimeout(wait); wait = setTimeout(rest, 420); } };
+    return { on: () => { if (v) { v.addEventListener('resize', set); v.addEventListener('scroll', set); box.addEventListener('focusin', focus); } }, off: () => { clearTimeout(wait); tries = 0; if (v) { v.removeEventListener('resize', set); v.removeEventListener('scroll', set); } } };
   })();
+  /* a tap on a number selects all of it, but only after the keyboard is there and if nothing has been typed yet */
+  const all = i => { const was = i.value; setTimeout(() => { if (document.activeElement === i && i.value === was) i.select(); }, matchMedia('(pointer:coarse)').matches ? 480 : 30); };
+  /* what a phone's keyboard changes without being asked: Kurdish digits, long dashes, curly quotes, a space at the end */
+  const plain = p => west(p).replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u200b-\u200f\u2066-\u2069\ufeff]/g, '').trim();
   /* every place is loaded at once when the panel opens and then stays ready, so changing never waits */
   let views = {}; const FRESH = 3e5, NAMES = { p: 'نرخەکان', o: 'ئۆفەر', v: 'ڤیدیۆکان', m: 'زیاتر' };
   const bones = n => Array.from({ length: n }, () => tag('i', 'bone'));
@@ -107,22 +122,24 @@
     title.textContent = 'سایتەکان'; const v = tag('div', 'view', '', bones(3)); body.append(v); main.scrollTop = 0;
     if (!HS.studio) { const s = document.createElement('script'); s.src = HS.root + 'js/studio.js?' + HS.version; await new Promise((ok, no) => { s.onload = ok; s.onerror = no; document.head.append(s); }).catch(() => { s.remove(); }); }
     if (!v.isConnected) return; if (!HS.studio) return v.replaceChildren(tag('p', 'hint', 'ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەوە'), btn('sec', 'دووبارە', draw));
-    HS.studio(v, { tag, btn, iconed, icon, ICONS, step, field, fail, toggle, page, shut, say, oops, work, call, sheet, toJpeg, picture, west, Err, waNumber, leave, box: () => box, top: () => { main.scrollTop = 0; }, panel: () => { room = false; draw(); } });
+    HS.studio(v, { tag, btn, iconed, icon, ICONS, step, field, fail, toggle, page, shut, say, oops, work, call, sheet, toJpeg, picture, west, plain, Err, waNumber, leave, box: () => box, top: () => { main.scrollTop = 0; }, panel: () => { room = false; draw(); } });
   }
 
   function login() {
     const f = el('form'), u = el('input'), i = el('input'), go = tag('button', 'main', 'چوونە ژوورەوە'), eye = btn('eye', 'پیشاندان', () => { const s = i.type === 'password'; i.type = s ? 'text' : 'password'; eye.textContent = s ? 'شاردنەوە' : 'پیشاندان'; });
-    f.className = 'login'; u.type = 'text'; u.value = HS.owner || ''; u.autocomplete = 'username'; u.hidden = true; u.readOnly = true; i.type = 'password'; i.autocomplete = 'current-password'; i.required = true; i.dir = 'ltr'; i.setAttribute('aria-label', 'پاسۆرد');
+    f.className = 'login'; u.type = 'text'; u.value = HS.owner || ''; u.autocomplete = 'username'; u.hidden = true; u.readOnly = true; i.type = 'password'; i.autocomplete = 'current-password'; i.required = true; i.dir = 'ltr'; i.setAttribute('aria-label', 'پاسۆرد'); i.autocapitalize = 'off'; i.setAttribute('autocorrect', 'off'); i.spellcheck = false;
     f.append(el('h2', 'پاسۆردەکەت بنووسە'), u, tag('div', 'pw', '', [i, eye]), go);
     f.onsubmit = e => { e.preventDefault(); work(go, async () => {
-      const enter = email => send('/auth/v1/token?grant_type=password', { method: 'POST', json: { email, password: i.value } }); ses = null;
-      try { take(await enter(HS.owner).catch(e => { if (e.status !== 400) throw e; return enter(HS.dev).then(r => { u.value = HS.dev; return r; }); })); }
-      catch (e) { if (e.c === 'net') throw e; i.select(); throw Err(e.status === 429 ? 'زۆر هەوڵت دا. کەمێکی تر دووبارە هەوڵ بدەوە' : e.status === 400 ? 'پاسۆردەکە هەڵەیە' : 'نەکرا، دووبارە هەوڵ بدەوە'); }
+      const enter = (email, password) => send('/auth/v1/token?grant_type=password', { method: 'POST', json: { email, password } }), no = e => { if (e.status !== 400) throw e; return null; }; ses = null;
+      /* as it was written first, then without what the keyboard may have changed */
+      const open = async () => { let last = null; for (const p of new Set([i.value, plain(i.value)])) for (const who of [HS.owner, HS.dev]) { const r = await enter(who, p).catch(e => { last = e; return no(e); }); if (r) { u.value = who; return r; } } throw last; };
+      try { take(await open()); }
+      catch (e) { if (e.c === 'net') throw e; throw Err(e.status === 429 ? 'زۆر هەوڵت دا. کەمێکی تر دووبارە هەوڵ بدەوە' : e.status === 400 ? i.type === 'password' ? 'پاسۆردەکە هەڵەیە. «پیشاندان» دابگرە و سەیری بکە' : 'پاسۆردەکە هەڵەیە' : 'نەکرا، دووبارە هەوڵ بدەوە'); }
       let w = null; try { w = await call('/rest/v1/rpc/who', { method: 'POST', json: { s: HS.slug } }); } catch (e) { keep(null); throw e; } if (w !== 'dev' && w !== 'owner') { keep(null); throw Err(w === 'off' ? 'سایتەکە ئێستا ڕاگیراوە' : 'ئەم هەژمارە ڕێگەپێدراو نییە'); }
       keep({ ...ses, dev: w === 'dev', s: HS.slug }); room = w === 'dev';
       draw();
     }); };
-    body.append(f); i.focus();
+    body.append(f); i.focus({ preventScroll: true });
   }
 
   /* ---------- one page for one thing ---------- */
@@ -149,7 +166,7 @@
       const again = () => { go(d); hold = setTimeout(again, ++n > 12 ? 45 : 110); };
       b.onpointerdown = e => { if (e.button) return; stop(); n = 0; b.held = false; hold = setTimeout(() => { b.held = true; again(); }, 420); }; ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => b.addEventListener(k, stop)); b.onclick = () => { stop(); if (!b.held) go(d); b.held = false; }; return b;
     };
-    i.onfocus = () => setTimeout(() => i.select(), 30); i.oninput = () => { size(); const n = num(i.value.replace(/[km,\s]/gi, '')); if (n > 0) { value = Math.min(most, o.whole ? Math.round(n) || 1 : n); if (o.on) o.on(value, true); } }; i.onblur = () => l.set(value); i.onkeydown = e => { if (e.key === 'Enter') i.blur(); };
+    let first = value; i.onfocus = () => { first = value; all(i); }; i.oninput = () => { size(); const n = num(i.value.replace(/[km,\s]/gi, '')); if (n > 0) { value = Math.min(most, o.whole ? Math.round(n) || 1 : n); if (o.on) o.on(value, true); } }; i.onblur = () => l.set(value, value === first); /* only looked at: nothing to save */ i.onkeydown = e => { if (e.key === 'Enter') i.blur(); };
     const row = tag('div', 'a-row', '', [key('less', -1, 'کەمتر'), tag('label', 'a-val', '', [i, el('em', o.unit)]), key('add', 1, 'زیاتر')]); row.dir = 'ltr'; if (o.unit !== 'K') row.children[1].dir = 'rtl'; l.append(el('span', label), row); l.set(value, true); return l;
   };
   const BY5 = v => v < 10 ? 1 : 5, BYK = v => v < 100 ? 5 : v < 1000 ? 10 : 100;
@@ -164,7 +181,7 @@
     const i = el(o.long ? 'textarea' : 'input'), l = tag('label', 'fl', '', [el('span', label), i]); if (o.long) i.rows = 2; if (o.max) i.maxLength = o.max; if (o.ltr) i.dir = 'ltr'; i.placeholder = o.ph || ''; i.value = value ?? ''; i.autocomplete = 'off';
     i.addEventListener('input', () => { i.classList.remove('bad'); if (o.on) o.on(); }); l.i = i; return l;
   };
-  const fail = (f, m) => { f.i.classList.add('bad'); f.i.focus(); throw Err(m); };
+  const fail = (f, m) => { f.i.classList.add('bad'); f.i.focus({ preventScroll: true }); throw Err(m); };
   const same = (a, b) => JSON.stringify(a || {}) === JSON.stringify(b || {});
   const gone = (foot, fn) => { const b = iconed('a-bin', 'bin', 'سڕینەوە', () => work(b, fn)); return b; };
 
