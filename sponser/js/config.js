@@ -9,8 +9,8 @@ window.HS = {
   key: 'sb_publishable_x-WOYXWyUFDn0rlAf58mRw_cwdR-mk7',
   dev: 'dev@devmuhamad.com',
 
-  /* لەم سایتانەدا کڕیار پێش واتسئاپ کۆدی ڤیدیۆکەی دادەنێت (code.js) */
-  codes: ['HamaSponser'],
+  /* لە هەموو سایتەکاندا کڕیار پێش واتسئاپ کۆدی ڤیدیۆکەی دادەنێت (code.js). ئەگەر سایتێک نەیەوێت، ناوەکەی لێرە بنووسە */
+  noCode: [],
 
   name: '', whatsapp: '', address: '', brand: {},
 

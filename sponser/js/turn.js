@@ -28,7 +28,7 @@
 
   /* ---------- the entrance ---------- */
   const END = 2.6; let t = still ? END : -1;
-  const due = () => { const r = box.getBoundingClientRect(); return r.bottom > topAt + low * .6 && r.top < innerHeight * .60; };
+  const due = () => { const r = box.getBoundingClientRect(); return r.bottom > topAt + low * .6 && r.top < innerHeight * .78; };
   const begin = () => { t = 0; v = on = 0; if (next === 1 && phone.shop()) side = 1; if (side) chat = -1.75; };
 
   const wake = () => { touched = performance.now(); if (phone && near && !raf && !document.hidden && !HS.hold) { last = 0; raf = requestAnimationFrame(frame); } };
